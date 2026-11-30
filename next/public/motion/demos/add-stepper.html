@@ -1,0 +1,617 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Add stepper · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "add-stepper", "title": "Add stepper", "group": "studio", "added": "2026-11-27", "cat": "buttons", "order": 20,
+  "kind": "loop", "tone": "paper", "shot": 1400, "preview": { "secs": 9, "skip": 5000 },
+  "line": "one spring 0.32 s · reel 0.22 s · hold repeats after 400 ms, 4 to 10 a second over 1.2 s · limit 9",
+  "summary": "A Forma product card with a lime Add to bag pill that becomes its own stepper in place. The label is covered, the pill's width springs to the stepper's, the lime is wiped away from the left by the stepper's grey in the same frames the bag badge uncovers its lime, and a minus, a count and a plus come in from below, 30 ms apart from the centre out. The count is a reel: the old digit leaves upward on plus and downward on minus while the new one follows, under a clip, and the badge and the line under the price (2 × $68 · $136) roll with it. Hold plus or minus and after 400 ms it repeats from 4 a second to 10 a second with the reel running continuously. At 1 the minus is drawn as a bin and removes; at 9 the plus dims and a press nudges the pill 3 px and back. One grey wash glides between minus and plus under the pointer.",
+  "spec": [
+    ["State", "one critically damped spring s (response 0.32 s): 0 is Add to bag, 1 is the stepper. The pill's width, its ground, the label's cover and the three parts' uncover are all computed from s; add and remove only retarget it from the value and velocity on screen, so any press lands mid-change"],
+    ["Width", "measured from both layouts at load and after fonts: the label's width + 2 × 20 (rounded up to an even number of px) and 2 + 40 + 32 + 40 + 2 = 116; the pill is 32 px tall (48 px in a tile), three targets 40 × 32, 32 × 32 and 40 × 32 design px (60, 48 and 60 px in a tile)"],
+    ["Anchor", "left: the pill keeps its left edge in the card (it sits under the left-aligned text), so it grows to the right by about 8 to 12 px (the label's width sets the first width). A press on the right third of Add to bag, from about 68% of its width to its right edge, lands under the plus when the stepper arrives, so a second press adds"],
+    ["Cover", "s is mapped back to the time it takes on the open path, and each part has a window on that time: the label rolls up out of the pill (0 to 110 ms), the grey is wiped in from the left over the lime (50 to 170 ms), the count slides up from below (110 to 200 ms), minus and plus follow 30 ms later (140 to 230 ms), the line under the price (140 to 260 ms). The same windows run back on remove, in reverse"],
+    ["Lime", "one at a time, handed over: the pill's lime is covered by the grey wipe in the same frames the badge's lime circle is uncovered (one wipe each, the same window), so at every frame the two limes add up to one; back on remove by the same path"],
+    ["Reel", "every number is a clipped window on a column of rows moved by a critically damped spring (response 0.22 s): plus rolls up, minus down, retargeting mid-roll keeps position and velocity (a row already there is reused, a new row is inserted before or after the target, so nothing pops); at rest exactly one row is visible"],
+    ["Hold", "after 400 ms of the page's clock a held plus or minus repeats at 4 a second, rising to 10 a second over 1.2 s; the reels' target moves continuously through the digits at that rate (no per-step settle), the count, badge and line step ahead of it, and on release everything settles on the value reached. A hold stops at 9 with the nudge, and at 1 (the bin never removes by hold)"],
+    ["Limits", "at 1 the minus is drawn as a bin over 180 ms (the minus is drawn off, lid, can and ribs drawn on) and a press removes; at 9 the plus dims on its own spring and a press kicks the pill 3 px to the right and back on a critically damped spring (no shake, no colour flash)"],
+    ["Hover", "one #dcdce0 wash (40 × 28, radius 14) glides between minus and plus on a 0.2 s spring and is covered, by a clip shrinking to its centre, while the pointer is on the count or off the pill; every target answers on pointerdown (0.94 on the glyph in 100 ms); the pill itself does not move on a press"],
+    ["Keys", "at rest a button; as a stepper a spinbutton (aria-valuemin 0, aria-valuemax 9, aria-valuenow, aria-valuetext 2 in bag) with Up and Down, Home (1), End (9), Delete to remove, and real Remove and Add buttons beside it; focus follows the control that replaces the one pressed, and a polite status line says each add, remove and limit"],
+    ["Loop", "the thumbnail's pose is built at load and held: the stepper at 3, the plus pressed under the cursor with the wash on it, the digit settled, badge 3, 3 × $68 · $204; after about 5 s a ghost presses plus twice, holds plus up to 9 (the nudge), holds minus back to 1, presses the bin and adds again, through the same pointer events a hand makes; it yields to any real pointer, touch or key and resumes after 4.5 s"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-11-27"],
+  "where": "A Forma product card on a shop page or a quick-add on a collection grid, and any add-to-cart control where the same button should turn into the quantity once it is pressed.",
+  "rules": [
+    "The control's look is one number on one spring. Add and remove retarget it from the value and velocity on screen; a press at any moment of the change lands cleanly.",
+    "Never two limes: the pill's lime is covered in the same frames the badge's lime is uncovered, and back by the same path.",
+    "Every number is a reel under a clip, a critically damped spring on a column of rows; retargeting keeps velocity, plus rolls up and minus rolls down, and at rest exactly one digit is visible, never half-cut.",
+    "Cover, park, uncover: the label leaves before the parts arrive, from the centre out, 30 ms apart; nothing crosses another text.",
+    "A hold repeats after 400 ms, 4 a second rising to 10, with the reel running continuously; release settles on the value reached; a hold stops at a limit and never removes.",
+    "At 1 the minus is a bin, drawn in 180 ms; at 9 the plus dims and a press nudges the pill 3 px and back. No shake, no colour flash.",
+    "A real button at rest; a spinbutton as a stepper with aria-valuenow, min 0, max 9 and aria-valuetext; Up, Down, Home, End, Delete; focus follows the control that replaces it; a polite status line.",
+    "The pill's widths are measured from its words and parts, never hard-coded. Text is the system face, neutrals #1d1d1f, #6e6e73, #86868b, #e8e8ed, one lime.",
+    "Under reduced motion the card rests on the stepper at 3; changes happen in place and the count swaps without a roll."
+  ],
+  "tags": ["stepper", "add to bag", "quantity", "button", "reel", "digits", "spring", "hold to repeat", "bin", "spinbutton", "Forma", "buttons", "interruptible"]
+}
+</script>
+<style data-code>
+/* Add stepper. A Forma product card in the system face with Apple's neutrals, drawn 340 × 224 and scaled to the room it is given (about 1.5× in a tile).
+   The pill is 32 px tall. Its width, ground, label, parts, wash, glyphs and every rolling number are set from script (one spring, render()).
+   The one lime: the Add to bag pill at rest, the bag badge once there is a count; never both (the pill's lime is wiped away as the badge's is uncovered). */
+.ab-card { --ab-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: relative; width: 340px; height: 224px; background: #fff; color: #1d1d1f; border-radius: 24px; box-shadow: 0 4px 24px rgba(0, 0, 0, .08);
+  font: 400 12.5px/16px var(--ab-f); letter-spacing: -.006em; -webkit-font-smoothing: antialiased; transform-origin: 0 0; transform: scale(var(--s, 1));
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.ab-card :where(h3, p) { margin: 0; }
+.ab-card :where(button) { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* the product: a quiet grey photo, its name, a note, the price */
+.ab-ph { position: absolute; left: 12px; top: 12px; width: 144px; height: 200px; border-radius: 14px; overflow: hidden; background: #f5f5f7; }
+.ab-ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 56%; filter: grayscale(1) brightness(1.9) contrast(.82); }
+.ab-name { position: absolute; left: 172px; top: 18px; font: 600 15px/20px var(--ab-f); letter-spacing: -.01em; }
+.ab-note { position: absolute; left: 172px; top: 40px; color: #6e6e73; }
+.ab-price { position: absolute; left: 172px; top: 96px; font: 600 17px/22px var(--ab-f); letter-spacing: -.014em; font-variant-numeric: tabular-nums; }
+.ab-line { position: absolute; left: 172px; top: 122px; width: 152px; height: 17px; overflow: hidden; color: #6e6e73; font: 400 12.5px/17px var(--ab-f); font-variant-numeric: tabular-nums; white-space: pre; }
+.ab-li { display: block; }
+.ab-probe { position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; }
+
+/* a rolling number: a clipped window on a column of rows that a spring moves; at rest it is one whole line, never half-cut */
+.ab-rw { position: relative; display: inline-block; height: var(--lh, 17px); overflow: hidden; vertical-align: top; text-align: left; }
+.ab-rw > i { position: absolute; left: 0; top: 0; width: 100%; height: var(--lh, 17px); font-style: normal; line-height: var(--lh, 17px); white-space: pre; }
+
+/* the bag in the card's corner, its badge the second lime (uncovered by a circle from its centre) */
+.ab-bag { position: absolute; right: 20px; top: 14px; width: 22px; height: 22px; }
+.ab-bag > svg { display: block; width: 22px; height: 22px; fill: none; stroke: #1d1d1f; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.ab-bd { --lh: 16px; position: absolute; left: 12px; top: -5px; width: 16px; height: 16px; border-radius: 50%; overflow: hidden; background: #B8FF00; color: #1d1d1f;
+  font: 600 10.5px/16px var(--ab-f); letter-spacing: 0; text-align: center; clip-path: circle(0 at 50% 50%); }
+.ab-bd .ab-rw { display: block; }
+.ab-bd .ab-rw > i { text-align: center; }
+
+/* the pill: lime ground, the stepper's grey wiped over it from the left, the wash, then the Add label and the three parts */
+.ab-pill { position: absolute; left: 172px; top: 176px; width: 104px; height: 32px; border-radius: 999px; overflow: hidden; scale: 1; transition: scale 160ms cubic-bezier(.4, 0, .2, 1); }
+.ab-pill.is-press { scale: .97; transition-duration: 100ms; }
+.ab-pill.is-focus { outline: 2px solid #1d1d1f; outline-offset: 2px; }
+.ab-lime, .ab-grey { position: absolute; inset: 0; }
+.ab-lime { background: #B8FF00; transition: background-color 160ms cubic-bezier(.4, 0, .2, 1); }
+.ab-lime.is-hot { background: #aef000; }
+.ab-grey { background: #e8e8ed; clip-path: inset(0 104px 0 0); }
+.ab-wash { position: absolute; left: 0; top: 2px; width: 40px; height: 28px; border-radius: 14px; background: #dcdce0; visibility: hidden; }
+.ab-add { position: absolute; inset: 0; display: block; width: 100%; height: 32px; border-radius: 999px; outline: none; }
+.ab-lab { position: absolute; left: 0; top: 0; height: 32px; font: 500 13px/32px var(--ab-f); letter-spacing: -.006em; white-space: nowrap; color: #1d1d1f; }
+.ab-step { position: absolute; inset: 0; }
+.ab-m, .ab-p, .ab-c { position: absolute; top: 0; height: 32px; display: block; outline: none; }
+.ab-m { left: 2px; width: 40px; border-radius: 14px 0 0 14px; }
+.ab-c { left: 42px; width: 32px; }
+.ab-p { left: 74px; width: 40px; border-radius: 0 14px 14px 0; }
+.ab-sw { position: absolute; inset: 0; display: grid; place-items: center; }
+.ab-g { display: block; width: 16px; height: 16px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; scale: 1; transition: scale 160ms cubic-bezier(.4, 0, .2, 1); }
+.ab-g .ab-d { stroke-dasharray: 1 1; }
+.ab-c .ab-rw { --lh: 20px; width: 14px; font: 600 13.5px/20px var(--ab-f); letter-spacing: 0; text-align: center; font-variant-numeric: tabular-nums; scale: 1; transition: scale 160ms cubic-bezier(.4, 0, .2, 1); }
+.ab-c .ab-rw > i { text-align: center; }
+.ab-m.is-press .ab-g, .ab-p.is-press .ab-g, .ab-c.is-press .ab-rw { scale: .94; transition-duration: 100ms; }
+@media (prefers-reduced-motion: reduce) { .ab-card *, .ab-card *::before { transition: none !important; } }
+</style>
+<style>
+  .abw { display: grid; gap: 12px; justify-items: start; }
+  .abw .kicker, .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; color: #6e6e73; letter-spacing: -.006em; }
+  .ab-fit { position: relative; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+  <div class="abw">
+    <p class="kicker">Forma · Shop</p>
+    <div class="ab-fit" id="ab-fit">
+<!-- code -->
+<section class="ab-card" id="ab-card" aria-labelledby="ab-name">
+  <div class="ab-ph" aria-hidden="true"><img src="../assets/art/vase.webp" alt="" width="700" height="1050" draggable="false"></div>
+  <h3 class="ab-name" id="ab-name">Ash vase</h3>
+  <p class="ab-note">Ash glaze, 24 cm tall</p>
+  <div class="ab-bag" aria-hidden="true">
+    <svg viewBox="0 0 22 22" focusable="false"><path d="M4.2 8.2h13.6l.9 9.6a1.7 1.7 0 0 1-1.7 1.9H5a1.7 1.7 0 0 1-1.7-1.9z"/><path d="M7.9 8.2V7a3.1 3.1 0 0 1 6.2 0v1.2"/></svg>
+    <span class="ab-bd" id="ab-bd"><span class="ab-rw" id="ab-rb" style="--lh:16px;width:16px"></span></span>
+  </div>
+  <p class="ab-price">$68</p>
+  <p class="ab-line" id="ab-line" aria-hidden="true"><span class="ab-li" id="ab-li"><span class="ab-rw" id="ab-rm"></span> × $68 · <span class="ab-rw" id="ab-rt"></span></span></p>
+
+  <div class="ab-pill" id="ab-pill">
+    <div class="ab-lime" id="ab-lime"></div>
+    <div class="ab-grey" id="ab-grey"></div>
+    <div class="ab-wash" id="ab-wash"></div>
+    <div class="ab-step" id="ab-step" role="group" aria-label="Quantity in bag" inert>
+      <button class="ab-m" id="ab-m" type="button" tabindex="-1" aria-label="Remove one"><span class="ab-sw" id="ab-mw">
+        <svg class="ab-g" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path class="ab-d" id="ab-mi" pathLength="1" d="M3 8h10"/>
+          <path class="ab-d" id="ab-lid" pathLength="1" d="M3 5h10M6.5 5V4a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1"/>
+          <path class="ab-d" id="ab-can" pathLength="1" d="M4.2 7.2l.7 5.6a1.3 1.3 0 0 0 1.3 1.2h3.6a1.3 1.3 0 0 0 1.3-1.2l.7-5.6"/>
+          <path class="ab-d" id="ab-rib" pathLength="1" d="M6.6 9.2V12M9.4 9.2V12"/>
+        </svg></span></button>
+      <div class="ab-c" id="ab-c" role="spinbutton" tabindex="0" aria-label="Ash vase quantity" aria-valuemin="0" aria-valuemax="9" aria-valuenow="0" aria-valuetext="0 in bag"><span class="ab-sw" id="ab-cw" aria-hidden="true"><span class="ab-rw" id="ab-rc"></span></span></div>
+      <button class="ab-p" id="ab-p" type="button" tabindex="-1" aria-label="Add one"><span class="ab-sw" id="ab-pw">
+        <svg class="ab-g" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M3 8h10M8 3v10"/></svg></span></button>
+    </div>
+    <button class="ab-add" id="ab-add" type="button" aria-label="Add Ash vase to bag"><span class="ab-lab" id="ab-lab" aria-hidden="true">Add to bag</span></button>
+  </div>
+  <p class="sr-only" id="ab-status" role="status" aria-live="polite"></p>
+</section>
+<!-- /code -->
+    </div>
+  </div>
+  <div class="qm-ui"><span>Press Add to bag. Tap plus or minus, or hold either to repeat. At 1 the minus is a bin, at 9 the plus stops. Up, Down, Home, End and Delete work too</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Add stepper. The control is one number: s, a critically damped spring (0 Add to bag, 1 the stepper). render() computes everything from it: the pill's width
+   (measured from both layouts), the ground, the label's cover and the parts' uncover. s is mapped back to the time it takes on the open path (tauOf) and each
+   part has a window on that time, so the order and the 30 ms between the parts hold whatever the hand does and run back the same way.
+   Every number (count, badge, the line under the price) is a Reel: a clipped window on rows moved by a spring; a change adds a row on the side it comes from.
+   The page's clock S.t is the sum of the frames' dt, so the hold (400 ms, then 4 to 10 a second) and the 250 ms before a bin counts are on it, and frame() can be stepped. */
+const AB = (() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TAU = Math.PI * 2, E = Math.E;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const sm = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const ITEM = 'Ash vase', PRICE = 68, MAX = 9;
+  const PAD = 2, MW = 40, CW = 32, LPAD = 20, SLIDE = 34;                    // design px: the stepper is 2 + 40 + 32 + 40 + 2 wide, the pill 32 tall
+  const OPEN = 0.32, ROLL = 0.22, HOLD_AT = 0.4, R0 = 4, R1 = 10, RAMP = 1.2, MIN_GAP = 0.25, BIN = 0.18;   // seconds of the page's clock; steps a second
+  const WX0 = PAD, WX1 = PAD + MW + CW;
+  const GREY = [232, 232, 237], INKC = [29, 29, 31], DIM = [174, 174, 178];
+
+  /* a spring: the critically damped closed form, from the x and v on screen */
+  const spring = (x, resp) => ({ x, v: 0, T: x, w: TAU / resp });
+  function adv(s, dt) {
+    const A = s.x - s.T, B = s.v + s.w * A, e = Math.exp(-s.w * dt);
+    s.x = s.T + (A + B * dt) * e; s.v = (B - s.w * (A + B * dt)) * e;
+    if (Math.abs(s.x - s.T) < 4e-4 && Math.abs(s.v) < 4e-3) { s.x = s.T; s.v = 0; }
+  }
+  const snap = (s) => { s.x = s.T; s.v = 0; };
+  const settled = (s) => s.x === s.T && s.v === 0;
+  /* s back to the time it takes on the open path: the windows of the parts are written in that time */
+  const W0 = TAU / OPEN, TT = [];
+  for (let i = 0; i <= 256; i++) { let lo = 0, hi = 1; for (let k = 0; k < 40; k++) { const m = (lo + hi) / 2; if (1 - (1 + W0 * m) * Math.exp(-W0 * m) < i / 256) lo = m; else hi = m; } TT.push(hi); }
+  const tauOf = (s) => { const f = clamp(s, 0, 1) * 256, i = Math.min(255, Math.floor(f)); return TT[i] + (TT[i + 1] - TT[i]) * (f - i); };
+
+  const $ = (id) => document.getElementById(id);
+  const card = $('ab-card'), pill = $('ab-pill'), lime = $('ab-lime'), grey = $('ab-grey'), wash = $('ab-wash'), stepEl = $('ab-step');
+  const add = $('ab-add'), lab = $('ab-lab'), minus = $('ab-m'), plus = $('ab-p'), spin = $('ab-c'), status = $('ab-status');
+  const mw = $('ab-mw'), pw = $('ab-pw'), cw = $('ab-cw'), bd = $('ab-bd'), li = $('ab-li');
+  const gMinus = minus.querySelector('.ab-g'), gPlus = plus.querySelector('.ab-g');
+  const dMi = $('ab-mi'), dLid = $('ab-lid'), dCan = $('ab-can'), dRib = $('ab-rib');
+  const sty = (el, k, v) => { if (el['_' + k] !== v) { el['_' + k] = v; el.style[k] = v; } };
+  const cls = (el, v) => { if (el._cls !== v) { el._cls = v; el.className = v; } };
+
+  /* --- a reel: rows in a clipped window, a spring for the position. R.i is the target row; a change inserts a row on the side the change comes from --- */
+  const mkRow = (win, t) => { const e = document.createElement('i'); e.textContent = t; win.append(e); return { t, e }; };
+  function newReel(win, text) { const R = { win, rows: [], p: spring(0, ROLL), i: 0, lh: parseFloat(getComputedStyle(win).getPropertyValue('--lh')) || 17 }; R.rows.push(mkRow(win, text)); return R; }
+  function rset(R, text) { R.win.textContent = ''; R.rows = [mkRow(R.win, text)]; R.i = 0; R.p.x = R.p.T = 0; R.p.v = 0; }
+  function rto(R, text, dir) {
+    if (R.rows[R.i].t === text) return;
+    if (reduced) { rset(R, text); return; }
+    const j = [R.i - 1, R.i + 1].find((k) => R.rows[k] && R.rows[k].t === text);       // a row already there (2, 3, back to 2): go to it
+    if (j !== undefined) { R.i = j; R.p.T = j; return; }
+    if (dir >= 0) { R.rows.splice(R.i + 1, 0, mkRow(R.win, text)); R.i += 1; R.p.T = R.i; }   // plus: the new row comes from below
+    else { R.rows.splice(R.i, 0, mkRow(R.win, text)); R.p.x += 1; R.p.T = R.i; }              // minus: from above (the row on screen keeps its place)
+  }
+  function rstep(R, dt) {
+    if (reduced) snap(R.p); else adv(R.p, dt);
+    if (R.rows.length > 1 && settled(R.p)) { const keep = R.rows[R.i]; R.rows.forEach((r) => { if (r !== keep) r.e.remove(); }); R.rows = [keep]; R.i = 0; R.p.x = R.p.T = 0; }
+  }
+  function rdraw(R) {
+    R.rows.forEach((r, k) => {
+      const d = k - R.p.x, on = Math.abs(d) < 0.999;
+      sty(r.e, 'display', on ? 'block' : 'none');
+      if (on) sty(r.e, 'transform', `translateY(${(d * R.lh).toFixed(2)}px)`);
+    });
+  }
+  const RL = { count: newReel($('ab-rc'), '1'), badge: newReel($('ab-rb'), ''), mult: newReel($('ab-rm'), '1'), total: newReel($('ab-rt'), '$' + PRICE) };
+  const reels = Object.values(RL);
+
+  const S = {
+    t: 0, n: 0, mode: 'rest',               // the page's clock; the count; rest (Add to bag) or step
+    s: spring(0, OPEN), b: spring(0, BIN), d9: spring(0, 0.16), wx: spring(WX0, 0.2), wc: spring(1, 0.16), nx: spring(0, 0.26), br: spring(0, 0.3),   // state, bin, plus dim, wash x, wash cover, nudge, breath
+    ptr: null, out: false, press: null, keyBtn: null, vis: null, openAt: -9, lastNudge: -9, hot: null, eat: false,
+    manual: false, quiet: false, win: { q: 0, ul: 0, uc: 0, uo: 0, un: 0 },
+  };
+  const M = { w0: 104, w1: PAD * 2 + MW * 2 + CW, lab: 64 };
+
+  /* --- measure: both widths come from the layouts (an even number of px, so a tile at 1.5× lands on whole pixels) --- */
+  function measure() {
+    const sc = card.getBoundingClientRect().width / card.offsetWidth || 1;
+    M.lab = lab.getBoundingClientRect().width / sc;
+    M.w0 = Math.ceil((M.lab + 2 * LPAD) / 2) * 2;
+    M.w1 = Math.ceil((PAD * 2 + minus.offsetWidth + spin.offsetWidth + plus.offsetWidth) / 2) * 2;
+    const probe = (host, texts) => {
+      const s = document.createElement('span'); s.className = 'ab-probe'; host.append(s); let m = 0;
+      texts.forEach((t) => { s.textContent = t; m = Math.max(m, s.getBoundingClientRect().width / sc); });
+      s.remove(); return Math.ceil(m * 100) / 100;
+    };
+    const nums = [1, 2, 3, 4, 5, 6, 7, 8, 9];
+    RL.mult.win.style.width = probe(li, nums.map(String)) + 'px';
+    RL.total.win.style.width = probe(li, nums.map((n) => '$' + PRICE * n)) + 'px';
+  }
+
+  /* --- say: the polite status line (a short beat, so a change is announced after the DOM settles) --- */
+  let sayT = 0;
+  function say(msg) {
+    if (S.quiet) return;
+    clearTimeout(sayT); status.textContent = '';
+    sayT = setTimeout(() => { status.textContent = msg; }, 40);
+  }
+  function aria() {
+    spin.setAttribute('aria-valuenow', String(S.n));
+    spin.setAttribute('aria-valuetext', `${S.n} in bag`);
+    plus.setAttribute('aria-disabled', S.n >= MAX ? 'true' : 'false');
+    minus.setAttribute('aria-label', S.n <= 1 ? `Remove ${ITEM} from bag` : 'Remove one');
+  }
+
+  /* --- the moves: every one only retargets springs and rows --- */
+  function setN(n2, dir, hold) {
+    S.n = n2;
+    rto(RL.count, String(n2), dir); rto(RL.badge, String(n2), dir); rto(RL.mult, String(n2), dir); rto(RL.total, '$' + PRICE * n2, dir);
+    S.b.T = n2 === 1 ? 1 : 0; S.d9.T = n2 >= MAX ? 1 : 0;
+    aria();
+    if (!hold && document.activeElement !== spin) say(`${n2} in bag, $${PRICE * n2}.`);
+  }
+  function breath() { if (!reduced) S.br.v = 0.02 * S.br.w * E; }              // a 1.02 peak on a critically damped kick
+  function nudge() { S.lastNudge = S.t; if (!reduced) S.nx.v = 3 * S.nx.w * E; say(`${MAX} is the most you can add.`); }   // 3 px to the right and back
+  function open() {
+    if (S.mode === 'step') return;
+    S.mode = 'step'; S.n = 1; S.openAt = S.t; S.s.T = 1;
+    rset(RL.count, '1'); rset(RL.mult, '1'); rset(RL.total, '$' + PRICE); rto(RL.badge, '1', 1);
+    S.b.x = S.b.T = 1; S.b.v = 0; S.d9.x = S.d9.T = 0; S.d9.v = 0;
+    const had = document.activeElement === add;
+    stepEl.inert = false; add.inert = true;
+    if (had) spin.focus({ preventScroll: true });
+    aria(); say(`${ITEM} added to bag. 1 in bag.`); kick();
+  }
+  function remove() {
+    if (S.mode !== 'step') return;
+    S.mode = 'rest'; S.n = 0; S.s.T = 0; S.press = null; S.keyBtn = null;
+    rto(RL.badge, '', -1);
+    const had = stepEl.contains(document.activeElement);
+    add.inert = false; if (had) add.focus({ preventScroll: true });
+    stepEl.inert = true;
+    aria(); say(`${ITEM} removed from bag.`); kick();
+  }
+  /* a tap on minus or plus (or an arrow key): the guard keeps a double press on Add from removing what it just added */
+  function tap(dir, guard) {
+    if (S.mode !== 'step') return;
+    if (dir > 0) { if (S.n >= MAX) nudge(); else { setN(S.n + 1, 1, false); breath(); } }
+    else if (S.n <= 1) { if (!guard || S.t - S.openAt >= MIN_GAP) remove(); }
+    else { setN(S.n - 1, -1, false); breath(); }
+  }
+  function jump(n2) {
+    if (S.mode !== 'step') return;
+    if (n2 === S.n) { if (n2 >= MAX) nudge(); return; }
+    setN(n2, n2 > S.n ? 1 : -1, false); breath();
+  }
+
+  /* --- hold: after 400 ms a held plus or minus repeats, 4 a second rising to 10 over 1.2 s. The reels' target moves continuously through the digits at that rate
+     (prog runs 0 to 1 between two steps); the count, badge and line step ahead of it, so on release they only have to finish --- */
+  function drive(prog) { if (!reduced) reels.forEach((R) => { if (R.i >= 1) R.p.T = R.i - 1 + prog; }); }
+  function holdStep(P) {
+    const n2 = S.n + P.dir;
+    if (n2 > MAX || n2 < 1) { P.dead = true; if (n2 > MAX) nudge(); reels.forEach((R) => { R.p.T = R.i; }); return; }
+    setN(n2, P.dir, true);
+  }
+  function holdFrame(dt) {
+    const P = S.press;
+    if (!P || !P.dir || S.mode !== 'step') return;
+    const held = S.t - P.t0;
+    if (held < HOLD_AT) return;
+    if (!P.on) { P.on = true; P.prog = 0; holdStep(P); }                       // the first repeat is on the 400 ms
+    if (P.dead) return;
+    P.prog += (R0 + (R1 - R0) * clamp((held - HOLD_AT) / RAMP, 0, 1)) * dt;
+    while (P.prog >= 1 && !P.dead) { P.prog -= 1; holdStep(P); }
+    if (!P.dead) drive(P.prog);
+  }
+  function endPress(e) {
+    const P = S.press;
+    if (!P || (e && P.id !== undefined && e.pointerId !== undefined && e.pointerId !== P.id)) return;
+    S.press = null;
+    if (P.on) { reels.forEach((R) => { R.p.T = R.i; }); if (document.activeElement !== spin) say(`${S.n} in bag, $${PRICE * S.n}.`); }
+    else if (P.dir && e && e.type === 'pointerup') {
+      const r = (P.dir > 0 ? plus : minus).getBoundingClientRect();
+      if (e.clientX >= r.left && e.clientX <= r.right && e.clientY >= r.top && e.clientY <= r.bottom) tap(P.dir, true);
+    }
+    S.eat = true; setTimeout(() => { S.eat = false; }, 0);                    // the click that follows a pointer press is the same press
+    kick();
+  }
+
+  /* --- where the pointer is: the three cells (or Add at rest); a press or a key held on one counts as being on it --- */
+  function hotOf() {
+    if (S.press) return S.press.btn;
+    if (S.keyBtn) return S.keyBtn;
+    if (S.vis) return S.vis;
+    if (!S.ptr || S.out) return null;
+    const p = S.ptr, inR = (el) => { const r = el.getBoundingClientRect(); return p.x >= r.left && p.x <= r.right && p.y >= r.top && p.y <= r.bottom; };
+    if (S.mode === 'rest') return inR(add) ? 'add' : null;
+    return inR(minus) ? 'minus' : inR(spin) ? 'count' : inR(plus) ? 'plus' : null;
+  }
+
+  /* --- one frame of the world --- */
+  function frame(dt) {
+    S.t += dt;
+    const hot = S.hot = hotOf();
+    if (S.mode === 'step' && (hot === 'minus' || hot === 'plus')) {
+      const tx = hot === 'minus' ? WX0 : WX1;
+      if (S.wc.x >= 0.97) { S.wx.x = tx; S.wx.v = 0; }                          // covered: it appears where the pointer is, then glides between targets
+      S.wx.T = tx; S.wc.T = 0;
+    } else S.wc.T = 1;
+    holdFrame(dt);
+    [S.s, S.b, S.d9, S.wx, S.wc, S.nx, S.br].forEach((s) => (reduced ? snap(s) : adv(s, dt)));
+    S.s.x = clamp(S.s.x, 0, 1);
+    reels.forEach((R) => rstep(R, dt));
+  }
+
+  /* a stroke at offset 1 is drawn nowhere; at zero length a round cap would still show a dot, so it is hidden there */
+  function put(e, o) {
+    const k = Math.round(clamp(o, 0, 1) * 1000);
+    if (e._k === k) return;
+    e._k = k; e.style.strokeDashoffset = String(k / 1000); e.style.opacity = k >= 995 ? '0' : '1';
+  }
+  const mix = (a, b, t) => `rgb(${[0, 1, 2].map((i) => Math.round(a[i] + (b[i] - a[i]) * t)).join(',')})`;
+
+  function render() {
+    const sc = clamp(S.s.x, 0, 1), tau = tauOf(sc);
+    const ul = sm(tau, 0, 0.11), q = sm(tau, 0.05, 0.17), uc = sm(tau, 0.11, 0.2), uo = sm(tau, 0.14, 0.23), un = sm(tau, 0.14, 0.26);
+    S.win = { q, ul, uc, uo, un };
+    const w = +(M.w0 + (M.w1 - M.w0) * sc).toFixed(2);
+    sty(pill, 'width', w + 'px');
+    // the label rolls up out of the pill; the grey is wiped in from the left over the lime (one blob of lime left, shrinking); the badge uncovers its lime, as a circle from its centre, in the same window
+    sty(lab, 'left', (Math.round((w - M.lab) * 1) / 2).toFixed(1) + 'px');
+    sty(lab, 'transform', ul <= 0 ? 'none' : `translateY(${(-SLIDE * ul).toFixed(2)}px)`);
+    sty(grey, 'clipPath', q >= 1 ? 'none' : `inset(0 ${((1 - q) * w).toFixed(2)}px 0 0)`);
+    sty(lime, 'visibility', q >= 1 ? 'hidden' : 'visible');
+    sty(bd, 'clipPath', q >= 1 ? 'none' : `circle(${(8 * Math.sqrt(q)).toFixed(2)}px at 50% 50%)`);
+    // the parts come in from below the clip: the count first, minus and plus 30 ms later
+    sty(cw, 'transform', uc >= 1 ? 'none' : `translateY(${(SLIDE * (1 - uc)).toFixed(2)}px)`);
+    sty(mw, 'transform', uo >= 1 ? 'none' : `translateY(${(SLIDE * (1 - uo)).toFixed(2)}px)`);
+    sty(pw, 'transform', uo >= 1 ? 'none' : `translateY(${(SLIDE * (1 - uo)).toFixed(2)}px)`);
+    sty(li, 'transform', un >= 1 ? 'none' : `translateY(${(20 * (1 - un)).toFixed(2)}px)`);
+    // the bin: the minus is drawn off, the lid, the can and the ribs drawn on
+    const b = clamp(S.b.x, 0, 1);
+    put(dMi, sm(b, 0, 0.45)); put(dLid, 1 - sm(b, 0.35, 0.6)); put(dCan, 1 - sm(b, 0.45, 0.85)); put(dRib, 1 - sm(b, 0.7, 1));
+    sty(gPlus, 'color', mix(INKC, DIM, clamp(S.d9.x, 0, 1)));
+    // the wash: one, gliding between minus and plus, covered (a clip shrinking to its centre) on the count, off the pill, or while the parts are still arriving
+    const cov = Math.max(clamp(S.wc.x, 0, 1), 1 - sm(uo, 0.45, 1));
+    sty(wash, 'visibility', cov >= 0.999 ? 'hidden' : 'visible');
+    sty(wash, 'transform', `translateX(${S.wx.x.toFixed(2)}px)`);
+    sty(wash, 'clipPath', cov <= 0 ? 'none' : `inset(${(cov * 14).toFixed(2)}px ${(cov * 20).toFixed(2)}px round 14px)`);
+    // the pill's nudge and breath
+    const nx = Math.abs(S.nx.x) < 0.005 ? 0 : S.nx.x, br = Math.abs(S.br.x) < 0.0003 ? 0 : S.br.x;
+    sty(pill, 'transform', nx === 0 && br === 0 ? 'none' : `translateX(${nx.toFixed(3)}px) scale(${(1 + br).toFixed(4)})`);
+    // presses and hover
+    const hot = S.hot;
+    cls(lime, 'ab-lime' + (hot === 'add' && S.mode === 'rest' ? ' is-hot' : ''));
+    cls(minus, 'ab-m' + (hot === 'minus' && (S.press || S.keyBtn || S.vis) ? ' is-press' : ''));
+    cls(plus, 'ab-p' + (hot === 'plus' && (S.press || S.keyBtn || S.vis) ? ' is-press' : ''));
+    cls(spin, 'ab-c' + (hot === 'count' && S.press ? ' is-press' : ''));
+    reels.forEach(rdraw);
+  }
+
+  /* --- the loop: frames run while anything moves and sleep at rest --- */
+  let raf = 0, last = 0;
+  const busy = () => S.press || ![S.s, S.b, S.d9, S.wx, S.wc, S.nx, S.br].every(settled) || !reels.every((R) => settled(R.p) && R.rows.length === 1);
+  function tick() {
+    raf = 0;
+    const now = performance.now();                        // not the frame's timestamp: that can sit behind the clock a frame read at an input
+    frame(clamp((now - last) / 1000, 0.001, 0.05)); last = now;
+    render();
+    if (busy()) kick();
+  }
+  function kick() { if (!raf && !S.manual) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function pump() {                                       // bring the clock up to now before an input is read
+    if (!raf || S.manual) return;
+    const now = performance.now();
+    frame(clamp((now - last) / 1000, 0, 0.05)); last = now; render();
+  }
+  function advance(sec) {                                 // step the page's own clock by hand (60 Hz), as a test or the pose does
+    for (let i = 0, n = Math.round(sec * 60); i < n; i++) { frame(1 / 60); render(); }
+  }
+
+  /* --- input: the same handlers for a hand and for the ghost (it dispatches untrusted pointer and click events) --- */
+  const unpress = () => { pill.classList.remove('is-press'); };
+  add.addEventListener('pointerdown', (e) => { if (e.button > 0) return; pill.classList.add('is-press'); });
+  add.addEventListener('click', () => { pump(); open(); });
+  [[minus, 'minus', -1], [plus, 'plus', 1], [spin, 'count', 0]].forEach(([el, btn, dir]) => {
+    el.addEventListener('pointerdown', (e) => {
+      if (e.button > 0 || S.mode !== 'step') return;
+      pump();
+      S.press = { btn, dir, t0: S.t, on: false, prog: 0, dead: false, id: e.pointerId };
+      try { el.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic pointer has no capture */ }
+      kick();
+    });
+    if (dir) el.addEventListener('click', () => { if (S.eat) return; pump(); tap(dir, false); });   // a click without a pointer press: a key on the focused button, assistive tech
+    el.addEventListener('contextmenu', (e) => e.preventDefault());
+  });
+  document.addEventListener('pointerup', (e) => { unpress(); pump(); endPress(e); }, { passive: true });
+  document.addEventListener('pointercancel', (e) => { unpress(); if (S.press) { S.press.dir = 0; } endPress(e); }, { passive: true });
+  spin.addEventListener('keydown', (e) => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    const k = e.key; let used = true;
+    pump();
+    if (k === 'ArrowUp' || k === 'ArrowRight') { S.keyBtn = 'plus'; tap(1, false); }
+    else if (k === 'ArrowDown' || k === 'ArrowLeft') { S.keyBtn = 'minus'; tap(-1, false); }
+    else if (k === 'Home') jump(1);
+    else if (k === 'End') jump(MAX);
+    else if (k === 'Delete' || k === 'Backspace') remove();
+    else used = false;
+    if (used) { e.preventDefault(); kick(); }
+  });
+  spin.addEventListener('keyup', () => { if (S.keyBtn) { S.keyBtn = null; kick(); } });
+  spin.addEventListener('blur', () => { if (S.keyBtn) { S.keyBtn = null; kick(); } });
+  [add, spin].forEach((el) => {
+    el.addEventListener('focusin', () => pill.classList.toggle('is-focus', el.matches(':focus-visible')));
+    el.addEventListener('focusout', () => pill.classList.remove('is-focus'));
+  });
+  add.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') pill.classList.add('is-press'); });
+  add.addEventListener('keyup', () => pill.classList.remove('is-press'));
+  // a touch has no hover: it clears the pointer, and the mouse-typed move some browsers emit right after a tap is ignored
+  let touchAt = -1e9;
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') { S.ptr = null; touchAt = performance.now(); }
+    else if (performance.now() - touchAt > 800) S.ptr = { x: e.clientX, y: e.clientY };
+    else return;
+    S.out = false; S.vis = null; kick();
+  }, { passive: true });
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { S.ptr = null; S.out = false; touchAt = performance.now(); } S.vis = null; }, { passive: true });
+  addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') touchAt = performance.now(); }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch' && S.ptr) { S.out = true; kick(); } });
+  new ResizeObserver(() => { measure(); render(); }).observe(card);
+
+  /* --- poses --- */
+  function reset() {
+    S.mode = 'rest'; S.n = 0; S.press = null; S.keyBtn = null; S.vis = null; S.openAt = -9; S.hot = null;
+    [S.s, S.b, S.d9, S.nx, S.br].forEach((s) => { s.x = s.T = 0; s.v = 0; });
+    S.wx.x = S.wx.T = WX0; S.wx.v = 0; S.wc.x = S.wc.T = 1; S.wc.v = 0;
+    rset(RL.count, '1'); rset(RL.badge, ''); rset(RL.mult, '1'); rset(RL.total, '$' + PRICE);
+    add.inert = false; stepEl.inert = true; unpress(); pill.classList.remove('is-focus');
+    aria(); render();
+  }
+  /* the pose the piece loads in (the thumbnail): the stepper at 3, the plus pressed with the wash on it, the digit settled, badge 3, 3 × $68 · $204. It is played, not drawn:
+     the world is stepped, so it is the same on a slow machine. Returns where the pointer rests. */
+  function pose() {
+    reset(); S.ptr = null; S.out = false;
+    S.quiet = true; open(); setN(2, 1, false); setN(3, 1, false); S.quiet = false;
+    advance(1.2);
+    if (reduced) return null;
+    const r = plus.getBoundingClientRect(), p = { x: r.left + r.width * 0.64, y: r.top + r.height * 0.68 };
+    S.ptr = p; S.vis = 'plus';
+    advance(0.6);
+    return p;
+  }
+  /* back to a quiet rest (the ghost's reset) */
+  function cancelPress() { S.press = null; S.keyBtn = null; unpress(); }
+
+  measure(); reset();
+  return {
+    S, M, RL, card, pill, add, minus, plus, spin, wash, lime, grey, bd, lab, kick, pump, advance, measure, render, frame, pose, reset, open, remove, tap, cancelPress, tauOf, busy,
+    manual(on) { S.manual = on; if (on && raf) { cancelAnimationFrame(raf); raf = 0; } else if (!on) kick(); },
+    snap() { return { t: S.t, s: S.s.x, n: S.n, mode: S.mode, w: parseFloat(pill.style.width), b: S.b.x, win: S.win }; },
+  };
+})();
+</script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fit = document.getElementById('ab-fit'), card = AB.card;
+  // the card is drawn 340 × 224 and scaled to the room it is given (about 64% of the width, 1.5× in a tile); a whole number of 40ths so the pill's edges land on pixels
+  function size() {
+    const W = innerWidth, H = innerHeight, tile = document.documentElement.classList.contains('qm-tile');
+    const pad = tile ? 24 : Math.min(72, Math.max(24, 0.06 * Math.min(W, H))), ui = tile ? 0 : 46;
+    let s = Math.max(0.6, Math.min(0.64 * W / 340, (H - 2 * pad - ui - 32) / 224, 1.8));
+    s = Math.round(40 * s) / 40;
+    fit.style.setProperty('--s', s.toFixed(4)); card.style.setProperty('--s', s.toFixed(4));
+    fit.style.width = (340 * s).toFixed(2) + 'px'; fit.style.height = (224 * s).toFixed(2) + 'px';
+    AB.measure(); AB.render();
+  }
+  size();
+  addEventListener('resize', () => { size(); });
+
+  let epoch = 0, resumeT = 0, pos = null;
+  const w = (ms) => new Promise((r) => setTimeout(r, ms));
+  const gap = async (my, ms) => { await w(ms); if (my !== epoch) throw 0; };
+  const raf = () => new Promise((r) => requestAnimationFrame(r));
+  const mv = QM.bezier(0.65, 0, 0.35, 1);
+  const PID = 84;
+  const fire = (type, x, y, Ctor = PointerEvent) => {
+    const t = document.elementFromPoint(x, y) || document.body;
+    t.dispatchEvent(new Ctor(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: PID, isPrimary: true, button: 0, buttons: type === 'pointerup' ? 0 : 1, view: window }));
+    return t;
+  };
+  const at = (x, y) => { pos = { x, y }; QM.ghostAt(x, y); fire('pointermove', x, y); };
+  async function glide(my, to, ms = 700) {
+    const from = pos || { x: innerWidth * 0.82, y: innerHeight * 0.86 }, t0 = performance.now();
+    for (;;) {
+      await raf();
+      if (my !== epoch) throw 0;
+      const p = Math.min(1, (performance.now() - t0) / ms), k = mv(p);
+      at(from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k);
+      if (p >= 1) break;
+    }
+  }
+  const on = (el, fx = 0.5, fy = 0.5) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width * fx, y: r.top + r.height * fy }; };
+  let gDown = false;                                      // the ghost's own press, so it can be let go of when a hand takes over
+  async function tapAt(my, ms = 110) { const { x, y } = pos; fire('pointerdown', x, y); gDown = true; await gap(my, ms); gDown = false; fire('pointerup', x, y); }
+  async function clickAt(my) {                            // a press where the ghost is: down, 100 ms, up, click (Add opens on the click)
+    const { x, y } = pos;
+    const t = fire('pointerdown', x, y); gDown = true; await gap(my, 100); gDown = false; fire('pointerup', x, y);
+    t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y, view: window }));
+  }
+  async function holdUntil(my, ok, max = 5000) {          // pointer down, wait for the condition (or the time), pointer up
+    const { x, y } = pos; fire('pointerdown', x, y); gDown = true;
+    let t = 0; while (!ok() && t < max) { await gap(my, 60); t += 60; }
+    await gap(my, 380); gDown = false; fire('pointerup', x, y);
+  }
+  async function until(my, ok, max = 20000) { let t = 0; while (!ok() && t < max) { await gap(my, 100); t += 100; } }
+  const rest = () => AB.S.mode === 'rest' && AB.S.s.x === 0;
+  const open = () => AB.S.mode === 'step' && AB.S.s.x === 1;
+
+  /* the pose the piece loads in: the real state held, the ghost's cursor on the pressed plus */
+  function pose() {
+    const p = AB.pose();
+    if (p) { QM.ghostShow(); QM.ghostAt(p.x, p.y); pos = p; }
+  }
+
+  async function script(first) {
+    if (window.__abx && window.__abx.off) return;
+    const my = ++epoch;
+    try {
+      await gap(my, first ? (QM.tile ? 3500 : 3600) : 700);
+      QM.ghostShow();
+      for (;;) {
+        // bring it to the pose's state: open, then plus or minus to 3
+        if (AB.S.mode === 'rest') { await glide(my, on(AB.add, 0.72), 620); await gap(my, 260); await clickAt(my); await until(my, open, 4000); await gap(my, 500); }
+        await glide(my, on(AB.plus, 0.64, 0.68), 460);
+        for (let k = 0; k < 10 && AB.S.n < 3; k++) { await tapAt(my); await gap(my, 360); }
+        if (AB.S.n > 3) { await glide(my, on(AB.minus, 0.5, 0.68), 460); for (let k = 0; k < 10 && AB.S.n > 3; k++) { await tapAt(my); await gap(my, 300); } await glide(my, on(AB.plus, 0.64, 0.68), 460); }
+        await gap(my, 360);
+        await tapAt(my); await gap(my, 420); await tapAt(my); await gap(my, 420);             // plus twice
+        await holdUntil(my, () => AB.S.n >= 9 && AB.S.t - AB.S.lastNudge < 0.3, 6000);        // a hold on plus up to 9, the nudge
+        await gap(my, 450);
+        await glide(my, on(AB.minus, 0.5, 0.68), 520); await gap(my, 200);
+        await holdUntil(my, () => AB.S.n <= 1, 6000);                                         // minus held back to 1
+        await gap(my, 450);
+        await tapAt(my, 120);                                                                 // the bin
+        await until(my, rest, 4000); await gap(my, 350);
+        await glide(my, on(AB.add, 0.72), 540); await gap(my, 200); await clickAt(my);       // Add again
+        await until(my, open, 4000); await gap(my, 1500);
+      }
+    } catch (e) { if (e !== 0) console.error(e); }
+  }
+  function stopScript() {
+    epoch++; QM.ghostHide();
+    if (gDown && pos) { fire('pointercancel', pos.x, pos.y); gDown = false; }
+    pos = null;
+  }
+  if (!QM.tile && !reduced) {
+    const busyHand = () => card.matches(':hover') || (card.contains(document.activeElement) && document.activeElement !== document.body);
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;             // the ghost's own events do not count
+      stopScript();
+      if (e && e.type === 'keydown') { AB.S.ptr = null; AB.kick(); }
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again() { if (!busyHand()) { script(false); } else resumeT = setTimeout(again, 1500); }, 4500);
+    };
+    addEventListener('pointermove', touch, { passive: true });
+    addEventListener('pointerdown', touch, { passive: true });
+    addEventListener('keydown', touch);
+  }
+  window.__abx = { off: false, stopScript, hold() { this.off = true; epoch++; clearTimeout(resumeT); QM.ghostHide(); } };
+  QM.demo({ kind: 'loop', restart() { stopScript(); pose(); if (!reduced) script(true); } });
+  // the harness hides the ghost when it starts; the pose (and the ghost resting on the plus) is made just after, once the fonts are in
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { size(); pose(); if (!reduced) script(true); }, 80));
+  pose();
+  // the harness hides the ghost when it starts, which can come after the pose on a slow machine: keep it on the pressed plus until the script has begun
+  let guard = 0;
+  const keep = setInterval(() => { if (++guard > 14 || reduced || window.__abx.off) clearInterval(keep); else if (AB.S.vis === 'plus' && pos) QM.ghostShow(); }, 250);
+})();
+</script>
+</body>
+</html>

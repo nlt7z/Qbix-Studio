@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Confirm in place · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "confirm-press", "title": "Confirm in place", "group": "studio", "added": "2026-11-27", "cat": "buttons", "order": 10,
+  "kind": "loop", "tone": "paper", "shot": 1400, "preview": { "secs": 9, "skip": 5000 },
+  "line": "one spring 0.34 s · 4 s timer on its own clock · paused on the pointer, 2× beyond 80 px · 250 ms before a second press counts",
+  "summary": "A Strata component card with one quiet Delete button that asks again inside itself, with no dialog. The first press turns the pill ink, springs its width to fit Delete for good?, rolls the label under one clip, lifts the bin's lid 2 px and 14° and draws a lime line round the pill's own outline that drains over 4 seconds. A second press commits: the lid drops, the label rolls to Deleted, a tick is drawn where the bin was, then the preview and the file name are covered and an Undo takes the foot for 5 seconds. The timer listens to the hand: it stops while the pointer rests on the button and runs twice as fast once the pointer is more than 80 px away. Everything on the button is one number on one spring, so a press at any moment of the transition lands from where it is.",
+  "spec": [
+    ["State", "one critically damped spring a (response 0.34 s): 0 rest, 1 armed, 2 deleted. Width, ground, label roll, lid, bin and tick are all computed from a; arm, cancel, timeout, commit and re-arm only retarget it from the value and velocity on screen"],
+    ["Width", "measured from the three labels at load and after fonts (pill = 12 + 16 icon + 6 + text + 14, rounded up to an even number); 0 to 1: grows over a 0 to 0.38 (smoothstep), before the long label is visible; 1 to 2: shrinks over a 1.62 to 2, after it has left"],
+    ["Label", "three rows in one 32 px clip, 38 px apart, the reel at translateY(-38a px): the old words leave upward, the new arrive from below; the rows never overlap and never are both more than 30% visible, so no label is half-cut at rest or crosses another"],
+    ["Ground", "#e8e8ed to #1d1d1f over a 0.34 to 0.66, a smoothstep centred on the roll's midpoint; each row keeps its own colour (ink, white, white) so nothing is recoloured under the eye; the bin's stroke steps from ink to white at the midpoint. A rest hover takes #dedee4 on its own 0.18 s spring"],
+    ["Lid", "lifts 2 px and tips 14° about its left hinge over a 0 to 1; on commit it drops shut over a 1 to 1.45 (power 1.6, no bounce); the bin is drawn off (a 1.2 to 1.6) and a tick is drawn in one stroke (a 1.45 to 1.95)"],
+    ["Timer", "an SVG path along the pill's outline inset 1 px (a rounded rect, start top centre, clockwise), 2 px lime, round caps compensated (the dash is 2 px shorter and starts 1 px in, so the ends land on the true length); rebuilt from the on-screen width every frame; drawn in over 0.24 s, then drained from its tail over 4 s of its own clock; closed instantly on commit or cancel"],
+    ["Clock", "rate 1 beside the button, 0 while the pointer is on it or while it has keyboard focus and a key is down, 2 when a mouse or pen pointer is more than 80 px from its edge (or has left the window); the rate is a critically damped spring of 0.15 s, so the line never jumps. Touch and keyboard run at 1"],
+    ["Press", "pointerdown scales the pill to 0.97 in 100 ms (160 ms back); the action runs on click, with Enter and Space too. A press counts as the confirming one only when at least 250 ms of the page's clock have passed since the arming press; an earlier one is ignored, so a double click only arms. A press during the return re-arms from where it is"],
+    ["Cancel", "Escape, a press anywhere else, focus moving to another control, or the timer running out: the line is gone at once and the button returns by the same spring"],
+    ["Commit", "300 ms after the press the foot's buttons are covered upward and the preview and name are covered under one clip (u 0 to 0.4 and 0 to 0.55 of one 0.5 s spring), then Button.tsx was deleted and Undo are uncovered from below (u 0.55 to 1); 5 s later, or on Undo, the same spring runs back: the message is covered first, the preview and button are uncovered, the button already parked at rest"],
+    ["Lime", "never more than one: the timer line while armed; at rest a 7 px Live dot by the name, which steps to grey in the same frame the line appears and back when the line is gone; while the component is gone the Undo pill, the one primary action. The Deleted beat has none"],
+    ["Loop", "the thumbnail's pose is built at load and held: armed, lid lifted, Delete for good? settled, the line a third drained, the cursor resting on the button so the timer is paused; after about 5 s a ghost moves away (the line drains fast and the button returns), arms and waits it out beside the button, arms and confirms, takes Undo; it uses the same pointer and click events as a hand, yields to any real pointer, touch or key and resumes after 4.5 s"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-11-27"],
+  "where": "A Strata component card in a client's project view, and any destructive control on a Qbix product page (delete a file, remove a domain, cancel a booking) where a dialog would be too heavy for what is being asked.",
+  "rules": [
+    "The button's whole look is one number on one spring. Arm, cancel, timeout, commit and re-arm retarget it from the value and velocity on screen, so a press at any moment of a transition lands cleanly: nothing is dead and nothing runs twice.",
+    "A second press only confirms after 250 ms of the page's own clock; a double click or double tap arms and stops there.",
+    "The timer is drawn along the control's own outline and rebuilt from its on-screen width every frame; its clock follows the hand (paused on the pointer, 2× when far) and changes rate on a 0.15 s spring, never in a jump.",
+    "Labels roll under one clip and are never half-cut at rest; the ground changes under the roll's midpoint so no label is recoloured; the pill's width is measured from the words, never hard-coded.",
+    "Cover, park, uncover: the Undo line is uncovered only after the buttons are covered, and the way back reverses the same spring.",
+    "Never more than one lime: the timer line while armed, the Live dot at rest, the Undo pill while the component is gone. Ink only on the armed pill.",
+    "A real button with a polite live region: Press again to delete Button.tsx. 4 seconds. on arm, Delete cancelled. on cancel, a line on commit. Escape cancels, focus stays on the button, Tab is never trapped, and focus follows the control that replaces it.",
+    "System face, Apple neutrals (#1d1d1f, #6e6e73, #86868b, #f5f5f7, #e8e8ed), icons drawn inline with 1.4 px round strokes in the manner of SF Symbols.",
+    "Under reduced motion the card rests on its still; arm, cancel and commit change in place and the timer is a 4 s count that steps down each second."
+  ],
+  "tags": ["button", "destructive", "confirm", "delete", "timer", "outline", "dash", "spring", "undo", "hover", "pause", "Strata", "buttons", "interruptible"]
+}
+</script>
+<style data-code>
+/* Confirm in place. A Strata component card in the system face with Apple's neutrals, drawn 340 × 224 and scaled to the room it is given (about 1.5× in a tile).
+   The Delete pill is 32 px tall. Everything on it is set from script (one spring, render()): its width, ground, the label reel, the bin and the timer path.
+   The one lime is the timer line while armed (.cp-t), the Live dot (.cp-dot) at rest, and the Undo pill while the component is gone. */
+.cp-card { --cp-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: relative; width: 340px; height: 224px; background: #fff; color: #1d1d1f; border-radius: 24px; box-shadow: 0 4px 24px rgba(0, 0, 0, .08);
+  font: 400 12.5px/16px var(--cp-f); letter-spacing: -.006em; -webkit-font-smoothing: antialiased; transform-origin: 0 0; transform: scale(var(--s, 1));
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.cp-card :where(h3, p) { margin: 0; }
+.cp-card :where(button) { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.cp-card :focus-visible { outline: 2px solid #1d1d1f; outline-offset: 2px; }
+
+/* the component: a quiet grey preview, its name, where it is used */
+.cp-body { position: absolute; left: 0; top: 0; width: 100%; height: 160px; padding: 16px 16px 0; }
+.cp-prev { display: flex; align-items: center; justify-content: center; gap: 10px; height: 92px; border-radius: 14px; background: #f5f5f7; }
+.cp-chip { height: 26px; padding: 0 14px; border-radius: 13px; font: 500 11px/26px var(--cp-f); color: #86868b; }
+.cp-c1 { background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
+.cp-c2 { background: #ececf0; }
+.cp-c3 { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1); }
+.cp-meta { position: relative; margin-top: 14px; height: 38px; }
+.cp-name { font: 600 15px/20px var(--cp-f); letter-spacing: -.01em; }
+.cp-sub { margin-top: 2px; color: #6e6e73; }
+.cp-live { position: absolute; right: 0; top: 0; display: flex; align-items: center; gap: 6px; font: 500 12.5px/20px var(--cp-f); color: #6e6e73; }
+.cp-dot { width: 7px; height: 7px; border-radius: 50%; background: #B8FF00; box-shadow: inset 0 0 0 1px rgba(40, 60, 0, .16); }
+.cp-dot.is-off { background: #c7c7cc; box-shadow: none; }
+
+/* the foot: the buttons (A) and, once the component is gone, the Undo line (B); only one is ever uncovered */
+.cp-foot { position: absolute; left: 16px; right: 16px; bottom: 16px; height: 32px; }
+.cp-a, .cp-b { position: absolute; inset: 0; display: flex; align-items: center; }
+.cp-del { position: relative; flex: none; display: block; width: 84px; height: 32px; border-radius: 999px; overflow: hidden; background: #e8e8ed; color: #1d1d1f; scale: 1; transition: scale 160ms cubic-bezier(.4, 0, .2, 1); }
+.cp-del.is-press, .cp-undo.is-press, .cp-dup.is-press { scale: .97; transition-duration: 100ms; }
+.cp-ic { position: absolute; left: 12px; top: 8px; width: 16px; height: 16px; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.cp-ic .cp-d { stroke-dasharray: 1 1; }
+.cp-win { position: absolute; left: 34px; top: 0; right: 0; height: 32px; overflow: hidden; }
+.cp-reel { position: absolute; left: 0; top: 0; }
+.cp-row { position: absolute; left: 0; width: max-content; height: 32px; font: 500 12.5px/32px var(--cp-f); letter-spacing: -.006em; white-space: nowrap; }
+.cp-r0 { top: 0; color: #1d1d1f; }
+.cp-r1 { top: 38px; color: #fff; }
+.cp-r2 { top: 76px; color: #fff; }
+.cp-t { position: absolute; left: 0; top: 0; height: 32px; overflow: visible; fill: none; stroke: #B8FF00; stroke-width: 2; stroke-linecap: round; pointer-events: none; }
+.cp-dup { margin-left: auto; margin-right: -10px; height: 32px; padding: 0 10px; border-radius: 999px; font: 500 12.5px/32px var(--cp-f); color: #6e6e73; scale: 1; transition: scale 160ms cubic-bezier(.4, 0, .2, 1), color 160ms cubic-bezier(.4, 0, .2, 1); }
+@media (hover: hover) { .cp-dup:hover { color: #1d1d1f; } }
+.cp-count { display: none; margin-left: 10px; font: 500 12.5px/32px var(--cp-f); color: #6e6e73; font-variant-numeric: tabular-nums; }
+.cp-card.is-count .cp-count { display: block; }
+.cp-undo { display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 14px 0 11px; border-radius: 999px; background: #B8FF00; color: #1d1d1f; font: 500 12.5px/32px var(--cp-f); scale: 1; transition: scale 160ms cubic-bezier(.4, 0, .2, 1), background 160ms cubic-bezier(.4, 0, .2, 1); }
+@media (hover: hover) { .cp-undo:hover { background: #aef000; } }
+.cp-undo .cp-ic { position: static; flex: none; }
+.cp-msg { margin-left: 12px; color: #6e6e73; white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .cp-card *, .cp-card *::before { transition: none !important; } }
+</style>
+<style>
+  .cpw { display: grid; gap: 12px; justify-items: start; }
+  .cpw .kicker, .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; color: #6e6e73; letter-spacing: -.006em; }
+  .cp-fit { position: relative; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+  <div class="cpw">
+    <p class="kicker">Qbix · Strata components</p>
+    <div class="cp-fit" id="cp-fit">
+<!-- code -->
+<section class="cp-card" id="cp-card" aria-labelledby="cp-name">
+  <div class="cp-body" id="cp-body">
+    <div class="cp-prev" aria-hidden="true"><i class="cp-chip cp-c1">Button</i><i class="cp-chip cp-c2">Button</i><i class="cp-chip cp-c3">Button</i></div>
+    <div class="cp-meta">
+      <h3 class="cp-name" id="cp-name">Button.tsx</h3>
+      <p class="cp-sub">Used in 12 places</p>
+      <p class="cp-live"><i class="cp-dot" id="cp-dot"></i>Live</p>
+    </div>
+  </div>
+  <div class="cp-foot">
+    <div class="cp-a" id="cp-a">
+      <button class="cp-del" id="cp-del" type="button" aria-label="Delete Button.tsx">
+        <svg class="cp-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+          <path class="cp-d cp-ribs" pathLength="1" d="M6.6 9.2V12M9.4 9.2V12"/>
+          <path class="cp-d cp-can" pathLength="1" d="M4.2 7.2l.7 5.6a1.3 1.3 0 0 0 1.3 1.2h3.6a1.3 1.3 0 0 0 1.3-1.2l.7-5.6"/>
+          <g class="cp-lid"><path class="cp-d cp-lidp" pathLength="1" d="M3 5h10M6.5 5V4a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1v1"/></g>
+          <path class="cp-d cp-tick" pathLength="1" d="M3.6 8.4l3 3.1 5.8-6.8"/>
+        </svg>
+        <span class="cp-win" aria-hidden="true"><span class="cp-reel"><span class="cp-row cp-r0">Delete</span><span class="cp-row cp-r1">Delete for good?</span><span class="cp-row cp-r2">Deleted</span></span></span>
+        <svg class="cp-t" aria-hidden="true" focusable="false"><path d="M0 0"/></svg>
+      </button>
+      <span class="cp-count" id="cp-count" aria-hidden="true"></span>
+      <button class="cp-dup" id="cp-dup" type="button">Duplicate</button>
+    </div>
+    <div class="cp-b" id="cp-b" inert>
+      <button class="cp-undo" id="cp-undo" type="button" aria-label="Undo delete of Button.tsx">
+        <svg class="cp-ic" viewBox="0 0 16 16" aria-hidden="true" focusable="false"><path d="M5.6 3.4L3.2 5.9l2.4 2.5M3.4 5.9h5.3a3.2 3.2 0 0 1 0 6.4H6.2"/></svg>Undo
+      </button>
+      <p class="cp-msg">Button.tsx was deleted</p>
+    </div>
+  </div>
+  <p class="sr-only" id="cp-status" role="status" aria-live="polite"></p>
+</section>
+<!-- /code -->
+    </div>
+  </div>
+  <div class="qm-ui"><span>Press Delete, then press it again inside 4 seconds. Rest the pointer on it to pause the timer, move away to make it faster. Esc cancels. Undo gives it back</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Confirm in place. The button is one number: a, a critically damped spring (0 rest, 1 armed, 2 deleted). render() computes everything from it:
+   the width (from the measured labels), the ground, the label reel, the lid, the bin and the tick. The foot's cover is a second spring u (0 normal, 1 the component is gone).
+   The timer is its own clock (d, 0 to 1 over 4 s) whose rate follows the hand and changes on a 0.15 s spring. The page's clock S.t is the sum of the frames' dt,
+   so every rule (the 250 ms before a second press counts, the 300 ms before the cover, the 5 s of Undo) is on the page's clock, and frame() can be stepped. */
+const CP = (() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TAU = Math.PI * 2;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const sm = (x, a, b) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const FILE = 'Button.tsx';
+  const H = 32, SW = 2, PITCH = 38, PADL = 12, ICON = 16, GAP = 6, PADR = 14, WINX = PADL + ICON + GAP;   // the pill's measures in design px
+  const ARM_S = 4, UNDO_S = 5, MIN_GAP = 0.25, FAR = 80, BEAT = 0.3;                                         // seconds of the page's clock, client px
+  const REST = [232, 232, 237], HOVER = [222, 222, 228], INK = [29, 29, 31];
+
+  /* a spring: the critically damped closed form, from the x and v on screen */
+  const spring = (x, resp) => ({ x, v: 0, T: x, w: TAU / resp });
+  function adv(s, dt) {
+    const A = s.x - s.T, B = s.v + s.w * A, e = Math.exp(-s.w * dt);
+    s.x = s.T + (A + B * dt) * e; s.v = (B - s.w * (A + B * dt)) * e;
+    if (Math.abs(s.x - s.T) < 4e-4 && Math.abs(s.v) < 4e-3) { s.x = s.T; s.v = 0; }
+  }
+  const snap = (s) => { s.x = s.T; s.v = 0; };
+  const settled = (s) => s.x === s.T && s.v === 0;
+
+  const card = document.getElementById('cp-card'), body = document.getElementById('cp-body');
+  const A = document.getElementById('cp-a'), B = document.getElementById('cp-b');
+  const pill = document.getElementById('cp-del'), dup = document.getElementById('cp-dup'), undo = document.getElementById('cp-undo');
+  const dot = document.getElementById('cp-dot'), count = document.getElementById('cp-count'), status = document.getElementById('cp-status');
+  const rows = Array.from(card.querySelectorAll('.cp-row')), reel = card.querySelector('.cp-reel');
+  const icon = pill.querySelector('.cp-ic'), lid = card.querySelector('.cp-lid');
+  const dLid = card.querySelector('.cp-lidp'), dCan = card.querySelector('.cp-can'), dRibs = card.querySelector('.cp-ribs'), dTick = card.querySelector('.cp-tick');
+  const tsvg = pill.querySelector('.cp-t'), tpath = tsvg.firstElementChild;
+
+  const S = {
+    t: 0,                                   // the page's clock, seconds
+    a: spring(0, 0.34), u: spring(0, 0.5), g: spring(0, 0.24), h: spring(0, 0.18), r: spring(1, 0.15),   // state, cover, line drawn in, hover wash, clock rate
+    mode: 'rest',                           // rest, done (the 300 ms beat), gone (the Undo line is up)
+    armed: false, armT: -9, d: 0, doneAt: -1, undoEnd: -1,
+    ptr: null, out: false, kbd: false, manual: false, quiet: false,
+  };
+  const M = { w0: 84, w1: 144, w2: 90 };    // the pill's width in each state, measured
+
+  /* --- measure: the pill's widths come from its words (an even number of px, so a tile at 1.5× lands on whole pixels) --- */
+  function measure() {
+    const sc = card.getBoundingClientRect().width / card.offsetWidth || 1;
+    const w = rows.map((r) => Math.ceil((WINX + r.getBoundingClientRect().width / sc + PADR) / 2) * 2);
+    M.w0 = w[0]; M.w1 = w[1]; M.w2 = w[2];
+  }
+
+  /* --- the pointer: where it is relative to the pill on screen (the pill moves, so this is read every frame) --- */
+  function geo() {
+    let over = false, far = false;
+    if (S.ptr) {
+      const r = pill.getBoundingClientRect(), p = S.ptr;
+      const d = Math.hypot(Math.max(r.left - p.x, 0, p.x - r.right), Math.max(r.top - p.y, 0, p.y - r.bottom));
+      over = d === 0; far = d > FAR;
+    }
+    if (S.out) { over = false; far = true; }
+    return { over, far };
+  }
+  const rateFor = (g) => (g.over || S.kbd ? 0 : g.far ? 2 : 1);
+
+  /* --- the moves: every one only retargets the springs --- */
+  let sayT = 0;
+  function say(msg) {
+    if (S.quiet) return;
+    clearTimeout(sayT); status.textContent = '';
+    sayT = setTimeout(() => { status.textContent = msg; }, 40);
+  }
+  function label() {
+    pill.setAttribute('aria-label', S.mode !== 'rest' ? `Deleted ${FILE}` : S.armed ? `Delete ${FILE} for good. Press again to confirm` : `Delete ${FILE}`);
+  }
+  function arm() {
+    S.armed = true; S.armT = S.t; S.d = 0;
+    S.g.x = 0; S.g.v = 0; S.g.T = 1;                      // the line is drawn in; the button keeps whatever it was doing
+    S.a.T = 1;
+    S.r.x = S.r.T = rateFor(geo()); S.r.v = 0;            // the clock starts at the rate the hand asks for: no ramp from 1
+    label(); say(`Press again to delete ${FILE}. ${ARM_S} seconds.`);
+    kick();
+  }
+  function cancel() {
+    if (!S.armed) return;
+    S.armed = false; S.a.T = 0; S.g.x = S.g.v = S.g.T = 0;   // the line is closed at once; the button goes back on its spring
+    label(); say('Delete cancelled.'); kick();
+  }
+  function commit() {
+    S.armed = false; S.mode = 'done'; S.a.T = 2; S.doneAt = S.t + BEAT; S.g.x = S.g.v = S.g.T = 0;
+    label(); say(`${FILE} deleted. Undo is available for ${UNDO_S} seconds.`); kick();
+  }
+  function enterGone() {                                  // the beat is over: cover the component, uncover the Undo line
+    S.mode = 'gone'; S.u.T = 1; S.undoEnd = -1;
+    const hadFocus = document.activeElement === pill;
+    A.inert = true; B.inert = false;
+    if (hadFocus) undo.focus({ preventScroll: true });
+  }
+  function restore() {                                    // the same spring, back: the message is covered first, then the preview and the button are uncovered
+    if (S.mode === 'rest') return;
+    S.mode = 'rest'; S.armed = false; S.u.T = 0; S.a.T = 0; S.undoEnd = -1; S.doneAt = -1;
+    const hadFocus = document.activeElement === undo;
+    A.inert = false; B.inert = true;
+    if (hadFocus) pill.focus({ preventScroll: true });
+    label(); say(`${FILE} restored.`); kick();
+  }
+  function press() {                                      // a click on the pill
+    pump();
+    if (S.mode !== 'rest') return;
+    if (!S.armed) arm();
+    else if (S.t - S.armT >= MIN_GAP) commit();           // sooner than 250 ms: it is the same press, ignored
+  }
+
+  /* --- one frame of the world --- */
+  function frame(dt) {
+    S.t += dt;
+    const g = geo();
+    S.h.T = g.over && S.mode === 'rest' ? 1 : 0;
+    if (S.armed) {
+      S.r.T = rateFor(g);
+      if (reduced) snap(S.r); else adv(S.r, dt);
+      S.d += Math.max(0, S.r.x) * dt / ARM_S;
+      if (S.d >= 1) { S.d = 1; cancel(); }
+    }
+    if (S.mode === 'done' && S.t >= S.doneAt) enterGone();
+    if (S.mode === 'gone') {
+      if (S.u.x > 0.97 && S.undoEnd < 0) S.undoEnd = S.t + UNDO_S;
+      if (S.undoEnd > 0 && S.t >= S.undoEnd) restore();
+    }
+    [S.a, S.u, S.g, S.h].forEach((s) => (reduced ? snap(s) : adv(s, dt)));
+    if (S.u.x >= 0.4 && S.a.x !== 0) { S.a.x = 0; S.a.v = 0; S.a.T = 0; }   // the foot's buttons are covered: park the pill at rest where nobody sees it
+  }
+
+  /* a stroke at offset 1 is drawn nowhere; at zero length a round cap would still show a dot, so it is hidden there */
+  function put(e, o) {
+    const k = Math.round(clamp(o, 0, 1) * 1000);
+    if (e._k === k) return;
+    e._k = k; e.style.strokeDashoffset = String(k / 1000); e.style.opacity = k >= 995 ? '0' : '1';
+  }
+  const RR = H / 2 - SW / 2;                                // the timer's corner radius: the pill's, inset 1 px
+  function timer(w) {
+    const on = S.armed && !reduced;
+    if (!on) { if (tpath._on !== false) { tpath._on = false; tpath.style.opacity = '0'; } return false; }
+    const L = 2 * (w - SW - 2 * RR) + TAU * RR;
+    if (tpath._w !== w) {
+      tpath._w = w;
+      tsvg.setAttribute('width', w.toFixed(2)); tsvg.setAttribute('viewBox', `0 0 ${w.toFixed(2)} ${H}`);
+      const x1 = w - SW / 2, y1 = H - SW / 2, x0 = SW / 2, y0 = SW / 2;                       // top centre, clockwise
+      tpath.setAttribute('d', `M${(w / 2).toFixed(2)} ${y0}H${(x1 - RR).toFixed(2)}A${RR} ${RR} 0 0 1 ${x1.toFixed(2)} ${(y0 + RR).toFixed(2)}A${RR} ${RR} 0 0 1 ${(x1 - RR).toFixed(2)} ${y1}H${(x0 + RR).toFixed(2)}A${RR} ${RR} 0 0 1 ${x0} ${(y1 - RR).toFixed(2)}A${RR} ${RR} 0 0 1 ${(x0 + RR).toFixed(2)} ${y0}Z`);
+    }
+    tpath.setAttribute('pathLength', L.toFixed(3));
+    const tail = S.d * L, vis = (L - tail) * clamp(S.g.x, 0, 1), len = vis - SW;      // the caps add SW: the dash is SW shorter and starts SW/2 in
+    if (len <= 0.05) { tpath.style.opacity = '0'; tpath._on = false; return false; }
+    tpath._on = true; tpath.style.opacity = '1';
+    tpath.style.strokeDasharray = `${len.toFixed(3)} ${(2 * L).toFixed(1)}`;
+    tpath.style.strokeDashoffset = (-(tail + SW / 2)).toFixed(3);
+    return true;
+  }
+
+  function render() {
+    const a = clamp(S.a.x, 0, 2.001);
+    const w = a <= 1 ? M.w0 + (M.w1 - M.w0) * sm(a, 0, 0.38) : M.w1 + (M.w2 - M.w1) * sm(a - 1, 0.62, 1);
+    pill.style.width = w.toFixed(2) + 'px';
+    reel.style.transform = `translateY(${(-a * PITCH).toFixed(2)}px)`;
+    // the ground: its midpoint is the roll's midpoint, where the old words are nearly gone and the new not yet in
+    const gnd = a <= 1 ? sm(a, 0.34, 0.66) : 1, h = clamp(S.h.x, 0, 1);
+    const c = [0, 1, 2].map((i) => Math.round((REST[i] + (HOVER[i] - REST[i]) * h) * (1 - gnd) + INK[i] * gnd));
+    const bg = `rgb(${c[0]},${c[1]},${c[2]})`;
+    if (pill._bg !== bg) { pill._bg = bg; pill.style.background = bg; }
+    const ink = gnd < 0.5 ? '#1d1d1f' : '#fff';                         // the bin's colour steps at the midpoint
+    if (icon._c !== ink) { icon._c = ink; icon.style.color = ink; }
+    // the bin: the lid lifts 2 px and tips 14° about its left hinge; on commit it drops shut, the bin is drawn off, the tick drawn on
+    const l = a <= 1 ? a : 1 - Math.pow(clamp((a - 1) / 0.45, 0, 1), 1.6);
+    const lt = `translate(0 ${(-2 * l).toFixed(3)}) rotate(${(-14 * l).toFixed(3)} 3 5)`;
+    if (lid._t !== lt) { lid._t = lt; lid.setAttribute('transform', lt); }
+    put(dLid, sm(a - 1, 0.2, 0.45)); put(dRibs, sm(a - 1, 0.25, 0.5)); put(dCan, sm(a - 1, 0.3, 0.6));
+    put(dTick, 1 - sm(a - 1, 0.45, 0.95));
+    const shown = timer(+w.toFixed(2));
+    if (reduced) {
+      count.textContent = S.armed ? `${Math.max(1, Math.ceil((1 - S.d) * ARM_S - 1e-6))} s` : '';
+      card.classList.toggle('is-count', S.armed);
+    }
+    // the lime is the timer line while it is drawn; otherwise the Live dot (one at a time, switched in the same frame)
+    const off = shown || S.mode !== 'rest';
+    if (dot._off !== off) { dot._off = off; dot.classList.toggle('is-off', off); }
+    // cover, park, uncover: u runs 0 to 1; the buttons are covered over 0 to 0.4, the preview over 0 to 0.55, the Undo line is uncovered over 0.55 to 1
+    const u = S.u.x, ca = clamp(u / 0.4, 0, 1), cb = clamp(u / 0.55, 0, 1), cm = clamp((u - 0.55) / 0.45, 0, 1);
+    const k = `${ca}|${cb}|${cm}`;
+    if (card._k !== k) {
+      card._k = k;
+      A.style.clipPath = ca <= 0 ? 'none' : `inset(-8px -8px ${(-8 + 48 * ca).toFixed(2)}px -8px)`;
+      body.style.clipPath = cb <= 0 ? 'none' : `inset(0 0 ${(160 * cb).toFixed(2)}px 0)`;
+      B.style.clipPath = cm >= 1 ? 'none' : `inset(${(-8 + 48 * (1 - cm)).toFixed(2)}px -8px -8px -8px)`;
+      B.style.transform = cm >= 1 ? 'none' : `translateY(${(6 * (1 - cm)).toFixed(2)}px)`;
+    }
+  }
+
+  /* --- the loop: frames run while anything moves and sleep at rest --- */
+  let raf = 0, last = 0;
+  const busy = () => S.armed || S.mode !== 'rest' || ![S.a, S.u, S.g, S.h].every(settled);
+  function tick(now) {
+    raf = 0;
+    frame(clamp((now - last) / 1000, 0.001, 0.05)); last = now;
+    render();
+    if (busy()) kick();
+  }
+  function kick() { if (!raf && !S.manual) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function pump() {                                       // bring the clock up to now before an input is read
+    if (!raf || S.manual) return;
+    const now = performance.now();
+    frame(clamp((now - last) / 1000, 0, 0.05)); last = now; render();
+  }
+  function advance(sec) {                                 // step the page's own clock by hand (60 Hz), as a test or the pose does
+    for (let i = 0, n = Math.round(sec * 60); i < n; i++) { frame(1 / 60); render(); }
+  }
+
+  /* --- input: the same handlers for a hand and for the ghost (it dispatches untrusted pointer and click events) --- */
+  const unpress = () => { pill.classList.remove('is-press'); undo.classList.remove('is-press'); dup.classList.remove('is-press'); };
+  [pill, undo, dup].forEach((b) => b.addEventListener('pointerdown', (e) => { if (e.button > 0) return; b.classList.add('is-press'); }));
+  document.addEventListener('pointerup', unpress, { passive: true });
+  document.addEventListener('pointercancel', unpress, { passive: true });
+  pill.addEventListener('click', press);
+  undo.addEventListener('click', () => { pump(); restore(); });
+  dup.addEventListener('click', () => say(`Duplicated as Button copy.tsx.`));
+  // a press anywhere else, Escape, or focus moving to another control cancels at once
+  document.addEventListener('pointerdown', (e) => { if (S.armed && !pill.contains(e.target)) { pump(); cancel(); } }, true);
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && S.armed) { pump(); cancel(); }
+    else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'z' && S.mode === 'gone') { e.preventDefault(); pump(); restore(); }
+  });
+  pill.addEventListener('focusout', (e) => { S.kbd = false; if (S.armed && e.relatedTarget && !pill.contains(e.relatedTarget)) { pump(); cancel(); } });
+  pill.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    if (e.repeat) { e.preventDefault(); return; }
+    pill.classList.add('is-press');
+    if (pill.matches(':focus-visible')) S.kbd = true;       // a key held down pauses the clock
+  });
+  pill.addEventListener('keyup', (e) => { if (e.key === 'Enter' || e.key === ' ') { S.kbd = false; pill.classList.remove('is-press'); kick(); } });
+  [undo, dup].forEach((b) => b.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') b.classList.add('is-press'); }));
+  [undo, dup].forEach((b) => b.addEventListener('keyup', () => b.classList.remove('is-press')));
+  // a touch has no hover: it clears the pointer, and the mouse-typed move some browsers emit right after a tap is ignored
+  let touchAt = -1e9;
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') { S.ptr = null; touchAt = performance.now(); }
+    else if (performance.now() - touchAt > 800) S.ptr = { x: e.clientX, y: e.clientY };
+    else return;
+    S.out = false; kick();
+  }, { passive: true });
+  addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch') { S.ptr = null; S.out = false; touchAt = performance.now(); } }, { passive: true });
+  addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') touchAt = performance.now(); }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch' && S.ptr) { S.out = true; kick(); } });
+  new ResizeObserver(() => { measure(); render(); }).observe(card);
+
+  /* --- poses --- */
+  function reset() {
+    S.mode = 'rest'; S.armed = false; S.d = 0; S.doneAt = S.undoEnd = -1; S.armT = -9; S.kbd = false;
+    [S.a, S.u, S.g, S.h].forEach((s) => { s.x = s.T = 0; s.v = 0; });
+    S.r.x = S.r.T = 1; S.r.v = 0;
+    A.inert = false; B.inert = true;
+    unpress(); card.classList.remove('is-count'); count.textContent = ''; tpath._on = undefined; card._k = '';
+    label(); render();
+  }
+  /* the pose the piece loads in (the thumbnail): armed, the lid lifted, Delete for good? settled, the line a third drained, the pointer resting on the
+     button so the clock is paused. It is played, not drawn: the world is stepped, so it is the same on a slow machine. Returns where the pointer rests. */
+  function pose(at) {
+    reset(); S.ptr = null; S.out = false;
+    if (reduced) return null;
+    S.quiet = true; arm(); S.quiet = false; advance(1.4);                                  // the clock runs a third of the line away from the pointer
+    const r = pill.getBoundingClientRect(), p = at ? at(r) : { x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 };
+    S.ptr = p;
+    advance(0.5);                                         // the rate eases to 0 under the pointer
+    S.d = 0.34; render();
+    return p;
+  }
+  /* back to rest, quietly (the ghost's reset) */
+  function rest() { S.armed = false; S.a.T = 0; S.g.x = S.g.v = S.g.T = 0; if (S.mode !== 'rest') restore(); label(); kick(); }
+
+  measure(); reset();
+  return {
+    S, M, card, pill, dup, undo, A, B, rows, tpath, reel, lid, dot, status, kick, pump, advance, measure, render, frame, pose, reset, rest, restore, geo, unpress,
+    manual(on) { S.manual = on; if (on && raf) { cancelAnimationFrame(raf); raf = 0; } else if (!on) kick(); },
+    snap() { return { t: S.t, a: S.a.x, u: S.u.x, d: S.d, rate: S.r.x, armed: S.armed, mode: S.mode, w: parseFloat(pill.style.width) }; },
+  };
+})();
+</script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fit = document.getElementById('cp-fit'), card = CP.card;
+  // the card is drawn 340 × 224 and scaled to the room it is given (about 64% of the width, 1.5× in a tile); a whole number of 40ths so the pill's edges land on pixels
+  function size() {
+    const W = innerWidth, H = innerHeight, tile = document.documentElement.classList.contains('qm-tile');
+    const pad = tile ? 24 : Math.min(72, Math.max(24, 0.06 * Math.min(W, H))), ui = tile ? 0 : 46;
+    let s = Math.max(0.6, Math.min(0.64 * W / 340, (H - 2 * pad - ui - 32) / 224, 1.8));
+    s = Math.round(40 * s) / 40;
+    fit.style.setProperty('--s', s.toFixed(4)); card.style.setProperty('--s', s.toFixed(4));
+    fit.style.width = (340 * s).toFixed(2) + 'px'; fit.style.height = (224 * s).toFixed(2) + 'px';
+    CP.measure(); CP.render();
+  }
+  size();
+  addEventListener('resize', () => { size(); });
+
+  let epoch = 0, resumeT = 0, pos = null, poseOn = false;
+  const w = (ms) => new Promise((r) => setTimeout(r, ms));
+  const gap = async (my, ms) => { await w(ms); if (my !== epoch) throw 0; };
+  const raf = () => new Promise((r) => requestAnimationFrame(r));
+  const mv = QM.bezier(0.65, 0, 0.35, 1);
+  const PID = 83;
+  const fire = (type, x, y, Ctor = PointerEvent) => {
+    const t = document.elementFromPoint(x, y) || document.body;
+    t.dispatchEvent(new Ctor(type, { bubbles: true, cancelable: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: PID, isPrimary: true, button: 0, view: window }));
+    return t;
+  };
+  const at = (x, y) => { pos = { x, y }; QM.ghostAt(x, y); fire('pointermove', x, y); };
+  async function glide(my, to, ms = 700) {
+    const from = pos || { x: innerWidth * 0.82, y: innerHeight * 0.86 }, t0 = performance.now();
+    for (;;) {
+      await raf();
+      if (my !== epoch) throw 0;
+      const p = Math.min(1, (performance.now() - t0) / ms), k = mv(p);
+      at(from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k);
+      if (p >= 1) break;
+    }
+  }
+  const centre = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width * 0.5, y: r.top + r.height * 0.5 }; };
+  async function click(my) {                              // a press where the ghost is: down, 100 ms, up, click
+    const { x, y } = pos;
+    const t = fire('pointerdown', x, y); await gap(my, 100); fire('pointerup', x, y);
+    t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: x, clientY: y, view: window }));
+  }
+  async function until(my, ok, max = 20000) { let t = 0; while (!ok() && t < max) { await gap(my, 100); t += 100; } }
+  const away = () => { const r = card.getBoundingClientRect(), p = CP.pill.getBoundingClientRect(); return { x: Math.min(innerWidth - 26, r.right + 70), y: p.top + p.height / 2 - 40 }; };
+  const near = () => { const r = CP.pill.getBoundingClientRect(); return { x: r.left + r.width * 0.5, y: r.bottom + 42 }; };   // under the pill, 42 px from its edge: the clock runs at 1
+  const settledRest = () => !CP.S.armed && CP.S.mode === 'rest' && CP.S.a.x === 0 && CP.S.u.x === 0;
+
+  /* the pose the piece loads in: the real state held, the ghost's cursor resting on the button */
+  function pose() {
+    poseOn = true;
+    const p = CP.pose((r) => ({ x: r.right - 22, y: r.bottom - 9 }));
+    if (p) { QM.ghostShow(); QM.ghostAt(p.x, p.y); pos = p; }
+  }
+
+  async function script(first) {
+    if (window.__cpx && window.__cpx.off) return;
+    const my = ++epoch;
+    try {
+      await gap(my, first ? (QM.tile ? 5000 : 3600) : 700);
+      QM.ghostShow();
+      if (!first) { CP.rest(); await until(my, settledRest, 8000); await gap(my, 500); }
+      for (;;) {
+        if (CP.S.armed) {                                 // moves away: the clock runs at 2× and the line drains fast, the button returns
+          await glide(my, away(), 800);
+          await until(my, settledRest, 12000); await gap(my, 900);
+        }
+        await glide(my, centre(CP.pill), 620); await gap(my, 260); await click(my);          // arms and waits it out beside the button
+        await gap(my, 300); await glide(my, near(), 600);
+        await until(my, settledRest, 12000); await gap(my, 1100);
+        await glide(my, centre(CP.pill), 620); await gap(my, 260); await click(my);          // arms and confirms
+        await gap(my, 900); await click(my);
+        await until(my, () => CP.S.mode === 'gone' && CP.S.u.x > 0.97, 6000); await gap(my, 1500);
+        await glide(my, centre(CP.undo), 640); await gap(my, 300); await click(my);          // Undo
+        await until(my, settledRest, 6000); await gap(my, 1300);
+        await glide(my, away(), 800); await gap(my, 900);
+      }
+    } catch (e) { if (e !== 0) console.error(e); }
+  }
+  function stopScript() {
+    epoch++; QM.ghostHide(); CP.unpress();
+    if (pos) { pos = null; fire('pointermove', -10, -10); }
+  }
+  if (!QM.tile && !reduced) {
+    const busyHand = () => card.matches(':hover') || (card.contains(document.activeElement) && document.activeElement !== document.body);
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;             // the ghost's own events do not count
+      stopScript();
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again() { if (!busyHand()) script(false); else resumeT = setTimeout(again, 1500); }, 4500);
+    };
+    addEventListener('pointermove', touch, { passive: true });
+    addEventListener('pointerdown', touch, { passive: true });
+    addEventListener('keydown', touch);
+  }
+  window.__cpx = { off: false, stopScript, hold() { this.off = true; epoch++; clearTimeout(resumeT); QM.ghostHide(); } };
+  QM.demo({ kind: 'loop', restart() { stopScript(); pose(); if (!reduced) script(true); } });
+  // the harness hides the ghost when it starts; the pose (and the ghost resting on the button) is made just after, once the fonts are in
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => { size(); pose(); if (!reduced) script(true); }, 80));
+  if (!reduced) pose();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge light · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "edge-light", "title": "Edge light", "group": "studio", "added": "2026-11-27", "cat": "cursor", "order": 40,
+  "kind": "pointer", "tone": "paper", "shot": 1600, "preview": { "secs": 9, "skip": 4900 },
+  "line": "line only · a #1d1d1f dash on each border path · length and ink from distance (0 at 140 px, P/3 at the edge) · centre on a 0.14 s spring · ring grows in 0.28 s",
+  "summary": "A Qbix brief step on #f5f5f7: What do you need? over six white tiles. Nothing glows and nothing is filled: the only effect is a #1d1d1f stroke on each tile's own border path. For every tile within 140 px a stretch of its border, centred on the point nearest the pointer, is drawn in ink; its length and ink grow as the hand nears, about a third of the perimeter at the edge, and it glides round the corners on a spring. Two or four tiles light at once along their facing edges, so the light is handed over as the pointer crosses a gap. Entering a tile grows the stretch from the entry point both ways until its ends meet on the far side; leaving opens the ring again. Press answers at 0.98 with a 2 px ring, release selects (the ring stays and a lime tick disc is drawn in the corner), and choosing another tile opens the old ring from the side nearest the new one while the new one closes.",
+  "spec": [
+    ["Path", "each tile's border is one closed SVG path, a rounded rect (228 × 124, 18 px radius) drawn on the border's centre line, starting at the top centre and running clockwise, length P = 668.38 px. A resting #e8e8ed 1.5 px stroke is always underneath; the light is a second path over it, a dash of #1d1d1f with butt caps, 2 px (2.5 px while pressed or chosen, so it reads in a 440 px thumbnail), so a full ring is exactly P (drawn as a plain closed stroke) with no gap and no overlap at the join"],
+    ["Nearest point", "for the pointer the nearest point on the path in closed form (clamp to the straight core, then along the corner's radius) gives the arc position u and the distance d (0 inside the tile). Only tiles within 140 px are read"],
+    ["Stretch", "length L(d) = P/3 · w(d) and ink a(d) = √w(d), with w = 1 − smoothstep(√(d / 140)): 0 at 140 px, 1 at the edge. The root of d keeps the 16 px gaps readable (the four stretches at a crossing differ by a fifth); a plain smoothstep is flat there. Ink is stroke-opacity on the dash only"],
+    ["Springs", "u is unwrapped (it may pass P and go on) and follows the nearest point on a critically damped spring of 0.14 s, so the stretch glides round corners; L and a have their own springs, 0.18 s, and 0.28 s whenever the ring grows or opens. When the nearest point jumps by more than P/4 (a pointer leaving across a tile, a teleport) the old stretch shrinks to nothing on its own path while a new one grows at the new place"],
+    ["Inside", "entering freezes the centre at the entry point and grows the stretch to P in 0.28 s, both ways, until the ends meet on the far side; the ring is 2 px. Leaving withdraws the ring back onto the exit point: its ends retract from the far side to the proximity stretch for the new distance (a ring that is still growing when the hand crosses to the far side is handed over instead). A fast pass may not complete the ring: it reverses from where it is"],
+    ["Press and select", "pointerdown: the tile scales to 0.98 (0.1 s spring) and the ring to 2.5 px. Release selects: the ring stays at 2.5 px and a 22 px disc is uncovered in the upper right (a circle clip, area on a 0.26 s spring), the tick drawn after it in one stroke. Choosing another tile: the old ring opens from the side nearest the new tile and is withdrawn to nothing; the old disc is covered as the new is uncovered, their areas always adding up to one, so there are never two limes"],
+    ["Several", "a quiet switch above the grid. Earlier rings stay; the last chosen has the lime disc, the others an ink disc with a white tick; a chosen tile pressed again is withdrawn and the lime goes back to the one chosen before it"],
+    ["Keys and touch", "the tiles are real radio buttons (checkboxes with Choose several), arrows move in the grid and a radio follows its focus. focus-visible draws the ring from the top centre both ways and adds a 2 px outline 4 px out. A touch tap draws the ring from the touch point and selects. A polite status line says what was chosen"],
+    ["Loop", "the thumbnail's pose is built at load and held: the pointer in the crossing of four tiles, a little off-centre, their four stretches of different lengths, Something else ringed with the lime disc. After about 5 s the ghost drifts along the gap between the rows, enters Website, crosses to App, presses and selects it, leaves through the bottom edge and goes round the outside of the grid, then selects Something else again, through the same pointer and click events as a hand; it yields to any real pointer, touch or key and resumes after 4.5 s"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-11-27"],
+  "where": "The first step of a Qbix brief form (What do you need?), and any grid of choices on a Qbix page, a pricing comparison or a service picker, where the border itself should answer the hand before it arrives.",
+  "rules": [
+    "Line only: the whole effect is a #1d1d1f stroke on each tile's own border path. No glow, no gradient, no blur, no shadow change. If it looks like a spotlight it is wrong; it should look like the border itself darkening where the hand is nearest.",
+    "One closed path per tile, drawn on the border's centre line; the resting border is always underneath and the light is a dash on a second path with butt caps, so a full ring has exactly the path's length.",
+    "The stretch is centred on the nearest point of the path, its length and ink fall from the edge to nothing at 140 px, and its centre is unwrapped and followed by a critically damped spring: it glides round corners and never races round a tile. A jump of more than P/4 shrinks the old stretch and grows a new one.",
+    "Each tile is lit by its own distance, so across a gap one edge shortens as the other lengthens; four tiles at a crossing give four symmetric corner stretches.",
+    "Entering grows from the entry point and leaving withdraws the ring onto the exit point; a fast pass reverses from where the ring is. Choosing opens the old ring from the side nearest the new tile; the old disc is covered as the new is uncovered, never two limes.",
+    "Real radio buttons or checkboxes with the keyboard and a polite status line; hover has a focus-visible twin and a touch twin. Under reduced motion the stretch is shown at its place without the glide and rings and discs appear whole.",
+    "Only tiles within 140 px are updated and nothing is written while the pointer is still and every spring is at rest.",
+    "System face, Apple neutrals (#1d1d1f, #6e6e73, #f5f5f7, #e8e8ed), glyphs drawn inline with 1.7 px round strokes; the one lime is the selected tile's tick disc."
+  ],
+  "tags": ["border", "hover", "proximity", "path", "dash", "spring", "select", "radio", "tiles", "cursor", "line", "keyboard", "touch", "Qbix brief"]
+}
+</script>
+<style data-code>
+/* Edge light. A Qbix brief step in the system face with Apple's neutrals, drawn 756 × 392 and scaled to the room it is given (1× at the tile's size).
+   Six white tiles of 228 × 124 (18 px radius, 16 px gaps). Each tile's border is one SVG path on the border's centre line; the light is a dash on a path
+   over it, set from script. Nothing glows, blurs or fills: the one lime is the tick disc of the last chosen tile (.el-dl). */
+.el-panel { --el-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: absolute; left: 0; top: 0; width: 756px; height: 392px; border-radius: 26px; background: #f5f5f7; color: #1d1d1f;
+  font: 400 15px/20px var(--el-f); letter-spacing: -.01em; -webkit-font-smoothing: antialiased; transform-origin: 0 0; transform: scale(var(--s, 1));
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.el-panel :where(button, input) { font: inherit; letter-spacing: inherit; color: inherit; margin: 0; }
+.el-head { position: absolute; left: 20px; right: 20px; top: 28px; height: 58px; }
+.el-h { position: absolute; left: 0; top: 0; margin: 0; font: 600 30px/34px var(--el-f); letter-spacing: -.022em; color: #1d1d1f; text-wrap: nowrap; }
+.el-p { position: absolute; left: 0; top: 38px; margin: 0; font: 400 15px/20px var(--el-f); color: #6e6e73; text-wrap: nowrap; }
+
+/* the quiet switch */
+.el-sw { position: absolute; right: 0; top: 7px; display: flex; align-items: center; gap: 10px; padding: 0; border: 0; background: none; cursor: pointer;
+  font: 500 13px/20px var(--el-f); color: #6e6e73; -webkit-tap-highlight-color: transparent; transition: color 220ms var(--ease-out-expo); }
+.el-sw[aria-checked='true'] { color: #1d1d1f; }
+.el-swt { position: relative; width: 34px; height: 20px; border-radius: 10px; background: #e8e8ed; transition: background-color 220ms var(--ease-out-expo); }
+.el-swt i { position: absolute; left: 2px; top: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .25); transition: transform 260ms var(--ease-out-expo); }
+.el-sw[aria-checked='true'] .el-swt { background: #1d1d1f; }
+.el-sw[aria-checked='true'] .el-swt i { transform: translateX(14px); }
+.el-sw:focus-visible { outline: 2px solid #1d1d1f; outline-offset: 4px; border-radius: 10px; }
+
+/* the grid and its tiles: a real radio (or checkbox) over the whole tile, a glyph, a word */
+.el-grid { position: absolute; left: 20px; top: 108px; width: 716px; height: 264px; display: grid; grid-template-columns: repeat(3, 228px); grid-auto-rows: 124px; gap: 16px; }
+.el-tile { position: relative; display: block; width: 228px; height: 124px; border-radius: 18px; background: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.el-tile.is-kf { outline: 2px solid #1d1d1f; outline-offset: 4px; }
+.el-in { position: absolute; left: 0; top: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 3; border-radius: 18px; }
+.el-g { position: absolute; left: 20px; top: 18px; width: 26px; height: 26px; overflow: visible; fill: none; stroke: #1d1d1f; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.el-g .el-f { fill: #1d1d1f; stroke: none; }
+.el-w { position: absolute; left: 20px; bottom: 18px; font: 500 17px/22px var(--el-f); letter-spacing: -.01em; white-space: nowrap; }
+
+/* the border: a path of its own, the light a dash over the resting stroke (butt caps: a full ring is exactly the path's length) */
+.el-edge { position: absolute; left: 0; top: 0; width: 228px; height: 124px; overflow: visible; pointer-events: none; z-index: 1; }
+.el-rest { fill: none; stroke: #e8e8ed; stroke-width: 1.5; }
+.el-lit { fill: none; stroke: #1d1d1f; stroke-linecap: butt; }   /* width, opacity, dash and offset are attributes set from script */
+
+/* the tick discs: ink under, lime over, each uncovered by a circle clip from set up in script */
+.el-dk, .el-dl { position: absolute; right: 14px; top: 14px; width: 22px; height: 22px; pointer-events: none; z-index: 2; clip-path: circle(0px at 11px 11px); }
+.el-dk svg, .el-dl svg { display: block; width: 22px; height: 22px; overflow: visible; }
+.el-dk path, .el-dl path { fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.el-dk path { stroke: #fff; }
+.el-dl path { stroke: #1d1d1f; }
+@media (prefers-reduced-motion: reduce) { .el-panel * { transition: none !important; } }
+</style>
+<style>
+  html.qm-tile .qm-stage { padding: 20px; }
+  .el-fit { position: relative; }
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; color: #6e6e73; letter-spacing: -.006em; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+  <div class="el-fit" id="el-fit">
+<!-- code -->
+<section class="el-panel" id="el-panel" aria-labelledby="el-h">
+  <header class="el-head">
+    <h2 class="el-h" id="el-h">What do you need?</h2>
+    <p class="el-p">Tell Qbix where to begin. It takes two minutes.</p>
+    <button class="el-sw" id="el-sw" type="button" role="switch" aria-checked="false"><span class="el-swt" aria-hidden="true"><i></i></span><span>Choose several</span></button>
+  </header>
+  <div class="el-grid" id="el-grid" role="radiogroup" aria-labelledby="el-h">
+    <label class="el-tile"><input class="el-in" type="radio" name="el-need" value="Brand">
+      <svg class="el-g" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><path d="M13 3.6l6.4 7.6L13 22.4 6.6 11.2z"/><path d="M13 22.4v-9.6"/><circle class="el-f" cx="13" cy="11.2" r="1.5"/></svg><span class="el-w">Brand</span></label>
+    <label class="el-tile"><input class="el-in" type="radio" name="el-need" value="Website">
+      <svg class="el-g" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><rect x="3.4" y="4.8" width="19.2" height="16.4" rx="3.4"/><path d="M3.4 10h19.2"/></svg><span class="el-w">Website</span></label>
+    <label class="el-tile"><input class="el-in" type="radio" name="el-need" value="App">
+      <svg class="el-g" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><rect x="7.4" y="2.8" width="11.2" height="20.4" rx="3.4"/><path d="M11.6 19.4h2.8"/></svg><span class="el-w">App</span></label>
+    <label class="el-tile"><input class="el-in" type="radio" name="el-need" value="Motion">
+      <svg class="el-g" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle cx="13" cy="13" r="9.8"/><path d="M10.9 8.9l5.6 4.1-5.6 4.1z"/></svg><span class="el-w">Motion</span></label>
+    <label class="el-tile"><input class="el-in" type="radio" name="el-need" value="Design system">
+      <svg class="el-g" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><rect x="3.8" y="3.8" width="7.6" height="7.6" rx="2.2"/><rect x="14.6" y="3.8" width="7.6" height="7.6" rx="2.2"/><rect x="3.8" y="14.6" width="7.6" height="7.6" rx="2.2"/><circle cx="18.4" cy="18.4" r="3.9"/></svg><span class="el-w">Design system</span></label>
+    <label class="el-tile"><input class="el-in" type="radio" name="el-need" value="Something else" checked>
+      <svg class="el-g" viewBox="0 0 26 26" aria-hidden="true" focusable="false"><circle cx="13" cy="13" r="9.8"/><circle class="el-f" cx="8.6" cy="13" r="1.25"/><circle class="el-f" cx="13" cy="13" r="1.25"/><circle class="el-f" cx="17.4" cy="13" r="1.25"/></svg><span class="el-w">Something else</span></label>
+  </div>
+  <p class="sr-only" id="el-status" role="status" aria-live="polite"></p>
+</section>
+<!-- /code -->
+  </div>
+  <div class="qm-ui"><span>Move the pointer near a tile: its border darkens where you are nearest. Enter one, press to choose. Choose several keeps the rings. Keys: arrows move, Space chooses</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Edge light. Every tile's border is one closed path P px long, from the top centre, clockwise. The light on it is a strand: a dash centred on u (unwrapped, so it may pass P)
+   with a length L and an ink a, each a critically damped spring started from the value and velocity on screen (u 0.14 s; L and a 0.18 s, 0.28 s while a ring grows or opens).
+   The pointer is read as coordinates (the same path for a hand and for the ghost); the nearest point on the path comes in closed form. Only tiles within 140 px are read, and
+   nothing is written while every spring is at rest. frame(dt) is stepped by tests; the loop reads performance.now(). */
+const EL = (() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TAU = Math.PI * 2;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const smooth = (x) => { x = clamp(x, 0, 1); return x * x * (3 - 2 * x); };
+  const TW = 228, TH = 124, GAP = 16, R = 18, BI = 0.75, RC = R - BI, REACH = 140;     // design px; the path runs on the 1.5 px border's centre line (0.75 in)
+  const HT = TW / 2 - R, VH = TH - 2 * R, HB = TW - 2 * R, ARC = (Math.PI * RC) / 2;
+  const S_TR = HT, S_R = HT + ARC, S_BR = S_R + VH, S_B = S_BR + ARC, S_BL = S_B + HB, S_L = S_BL + ARC, S_TL = S_L + VH;
+  const P = S_TL + ARC + HT;                                                              // 668.38
+  const mod = (a, b) => ((a % b) + b) % b;
+  const wrapd = (a) => mod(a + P / 2, P) - P / 2;
+  const f2 = (n) => +n.toFixed(2);
+  const D = `M${TW / 2} ${BI}H${TW - R}A${RC} ${RC} 0 0 1 ${TW - BI} ${R}V${TH - R}A${RC} ${RC} 0 0 1 ${TW - R} ${TH - BI}H${R}A${RC} ${RC} 0 0 1 ${BI} ${TH - R}V${R}A${RC} ${RC} 0 0 1 ${R} ${BI}Z`;
+  const W_RES = 0.18, W_GROW = 0.28, W_U = 0.14;                                         // response times, s
+  const wgt = (d) => (d >= REACH ? 0 : 1 - smooth(Math.sqrt(d / REACH)));                // 1 at the edge, 0 at 140 px
+
+  /* the nearest point of the border path to (px, py) in the tile's own space: arc position u, distance d from the tile's edge (0 inside) */
+  function nearest(px, py) {
+    const qx = clamp(px, R, TW - R), qy = clamp(py, R, TH - R);
+    const vx = px - qx, vy = py - qy, len = Math.hypot(vx, vy);
+    const inside = len <= R, d = inside ? 0 : len - R;
+    let u, nx, ny;
+    if (len > 1e-9) {
+      nx = qx + (RC * vx) / len; ny = qy + (RC * vy) / len;
+      if (qx > R && qx < TW - R) u = vy < 0 ? nx - TW / 2 : S_B + (TW - R - nx);
+      else if (qy > R && qy < TH - R) u = vx > 0 ? S_R + (ny - R) : S_L + (TH - R - ny);
+      else {
+        let th = Math.atan2(vy, vx);
+        if (qx < TW / 2 && qy < TH / 2 && th > 0) th -= TAU;                                // the top left's range is -π to -π/2; +π is the same direction
+        if (qx > TW / 2) u = qy < TH / 2 ? S_TR + RC * (th + Math.PI / 2) : S_BR + RC * th;
+        else u = qy > TH / 2 ? S_BL + RC * (th - Math.PI / 2) : S_TL + RC * (th + TAU - Math.PI);
+      }
+    } else {                                                                              // inside the straight core: the nearest of the four sides
+      const dT = py - BI, dB = TH - BI - py, dL = px - BI, dR = TW - BI - px, m = Math.min(dT, dB, dL, dR);
+      if (m === dT) { nx = px; ny = BI; u = px - TW / 2; }
+      else if (m === dB) { nx = px; ny = TH - BI; u = S_B + (TW - R - px); }
+      else if (m === dL) { nx = BI; ny = py; u = S_L + (TH - R - py); }
+      else { nx = TW - BI; ny = py; u = S_R + (py - R); }
+    }
+    return { u: mod(u, P), d, inside, nx, ny };
+  }
+
+  /* a spring: the critically damped closed form from the x and v on screen; under reduced motion a value is simply there */
+  const spring = (x, resp, eps = 4e-4) => ({ x, v: 0, T: x, w: TAU / resp, eps });
+  function adv(s, dt) {
+    if (reduced) { s.x = s.T; s.v = 0; return; }
+    const A = s.x - s.T, B = s.v + s.w * A, e = Math.exp(-s.w * dt);
+    s.x = s.T + (A + B * dt) * e; s.v = (B - s.w * (A + B * dt)) * e;
+    if (Math.abs(s.x - s.T) < s.eps && Math.abs(s.v) < s.eps * 10) { s.x = s.T; s.v = 0; }
+  }
+  const rest = (s) => s.x === s.T && s.v === 0;
+  const snap = (s) => { s.x = s.T; s.v = 0; };
+
+  const $ = (id) => document.getElementById(id);
+  const panel = $('el-panel'), grid = $('el-grid'), sw = $('el-sw'), status = $('el-status');
+  const att = (el, k, v) => { if (el['_a' + k] !== v) { el['_a' + k] = v; el.setAttribute(k, v); } };
+  const put = (el, k, v) => { if (el['_' + k] !== v) { el['_' + k] = v; el.style[k] = v; } };
+  const NS = 'http://www.w3.org/2000/svg';
+  const mk = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
+  const DISC = (cls, fill, edge) => `<i class="${cls}" aria-hidden="true"><svg viewBox="0 0 22 22"><circle cx="11" cy="11" r="10.5" fill="${fill}" stroke="${edge}"/><path d="M6.4 11.4l3.3 3.4 6-7.2" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg></i>`;
+
+  /* a strand: one stretch of light on one of the tile's two lit paths */
+  const strand = (el, u) => ({ el, u: spring(u, W_U, 2e-3), L: spring(0, W_RES, 0.02), a: spring(0, W_RES), old: false, ink: 0 });
+
+  const tiles = Array.from(grid.children).map((el, i) => {
+    const svg = mk('svg', { class: 'el-edge', viewBox: `0 0 ${TW} ${TH}`, width: TW, height: TH, 'aria-hidden': 'true' });
+    const pa = mk('path', { class: 'el-lit', d: D, 'stroke-width': 2, 'stroke-opacity': 0 }), pb = mk('path', { class: 'el-lit', d: D, 'stroke-width': 2, 'stroke-opacity': 0 });
+    svg.append(mk('path', { class: 'el-rest', d: D }), pa, pb);
+    el.append(svg);
+    el.insertAdjacentHTML('beforeend', DISC('el-dk', '#1d1d1f', 'none') + DISC('el-dl', '#B8FF00', 'rgba(40,60,0,.22)'));
+    const T = { el, i, input: el.querySelector('.el-in'), name: el.querySelector('.el-w').textContent, svg, els: [pa, pb],
+      ox: (i % 3) * (TW + GAP), oy: Math.floor(i / 3) * (TH + GAP),
+      dk: el.querySelector('.el-dk'), dl: el.querySelector('.el-dl'), dkp: el.querySelector('.el-dk path'), dlp: el.querySelector('.el-dl path'),
+      main: strand(pa, 0), old: null, inside: false, near: false, d: 1e9, uN: 0, sel: false, last: false, foc: false, tap: false, press: false, fullPrev: false,
+      w: spring(2, 0.12, 1e-3), sc: spring(1, 0.1, 1e-4), lf: spring(0, 0.26, 1e-3), kf: spring(0, 0.26, 1e-3), dirty: true };
+    return T;
+  });
+  const S = { t: 0, ptr: null, order: [], multi: false, manual: false, quiet: false };
+
+  const dropOld = (T) => { if (T.old) { att(T.old.el, 'stroke-opacity', '0'); T.old = null; } };
+  /* the stretch on screen becomes the "old" one and shrinks to nothing on its own path while a new one is made on the other */
+  function demote(T, centre) {
+    dropOld(T);
+    const O = T.main, spare = T.els[0] === O.el ? T.els[1] : T.els[0];
+    O.old = true; O.ink = clamp(O.a.x, 0, 1);
+    O.L.T = 0; O.L.w = TAU / (O.L.x > 0.6 * P ? W_GROW : W_RES);
+    if (centre != null && O.L.x >= P - 0.5) O.u.x += wrapd(centre - O.u.x);               // a whole ring has no visible centre: it opens where it is told to
+    O.u.T = O.u.x; O.u.v = 0;
+    T.old = O;
+    T.main = strand(spare, O.u.x);
+    T.fullPrev = false;
+  }
+  /* put the centre at u: free when it is unseen or the ring is whole; a jump of more than P/4 is a hand-over */
+  function placeU(T, uNew) {
+    const M = T.main, cur = M.u.T, dl = wrapd(uNew - cur);
+    if (!(M.L.x > 1 && M.a.x > 0.02) || M.L.x >= P - 0.5) { M.u.x += wrapd(uNew - M.u.x); M.u.T = M.u.x; M.u.v = 0; return; }
+    if (Math.abs(dl) > P / 4) { demote(T, null); T.main.u.x = T.main.u.T = uNew; return; }
+    M.u.T = cur + dl;
+  }
+  function retarget(T) {
+    const M = T.main, full = T.sel || T.inside || T.foc || T.tap;
+    const k = S.ptr && !T.inside && T.d < REACH ? wgt(T.d) : 0;
+    if (full !== T.fullPrev) { M.L.w = TAU / W_GROW; T.fullPrev = full; }
+    M.L.T = full ? P : (P / 3) * k; M.a.T = full ? 1 : Math.sqrt(k);
+    T.w.T = T.sel || T.press || T.tap ? 2.5 : 2;
+    T.sc.T = T.press ? 0.98 : 1;
+    T.dirty = true;
+  }
+  /* the pointer moved: read the tiles within reach */
+  function update(T) {
+    const lx = S.ptr.x - T.ox, ly = S.ptr.y - T.oy;
+    const bd = Math.hypot(Math.max(0, -lx, lx - TW), Math.max(0, -ly, ly - TH));
+    if (bd > REACH) { if (T.near) { T.near = false; T.inside = false; T.d = 1e9; retarget(T); } return; }
+    const N = nearest(lx, ly), tracked = T.near && !T.inside && T.d < REACH, was = T.inside;
+    T.near = true; T.inside = N.inside; T.d = N.d; T.uN = N.u;
+    if (T.inside) { if (!was && !tracked) placeU(T, N.u); }                              // inside the centre stays where the hand came in
+    else if (T.d < REACH) placeU(T, N.u);
+    retarget(T);
+  }
+  function place(cx, cy) {
+    if (S.ptr && S.cx === cx && S.cy === cy && S.gw === grid.offsetWidth) return;         // a hand at rest changes nothing
+    S.cx = cx; S.cy = cy; S.gw = grid.offsetWidth;
+    const r = grid.getBoundingClientRect(), s = r.width / (3 * TW + 2 * GAP);
+    S.ptr = { x: (cx - r.left) / s, y: (cy - r.top) / s };
+    tiles.forEach(update);
+    kick();
+  }
+  function leave() {
+    if (!S.ptr) return;
+    S.ptr = null; S.cx = null;
+    tiles.forEach((T) => { T.near = false; T.inside = false; T.d = 1e9; retarget(T); });
+    kick();
+  }
+
+  /* --- selection --- */
+  const say = (m) => { if (S.quiet) return; status.textContent = ''; clearTimeout(say.t); say.t = setTimeout(() => { status.textContent = m; }, 30); };
+  function withdraw(T, ref) {                                                             // the ring opens from the side nearest the new tile and is withdrawn
+    if (T.inside || T.foc || T.tap || T.main.L.x < 1) return;
+    let c = null;
+    if (ref && ref !== T) c = nearest(ref.ox + TW / 2 - T.ox, ref.oy + TH / 2 - T.oy).u + P / 2;
+    demote(T, c);
+  }
+  function applySel(order, ref, now) {
+    const was = tiles.map((T) => T.sel);
+    S.order = order;
+    tiles.forEach((T, j) => {
+      T.sel = order.includes(j); T.last = order[order.length - 1] === j;
+      T.lf.T = T.last ? 1 : 0; T.kf.T = T.sel ? 1 : 0;
+      if (T.input.checked !== T.sel) T.input.checked = T.sel;
+      if (was[j] && !T.sel && !now) withdraw(T, ref);
+      retarget(T);
+      if (was[j] && !T.sel && S.ptr && !now) update(T);
+      if (now) { [T.w, T.sc, T.lf, T.kf, T.main.L, T.main.a].forEach(snap); }
+    });
+    kick();
+  }
+  function pick(i, on) {
+    const T = tiles[i];
+    if (!S.multi) { if (S.order.length === 1 && S.order[0] === i) return; applySel([i], T); say(`${T.name} selected`); return; }
+    const ord = S.order.filter((j) => j !== i);
+    if (on) ord.push(i);
+    applySel(ord, T);
+    say(`${T.name} ${on ? 'selected' : 'removed'}. ${ord.length ? ord.length + ' chosen' : 'None chosen'}`);
+  }
+  function setMulti(on, now) {
+    if (S.multi === on) return;
+    S.multi = on;
+    sw.setAttribute('aria-checked', String(on));
+    grid.setAttribute('role', on ? 'group' : 'radiogroup');
+    tiles.forEach((T) => { T.input.type = on ? 'checkbox' : 'radio'; T.input.checked = T.sel; });
+    if (!on && S.order.length > 1) { const last = S.order[S.order.length - 1]; applySel([last], tiles[last], now); }
+    say(on ? 'Choose several on' : 'Choose several off');
+  }
+  tiles.forEach((T) => {
+    T.input.addEventListener('change', () => pick(T.i, T.input.checked));
+    T.input.addEventListener('focus', () => { const f = T.input.matches(':focus-visible'); if (f && !T.foc) { T.foc = true; T.el.classList.add('is-kf'); placeU(T, 0); retarget(T); kick(); } });
+    T.input.addEventListener('blur', () => { if (T.foc) { T.foc = false; T.el.classList.remove('is-kf'); retarget(T); kick(); } });
+    T.input.addEventListener('keydown', (e) => {
+      const k = e.key, mv = { ArrowLeft: 5, ArrowRight: 1, ArrowUp: 3, ArrowDown: 3 }[k];
+      if (e.key === ' ') { if (!e.repeat) { T.press = true; retarget(T); kick(); } return; }
+      if (mv == null) return;
+      e.preventDefault();
+      const j = (T.i + mv) % 6;
+      tiles[j].input.focus();
+      if (!S.multi) { tiles[j].input.checked = true; pick(j, true); }
+    });
+    T.input.addEventListener('keyup', (e) => { if (e.key === ' ' && T.press) { T.press = false; retarget(T); kick(); } });
+  });
+  sw.addEventListener('click', () => setMulti(!S.multi));
+
+  /* --- input: the same handlers for a hand and for the ghost (it dispatches untrusted pointer and click events) --- */
+  let touchAt = -1e9;
+  addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') { touchAt = performance.now(); return; }
+    if (performance.now() - touchAt < 800) return;
+    place(e.clientX, e.clientY);
+  }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType !== 'touch') leave(); });
+  addEventListener('pointerdown', (e) => {
+    const el = e.target.closest && e.target.closest('.el-tile'), T = el && tiles.find((X) => X.el === el);
+    if (e.pointerType === 'touch') {
+      touchAt = performance.now(); leave();
+      if (T) { const r = grid.getBoundingClientRect(), s = r.width / (3 * TW + 2 * GAP); T.tap = true; T.press = true; placeU(T, nearest((e.clientX - r.left) / s - T.ox, (e.clientY - r.top) / s - T.oy).u); retarget(T); kick(); }
+      return;
+    }
+    if (e.button > 0 || !T) return;
+    T.press = true; retarget(T); kick();
+  }, { passive: true });
+  const unpress = () => tiles.forEach((T) => { if (T.press || T.tap) { T.press = false; T.tap = false; retarget(T); kick(); } });
+  addEventListener('pointerup', unpress, { passive: true });
+  addEventListener('pointercancel', unpress, { passive: true });
+
+  /* --- the frame --- */
+  function stepTile(T, dt) {
+    const M = T.main;
+    if (M.L.w !== TAU / W_RES && rest(M.L)) M.L.w = TAU / W_RES;
+    [M.u, M.L, M.a, T.w, T.sc, T.lf, T.kf].forEach((s) => adv(s, dt));
+    const O = T.old;
+    if (O) { adv(O.u, dt); adv(O.L, dt); if (O.L.x < 0.4) dropOld(T); }
+  }
+  const restT = (T) => { const M = T.main, O = T.old; return !T.dirty && rest(M.u) && rest(M.L) && rest(M.a) && rest(T.w) && rest(T.sc) && rest(T.lf) && rest(T.kf) && (!O || (rest(O.u) && rest(O.L))); };
+  function frame(dt) {
+    S.t += dt;
+    tiles.forEach((T) => { if (!restT(T)) { stepTile(T, dt); T.dirty = true; } });
+  }
+  function drawStrand(T, X) {
+    const L = clamp(X.L.x, 0, P), a = X.old ? X.ink * smooth(L / 36) : clamp(X.a.x, 0, 1);
+    if (L < 0.4 || a < 0.004) { att(X.el, 'stroke-opacity', '0'); return; }
+    att(X.el, 'stroke-opacity', a.toFixed(3));
+    att(X.el, 'stroke-width', String(f2(T.w.x)));
+    if (L >= P - 0.4) { att(X.el, 'stroke-dasharray', 'none'); att(X.el, 'stroke-dashoffset', '0'); }
+    else { att(X.el, 'stroke-dasharray', `${L.toFixed(2)} ${(P - L).toFixed(2)}`); att(X.el, 'stroke-dashoffset', (-mod(X.u.x - L / 2, P)).toFixed(2)); }
+  }
+  function drawDisc(el, p, f) {
+    const r = 11.5 * Math.sqrt(clamp(f, 0, 1));
+    put(el, 'clipPath', f >= 0.999 ? 'none' : f < 0.012 ? 'circle(0px at 11px 11px)' : `circle(${r.toFixed(2)}px at 11px 11px)`);
+    att(p, 'stroke-dashoffset', (1 - smooth((f - 0.4) / 0.6)).toFixed(3));
+  }
+  function render() {
+    tiles.forEach((T) => {
+      if (restT(T)) return;
+      drawStrand(T, T.main);
+      if (T.old) drawStrand(T, T.old);
+      put(T.el, 'transform', T.sc.x === 1 ? '' : `scale(${T.sc.x.toFixed(4)})`);
+      drawDisc(T.dk, T.dkp, T.kf.x); drawDisc(T.dl, T.dlp, T.lf.x);
+      T.dirty = false;
+    });
+  }
+  const busy = () => tiles.some((T) => !restT(T));
+  let raf = 0, last = 0;
+  function tick() {
+    raf = 0;
+    const now = performance.now();
+    frame(clamp((now - last) / 1000, 0.001, 0.1)); last = now;
+    render();
+    if (busy()) kick();
+  }
+  function kick() { if (!raf && !S.manual) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function advance(sec) { for (let i = 0, n = Math.round(sec * 60); i < n; i++) { frame(1 / 60); render(); } }
+  function settle() { for (let i = 0; i < 600 && busy(); i++) { frame(1 / 60); render(); } render(); }
+  /* the pose: Something else chosen, nothing else going on */
+  function reset(order = [5]) {
+    S.quiet = true;
+    if (S.multi) setMulti(false, true);
+    tiles.forEach((T) => { dropOld(T); T.foc = false; T.tap = false; T.press = false; T.el.classList.remove('is-kf'); T.main = strand(T.els[0], 0); T.fullPrev = false; att(T.els[1], 'stroke-opacity', '0'); });
+    S.ptr = null; tiles.forEach((T) => { T.near = false; T.inside = false; T.d = 1e9; });
+    applySel(order, null, true);
+    S.quiet = false;
+    settle();
+  }
+  reset();
+  return { S, tiles, P, D, nearest, wgt, place, leave, kick, frame, render, advance, settle, reset, busy, pick, setMulti, applySel, grid, panel, sw, TW, TH, GAP,
+    manual(on) { S.manual = on; if (on && raf) { cancelAnimationFrame(raf); raf = 0; } else if (!on) kick(); },
+    probe() {
+      return tiles.map((T) => { const strands = [T.main, T.old].filter(Boolean).map((X) => ({ el: X.el === T.els[0] ? 0 : 1, old: X.old, u: X.u.x, L: X.L.x, a: X.old ? X.ink * smooth(clamp(X.L.x, 0, P) / 36) : X.a.x }));
+        return { i: T.i, inside: T.inside, d: T.d, uN: T.uN, sel: T.sel, last: T.last, foc: T.foc, w: T.w.x, sc: T.sc.x, lf: T.lf.x, kf: T.kf.x, strands }; });
+    } };
+})();
+</script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fit = document.getElementById('el-fit'), panel = EL.panel;
+  // the panel is drawn 756 × 392 and scaled to the room it is given (1× at the tile's size); a whole number of 40ths so edges land on pixels
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    let s = Math.max(0.4, Math.min(aw / 756, ah / 392, 1.7));
+    s = Math.round(40 * s) / 40;
+    fit.style.setProperty('--s', s.toFixed(4)); panel.style.setProperty('--s', s.toFixed(4));
+    fit.style.width = Math.round(756 * s) + 'px'; fit.style.height = Math.round(392 * s) + 'px';
+  }
+  size();
+  addEventListener('resize', size);
+
+  /* ---- the ghost: a script of waypoints in grid px (the grid's own 716 × 264), played through the same pointer and click events as a hand ---- */
+  const GRID_W = 716;
+  const grid = EL.grid;
+  const PP = { x: 230, y: 137 };                           // the pose: the crossing of four tiles, a little off-centre
+  const ease = QM.bezier(0.65, 0, 0.35, 1), soft = QM.bezier(0.45, 0, 0.55, 1);
+  const SEG = [], EV = [];
+  let t0 = 0, cur = { x: PP.x, y: PP.y };
+  const seg = (ms, fn) => { SEG.push({ a: t0, b: t0 + ms, fn }); t0 += ms; };
+  const go = (x, y, ms, e = ease) => { const f = cur; seg(ms, (k) => ({ x: f.x + (x - f.x) * e(k), y: f.y + (y - f.y) * e(k) })); cur = { x, y }; };
+  const hold = (ms) => { const f = cur; seg(ms, () => f); };
+  const wander = (pts, ms) => {                            // a Catmull-Rom curve through the points, slow at both ends
+    const P0 = [cur, ...pts], n = P0.length - 1, f = cur;
+    const at = (i) => P0[Math.max(0, Math.min(n, i))];
+    seg(ms, (k) => {
+      const q = soft(k) * n, i = Math.min(n - 1, Math.floor(q)), s = q - i, a = at(i - 1), b = at(i), c = at(i + 1), d = at(i + 2);
+      const cr = (p0, p1, p2, p3) => 0.5 * (2 * p1 + (-p0 + p2) * s + (2 * p0 - 5 * p1 + 4 * p2 - p3) * s * s + (-p0 + 3 * p1 - 3 * p2 + p3) * s * s * s);
+      return { x: cr(a.x, b.x, c.x, d.x), y: cr(a.y, b.y, c.y, d.y) };
+    });
+    cur = pts[pts.length - 1];
+  };
+  const press = () => { EV.push({ t: t0, k: 'down' }); hold(130); EV.push({ t: t0, k: 'up' }); };
+  // drift along the gap between the rows, up into Website, across to App, press, out through the bottom edge, round the outside, Something else again, home
+  go(300, 133, 1100, soft); go(430, 132, 1700, soft);
+  go(372, 74, 900); hold(600);
+  go(572, 70, 1000); hold(350); press(); hold(900);
+  go(600, 134, 800); go(742, 150, 900, soft);
+  wander([{ x: 744, y: 300 }, { x: 600, y: 310 }, { x: 330, y: 314 }, { x: 90, y: 306 }, { x: -26, y: 230 }, { x: -24, y: 70 }, { x: -16, y: -26 }, { x: 240, y: -34 }, { x: 560, y: -30 }, { x: 742, y: -14 }, { x: 746, y: 120 }, { x: 742, y: 200 }], 9200);
+  go(640, 204, 900); hold(300); press(); hold(900);
+  go(600, 142, 800); go(PP.x, PP.y, 1900, soft); hold(1500);
+  const TOTAL = t0;
+
+  let epoch = 0, resumeT = 0, pos = null, lastEl = null, holdPose = false, ghostOn = false, raf = 0, gStart = 0, evi = 0, down = null;
+  const PID = 85;
+  const chain = (el) => { const a = []; for (; el; el = el.parentElement) a.push(el); return a; };
+  const ev = (type, el, x, y, extra = {}) => el.dispatchEvent(new PointerEvent(type, Object.assign({ bubbles: !/enter|leave/.test(type), cancelable: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: PID, isPrimary: true, button: 0, view: window }, extra)));
+  /* a real hover: pointerover/enter and out/leave on the elements the ghost crosses, then the move */
+  function hover(x, y) {
+    const t = document.elementFromPoint(x, y) || document.body;
+    if (t !== lastEl) {
+      const oldC = chain(lastEl), newC = chain(t);
+      if (lastEl) { ev('pointerout', lastEl, x, y); oldC.filter((e) => !newC.includes(e)).forEach((e) => ev('pointerleave', e, x, y)); }
+      ev('pointerover', t, x, y); newC.filter((e) => !oldC.includes(e)).reverse().forEach((e) => ev('pointerenter', e, x, y));
+      lastEl = t;
+    }
+    ev('pointermove', t, x, y);
+    return t;
+  }
+  const toClient = (gx, gy) => { const r = grid.getBoundingClientRect(), s = r.width / GRID_W; return { x: r.left + gx * s, y: r.top + gy * s }; };
+  function at(gx, gy) { const c = toClient(gx, gy); pos = { gx, gy }; QM.ghostAt(c.x, c.y); hover(c.x, c.y); }
+  function frameAt(g) {
+    for (let i = 0; i < SEG.length; i++) if (g < SEG[i].b || i === SEG.length - 1) { const s = SEG[i]; return s.fn(Math.max(0, Math.min(1, (g - s.a) / (s.b - s.a)))); }
+  }
+  function tick(now) {
+    raf = 0;
+    if (!ghostOn && now < gStart) { raf = requestAnimationFrame(tick); return; }
+    if (!ghostOn) { ghostOn = true; holdPose = false; QM.ghostShow(); }
+    const g = now - gStart;
+    if (g >= TOTAL) { finish(); return; }
+    const p = frameAt(g);
+    at(p.x, p.y);
+    while (evi < EV.length && EV[evi].t <= g) {                                    // a press: down, 130 ms, up and click, where the ghost is
+      const e = EV[evi++], c = toClient(pos.gx, pos.gy), t = document.elementFromPoint(c.x, c.y) || document.body;
+      if (e.k === 'down') { down = t; ev('pointerdown', t, c.x, c.y, { buttons: 1 }); }
+      else { ev('pointerup', t, c.x, c.y, { buttons: 0 }); if (down === t) t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: c.x, clientY: c.y, view: window })); down = null; }
+    }
+    raf = requestAnimationFrame(tick);
+  }
+  function finish() {                                                              // home: the next turn starts on the pose after a short rest
+    pose(); begin(performance.now() + 2200);
+  }
+  function begin(startAt) { epoch++; evi = 0; down = null; gStart = startAt; ghostOn = false; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+  /* the pose the piece loads in: built at once and held, the ghost's cursor resting in the crossing */
+  function pose() {
+    EL.reset();
+    const c = toClient(PP.x, PP.y);
+    if (!reduced) QM.ghostShow();
+    QM.ghostAt(c.x, c.y); pos = { gx: PP.x, gy: PP.y };
+    lastEl = document.elementFromPoint(c.x, c.y);
+    EL.place(c.x, c.y); EL.settle();
+    holdPose = true;
+  }
+  function script(first) {
+    if (reduced) return;
+    begin(first ? (QM.tile ? 5000 : 3600) : performance.now() + 700);
+  }
+  function stopScript(byHand) {
+    epoch++; cancelAnimationFrame(raf); raf = 0; holdPose = false; QM.ghostHide();
+    if (down) { const t = down, c = toClient(pos.gx, pos.gy); down = null; ev('pointerup', t, c.x, c.y, { buttons: 0 }); }
+    ghostOn = false;
+    if (byHand) { pos = null; lastEl = null; return; }                                   // a hand's own pointer is already the pointer: no synthetic move over it
+    if (lastEl) { ev('pointerout', lastEl, -10, -10); chain(lastEl).forEach((e) => ev('pointerleave', e, -10, -10)); lastEl = null; }
+    pos = null; EL.leave();
+  }
+  if (!QM.tile && !reduced) {
+    const busyHand = () => panel.matches(':hover') || (panel.contains(document.activeElement) && document.activeElement !== document.body);
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;                                          // the ghost's own events do not count
+      stopScript(true);
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again() { if (window.__elx.off) return; if (!busyHand()) { pose(); script(false); } else resumeT = setTimeout(again, 1500); }, 4500);
+    };
+    addEventListener('pointermove', touch, { passive: true });
+    addEventListener('pointerdown', touch, { passive: true });
+    addEventListener('keydown', touch);
+  }
+  // the harness hides the ghost when it starts, which can come after the pose on a slow machine: while the pose is held the cursor stays in the crossing
+  const hideGhost = QM.ghostHide;
+  QM.ghostHide = () => { if (!holdPose) hideGhost(); };
+  window.__elx = { off: false, stopScript, begin, TOTAL, hold() { this.off = true; epoch++; clearTimeout(resumeT); cancelAnimationFrame(raf); raf = 0; holdPose = false; QM.ghostHide(); } };
+  QM.demo({ kind: 'loop', restart() { stopScript(); pose(); script(false); } });
+  pose();
+  script(true);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); });
+})();
+</script>
+</body>
+</html>

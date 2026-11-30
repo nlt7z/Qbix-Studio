@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aware underline · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "aware-underline", "title": "Aware underline", "group": "studio", "added": "2026-11-27", "cat": "text", "order": 50,
+  "kind": "pointer", "tone": "paper", "shot": 1800, "preview": { "secs": 9, "skip": 4800 },
+  "line": "line only · a #1d1d1f line drawn from the side the pointer came in, withdrawn to the side it left · 0.26 s slow, 0.11 s fast",
+  "summary": "A Forma journal page in a white card: a nav row and one paragraph set large with four links in it. At rest every link has a 1 px #c7c7cc line under it that steps round the descenders. Hover draws a 2 px #1d1d1f line over it from the side the pointer crossed in, and leaving withdraws it towards the side the pointer crossed out, so a pass from left to right sends the line through the word like a wipe and backing out pulls it the way it came. The speed of the hand sets the spring: about 0.26 s for a slow hover, 0.11 s for a fast pass. A link that breaks across two lines is one run; the line fills the first stretch and carries on at the start of the next at one speed. Press thickens the line and sets the word 1 px lower, the external link's arrow moves 2 px up and right while the line is in, and Journal keeps the one lime line.",
+  "spec": [
+    ["Two edges", "every link has one value per edge of its line, a and b, 0 to 1 along the link's whole run (the widths of its line fragments added up). Each is a critically damped spring (x = target + (d + (v + wd) t) e^(-wt), w = 2 pi / response) that starts from the value and velocity on screen. Entering: a goes to 0, b goes to 1. Leaving: both go to the point the pointer left through. A change of mind simply retargets"],
+    ["Where it crossed", "the pointer's last two positions are intersected with each fragment's box (the text's own line box). Crossing the left or right face is that end; crossing the top or bottom face counts as the nearer end. The point is a position s on the run: entering sets a = b = s (when the link is empty) and draws outwards to 0 and 1; leaving sends both edges to s. So from the left s = 0 (a stays 0, b draws 0 to 1), from the right s = 1 (b stays 1, a goes 1 to 0), and on a wrapped link s may be the break itself"],
+    ["Response", "the pointer's speed over the last 80 ms (in card px per second, so the same at any size) sets the response: 0.26 s at 150 px/s and under, 0.11 s at 1500 and over, smoothstep between. It is read at each crossing and holds until the next"],
+    ["Drawing", "one line layer: a canvas over the card, drawn in device pixels from each fragment's own box. The resting 1 px #c7c7cc line and the ink line are the same rectangles at the same y (the ink 2 px, growing down from the rest line's top edge, 3.5 px under the baseline; in device pixels round(2 × the card's scale), so 2 px in the 800 × 500 tile and 3 px in the detail view, pressed round(2.75 × scale), 3 and 4), cut by the same gaps. The gaps are found at load by drawing each character of the fragment at its own box into a small canvas, taking the columns where glyph ink meets the band 2.5 to 7.25 px under the baseline (the thickest line and 1 px more each side), widening each by 2 px and joining gaps closer than 3 px; pieces under 3 px are dropped. The ink is the same pieces clipped to [a, b], so the gaps never change while it draws"],
+    ["Wrapped link", "settles differently / on every single piece is one run: the end of the first line is at about 0.46 of it. Drawing from the start fills the first fragment to its end and carries on at the second fragment's start; from the end it goes the other way, at one constant speed along the run"],
+    ["Press", "pointerdown (or Enter) thickens the line from 2 to 2.75 px (on a 0.08 s spring, back in 0.16 s) and sets the link's text 1 px lower (position: relative, top: 1px at full press, so nothing below it moves). A press on a link that is not fully drawn completes the draw at once (response 0.09 s)"],
+    ["External", "the arrow is drawn (0.8 em, 1.6 px round strokes) and moves 2 px up and 2 px right on a 0.18 s spring while b minus a is over a half; it never swaps or rolls"],
+    ["Nav", "the same rule under Shop, Studio and About. Journal is the current page: a 2 px lime line under it at all times, which hover draws nothing on top of. Moving along the nav sends each ink line out through the side you leave and brings the next in from the side you enter"],
+    ["Keys and touch", "real links (href=#, default prevented) in reading order. focus-visible draws the line from the left (0.22 s) with a 2 px ring 3 px out and 4 px radius, and blur withdraws it to the left. A touch tap shows the pressed state (the line is drawn at once, thick, the word 1 px lower) and withdraws when the finger lifts: no hover is left behind. Under reduced motion the line appears and goes whole and the press still thickens"],
+    ["Loop", "the thumbnail's pose is built at load and held: the pointer near the start of the wrapped link's second line, the first line's stretch fully drawn and the second drawn up to the pointer, every other link at rest, Journal's lime line. After about 5 s the ghost finishes the wrapped link and leaves by its end, passes left to right through two links at different speeds, enters one from the right and backs out, presses the external link, and crosses the nav from Shop to About, through real pointer events; it yields to mouse, touch and keys and resumes after 4.5 s"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-11-27"],
+  "where": "The journal and case-study pages of a Qbix client's site, where links sit inside long text and in the nav, and the line under a link should say which way the pointer came from.",
+  "rules": [
+    "Line only: the whole effect is a line under the word. No colour change on the text, no background, no glow. A link at rest has the grey line, a hovered one the ink line over it.",
+    "The grey line and the ink line are one drawing: the same y, the same pieces, the same gaps round g, y, p and commas. The ink is a clip of the grey, so the gaps never move while it draws.",
+    "Two edges, a and b, each a critically damped spring from the value on screen. The side the pointer crossed in and out sets which edge moves; a change of mind retargets and never restarts.",
+    "The hand sets the time: 0.26 s for a slow hover down to 0.11 s for a fast pass, from the pointer's speed over the last 80 ms.",
+    "A wrapped link is one run: the line fills the first fragment, then carries on at the next, at one speed, and goes back the same way.",
+    "Press answers on pointerdown (thicker line, the word 1 px lower, no layout moves). Touch shows the press only and leaves no line behind. Focus-visible draws the line from the left with a ring.",
+    "One lime: the current page's line in the nav. Everything else is #1d1d1f and neutrals."
+  ],
+  "tags": ["underline", "link", "hover", "spring", "direction", "wrap", "descenders", "text", "nav", "keyboard", "touch", "Forma journal"]
+}
+</script>
+<style data-code>
+/* Aware underline. A Forma journal page in the system face with Apple's neutrals, drawn 720 × 324 and scaled to the room it is given.
+   The words are plain links. The line under them is not text-decoration: it is drawn on a canvas over the card (.au-cv) from each link's own boxes, so the
+   resting line, the ink line and the gaps round the descenders are one drawing. Without script the links keep a plain underline. */
+.au-fit { position: relative; }
+.au-card { --au-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: absolute; left: 0; top: 0; width: 720px; height: 324px; overflow: hidden; border-radius: 24px; background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 30px 60px -28px rgba(0, 0, 0, .3);
+  font: 400 22.5px/34px var(--au-f); letter-spacing: -.012em; color: #6e6e73; font-variant-ligatures: none; -webkit-font-smoothing: antialiased;
+  transform-origin: 0 0; transform: scale(var(--s, 1)); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
+.au-card p { margin: 0; }
+.au-nav { position: absolute; left: 0; right: 0; top: 0; height: 64px; padding: 0 48px; font-size: 16px; line-height: 64px; text-align: right; white-space: nowrap; box-shadow: 0 1px 0 rgba(0, 0, 0, .08); }
+.au-nav .au-logo { float: left; font-size: 17px; font-weight: 600; letter-spacing: -.022em; color: #1d1d1f; }
+.au-nav .au-a { font-weight: 400; margin-left: 28px; }
+.au-p { position: absolute; left: 48px; top: 104px; white-space: nowrap; text-wrap: nowrap; }
+
+.au-a { position: relative; top: calc(var(--au-p, 0) * 1px); color: #1d1d1f; font-weight: 500; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  text-decoration: underline; text-decoration-color: #c7c7cc; text-underline-offset: 3.5px; }
+.au-on .au-a { text-decoration: none; }
+.au-a:focus-visible { outline: 2px solid #1d1d1f; outline-offset: 3px; border-radius: 4px; }
+/* the external link's arrow: drawn, 0.8 em, on the cap height; --au-q (0 to 1) is set from script */
+.au-ar { display: inline-block; width: .8em; height: .8em; margin-left: .2em; vertical-align: -.04em; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  transform: translate(calc(var(--au-q, 0) * 2px), calc(var(--au-q, 0) * -2px)); }
+.au-cv { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 2; }
+@media (prefers-reduced-motion: reduce) { .au-card * { transition: none !important; } }
+</style>
+<style>
+  html.qm-tile .qm-stage { padding: 20px; }
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; color: #6e6e73; letter-spacing: -.006em; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+  <div class="au-fit" id="au-fit">
+<!-- code -->
+<section class="au-card" id="au-card" aria-label="Forma journal">
+  <nav class="au-nav" aria-label="Forma"><span class="au-logo">Forma</span><a class="au-a" href="#">Shop</a><a class="au-a" href="#">Studio</a><a class="au-a" href="#" aria-current="page">Journal</a><a class="au-a" href="#">About</a></nav>
+  <p class="au-p">Every <a class="au-a" href="#">Ash pitcher</a> is thrown in <a class="au-a" href="#">our studio</a><br>in Portland, then fired twice. The glaze is<br>made from kiln ash, so it <a class="au-a" href="#">settles differently<br>on every single piece</a>, and no two ever match.<br>Wash one by hand, and read the <a class="au-a" href="#" data-ext>care guide<svg class="au-ar" viewBox="0 0 12 12" aria-hidden="true" focusable="false"><path d="M3.2 8.8L8.8 3.2M4.2 3.2h4.6v4.6"/></svg></a>.</p>
+</section>
+<canvas class="au-cv" id="au-cv" aria-hidden="true"></canvas>
+<!-- /code -->
+  </div>
+  <div class="qm-ui"><span>Move across a link: the line is drawn from the side you came in and goes out the side you leave. Press to thicken. Tab draws it from the left. Care guide has an arrow</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Aware underline. Every link has two edges of its ink line, a and b (0 to 1 along the link's whole run: the widths of its line fragments added up), each a critically
+   damped spring from the value on screen. The pointer's last two positions say where it crossed the link's box: that is a place s on the run. Entering draws outwards
+   from s to the whole link (a to 0, b to 1); leaving takes both edges to the place it left by. The speed of the hand over the last 80 ms sets the spring's response.
+   The lines are drawn on a canvas from the fragments' own boxes: the 1 px resting line and the ink line are the same rectangles at the same y, cut by the same gaps,
+   found at load by drawing each character where it is and taking the columns glyph ink reaches in the band under the baseline. frame(dt) is stepped by tests; the loop reads performance.now(). */
+const AU = (() => {
+  const card = document.getElementById('au-card'), fit = card.parentNode, cv = document.getElementById('au-cv'), ctx = cv.getContext('2d');
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COL = { rest: '#c7c7cc', ink: '#1d1d1f', lime: '#B8FF00' };
+  const OFF = 3.5, REST = 1, INK = 2, PRESS = 2.75;       // card px: the line's top under the baseline, its thicknesses (rest, ink, pressed)
+  const PAD = 2, MINSEG = 3;                                // the gap round a glyph, the shortest piece or stub worth keeping
+  const SLOW = 0.26, FAST = 0.11, SNAP = 0.09, OUT = 0.16; // spring responses (s)
+  const S = { s: 1, d: 1, t: 0, manual: false, hold: null, ox: 0, oy: 0, rec: null };
+  const now = () => (S.manual ? S.t : performance.now() / 1000);
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  /* a critically damped spring, exact for any dt: x(t) = target + (d + (v + w d) t) e^(-w t) */
+  function spring(o, k, kv, target, resp, dt) {
+    const w = 6.283185307 / resp, x = o[k] - target, v = o[kv], e = Math.exp(-w * dt), c = v + w * x;
+    o[k] = target + (x + c * dt) * e; o[kv] = (v - w * c * dt) * e;
+    if (Math.abs(o[k] - target) < 4e-4 && Math.abs(o[kv]) < 4e-3) { o[k] = target; o[kv] = 0; }
+  }
+
+  const links = Array.from(card.querySelectorAll('a.au-a')).map((el, i) => ({
+    el, i, name: el.textContent.replace(/\s+/g, ' ').trim(), cur: el.hasAttribute('aria-current'), arrow: el.querySelector('.au-ar'),
+    fr: [], L: 1, a: 0, b: 0, va: 0, vb: 0, ta: 0, tb: 0, resp: SLOW, p: 0, vp: 0, q: 0, vq: 0, hov: false, foc: false, down: false, want: false, _p: -1, _q: -1 }));
+
+  /* --- measuring: each link's line fragments, where its baseline is, and the gaps round its descenders --- */
+  const range = document.createRange(), oc = document.createElement('canvas');
+  function measure() {
+    const cr = fit.getBoundingClientRect(), r0 = card.getBoundingClientRect();
+    S.d = window.devicePixelRatio || 1; S.ox = cr.left; S.oy = cr.top; S.s = r0.width / card.offsetWidth;
+    const W = Math.round(cr.width * S.d), H = Math.round(cr.height * S.d);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    links.forEach(measureLink);
+  }
+  function measureLink(lk) {
+    const el = lk.el, cs = getComputedStyle(el), d = S.d, s = S.s;
+    const m = document.createElement('i'); m.style.cssText = 'display:inline-block;width:0;height:0';
+    el.insertBefore(m, el.firstChild); const bl0 = m.getBoundingClientRect().bottom - S.oy; m.remove();   // an empty inline-block sits on the baseline
+    const frs = [];
+    for (const n of el.childNodes) if (n.nodeType === 3) for (let i = 0; i < n.length; i++) {
+      range.setStart(n, i); range.setEnd(n, i + 1);
+      const r = range.getClientRects()[0]; if (!r || !r.width) continue;
+      const c = { c: n.data[i], x0: r.left - S.ox, x1: r.right - S.ox, y0: r.top - S.oy, y1: r.bottom - S.oy }, f = frs[frs.length - 1];
+      if (f && Math.abs(c.y0 - f.y0) < 3) f.chars.push(c); else frs.push({ y0: c.y0, y1: c.y1, chars: [c] });
+    }
+    let cum = 0;
+    for (const f of frs) {
+      while (f.chars.length && f.chars[0].c === ' ') f.chars.shift();
+      while (f.chars.length && f.chars[f.chars.length - 1].c === ' ') f.chars.pop();
+      f.x0 = f.chars[0].x0; f.x1 = f.chars[f.chars.length - 1].x1; f.w = f.x1 - f.x0; f.cum = cum; cum += f.w;
+      f.bl = bl0 + (f.y0 - frs[0].y0); f.yd = Math.round((f.bl + OFF * s) * d);
+    }
+    lk.fr = frs; lk.L = cum;
+    /* the gaps: draw every character where the page has it, in the band under the baseline, and take the columns that glyph ink reaches */
+    const fpx = parseFloat(cs.fontSize) * s * d, top = (OFF - 1) * s * d, bot = (OFF + PRESS + 1) * s * d;
+    const M = Math.ceil(PAD * s * d) + 6, h = Math.max(2, Math.ceil(bot - top));
+    for (const f of frs) {
+      const w = Math.ceil(f.w * d) + 2 * M; oc.width = w; oc.height = h;
+      const g = oc.getContext('2d', { willReadFrequently: true });
+      g.font = `${cs.fontWeight} ${fpx}px ${cs.fontFamily}`; g.fillStyle = '#000'; g.textBaseline = 'alphabetic';
+      const ch = f.chars.find((c) => c.c === 'n') || f.chars[0], k = g.measureText(ch.c).width / ((ch.x1 - ch.x0) * d);
+      if (k < 0.85 || k > 1.15) g.font = `${cs.fontWeight} ${fpx}px system-ui, sans-serif`;   // the canvas did not find the page's face: use the system's
+      for (const c of f.chars) if (c.c !== ' ') g.fillText(c.c, M + (c.x0 - f.x0) * d, -top);
+      const px = g.getImageData(0, 0, w, h).data, hit = new Uint8Array(w);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 24) hit[x] = 1;
+      const iv = [], pad = PAD * s * d, minSeg = MINSEG * s * d, x0 = f.x0 * d;
+      for (let x = 0; x < w;) { if (!hit[x]) { x++; continue; } let e = x; while (e < w && hit[e]) e++; iv.push([x - pad, e + pad]); x = e; }
+      const gaps = [];
+      for (const v of iv) { const l = gaps[gaps.length - 1]; if (l && v[0] - l[1] < minSeg) l[1] = Math.max(l[1], v[1]); else gaps.push(v.slice()); }
+      let at = x0; const end = x0 + f.w * d; f.pc = []; f.gaps = gaps.map((v) => [x0 + v[0] - M, x0 + v[1] - M]);
+      for (const v of f.gaps) { if (v[0] - at >= minSeg) f.pc.push([Math.round(at), Math.round(v[0])]); at = Math.max(at, v[1]); }
+      if (end - at >= minSeg) f.pc.push([Math.round(at), Math.round(end)]);
+    }
+  }
+
+  /* --- drawing --- */
+  function render() {
+    const d = S.d, s = S.s, restH = Math.max(1, Math.round(REST * d)), inkH = Math.max(2, Math.round(INK * s * d)), pressH = Math.max(inkH + 1, Math.round(PRESS * s * d));
+    ctx.clearRect(0, 0, cv.width, cv.height);
+    if (S.rec) S.rec.length = 0;
+    const rect = (lk, f, x0, x1, y, h, col, kind) => { ctx.fillStyle = col; ctx.fillRect(x0, y, x1 - x0, h); if (S.rec) S.rec.push({ i: lk.i, f: lk.fr.indexOf(f), x0, x1, y, h, kind }); };
+    for (const lk of links) {
+      const h = inkH + (pressH - inkH) * lk.p, A = lk.a * lk.L, B = lk.b * lk.L;
+      for (const f of lk.fr) {
+        if (lk.cur) { for (const pc of f.pc) rect(lk, f, pc[0], pc[1], f.yd, h, COL.lime, 'lime'); continue; }
+        for (const pc of f.pc) rect(lk, f, pc[0], pc[1], f.yd, restH, COL.rest, 'rest');
+        const va = clamp(A - f.cum, 0, f.w), vb = clamp(B - f.cum, 0, f.w);
+        if (vb - va < 0.02) continue;
+        const lo = va <= 0.001 ? -1e9 : (f.x0 + va) * d, hi = vb >= f.w - 0.001 ? 1e9 : (f.x0 + vb) * d;
+        for (const pc of f.pc) { const x0 = Math.max(pc[0], lo), x1 = Math.min(pc[1], hi); if (x1 - x0 > 0.05) rect(lk, f, x0, x1, f.yd, h, COL.ink, 'ink'); }
+      }
+    }
+  }
+
+  /* --- the springs --- */
+  function frame(dt) {
+    if (S.manual) S.t += dt;
+    for (const lk of links) {
+      if (S.hold !== lk) {
+        if (REDUCED) { lk.a = lk.ta; lk.b = lk.tb; lk.va = lk.vb = 0; }
+        else {
+          spring(lk, 'a', 'va', lk.ta, lk.resp, dt); spring(lk, 'b', 'vb', lk.tb, lk.resp, dt);
+          for (const k of ['a', 'b']) { if (lk[k] < 0 || lk[k] > 1) { lk[k] = clamp(lk[k], 0, 1); lk['v' + k] = 0; } }
+          if (lk.a > lk.b) { lk.a = lk.b; lk.va = lk.vb; }
+        }
+      }
+      const pt = lk.down ? 1 : 0;
+      if (REDUCED) { lk.p = pt; lk.vp = 0; } else spring(lk, 'p', 'vp', pt, lk.down ? SNAP : OUT, dt);
+      lk.p = clamp(lk.p, 0, 1);
+      if (lk.arrow) {
+        const qt = lk.b - lk.a > 0.5 ? 1 : 0;
+        if (REDUCED) { lk.q = qt; lk.vq = 0; } else spring(lk, 'q', 'vq', qt, 0.18, dt);
+        lk.q = clamp(lk.q, 0, 1);
+      }
+      const rp = Math.round(lk.p * 1000) / 1000, rq = Math.round(lk.q * 1000) / 1000;
+      if (rp !== lk._p) { lk._p = rp; lk.el.style.setProperty('--au-p', rp); }
+      if (lk.arrow && rq !== lk._q) { lk._q = rq; lk.arrow.style.setProperty('--au-q', rq); }
+    }
+  }
+  const busy = () => links.some((lk) => (S.hold !== lk && (lk.a !== lk.ta || lk.b !== lk.tb || lk.va || lk.vb)) || lk.p !== (lk.down ? 1 : 0) || lk.vp || (lk.arrow && (lk.q !== (lk.b - lk.a > 0.5 ? 1 : 0) || lk.vq)));
+  let raf = 0, last = 0;
+  function tick() { raf = 0; const t = performance.now(); frame(clamp((t - last) / 1000, 0.001, 0.1)); last = t; render(); if (busy()) kick(); }
+  function kick() { if (!raf && !S.manual) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  const step = (dt = 1 / 60) => { frame(dt); render(); };
+
+  /* --- where the pointer crossed: a place s on the link's run --- */
+  const ring = []; let P0 = null;                         // the pointer's recent positions (card-box px) and its last one
+  function speed(x, y) {                                   // card px per second over the last 80 ms
+    const t = now(); let o = null;
+    for (const q of ring) if (t - q.t <= 0.08) { o = q; break; }
+    return o ? Math.hypot(x - o.x, y - o.y) / Math.max(t - o.t, 0.016) / S.s : 0;
+  }
+  const respOf = (v) => SLOW - (SLOW - FAST) * smooth(150, 1500, v);
+  function slab(p0, p1, r) {                               // the part of the segment p0 to p1 inside the box, and the faces it came in and went out through
+    let t0 = 0, t1 = 1, f0 = null, f1 = null;
+    for (const [d, p, lo, hi, fl, fh] of [[p1.x - p0.x, p0.x, r.x0, r.x1, 'L', 'R'], [p1.y - p0.y, p0.y, r.y0, r.y1, 'T', 'B']]) {
+      if (Math.abs(d) < 1e-9) { if (p < lo || p > hi) return null; continue; }
+      let ta = (lo - p) / d, tb = (hi - p) / d, fa = fl, fb = fh;
+      if (ta > tb) { [ta, tb] = [tb, ta]; [fa, fb] = [fb, fa]; }
+      if (ta > t0) { t0 = ta; f0 = fa; } if (tb < t1) { t1 = tb; f1 = fb; }
+      if (t0 > t1) return null;
+    }
+    return { t0, t1, f0, f1 };
+  }
+  function nearest(lk, p) {
+    let best = null, bd = 1e18;
+    for (const f of lk.fr) { const dx = Math.max(f.x0 - p.x, 0, p.x - f.x1), dy = Math.max(f.y0 - p.y, 0, p.y - f.y1), q = dx * dx + dy * dy; if (q < bd) { bd = q; best = f; } }
+    return best;
+  }
+  const endOf = (face, p0, p1, t, f) => face === 'L' ? 0 : face === 'R' ? 1 : (p0.x + (p1.x - p0.x) * t - f.x0 < f.w / 2 ? 0 : 1);   // top and bottom count as the nearer end
+  const runAt = (lk, f, end) => (f.cum + end * f.w) / lk.L;
+  function entryAt(lk, p0, p1) {
+    const f = nearest(lk, p1); if (!f) return 0;
+    const h = p0 && slab(p0, p1, f);
+    return runAt(lk, f, h && h.f0 ? endOf(h.f0, p0, p1, h.t0, f) : (p1.x - f.x0 < f.w / 2 ? 0 : 1));
+  }
+  function exitAt(lk, p0, p1) {
+    const f = nearest(lk, p0 || p1); if (!f) return 0;
+    const h = p0 && slab(p0, p1, f);
+    return runAt(lk, f, h && h.f1 ? endOf(h.f1, p0, p1, h.t1, f) : (p1.x < f.x0 ? 0 : p1.x > f.x1 ? 1 : (p1.x - f.x0 < f.w / 2 ? 0 : 1)));
+  }
+
+  /* --- state changes: one rule for a hand, a key and a finger --- */
+  function sync(lk, s0, resp) {
+    const want = lk.hov || lk.foc || lk.down;
+    if (want === lk.want) return;
+    lk.want = want; if (resp) lk.resp = resp;
+    if (!lk.cur) {
+      if (want) { if (Math.abs(lk.b - lk.a) < 0.002) { lk.a = lk.b = s0; lk.va = lk.vb = 0; } lk.ta = 0; lk.tb = 1; }   // draw out from where it came in, from the values on screen
+      else lk.ta = lk.tb = s0;                                                                                        // withdraw towards where it left
+    }
+    kick();
+  }
+  function setDown(lk, on, s0) {
+    lk.down = on;
+    if (on) lk.resp = Math.min(lk.resp, SNAP);              // a press completes the draw at once
+    sync(lk, s0, on ? SNAP : OUT); kick();
+  }
+  const at = (e) => ({ x: e.clientX - S.ox, y: e.clientY - S.oy });
+  links.forEach((lk) => {
+    const el = lk.el;
+    el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'touch') return; const p = at(e); lk.hov = true; sync(lk, entryAt(lk, P0, p), respOf(speed(p.x, p.y))); });
+    el.addEventListener('pointerleave', (e) => { if (e.pointerType === 'touch') return; const p = at(e); lk.hov = false; sync(lk, exitAt(lk, P0, p), respOf(speed(p.x, p.y))); });
+    el.addEventListener('pointerdown', (e) => { if (e.button) return; setDown(lk, true, e.pointerType === 'touch' ? 0 : entryAt(lk, P0, at(e))); });
+    el.addEventListener('click', (e) => e.preventDefault());
+    el.addEventListener('focus', () => { if (el.matches(':focus-visible')) { lk.foc = true; sync(lk, 0, 0.22); } });
+    el.addEventListener('blur', () => { if (lk.foc) { lk.foc = false; sync(lk, 0, 0.22); } });
+    el.addEventListener('keydown', (e) => { if (e.key === 'Enter' && !e.repeat) setDown(lk, true, 0); });
+    el.addEventListener('keyup', (e) => { if (e.key === 'Enter' && lk.down) setDown(lk, false, 0); });
+  });
+  const release = () => links.forEach((lk) => { if (lk.down) setDown(lk, false, 0); });
+  addEventListener('pointerup', release); addEventListener('pointercancel', release);
+  addEventListener('pointermove', (e) => {
+    const t = now(), p = at(e); P0 = p; ring.push({ t, x: p.x, y: p.y });
+    while (ring.length && t - ring[0].t > 0.25) ring.shift();
+  }, { passive: true });
+  card.classList.add('au-on');
+
+  function reset() {
+    S.hold = null; ring.length = 0; P0 = null;
+    links.forEach((lk) => { Object.assign(lk, { a: 0, b: 0, va: 0, vb: 0, ta: 0, tb: 0, resp: SLOW, p: 0, vp: 0, q: 0, vq: 0, hov: false, foc: false, down: false, want: false }); });
+    frame(0); render();
+  }
+  /* a link held part-drawn as if the pointer were on it (the pose); release() lets the springs go on */
+  function pose(lk, a, b) { reset(); Object.assign(lk, { a, b, ta: 0, tb: 1, hov: true, want: true }); S.hold = lk; frame(0); render(); }
+  function release_hold() { S.hold = null; kick(); }
+  /* the hand takes over from a script: every link the script was on withdraws towards the new pointer (a link under the real pointer keeps its hover) */
+  function drop(x, y) { const p = { x: x - S.ox, y: y - S.oy }; links.forEach((lk) => { if (lk.hov && !lk.el.matches(':hover')) { lk.hov = false; sync(lk, exitAt(lk, P0, p), respOf(0)); } }); S.hold = null; kick(); }
+  return { S, links, card, fit, measure, render, frame, step, kick, busy, reset, pose, release: release_hold, drop, now, ring: () => ring,
+    manual(on) { S.manual = on; if (on && raf) { cancelAnimationFrame(raf); raf = 0; } else if (!on) kick(); },
+    /* a point inside link lk's fragment i, in client px: u along it, v down it */
+    pt(lk, i, u, v = 0.5) { const f = lk.fr[i]; return { x: S.ox + f.x0 + u * f.w, y: S.oy + f.y0 + v * (f.y1 - f.y0) }; } };
+})();
+</script>
+<script>
+(() => {
+  const reduced = QM.reduced, fit = AU.fit, card = AU.card;
+  // the card is drawn 720 × 324 and scaled to the room it is given (a whole number of 40ths, rounded down so it fits); the lines are drawn in device pixels, so the box is put on a pixel
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    let s = Math.max(0.4, Math.min(aw / 720, ah / 324, 1.8));
+    s = Math.floor(40 * s) / 40;
+    card.style.setProperty('--s', s.toFixed(4));
+    fit.style.width = Math.round(720 * s) + 'px'; fit.style.height = Math.round(324 * s) + 'px'; fit.style.left = fit.style.top = '';
+    const r = fit.getBoundingClientRect(), d = devicePixelRatio || 1, dx = Math.round(r.left * d) / d - r.left, dy = Math.round(r.top * d) / d - r.top;
+    if (dx || dy) { fit.style.left = dx + 'px'; fit.style.top = dy + 'px'; }   // a relative offset, not a transform: the box lands on a device pixel and so do the lines
+    AU.measure(); AU.render();
+  }
+  size();
+  addEventListener('resize', () => { size(); if (holdPose) pose(); });
+
+  /* ---- the ghost: a script of waypoints in client px, played through real pointer events (enter, move, leave on the elements it crosses) ---- */
+  const by = (t) => AU.links.find((l) => l.name.startsWith(t));
+  const K = { pitcher: by('Ash'), studio: by('our'), wrap: by('settles'), care: by('care'), shop: by('Shop'), nstudio: by('Studio'), journal: by('Journal'), about: by('About') };
+  const ease = QM.bezier(0.65, 0, 0.35, 1), soft = QM.bezier(0.45, 0, 0.55, 1), lin = (k) => k;
+  let SEG = [], EV = [], TOTAL = 0, PP = { x: 0, y: 0 };
+  let live = false, epoch = 0, resumeT = 0, pos = null, lastEl = null, holdPose = false, ghostOn = false, raf = 0, gStart = 0, evi = 0, down = null, loops = 0;
+  const PID = 85;
+  const chain = (el) => { const a = []; for (; el; el = el.parentElement) a.push(el); return a; };
+  const ev = (type, el, x, y, extra = {}) => el.dispatchEvent(new PointerEvent(type, Object.assign({ bubbles: !/enter|leave/.test(type), cancelable: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: PID, isPrimary: true, button: 0, view: window }, extra)));
+  /* a real hover: pointerover and enter, out and leave on the elements the ghost crosses, then the move */
+  function hover(x, y) {
+    const t = document.elementFromPoint(x, y) || document.body;
+    if (t !== lastEl) {
+      const oldC = chain(lastEl), newC = chain(t);
+      if (lastEl) { ev('pointerout', lastEl, x, y); oldC.filter((e) => !newC.includes(e)).forEach((e) => ev('pointerleave', e, x, y)); }
+      ev('pointerover', t, x, y); newC.filter((e) => !oldC.includes(e)).reverse().forEach((e) => ev('pointerenter', e, x, y));
+      lastEl = t;
+    }
+    ev('pointermove', t, x, y);
+    return t;
+  }
+  function put(x, y) { pos = { x, y }; QM.ghostAt(x, y); hover(x, y); }
+
+  function build() {
+    SEG = []; EV = []; let t0 = 0, cur = { x: PP.x, y: PP.y };
+    const S = AU.S, U = (n) => n * S.s, P = AU.pt;
+    const seg = (ms, fn) => { SEG.push({ a: t0, b: t0 + ms, fn }); t0 += ms; };
+    const go = (x, y, ms, e = ease) => { const f = cur; seg(ms, (k) => ({ x: f.x + (x - f.x) * e(k), y: f.y + (y - f.y) * e(k) })); cur = { x, y }; };
+    const goAt = (x, y, pxs, e = lin) => go(x, y, 1000 * Math.hypot(x - cur.x, y - cur.y) / U(pxs), e);   // at a constant speed in card px per second
+    const hold = (ms) => { const f = cur; seg(ms, () => f); };
+    const press = () => { EV.push({ t: t0, k: 'down' }); hold(130); EV.push({ t: t0, k: 'up' }); };
+    const y1 = P(K.pitcher, 0, 0).y, yL = (n) => y1 + (n - 1) * U(34), yG = (n) => y1 + (n - 0.5) * U(34);   // the middle of line n, the gap under it
+    const xR = S.ox + U(684), xL = S.ox + U(24), yN = P(K.shop, 0, 0).y, yTop = S.oy + U(82);
+    const w1 = P(K.wrap, 1, 1), p1 = K.pitcher, s1 = K.studio, c1 = K.care;
+    // A: finish the wrapped link and leave by its end
+    go(w1.x + U(36), w1.y, 1500, soft); hold(1000);
+    // B: round the right margin and along the gap under line 1 to the left of the first link
+    go(xR, yG(4), 560); go(xR, yG(1), 560);
+    go(P(p1, 0, 0).x - U(44), yG(1), 760); go(P(p1, 0, 0).x - U(44), y1, 240);
+    // C: left to right through two links, the first slowly, the second fast
+    goAt(P(p1, 0, 1).x + U(12), y1, 210); go(P(s1, 0, 0).x - U(36), y1, 420, soft); goAt(P(s1, 0, 1).x + U(60), y1, 1500); hold(700);
+    // D: in from the right, half way, and back out the way it came
+    goAt(P(s1, 0, 0.62).x, y1, 240); hold(800); goAt(P(s1, 0, 1).x + U(50), y1, 240); hold(800);
+    // E: along the gap under line 4 to the care guide, in from the left, press, out through the end
+    go(xR, y1, 500, soft); go(xR, yG(4), 700); go(P(c1, 0, 0).x - U(40), yG(4), 1000); go(P(c1, 0, 0).x - U(40), yL(5), 260);
+    goAt(P(c1, 0, 0.55).x, yL(5), 170); hold(350); press(); hold(1100); goAt(P(c1, 0, 1).x + U(44), yL(5), 190); hold(500);
+    // F: up the right margin, along under the nav, then Shop to About
+    go(xR, yTop, 900); go(P(K.shop, 0, 0).x - U(30), yTop, 900); go(P(K.shop, 0, 0).x - U(30), yN, 320, soft);
+    goAt(P(K.about, 0, 1).x + U(36), yN, 470); hold(500);
+    // G: down the margin, along the gap above line 4 and in to where the page starts
+    go(xR, yTop, 500); go(xR, yG(3), 700); go(xL, yG(3), 1400); go(xL, yL(4), 300);
+    goAt(PP.x, PP.y, 130); hold(1200);
+    TOTAL = t0;
+  }
+  const frameAt = (g) => { for (let i = 0; i < SEG.length; i++) if (g < SEG[i].b || i === SEG.length - 1) { const s = SEG[i]; return s.fn(Math.max(0, Math.min(1, (g - s.a) / (s.b - s.a)))); } };
+  /* one step of the script at g ms: the move, then any press that is due */
+  function play(g) {
+    const p = frameAt(g); put(p.x, p.y);
+    while (evi < EV.length && EV[evi].t <= g) {
+      const e = EV[evi++], t = document.elementFromPoint(pos.x, pos.y) || document.body;
+      if (e.k === 'down') { down = t; ev('pointerdown', t, pos.x, pos.y, { buttons: 1 }); }
+      else { ev('pointerup', t, pos.x, pos.y, { buttons: 0 }); if (down === t) t.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: pos.x, clientY: pos.y, view: window })); down = null; }
+    }
+  }
+  function tick(now) {
+    raf = 0;
+    if (!ghostOn && now < gStart) { raf = requestAnimationFrame(tick); return; }
+    if (!ghostOn) start();
+    const g = now - gStart;
+    if (g >= TOTAL) { again(); return; }
+    play(g);
+    raf = requestAnimationFrame(tick);
+  }
+  function start() { ghostOn = true; holdPose = false; AU.release(); build(); evi = 0; QM.ghostShow(); }
+  function again() { loops++; begin(performance.now() + 100); }
+  function begin(startAt) { live = true; epoch++; evi = 0; down = null; gStart = startAt; ghostOn = false; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+  /* the pose the piece loads in: built at once and held; the pointer near the start of the wrapped link's second line, the first line's stretch drawn and the second drawn up to the pointer */
+  function pose() {
+    const w = K.wrap, f1 = w.fr[1], sp = f1.chars.filter((c) => c.c === ' ')[1], cx = AU.S.ox + (sp.x0 + sp.x1) / 2, u = (cx - AU.S.ox - f1.x0) / f1.w, c = AU.pt(w, 1, u, 0.4);   // between 'every' and 'single'
+    PP = { x: c.x, y: c.y };
+    const b = reduced ? 1 : Math.min(1, (w.fr[0].w + u * f1.w) / w.L);
+    AU.pose(w, 0, b);
+    if (!reduced) QM.ghostShow();
+    QM.ghostAt(c.x, c.y); pos = { x: c.x, y: c.y }; lastEl = document.elementFromPoint(c.x, c.y);
+    holdPose = true;
+  }
+  function script(first) {
+    if (reduced) return;
+    begin(first ? (QM.tile ? 5000 : 3600) : performance.now() + 700);
+  }
+  function stopScript(byHand, e) {
+    live = false; epoch++; cancelAnimationFrame(raf); raf = 0; holdPose = false; QM.ghostHide();
+    if (down) { const t = down; down = null; ev('pointerup', t, pos.x, pos.y, { buttons: 0 }); }
+    ghostOn = false;
+    if (byHand) { AU.drop(e && isFinite(e.clientX) ? e.clientX : -10, e && isFinite(e.clientY) ? e.clientY : -10); pos = null; lastEl = null; return; }   // a hand's own pointer is already the pointer: no synthetic move over it
+    if (lastEl) { ev('pointerout', lastEl, -10, -10); chain(lastEl).forEach((x) => ev('pointerleave', x, -10, -10)); lastEl = null; }
+    pos = null; AU.release();
+  }
+  if (!QM.tile && !reduced) {
+    const busyHand = () => card.matches(':hover') || (card.contains(document.activeElement) && document.activeElement !== document.body);
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;                                          // the ghost's own events do not count
+      if (live) stopScript(true, e);
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again2() { if (window.__aug.off) return; if (!busyHand()) { AU.reset(); pose(); script(false); } else resumeT = setTimeout(again2, 1500); }, 4500);
+    };
+    addEventListener('pointermove', touch, { passive: true });
+    addEventListener('pointerdown', touch, { passive: true });
+    addEventListener('keydown', touch);
+  }
+  // the harness hides the ghost when it starts, which can come after the pose on a slow machine: while the pose is held the cursor stays where it is
+  const hideGhost = QM.ghostHide;
+  QM.ghostHide = () => { if (!holdPose) hideGhost(); };
+  // for tests: the script on a virtual clock (the page's own clock steps with it)
+  window.__aug = { off: false, K, stopScript, begin, pose, build, play, put, get TOTAL() { return TOTAL; }, get PP() { return PP; },
+    hold() { this.off = true; epoch++; clearTimeout(resumeT); cancelAnimationFrame(raf); raf = 0; holdPose = false; QM.ghostHide(); },
+    virtual(from, to, dt = 1 / 60) { for (let g = from; g < to; g += dt * 1000) { play(Math.min(g, TOTAL - 1)); AU.step(dt); } } };
+  QM.demo({ kind: 'loop', restart() { stopScript(); AU.reset(); pose(); script(false); } });
+  pose();
+  script(true);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); if (holdPose) pose(); });
+})();
+</script>
+</body>
+</html>
