@@ -1,0 +1,706 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swipe actions · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "swipe-actions", "title": "Swipe actions", "group": "studio", "added": "2026-11-30", "cat": "feedback", "order": 10,
+  "kind": "loop", "tone": "paper", "shot": 1400, "preview": { "secs": 9, "skip": 4500 },
+  "line": "x per row · hand 1:1 · arm at 55% on 0.2 s · release d = 0.99 · open 152 px · response 0.36 s · height 0.34 s",
+  "summary": "Qbix's client inbox in a white window: six rows, the newest unread. Drag a row left and it follows the hand 1:1 (a mostly vertical move is left to the list), uncovering Flag and Archive as two tiles that share the revealed width, their glyphs centred in their halves and their labels uncovered once a tile is wider than 64 px. Past 55% of the row the gesture arms a full swipe: Archive takes the whole revealed width, Flag is squeezed out, the glyph steps up once and rides at the tile's left end; pulling back reverses it by the same path. Release is projected before it is judged: it closes, rests open at 152 px, or commits, and a committed row leaves at the hand's speed with Archive's ground in its place before its height closes on a spring and the rows below glide up. An Undo bar holds for 5 s. To the right one Pin tile works the same way and its full swipe sends the row to the top. Only one row is open at a time.",
+  "spec": [
+    ["One value per row", "x, the row's offset (negative to the left). While held x is the hand: x = start + (pointer − grab), exactly, from the point where the drag committed. Beyond the row's width, or towards a side with no travel (right of a row that is open left), it goes through the rubber band (x·D·0.55) / (D + 0.55·x), D = 600 px. Released, x is a spring from the x on screen and the hand's velocity: critically damped, response 0.36 s; damping 0.8 only for the committed throw-out"],
+    ["Tiles are functions of x", "Revealed width R = |x|. Not armed: Flag and Archive are R/2 each, the glyph (22 px) centred in its half, a 13 px label uncovered under it (clip from the top, the glyph rising 9 px with it) between 64 and 76 px of tile width. A second value arm (critically damped, response 0.2 s) blends to the armed layout: Archive R, Flag 0 (clipped, its glyph leaving with its edge), Archive's glyph and label riding 20 px inside the tile's left end. Tile widths always sum to R. Archive #1d1d1f with white, Flag #86868b with white, Pin #e8e8ed with #1d1d1f"],
+    ["Arm", "arm targets 1 while R is over 55% of the row (330 px) and 0 below it, so pulling back reverses by the same path. The glyph's one step up (1, 1.14, 1) fires on each crossing upward: an impulse on a critically damped spring of response 0.22 s, so it cannot overshoot"],
+    ["Direction lock", "decided at 8 px of travel: more vertical than horizontal leaves the gesture to the list (a real scroll area, touch-action pan-y; with a mouse the hand scrolls it) and the row never moves; horizontal captures the pointer. Only one row is open: a press on another row, on the list or a scroll closes the open one while the new gesture tracks"],
+    ["Release", "the rest is projected with d = 0.99 from x and the hand's velocity over the last 80 ms (x + v × 0.099 s). Armed at release, or projected past the full-swipe mark with speed over 900 px/s: commit. Projected past half the open rest (76 px): rest open at 152 px. Otherwise close. From open a drag starts from the open x with no jump"],
+    ["Commit", "the row continues to the left from its own velocity on the spring (damping 0.8) while Archive's ground fills its place; when its edge leaves, the height spring closes the row (response 0.34 s) and the rows below follow it exactly (their y is the sum of the heights above); the Undo bar is uncovered from the window's foot for 5 s"],
+    ["Pin", "the leading side mirrors the same physics with one tile (rest open at 76 px). Its full swipe does not remove the row: it springs back to 0, takes a pin mark (uncovered from its left) and travels to the top on its own spring (response 0.42 s) with its own white ground and a lift while the rows between glide down; unpinning returns it to its place by date"],
+    ["Undo", "Cmd or Ctrl+Z or the bar within 5 s: the height opens and the row comes back from the left on springs started from what is on screen, with its unread, flag and pin state as they were; several archives stack, the latest returns first"],
+    ["Keys", "rows are a list of articles with a roving tabindex (Up, Down, Home, End); Left opens the trailing actions and Right the leading one as real buttons in the row, focus moving into them, Escape closes; Delete archives, P pins, F flags; a polite status line says what happened. Tiles are real buttons when the row rests open: Archive commits from the open x, Flag toggles a flag mark and closes the row"],
+    ["Lime", "exactly one point per frame: the unread dot of the newest message. If that row is archived, the Undo label of the bar takes the lime (as a pill) once the row has left, until the bar goes; then there is none"],
+    ["Loop", "the thumbnail's pose is built at load through the real pointer handlers and held: the third row dragged to 60% and armed, the finger on it at its right edge. After about 5 s the ghost backs out under the mark, lets the row rest open, closes it with a tap, commits another with a fast flick, Undo, pins one with a right swipe and unpins it, all through real pointer events; it yields to any mouse, touch or key and resumes after 4.5 s"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-11-30"],
+  "where": "A client inbox or approvals list in a Qbix product (Forma's, Kova's or Willow Counseling's messages in a project view), where the two actions people use most belong to the row but must not crowd it at rest.",
+  "rules": [
+    "One value per row: x. While held it is the hand, 1:1 from where the drag committed, through the rubber band only beyond the row's width or towards a side with no travel. Everything else (tile widths, arm, glyph, labels) is a function of x.",
+    "Released, x is a critically damped spring from the x and velocity on screen (response 0.36 s); only the committed throw-out uses damping 0.8. Nothing bounces on its own.",
+    "The release is projected with d = 0.99 before it is judged. Armed, or projected past the full-swipe mark at over 900 px/s, commits; past half the open rest it rests open; otherwise it closes.",
+    "Tile widths sum to the revealed width in every frame and a label never leaves its tile. Pulling back under 55% reverses the arm by the same path.",
+    "Rows below follow the closing height exactly: every y is the sum of the heights above. A row that travels (the pinned one) carries its own white ground.",
+    "Intent is decided once at 8 px: vertical leaves the gesture to the list, horizontal takes the pointer. One row is open at a time.",
+    "Exactly one lime: the unread dot of the newest message; if that row is archived, the bar's Undo label takes it until the bar goes, then there is none.",
+    "Real list of articles, roving tabindex, tiles as real buttons, keyboard twins for every gesture, a polite status line.",
+    "System face, Apple neutrals (#1d1d1f, #6e6e73, #86868b, #e8e8ed, #f5f5f7), glyphs drawn inline with 1.7 px round strokes. Under reduced motion the window rests with one row open and actions happen in place."
+  ],
+  "tags": ["swipe", "row", "list", "actions", "archive", "flag", "pin", "undo", "spring", "velocity", "projection", "rubber band", "direction lock", "touch", "keyboard", "inbox"]
+}
+</script>
+<style data-code>
+/* Swipe actions. The Qbix client inbox in the system face, drawn 600 × 468 and scaled to the room it is given (1× in a tile).
+   Rows are 72 px; a row's content is one article that moves by x; behind it two tile groups (trailing: Flag and Archive, leading: Pin) are drawn from x.
+   The one lime is the unread dot of the newest message (.sa-dot); the bar's Undo takes it only when that row is archived (.is-lime). */
+.sa-win { --sa-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: relative; width: 600px; height: 468px; background: #fff; color: #1d1d1f; border-radius: 20px; box-shadow: 0 4px 24px rgba(0, 0, 0, .08);
+  overflow: hidden; isolation: isolate; transform-origin: 0 0; transform: scale(var(--s, 1));
+  font: 400 14px/18px var(--sa-f); letter-spacing: -.01em; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.sa-win :where(button) { font: inherit; letter-spacing: inherit; color: inherit; margin: 0; }
+.sa-win :where(p, h2, ul) { margin: 0; }
+.sa-win.is-drag, .sa-win.is-drag * { cursor: grabbing !important; }
+
+/* the bar: translucent, the list scrolls under it */
+.sa-top { position: absolute; left: 0; right: 0; top: 0; height: 36px; z-index: 6; display: flex; align-items: center; justify-content: space-between; padding: 0 20px 0 28px;
+  background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+.sa-top::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(0, 0, 0, .1); opacity: 0; transition: opacity 160ms cubic-bezier(.4, 0, .2, 1); }
+.sa-win.is-scrolled .sa-top::after { opacity: 1; }
+.sa-ttl { font: 600 17px/36px var(--sa-f); letter-spacing: -.01em; }
+.sa-cnt { font: 400 13px/36px var(--sa-f); letter-spacing: -.006em; color: #6e6e73; }
+
+/* the list is a real scroll area; rows are placed from script (y = the sum of the heights above) */
+.sa-list { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; outline: none; }
+.sa-list::-webkit-scrollbar { display: none; }
+.sa-in { position: relative; width: 600px; }
+.sa-ul { position: absolute; left: 0; top: 0; width: 600px; height: 0; margin: 0; padding: 0; list-style: none; }
+.sa-foot { position: absolute; left: 0; width: 600px; height: 44px; }   /* room under the last row, so a short list still scrolls and never shows text behind the bar */
+
+/* an item: a clip the height spring closes, the tiles' ground, and the row on top */
+.sa-item { position: absolute; left: 0; top: 0; width: 600px; height: 72px; overflow: hidden; background: #fff; z-index: 1; will-change: transform; }
+.sa-item.is-fly { z-index: 3; box-shadow: 0 8px 28px rgba(0, 0, 0, .14); }          /* a row that travels carries its own white ground and a lift */
+.sa-row { position: absolute; left: 0; top: 0; width: 600px; height: 72px; z-index: 2; background: #fff; cursor: grab; outline: none; touch-action: pan-y; -webkit-tap-highlight-color: transparent;
+  transition: background-color 100ms cubic-bezier(.4, 0, .2, 1); }
+.sa-row.is-press { background: #f5f5f7; }
+.sa-row:focus-visible { outline: 2px solid #1d1d1f; outline-offset: -2px; }
+.sa-row::after { content: ''; position: absolute; left: 28px; right: 0; bottom: 0; height: 1px; background: rgba(0, 0, 0, .1); }
+.sa-dot { position: absolute; left: 10px; top: 15px; width: 10px; height: 10px; border-radius: 50%; background: #B8FF00; box-shadow: inset 0 0 0 1px rgba(40, 60, 0, .22); }
+.sa-body { position: absolute; left: 28px; right: 16px; top: 10px; }
+.sa-l1 { display: flex; align-items: center; gap: 12px; height: 21px; }
+.sa-from { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 8px; white-space: nowrap; overflow: hidden; }
+.sa-from b { flex: none; font: 600 17px/21px var(--sa-f); letter-spacing: -.014em; }
+.sa-co { min-width: 0; overflow: hidden; text-overflow: ellipsis; font: 400 14px/21px var(--sa-f); letter-spacing: -.006em; color: #6e6e73; }
+.sa-meta { flex: none; display: flex; align-items: center; gap: 5px; font: 400 14px/21px var(--sa-f); letter-spacing: -.006em; color: #86868b; }
+.sa-m { display: block; width: 14px; height: 14px; clip-path: inset(0 100% 0 0); }          /* a mark is uncovered from its left */
+.sa-m svg { display: block; width: 14px; height: 14px; fill: #6e6e73; }
+.sa-sub, .sa-pre { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sa-sub { font: 400 15px/19px var(--sa-f); letter-spacing: -.01em; }
+.sa-pre { font: 400 14px/18px var(--sa-f); letter-spacing: -.006em; color: #6e6e73; }
+
+/* the tiles: every left, width, glyph place and label clip is set from x */
+.sa-lead, .sa-trail { position: absolute; left: 0; top: 0; width: 600px; height: 100%; z-index: 1; visibility: hidden; }
+.sa-tile { position: absolute; left: 0; top: 0; bottom: 0; width: 0; padding: 0; border: 0; border-radius: 0; overflow: hidden; cursor: pointer; background: #86868b; color: #fff; touch-action: manipulation; -webkit-tap-highlight-color: transparent;
+  transition: background-color 90ms cubic-bezier(.4, 0, .2, 1); }
+.sa-arc { background: #1d1d1f; }
+.sa-pin { background: #e8e8ed; color: #1d1d1f; }
+.sa-flg:active { background: #6e6e73; }
+.sa-arc:active { background: #3a3a3c; }
+.sa-pin:active { background: #d2d2d7; }
+.sa-tile:focus-visible { outline: 2px solid currentColor; outline-offset: -4px; }
+.sa-tg { position: absolute; left: 0; top: 0; width: 60px; height: 41px; }
+.sa-gl { position: absolute; left: 19px; top: 0; width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.sa-lb { position: absolute; left: 0; right: 0; top: 26px; text-align: center; white-space: nowrap; font: 500 13px/14px var(--sa-f); letter-spacing: -.006em; clip-path: inset(0 0 100% 0); }
+
+/* the Undo bar: translucent, uncovered from beneath the window's foot */
+.sa-un { position: absolute; left: 50%; bottom: 14px; z-index: 8; display: flex; align-items: center; height: 40px; padding: 0 5px 0 18px; border-radius: 999px; white-space: nowrap;
+  background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 10px 30px rgba(0, 0, 0, .12); visibility: hidden; will-change: transform; }
+.sa-unt { font: 400 14px/20px var(--sa-f); letter-spacing: -.006em; margin-right: 10px; }
+.sa-unb { height: 30px; padding: 0 14px; border: 0; border-radius: 999px; background: transparent; cursor: pointer; font: 600 14px/30px var(--sa-f); letter-spacing: -.006em; color: #1d1d1f; }
+@media (hover: hover) { .sa-unb:hover { background: rgba(0, 0, 0, .05); } .sa-unb.is-lime:hover { background: #c9ff3d; } }
+.sa-unb.is-lime { background: #B8FF00; }
+.sa-unb:active { transform: scale(.97); }
+.sa-unb:focus-visible { outline: 2px solid #1d1d1f; outline-offset: 1px; }
+@media (prefers-reduced-motion: reduce) { .sa-win *, .sa-win *::before, .sa-win *::after { transition-duration: 1ms !important; } }
+</style>
+<style>
+  html[data-tone='paper'], body { background: #f5f5f7; }
+  .saw { display: grid; gap: 12px; justify-items: start; }
+  .sa-cap { margin: 0; font: 500 13px/18px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; color: #6e6e73; }
+  html.qm-tile .sa-cap { display: none; }
+  html.qm-tile .qm-stage { padding: 16px; }
+  .sa-fit { position: relative; }
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  /* the ghost's finger: a soft disc */
+  .sa-finger { position: fixed; left: 0; top: 0; z-index: 9999; width: var(--d, 44px); height: var(--d, 44px); border-radius: 50%; pointer-events: none; will-change: transform;
+    background: rgba(255, 255, 255, .6); box-shadow: 0 0 0 1px rgba(0, 0, 0, .16), 0 6px 18px rgba(0, 0, 0, .22); transition: opacity 240ms cubic-bezier(.4, 0, .2, 1); }
+  .sa-finger i { position: absolute; inset: 0; border-radius: 50%; background: rgba(255, 255, 255, .5); transform: scale(1); transition: transform 100ms cubic-bezier(.4, 0, .2, 1); }
+  .sa-finger.is-down i { transform: scale(.82); }
+  .sa-finger.is-off { opacity: 0; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+  <div class="saw">
+    <p class="sa-cap">Qbix · Client inbox</p>
+    <div class="sa-fit" id="sa-fit">
+<!-- code -->
+<section class="sa-win" id="sa-win" aria-label="Inbox">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+    <symbol id="sa-i-arc" viewBox="0 0 22 22"><rect x="2.8" y="3.8" width="16.4" height="4.6" rx="1.5"/><path d="M4.3 8.4v8a2.2 2.2 0 0 0 2.2 2.2h9a2.2 2.2 0 0 0 2.2-2.2v-8M8.8 12.6h4.4"/></symbol>
+    <symbol id="sa-i-flag" viewBox="0 0 22 22"><path d="M5.2 19.6V3.6M5.2 4.6h11.4l-2.5 3.9 2.5 3.9H5.2"/></symbol>
+    <symbol id="sa-i-pin" viewBox="0 0 22 22"><path d="M8.2 3.4h5.6M8.6 3.4l-.4 5.6L5.6 12h10.8l-2.6-3L13.4 3.4M11 12v7.6"/></symbol>
+    <symbol id="sa-m-flag" viewBox="0 0 14 14"><path d="M3 13V1.5h8.4L9.6 4.6l1.8 3.1H4.4V13z"/></symbol>
+    <symbol id="sa-m-pin" viewBox="0 0 14 14"><path d="M4.6 1h4.8v.9l-.7.5.3 3.2 1.6 1.7v.9H7.7V12L7 13l-.7-1V8.2H3.4v-.9L5 5.6l.3-3.2-.7-.5z"/></symbol>
+  </svg>
+  <header class="sa-top"><h2 class="sa-ttl">Inbox</h2><span class="sa-cnt" id="sa-cnt">6 messages</span></header>
+  <div class="sa-list" id="sa-list">
+    <div class="sa-in" id="sa-in">
+      <ul class="sa-ul" id="sa-ul" aria-label="Messages, newest first">
+        <li class="sa-item" data-id="dana"><article class="sa-row" tabindex="0"><i class="sa-dot" role="img" aria-label="Unread"></i><div class="sa-body"><div class="sa-l1"><span class="sa-from"><b>Dana</b><span class="sa-co">Willow Counseling</span></span><span class="sa-meta"><i class="sa-m sa-mf" role="img" aria-label="Flagged" aria-hidden="true"><svg><use href="#sa-m-flag"/></svg></i><i class="sa-m sa-mp" role="img" aria-label="Pinned" aria-hidden="true"><svg><use href="#sa-m-pin"/></svg></i><time>9:26</time></span></div><p class="sa-sub">Booking page copy</p><p class="sa-pre">Can we say sessions are 50 minutes, not an hour? Everything else reads well.</p></div></article><div class="sa-lead" inert><button class="sa-tile sa-pin" type="button" data-act="pin"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-pin"/></svg><span class="sa-lb">Pin</span></span></button></div><div class="sa-trail" inert><button class="sa-tile sa-flg" type="button" data-act="flag"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-flag"/></svg><span class="sa-lb">Flag</span></span></button><button class="sa-tile sa-arc" type="button" data-act="arc"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-arc"/></svg><span class="sa-lb">Archive</span></span></button></div></li>
+        <li class="sa-item" data-id="theo"><article class="sa-row" tabindex="-1"><div class="sa-body"><div class="sa-l1"><span class="sa-from"><b>Theo</b><span class="sa-co">Kova</span></span><span class="sa-meta"><i class="sa-m sa-mf" role="img" aria-label="Flagged" aria-hidden="true"><svg><use href="#sa-m-flag"/></svg></i><i class="sa-m sa-mp" role="img" aria-label="Pinned" aria-hidden="true"><svg><use href="#sa-m-pin"/></svg></i><time>8:12</time></span></div><p class="sa-sub">Card colours on the home screen</p><p class="sa-pre">The blue is close to the old brand. Could you send the lime version again?</p></div></article><div class="sa-lead" inert><button class="sa-tile sa-pin" type="button" data-act="pin"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-pin"/></svg><span class="sa-lb">Pin</span></span></button></div><div class="sa-trail" inert><button class="sa-tile sa-flg" type="button" data-act="flag"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-flag"/></svg><span class="sa-lb">Flag</span></span></button><button class="sa-tile sa-arc" type="button" data-act="arc"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-arc"/></svg><span class="sa-lb">Archive</span></span></button></div></li>
+        <li class="sa-item" data-id="mara"><article class="sa-row" tabindex="-1"><div class="sa-body"><div class="sa-l1"><span class="sa-from"><b>Mara</b><span class="sa-co">Forma</span></span><span class="sa-meta"><i class="sa-m sa-mf" role="img" aria-label="Flagged" aria-hidden="true"><svg><use href="#sa-m-flag"/></svg></i><i class="sa-m sa-mp" role="img" aria-label="Pinned" aria-hidden="true"><svg><use href="#sa-m-pin"/></svg></i><time>Yesterday</time></span></div><p class="sa-sub">Product grid, round 2</p><p class="sa-pre">Approved. The vase photos can go live on Thursday. Thank you for the quick turn.</p></div></article><div class="sa-lead" inert><button class="sa-tile sa-pin" type="button" data-act="pin"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-pin"/></svg><span class="sa-lb">Pin</span></span></button></div><div class="sa-trail" inert><button class="sa-tile sa-flg" type="button" data-act="flag"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-flag"/></svg><span class="sa-lb">Flag</span></span></button><button class="sa-tile sa-arc" type="button" data-act="arc"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-arc"/></svg><span class="sa-lb">Archive</span></span></button></div></li>
+        <li class="sa-item" data-id="ines"><article class="sa-row" tabindex="-1"><div class="sa-body"><div class="sa-l1"><span class="sa-from"><b>Ines</b><span class="sa-co">Harbor Yoga</span></span><span class="sa-meta"><i class="sa-m sa-mf" role="img" aria-label="Flagged" aria-hidden="true"><svg><use href="#sa-m-flag"/></svg></i><i class="sa-m sa-mp" role="img" aria-label="Pinned" aria-hidden="true"><svg><use href="#sa-m-pin"/></svg></i><time>Friday</time></span></div><p class="sa-sub">Domain and email</p><p class="sa-pre">The domain moved over this morning. Do we need to change anything on our side?</p></div></article><div class="sa-lead" inert><button class="sa-tile sa-pin" type="button" data-act="pin"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-pin"/></svg><span class="sa-lb">Pin</span></span></button></div><div class="sa-trail" inert><button class="sa-tile sa-flg" type="button" data-act="flag"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-flag"/></svg><span class="sa-lb">Flag</span></span></button><button class="sa-tile sa-arc" type="button" data-act="arc"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-arc"/></svg><span class="sa-lb">Archive</span></span></button></div></li>
+        <li class="sa-item" data-id="leo"><article class="sa-row" tabindex="-1"><div class="sa-body"><div class="sa-l1"><span class="sa-from"><b>Leo</b><span class="sa-co">Pine &amp; Co</span></span><span class="sa-meta"><i class="sa-m sa-mf" role="img" aria-label="Flagged" aria-hidden="true"><svg><use href="#sa-m-flag"/></svg></i><i class="sa-m sa-mp" role="img" aria-label="Pinned" aria-hidden="true"><svg><use href="#sa-m-pin"/></svg></i><time>Thursday</time></span></div><p class="sa-sub">Invoice 0412</p><p class="sa-pre">Paid today. The receipt should reach your inbox in a minute.</p></div></article><div class="sa-lead" inert><button class="sa-tile sa-pin" type="button" data-act="pin"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-pin"/></svg><span class="sa-lb">Pin</span></span></button></div><div class="sa-trail" inert><button class="sa-tile sa-flg" type="button" data-act="flag"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-flag"/></svg><span class="sa-lb">Flag</span></span></button><button class="sa-tile sa-arc" type="button" data-act="arc"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-arc"/></svg><span class="sa-lb">Archive</span></span></button></div></li>
+        <li class="sa-item" data-id="noor"><article class="sa-row" tabindex="-1"><div class="sa-body"><div class="sa-l1"><span class="sa-from"><b>Noor</b><span class="sa-co">Tilde Books</span></span><span class="sa-meta"><i class="sa-m sa-mf" role="img" aria-label="Flagged" aria-hidden="true"><svg><use href="#sa-m-flag"/></svg></i><i class="sa-m sa-mp" role="img" aria-label="Pinned" aria-hidden="true"><svg><use href="#sa-m-pin"/></svg></i><time>Nov 24</time></span></div><p class="sa-sub">Moodboard feedback</p><p class="sa-pre">Slide 4 is the one. The paper texture feels right, and the type is a little loud.</p></div></article><div class="sa-lead" inert><button class="sa-tile sa-pin" type="button" data-act="pin"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-pin"/></svg><span class="sa-lb">Pin</span></span></button></div><div class="sa-trail" inert><button class="sa-tile sa-flg" type="button" data-act="flag"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-flag"/></svg><span class="sa-lb">Flag</span></span></button><button class="sa-tile sa-arc" type="button" data-act="arc"><span class="sa-tg"><svg class="sa-gl" aria-hidden="true"><use href="#sa-i-arc"/></svg><span class="sa-lb">Archive</span></span></button></div></li>
+      </ul>
+      <div class="sa-foot" id="sa-foot" aria-hidden="true"></div>
+    </div>
+  </div>
+  <div class="sa-un" id="sa-un" inert><span class="sa-unt">Archived</span><button class="sa-unb" id="sa-unb" type="button">Undo</button></div>
+  <p class="sr-only" id="sa-msg" role="status" aria-live="polite"></p>
+</section>
+<!-- /code -->
+    </div>
+  </div>
+  <div class="qm-ui"><span>Drag a row left for Flag and Archive, right for Pin. Past the mark it is a full swipe. On a focused row Left and Right open the actions, Delete archives, P pins, F flags; Cmd or Ctrl+Z undoes</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Swipe actions. One value per row, x (negative to the left). Held, x is the hand 1:1 from where the drag committed; released, x is a critically damped
+   spring from the x and velocity on screen (damping 0.8 only for the committed throw-out). The tiles are drawn from x alone: revealed width R = |x|,
+   Flag and Archive R/2 each, blended by arm (a spring on 0 / 1: R over 55% of the row) to Archive R and Flag 0. One page clock S.t (the sum of the frames' dt)
+   drives every rule, so frame() can be stepped. Rows' y is the sum of the heights above them plus an offset spring that only a reorder uses. */
+const SA = (() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TAU = Math.PI * 2, E = Math.E;
+  const W = 600, RH = 72, TOP = 36, FOOT = 44;                       // design px: the row's width and height, the bar above the list, the line below it
+  const OPEN = 152, LOPEN = 76, MARK = 0.55 * W, OUTX = W + 40;      // rest open (two tiles of 76), the leading rest, the arm mark, where a throw-out aims
+  const SLOP = 8, FLICK = 900, LOOK = 0.99 / (1 - 0.99) / 1000;      // px to decide, px/s of a flick, seconds a d = 0.99 release coasts for (0.099)
+  const LAB0 = 64, LABR = 12, PAD = 20, GW = 60, BUMP = 0.14;        // label threshold and its uncover width, glyph inset, glyph group width, the glyph's step
+  const RX = 0.36, RA = 0.2, RHT = 0.34, ROF = 0.42, RG = 0.22, RM = 0.26, RU = 0.3;   // responses in seconds
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const n2 = (x) => Math.round(x * 100) / 100;
+  const rb = (o, D) => (o * D * 0.55) / (D + 0.55 * o);              // Apple's rubber band, constant 0.55
+
+  /* a spring from the value and velocity on screen: the closed form, critically damped unless z says less */
+  const sp = (x, resp, z = 1, e = 0.02) => ({ x, v: 0, T: x, w: TAU / resp, z, e, on: false });
+  function adv(s, dt) {
+    if (!s.on) return;
+    if (reduced) { s.x = s.T; s.v = 0; s.on = false; return; }
+    const A = s.x - s.T, w = s.w, z = s.z;
+    let x, v;
+    if (z >= 0.999) { const B = s.v + w * A, e = Math.exp(-w * dt); x = s.T + (A + B * dt) * e; v = (B - w * (A + B * dt)) * e; }
+    else {
+      const wd = w * Math.sqrt(1 - z * z), e = Math.exp(-z * w * dt), c = Math.cos(wd * dt), sn = Math.sin(wd * dt), C = (s.v + z * w * A) / wd;
+      x = s.T + e * (A * c + C * sn); v = e * (s.v * c - ((z * w * s.v + w * w * A) / wd) * sn);
+    }
+    s.x = x; s.v = v;
+    if (Math.abs(x - s.T) < s.e && Math.abs(v) < s.e * 20) { s.x = s.T; s.v = 0; s.on = false; }
+  }
+  function aim(s, T, resp, z = 1, v) { s.T = T; if (resp) s.w = TAU / resp; s.z = z; if (v !== undefined) s.v = v; s.on = true; kick(); }
+
+  const $ = (id) => document.getElementById('sa-' + id);
+  const win = $('win'), list = $('list'), inner = $('in'), ul = $('ul'), foot = $('foot'), cnt = $('cnt'), msg = $('msg'), bar = $('un'), ubtn = $('unb');
+  const put = (el, k, v) => { const c = el._c || (el._c = {}); if (c[k] !== v) { c[k] = v; el.style[k] = v; } };
+  const att = (el, k, v) => { const c = el._a || (el._a = {}); if (c[k] !== v) { c[k] = v; el.setAttribute(k, v); } };
+
+  /* --- the rows --- */
+  const rows = Array.from(ul.children).map((el, i) => {
+    const q = (s) => el.querySelector(s);
+    const tile = (s) => { const t = q(s); return { el: t, g: t.firstElementChild, gl: t.querySelector('.sa-gl'), lb: t.querySelector('.sa-lb') }; };
+    return { id: el.dataset.id, idx: i, el, art: q('.sa-row'), leadEl: q('.sa-lead'), trailEl: q('.sa-trail'), flg: tile('.sa-flg'), arc: tile('.sa-arc'), pin: tile('.sa-pin'),
+      mf: q('.sa-mf'), mp: q('.sa-mp'), who: q('.sa-from b').textContent, co: q('.sa-co').textContent,
+      x: sp(0, RX, 1, 0.02), a: sp(0, RA, 1, 0.0005), g: sp(1, RG, 1, 0.0005), h: sp(RH, RHT, 1, 0.02), o: sp(0, ROF, 1, 0.02), fm: sp(0, RM, 1, 0.0005), pm: sp(0, RM, 1, 0.0005),
+      gone: false, leaving: false, open: null, flag: false, pinned: false, sortPin: false, pend: null, fly: false, slot: 0, lf: 'Flag', lp: 'Pin' };
+  });
+  const byId = Object.fromEntries(rows.map((r) => [r.id, r]));
+  const byEl = new Map(rows.map((r) => [r.el, r]));
+  const LIME = byId.dana;                                              // the newest message: its unread dot is the one lime
+  const U = { p: sp(0, RU, 1, 0.0005) };
+  const S = { t: 0, ord: rows.slice(), open: null, undo: [], undoAt: 0, total: 0, rove: rows[0], scr0: 0 };
+  let held = null, ptr = null, manual = false;
+  const rowOf = (el) => { const li = el && el.closest && el.closest('.sa-item'); return li ? byEl.get(li) : null; };
+  const sortRows = () => rows.slice().sort((a, b) => (b.sortPin - a.sortPin) || (a.idx - b.idx));
+  const say = (t) => { msg.textContent = ''; clearTimeout(say.k); say.k = setTimeout(() => { msg.textContent = t; }, 30); };
+  const scale = () => win.getBoundingClientRect().width / W || 1;
+
+  /* y = the sum of the heights above plus the row's offset spring (zero unless a reorder just moved it) */
+  function layoutY() {
+    let y = TOP;
+    for (const r of S.ord) { r.slot = y; y += r.h.x; }
+    S.total = y;
+  }
+
+  /* --- one frame of the world --- */
+  function frame(dt) {
+    S.t += dt;
+    for (const r of rows) {
+      const drag = held && held.mode === 'drag' && held.R === r;
+      if (!drag) adv(r.x, dt);
+      const R = Math.abs(r.x.x), at = R > MARK ? 1 : 0;
+      if (at !== r.a.T) {                                               // the arm: on above 55% of the row, off below, by the same path
+        r.a.T = at; r.a.on = true;
+        if (at === 1 && !reduced) { r.g.v += BUMP * r.g.w * E; r.g.on = true; }   // the glyph's one step up (1, 1.14, 1): an impulse on a critically damped spring
+      }
+      adv(r.a, dt); adv(r.g, dt);
+      if (r.leaving && R >= W - 0.5) { r.leaving = false; aim(r.h, 0, RHT); }      // the row's edge has left: the height closes it
+      adv(r.h, dt); adv(r.o, dt); adv(r.fm, dt); adv(r.pm, dt);
+      if (r.fly && !r.o.on) r.fly = false;
+      if (r.pend && (R < 20 || S.t - r.pend > 0.45)) { r.pend = null; reorder(r); }
+      if (R < 56) {                                                     // a tile's words change only while it is too narrow to show them
+        const lf = r.flag ? 'Unflag' : 'Flag', lp = r.pinned ? 'Unpin' : 'Pin';
+        if (r.lf !== lf) { r.lf = lf; r.flg.lb.textContent = lf; }
+        if (r.lp !== lp) { r.lp = lp; r.pin.lb.textContent = lp; }
+      }
+    }
+    adv(U.p, dt);
+    if (S.undo.length && S.t >= S.undoAt) { S.undo.length = 0; aim(U.p, 0, 0.24); }
+    layoutY();
+    render();
+  }
+
+  /* --- draw everything from the springs --- */
+  function lab(w) { return clamp((w - LAB0) / LABR, 0, 1); }
+  function setTile(t, left, width, gx, gy, g, keep) {
+    put(t.el, 'left', n2(left) + 'px'); put(t.el, 'width', n2(width) + 'px');
+    const lb = lab(width);
+    put(t.g, 'transform', `translate3d(${n2(gx)}px, ${n2(gy)}px, 0)`);
+    put(t.gl, 'transform', `translateY(${n2(9 * (1 - lb))}px) scale(${n2(g * 1000) / 1000})`);
+    put(t.lb, 'clipPath', lb >= 1 ? 'none' : lb <= 0 ? 'inset(0 0 100% 0)' : `inset(0 0 ${n2((1 - lb) * 100)}% 0)`);
+    put(t.el, 'visibility', width < 0.5 && !keep ? 'hidden' : 'visible');   // a tile of an open row stays focusable even while it is being uncovered
+  }
+  function render() {
+    for (const r of rows) {
+      const x = r.x.x, R = Math.abs(x), a = clamp(r.a.x, 0, 1), h = r.h.x, y = r.slot + r.o.x, gy = h / 2 - 20;
+      const hide = r.gone && !r.leaving && h < 0.2;
+      put(r.el, 'display', hide ? 'none' : '');
+      put(r.el, 'transform', `translate3d(0, ${n2(y)}px, 0)`);
+      put(r.el, 'height', n2(h) + 'px');
+      r.el.classList.toggle('is-fly', r.fly);
+      put(r.art, 'transform', Math.abs(x) < 0.005 ? 'none' : `translate3d(${n2(x)}px, 0, 0)`);
+      if (R < 0.05) {
+        setTile(r.flg, W, 0, 0, gy, 1, r.open === 'trail'); setTile(r.arc, W, 0, 0, gy, 1, r.open === 'trail'); setTile(r.pin, 0, 0, 0, gy, 1, r.open === 'lead');
+        put(r.trailEl, 'visibility', r.open === 'trail' ? 'visible' : 'hidden'); put(r.leadEl, 'visibility', r.open === 'lead' ? 'visible' : 'hidden');
+      } else if (x < 0) {
+        const fw = (R / 2) * (1 - a), aw = R - fw;
+        setTile(r.flg, W - R, fw, fw / 2 - GW / 2, gy, 1, r.open === 'trail');
+        setTile(r.arc, W - aw, aw, lerp(aw / 2 - GW / 2, PAD + Math.max(0, aw - W), a), gy, r.g.x, r.open === 'trail');
+        put(r.trailEl, 'visibility', 'visible'); put(r.leadEl, 'visibility', 'hidden');
+      } else {
+        setTile(r.pin, 0, R, lerp(R / 2 - GW / 2, Math.min(R, W) - PAD - GW, a), gy, r.g.x, r.open === 'lead');
+        put(r.leadEl, 'visibility', 'visible'); put(r.trailEl, 'visibility', 'hidden');
+      }
+      const mf = clamp(r.fm.x, 0, 1), mp = clamp(r.pm.x, 0, 1);
+      put(r.mf, 'clipPath', mf >= 0.999 ? 'none' : `inset(0 ${n2((1 - mf) * 100)}% 0 0)`); att(r.mf, 'aria-hidden', r.flag ? 'false' : 'true');
+      put(r.mp, 'clipPath', mp >= 0.999 ? 'none' : `inset(0 ${n2((1 - mp) * 100)}% 0 0)`); att(r.mp, 'aria-hidden', r.pinned ? 'false' : 'true');
+    }
+    put(inner, 'height', n2(S.total + FOOT) + 'px');
+    put(foot, 'top', n2(S.total) + 'px');
+    const n = rows.filter((r) => !r.gone).length, t = n + (n === 1 ? ' message' : ' messages');
+    if (cnt.textContent !== t) cnt.textContent = t;
+    const u = clamp(U.p.x, 0, 1);
+    put(bar, 'transform', `translate3d(-50%, ${n2((1 - u) * 74)}px, 0)`);
+    put(bar, 'visibility', u < 0.002 ? 'hidden' : 'visible');
+    const on = S.undo.length > 0;
+    if (bar.inert !== !on) bar.inert = !on;
+    ubtn.classList.toggle('is-lime', on && S.undo.includes(LIME) && LIME.x.x <= -W + 0.5);   // the one lime moves to the bar once its row has left
+  }
+
+  /* --- the loop --- */
+  let raf = 0, last = 0;
+  const busy = () => (held && held.mode === 'drag') || S.undo.length > 0 || U.p.on || rows.some((r) => r.x.on || r.a.on || r.g.on || r.h.on || r.o.on || r.fm.on || r.pm.on || r.pend);
+  function kick() { if (!raf && !manual) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function tick(now) {
+    raf = 0;
+    frame(clamp((now - last) / 1000, 0.001, 0.1)); last = now;
+    if (busy()) raf = requestAnimationFrame(tick);
+  }
+  function advance(sec) { for (let i = 0, n = Math.round(sec * 60); i < n; i++) frame(1 / 60); }
+  const clk = (e) => (manual ? S.t * 1000 : (e && e.timeStamp) || performance.now());
+
+  /* --- actions --- */
+  const setInert = (r) => { r.leadEl.inert = r.open !== 'lead'; r.trailEl.inert = r.open !== 'trail'; };
+  function openRow(r, side, v) {
+    if (S.open && S.open !== r) closeRow(S.open);
+    r.open = side; S.open = r; S.scr0 = list.scrollTop; setInert(r);
+    aim(r.x, side === 'trail' ? -OPEN : LOPEN, RX, 1, v);
+  }
+  function closeRow(r, v) {
+    if (S.open === r) S.open = null;
+    r.open = null; setInert(r);
+    const act = document.activeElement;
+    if (act && r.el.contains(act) && act !== r.art) r.art.focus({ preventScroll: true });
+    aim(r.x, 0, RX, 1, v);
+  }
+  const closeOpen = () => { if (S.open) closeRow(S.open, S.open.x.v); };
+  const visible = () => S.ord.filter((r) => !r.gone);
+  function refocus(r) {                                                // focus leaves a row that goes: it lands on its neighbour
+    const act = document.activeElement;
+    if (!(act && r.el.contains(act))) return;
+    const v = visible(), i = v.indexOf(r), n = v[i + 1] || v[i - 1];
+    if (n) { rove(n); n.art.focus({ preventScroll: true }); } else if (act.blur) act.blur();
+  }
+  function archive(r, v = 0) {
+    if (r.gone) return;
+    refocus(r);
+    if (S.open === r) S.open = null;
+    r.open = null; setInert(r);
+    r.gone = true; r.leaving = true; r.pend = null;
+    r.el.inert = true;
+    aim(r.x, -OUTX, RX, 0.8, v);                                      // the throw-out: the only spring with damping under 1
+    S.undo.push(r); S.undoAt = S.t + 5;
+    aim(U.p, 1, RU);
+    if (rove0() === r) rove(visible()[0] || null);
+    say(`${r.who} at ${r.co} archived. Undo with Command Z.`);
+  }
+  function restore(r) {
+    r.gone = false; r.leaving = false; r.el.inert = false;
+    aim(r.x, 0, RX, 1);
+    aim(r.h, RH, RHT, 1);
+  }
+  function undo() {
+    const r = S.undo.pop();
+    if (!r) return false;
+    const inBar = bar.contains(document.activeElement);
+    restore(r);
+    if (S.undo.length) S.undoAt = S.t + 5; else aim(U.p, 0, 0.24);
+    if (inBar) { rove(r); r.art.focus({ preventScroll: true }); }
+    say(`${r.who} at ${r.co} restored.`);
+    kick();
+    return true;
+  }
+  function toggleFlag(r) {
+    r.flag = !r.flag; aim(r.fm, r.flag ? 1 : 0, RM);
+    if (S.open === r) closeRow(r, r.x.v); else if (!r.x.on) aim(r.x, 0, RX);
+    say(`${r.who} at ${r.co} ${r.flag ? 'flagged' : 'unflagged'}.`);
+  }
+  function pinRow(r, v = 0) {                                          // the row springs back to 0, takes a pin mark and then travels
+    r.pinned = !r.pinned; aim(r.pm, r.pinned ? 1 : 0, RM);
+    r.pend = S.t;
+    if (S.open === r) S.open = null;
+    r.open = null; setInert(r);
+    aim(r.x, 0, RX, 1, v);
+    say(`${r.who} at ${r.co} ${r.pinned ? 'pinned to the top' : 'unpinned'}.`);
+  }
+  function reorder(r) {                                                // every row keeps its place on screen as an offset, then the offsets spring to 0
+    layoutY();
+    const was = new Map(rows.map((q) => [q, q.slot + q.o.x]));
+    r.sortPin = r.pinned;
+    S.ord = sortRows(); layoutY();
+    for (const q of rows) {
+      const d = was.get(q) - q.slot;
+      q.o.x = d; aim(q.o, 0, ROF);
+      if (q === r && Math.abs(d) > 0.5) q.fly = true;
+    }
+    kick();
+  }
+
+  /* roving tabindex */
+  const rove0 = () => S.rove;
+  function rove(r) { S.rove = r; for (const q of rows) q.art.tabIndex = q === r ? 0 : -1; }
+
+  /* --- the hand: a pointer (a mouse, a finger, or the ghost), all through the same handlers. x, y are client px --- */
+  function vel(s, t) {                                                 // the drawn x over the last 80 ms; 0 if the hand rested
+    const b = s[s.length - 1];
+    if (!b || t - b[0] > 80) return 0;
+    let a = s[0];
+    for (const q of s) if (b[0] - q[0] <= 80) { a = q; break; }
+    const dt = b[0] - a[0];
+    return dt < 8 ? 0 : ((b[1] - a[1]) / dt) * 1000;
+  }
+  addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button > 0) return;
+    const t = e.target, tile = t.closest && t.closest('.sa-tile'), art = t.closest && t.closest('.sa-row'), R = art ? rowOf(art) : null;
+    if (S.open && !S.open.el.contains(t)) closeOpen();                 // a press on another row, on the list, or elsewhere closes the open row; the new gesture tracks at once
+    if (!R || tile || ptr !== null) return;
+    const caught = R.x.on;                                             // a row in flight is caught where it is
+    if (caught) { R.x.on = false; R.x.v = 0; }
+    ptr = e.pointerId;
+    held = { R, x0: e.clientX, y0: e.clientY, mode: 'wait', type: e.pointerType, caught, T: R.x.T, startX: R.x.x, s: [], grab: 0, ay: 0, sc0: 0, lo: -W, hi: W };
+    R.art.classList.add('is-press');                                   // answers on press
+  });
+  addEventListener('pointermove', (e) => {
+    const h = held;
+    if (!h || e.pointerId !== ptr || h.mode === 'off') return;
+    const sc = scale();
+    if (h.mode === 'wait') {
+      const dx = e.clientX - h.x0, dy = e.clientY - h.y0;
+      if (Math.hypot(dx, dy) < SLOP * sc) return;
+      h.R.art.classList.remove('is-press');
+      if (Math.abs(dx) > Math.abs(dy)) {                               // horizontal: the gesture, 1:1 from here (no jump by the slop)
+        h.mode = 'drag'; h.grab = e.clientX; h.startX = h.R.x.x;
+        h.R.x.on = false; h.R.x.v = 0;
+        h.lo = h.startX > 1 ? 0 : -W; h.hi = h.startX < -1 ? 0 : W;    // from open left there is no leading side, and the other way round
+        win.classList.add('is-drag');
+        try { h.R.art.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic pointer */ }
+      } else if (h.type === 'mouse') {                                 // vertical with a mouse: the list scrolls under the hand
+        h.mode = 'scroll'; h.ay = e.clientY; h.sc0 = list.scrollTop;
+        try { list.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic pointer */ }
+      } else { h.mode = 'off'; return; }                               // touch: the list's own scroll has it
+    }
+    if (h.mode === 'scroll') { list.scrollTop = h.sc0 - (e.clientY - h.ay) / sc; return; }
+    const raw = h.startX + (e.clientX - h.grab) / sc;
+    const x = raw < h.lo ? h.lo - rb(h.lo - raw, W) : raw > h.hi ? h.hi + rb(raw - h.hi, W) : raw;
+    const R = h.R;
+    R.x.x = reduced ? clamp(x, h.lo, h.hi) : x; R.x.v = 0; R.x.on = false; R.x.T = R.x.x;
+    const t = clk(e);
+    h.s.push([t, R.x.x]);
+    while (h.s.length > 2 && t - h.s[0][0] > 120) h.s.shift();
+    kick();
+  });
+  function end(e, cancel) {
+    const h = held;
+    if (!h || e.pointerId !== ptr) return;
+    held = null; ptr = null;
+    const R = h.R;
+    R.art.classList.remove('is-press'); win.classList.remove('is-drag');
+    if (h.mode === 'drag') release(R, h, clk(e), cancel);
+    else if (h.mode === 'wait') { if (h.caught) aim(R.x, h.T, RX, 1, 0); else if (!cancel && R.open) closeRow(R, 0); }   // a tap on an open row closes it
+    else if (h.caught) aim(R.x, h.T, RX, 1, 0);
+    kick();
+  }
+  addEventListener('pointerup', (e) => end(e, false));
+  addEventListener('pointercancel', (e) => end(e, true));
+  function release(R, h, t, cancel) {
+    const x = R.x.x, v = cancel ? 0 : vel(h.s, t), proj = x + v * LOOK;
+    if (cancel) return closeRow(R, 0);
+    const armed = R.a.T === 1, side = armed ? Math.sign(x) : Math.abs(proj) > 0.5 ? Math.sign(proj) : Math.sign(x) || -1;
+    if (side < 0 && h.lo === 0) return closeRow(R, v);
+    if (side > 0 && h.hi === 0) return closeRow(R, v);
+    if (side < 0) {
+      if (armed || (proj < -MARK && -v > FLICK)) return archive(R, v);
+      if (-proj > OPEN / 2) return openRow(R, 'trail', v);
+      return closeRow(R, v);
+    }
+    if (armed || (proj > MARK && v > FLICK)) return pinRow(R, v);
+    if (proj > LOPEN / 2) return openRow(R, 'lead', v);
+    return closeRow(R, v);
+  }
+  list.addEventListener('scroll', () => {
+    win.classList.toggle('is-scrolled', list.scrollTop > 2);
+    if (S.open && Math.abs(list.scrollTop - S.scr0) > 2) closeOpen();   // a scroll closes the open row
+  }, { passive: true });
+  win.addEventListener('dragstart', (e) => e.preventDefault());
+  win.addEventListener('contextmenu', (e) => { if (held && held.type === 'touch') e.preventDefault(); });
+
+  /* --- the tiles are real buttons while the row rests open --- */
+  win.addEventListener('click', (e) => {
+    const b = e.target.closest && e.target.closest('.sa-tile');
+    if (!b) return;
+    const r = rowOf(b), act = b.dataset.act;
+    if (act === 'arc') archive(r, r.x.v);
+    else if (act === 'flag') { toggleFlag(r); r.art.focus({ preventScroll: true }); }
+    else if (act === 'pin') { pinRow(r, r.x.v); r.art.focus({ preventScroll: true }); }
+  });
+  ubtn.addEventListener('click', () => undo());
+
+  /* --- keys: Up, Down, Home, End between rows; Left and Right open the actions; Escape closes; Delete archives, P pins, F flags; Cmd or Ctrl+Z undoes --- */
+  addEventListener('focusin', (e) => { const r = rowOf(e.target); if (r && e.target === r.art && !r.gone) { S.rove = r; for (const q of rows) q.art.tabIndex = q === r ? 0 : -1; } });
+  addEventListener('keydown', (e) => {
+    if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && (e.key === 'z' || e.key === 'Z')) { if (S.undo.length) { e.preventDefault(); undo(); } return; }
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const t = document.activeElement, r = rowOf(t);
+    if (!r || r.gone) return;
+    const tile = t.closest && t.closest('.sa-tile'), v = visible(), i = v.indexOf(r);
+    const go = (q) => { if (q) { rove(q); q.art.focus(); } };
+    let used = true;
+    switch (e.key) {
+      case 'ArrowDown': if (tile) used = false; else go(v[Math.min(v.length - 1, i + 1)]); break;
+      case 'ArrowUp': if (tile) used = false; else go(v[Math.max(0, i - 1)]); break;
+      case 'Home': if (tile) used = false; else go(v[0]); break;
+      case 'End': if (tile) used = false; else go(v[v.length - 1]); break;
+      case 'ArrowLeft':
+      case 'ArrowRight': {
+        const left = e.key === 'ArrowLeft';
+        if (tile) {                                                    // inside the actions: move along them
+          const bs = Array.from(t.parentElement.querySelectorAll('.sa-tile')), j = bs.indexOf(t), n = bs[j + (left ? -1 : 1)];
+          if (n) n.focus();
+        } else if (r.open === (left ? 'lead' : 'trail')) closeRow(r, r.x.v);
+        else if (!r.open) {
+          openRow(r, left ? 'trail' : 'lead', r.x.v); render();
+          (left ? r.flg.el : r.pin.el).focus({ preventScroll: true });
+          say(left ? 'Flag and Archive. Escape closes.' : (r.pinned ? 'Unpin' : 'Pin') + '. Escape closes.');
+        } else used = false;
+        break;
+      }
+      case 'Escape': if (r.open) { closeRow(r, r.x.v); r.art.focus({ preventScroll: true }); } else used = false; break;
+      case 'Delete': case 'Backspace': archive(r, 0); break;
+      case 'p': case 'P': pinRow(r, r.x.v); break;
+      case 'f': case 'F': toggleFlag(r); break;
+      default: used = false;
+    }
+    if (used) e.preventDefault();
+  });
+
+  /* --- states the page starts from --- */
+  function reset() {                                                  // everything back, at once
+    held = null; ptr = null; S.open = null; S.undo.length = 0; S.undoAt = 0;
+    win.classList.remove('is-drag');
+    for (const r of rows) {
+      Object.assign(r, { gone: false, leaving: false, open: null, flag: false, pinned: false, sortPin: false, pend: null, fly: false });
+      for (const s of [r.x, r.a, r.h, r.o, r.fm, r.pm]) { s.x = s.T = s === r.h ? RH : 0; s.v = 0; s.on = false; }
+      r.g.x = r.g.T = 1; r.g.v = 0; r.g.on = false;
+      r.el.inert = false; r.art.classList.remove('is-press'); setInert(r);
+    }
+    U.p.x = U.p.T = 0; U.p.v = 0; U.p.on = false;
+    S.ord = sortRows(); rove(rows[0]); layoutY(); render();
+  }
+  function still() {                                                  // reduced motion: one row resting open
+    reset();
+    const r = byId.mara; r.open = 'trail'; S.open = r; r.x.x = r.x.T = -OPEN; r.a.x = r.a.T = 0; setInert(r);
+    layoutY(); render();
+  }
+  reset();
+  return {
+    reduced, win, list, rows, byId, S, U, bar, ubtn, reset, still, frame, advance, kick, render, layoutY, scale, say,
+    archive, undo, openRow, closeRow, pinRow, toggleFlag, restore, W, RH, TOP, OPEN, LOPEN, MARK,
+    manual(on) { manual = on; if (on && raf) { cancelAnimationFrame(raf); raf = 0; } else if (!on) kick(); },
+    get held() { return held; },
+    pt(id, lx, ly = RH / 2) { const r = byId[id].el.getBoundingClientRect(), s = scale(); return { x: r.left + lx * s, y: r.top + ly * s }; },
+    state() {
+      return { t: S.t, open: S.open && S.open.id, undo: S.undo.map((r) => r.id), bar: U.p.x, total: S.total, order: S.ord.map((r) => r.id),
+        rows: rows.map((r) => ({ id: r.id, x: r.x.x, v: r.x.v, T: r.x.T, a: r.a.x, aT: r.a.T, g: r.g.x, h: r.h.x, y: r.slot + r.o.x, o: r.o.x, gone: r.gone, flag: r.flag, pinned: r.pinned, open: r.open, fly: r.fly })) };
+    },
+  };
+})();
+</script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NOG = /[?&]nog\b/.test(location.search);                           // test switch: no ghost
+  const fit = document.getElementById('sa-fit'), win = SA.win;
+  const finger = document.createElement('div');
+  finger.className = 'sa-finger is-off'; finger.setAttribute('aria-hidden', 'true'); finger.innerHTML = '<i></i>';
+  document.body.appendChild(finger);
+  // the window is drawn 600 × 468 and scaled to the room it is given (1× in a tile); a whole number of 40ths so edges land on pixels
+  function size() {
+    const W = innerWidth, H = innerHeight, tile = document.documentElement.classList.contains('qm-tile');
+    const pad = tile ? 16 : Math.min(72, Math.max(24, 0.06 * Math.min(W, H))), ui = tile ? 0 : 46, cap = tile ? 0 : 30;
+    let s = Math.max(0.5, Math.min((W - 2 * pad) / 600, (H - 2 * pad - ui - cap) / 468, 1.6));
+    s = Math.floor(40 * s) / 40;
+    fit.style.setProperty('--s', s.toFixed(4)); win.style.setProperty('--s', s.toFixed(4));
+    fit.style.width = (600 * s).toFixed(2) + 'px'; fit.style.height = (468 * s).toFixed(2) + 'px';
+    finger.style.setProperty('--d', (44 * s).toFixed(2) + 'px');
+  }
+  size();
+  addEventListener('resize', size);
+
+  /* the hand: a finger disc and a pointer that fires real pointer events at whatever is under it */
+  const PID = 77;
+  const hand = { x: 0, y: 0, down: false };
+  const mv = QM.bezier(0.65, 0, 0.35, 1);
+  const raf = () => new Promise((r) => requestAnimationFrame(r));
+  let epoch = 0, resumeT = 0;
+  const w = (ms) => new Promise((r) => setTimeout(r, ms));
+  const gap = async (my, ms) => { await w(ms); if (my !== epoch) throw 0; };
+  function fire(type, x, y) {
+    const el = document.elementFromPoint(x, y) || document.body;
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: PID, pointerType: 'touch', isPrimary: true,
+      button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' || type === 'pointercancel' ? 0 : 1, width: 1, height: 1, pressure: type === 'pointerup' ? 0 : 0.5, view: window }));
+    return el;
+  }
+  function place(x, y) {
+    hand.x = x; hand.y = y;
+    const d = parseFloat(finger.style.getPropertyValue('--d')) || 44;
+    finger.style.transform = `translate3d(${(x - d / 2).toFixed(1)}px, ${(y - d / 2).toFixed(1)}px, 0)`;
+  }
+  const press = () => { finger.classList.add('is-down'); hand.down = true; fire('pointerdown', hand.x, hand.y); };
+  const lift = () => { fire('pointerup', hand.x, hand.y); hand.down = false; finger.classList.remove('is-down'); };
+  const ease = { move: mv, flick: (p) => Math.pow(p, 1.6) };
+  /* the finger goes to (x, y) in ms; held down, every frame is a pointermove at the real time */
+  async function glide(my, x, y, ms, k = 'move') {
+    const x0 = hand.x, y0 = hand.y, t0 = performance.now();
+    for (;;) {
+      await raf();
+      if (my !== epoch) throw 0;
+      const p = Math.min(1, (performance.now() - t0) / ms), e = ease[k](p);
+      place(x0 + (x - x0) * e, y0 + (y - y0) * e);
+      if (hand.down) fire('pointermove', hand.x, hand.y);
+      if (p >= 1) break;
+    }
+  }
+  const slide = (my, dx, ms, k) => glide(my, hand.x + dx * SA.scale(), hand.y, ms, k);       // dx in design px
+  const to = (my, id, lx, ms) => { const p = SA.pt(id, lx); return glide(my, p.x, p.y, ms); };
+  async function tap(my, el) {                                                              // a press and a click on a button
+    const r = el.getBoundingClientRect();
+    await glide(my, r.left + r.width / 2, r.top + r.height / 2, 400);
+    press(); await gap(my, 90); lift();
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+  }
+
+  /* the pose the page loads in, built through the real handlers and held: the third row dragged to 60% and armed, the finger at its right edge */
+  function pose() {
+    SA.reset(); SA.manual(true);
+    if (reduced) { SA.still(); SA.manual(false); return; }
+    const p = SA.pt('mara', 596, 54), s = SA.scale();
+    place(p.x, p.y); finger.classList.remove('is-off');
+    press();
+    const N = 40;
+    for (let i = 1; i <= N; i++) { place(p.x - 368 * s * mv(i / N), p.y); fire('pointermove', hand.x, hand.y); SA.advance(1 / 60); }
+    SA.advance(1);                                                                           // the arm and the glyph's step have settled; the hand does not move
+    SA.manual(false);
+  }
+
+  /* the ghost's film: backs out under the mark, rests open, closes by a tap, commits a row with a flick, Undo, pins one with a right swipe and unpins it */
+  async function script(first) {
+    if (NOG || reduced) return;
+    const my = ++epoch;
+    try {
+      const start = first ? (QM.tile ? 5000 : 1800) : 700;
+      while (first && performance.now() < start) await gap(my, 60);
+      if (!first) await gap(my, start);
+      finger.classList.remove('is-off');
+      if (!hand.down) {                                                                      // the loop's later turns start from a closed list
+        { const q = SA.pt('mara', 596, 54); await glide(my, q.x, q.y, 700); } await gap(my, 150);
+        press(); await slide(my, -368, 800); await gap(my, 700);
+      }
+      await slide(my, 130, 600); await gap(my, 300);                                         // backs out under the mark: Archive gives the width back to Flag
+      await slide(my, 78, 700); await gap(my, 100); lift();                                  // lets the row rest open
+      await gap(my, 550);
+      await to(my, 'mara', 300, 350); await gap(my, 60);
+      press(); await gap(my, 90); lift();                                                    // a tap on the row closes it
+      await gap(my, 450);
+      await to(my, 'theo', 560, 400); await gap(my, 80);
+      press(); await slide(my, -330, 160, 'flick'); lift();                                  // a fast flick: it leaves, its height closes, the bar is uncovered
+      await gap(my, 1000);
+      if (SA.S.undo.length) { await tap(my, SA.ubtn); await gap(my, 500); }                   // Undo
+      await to(my, 'ines', 40, 400); await gap(my, 80);
+      press(); await slide(my, 380, 700); await gap(my, 150); lift();                        // a right swipe: it arms, springs back, takes a pin and goes to the top
+      await gap(my, 1900);
+      await to(my, 'ines', 40, 520); await gap(my, 120);
+      press(); await slide(my, 380, 800); await gap(my, 220); lift();                        // and back to its place
+      await gap(my, 1700);
+      await glide(my, innerWidth * 0.86, innerHeight * 0.9, 800);
+      finger.classList.add('is-off');
+      await gap(my, 1200);
+    } catch (e) { if (e !== 0) console.error(e); return; }
+    if (my === epoch) script(false);
+  }
+  function stop() {
+    epoch++;
+    if (hand.down) { fire('pointercancel', hand.x, hand.y); hand.down = false; finger.classList.remove('is-down'); }
+    finger.classList.add('is-off');
+  }
+  if (!QM.tile && !reduced && !NOG) {                                                         // a real mouse, finger or key takes over; the ghost comes back after 4.5 s of quiet
+    const busyHand = () => win.matches(':hover') || (win.contains(document.activeElement) && document.activeElement !== document.body);
+    const touch = (e) => {
+      if (!e.isTrusted) return;
+      stop();
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again() { if (!busyHand() && !SA.held) { pose(); script(true); } else resumeT = setTimeout(again, 1500); }, 4500);
+    };
+    addEventListener('pointerdown', touch, { capture: true, passive: true });
+    addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') touch(e); }, { capture: true, passive: true });
+    addEventListener('keydown', touch, { capture: true });
+  }
+  QM.demo({ kind: 'loop', restart() { stop(); pose(); script(true); } });
+  window.__saFinger = finger;
+  pose();
+  if (!reduced && !NOG) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => script(true));
+})();
+</script>
+</body>
+</html>

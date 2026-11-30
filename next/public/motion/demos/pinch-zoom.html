@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pinch zoom · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "pinch-zoom", "title": "Pinch zoom", "group": "studio", "added": "2026-11-30", "cat": "images", "order": 30,
+  "kind": "loop", "tone": "paper", "shot": 1400, "preview": { "secs": 9, "skip": 4500 },
+  "line": "one transform · pinch solved from two points · band D = log 1.6 and a third of the stage · release d = 0.99 · throw d = 0.998 · smax 2.5",
+  "summary": "A Forma product viewer in a white window: the Ash vase in grey in a rounded stage, four small views under it. The photo zooms and pans like a real surface. With two pointers the scale and the offset are solved on every move so the two image points that were under the fingers at touch-down stay under them; past 1× and the maximum the scale goes through a rubber band in log space. On release it is projected and springs to the nearest allowed scale about the last midpoint while the offset springs to bounds on the same clock, so no empty stage shows. One pointer pans 1:1, the edges give, and a release throws with the coast handed to a spring at the edge. A double tap zooms to 2.5× on the tapped point and back; a trackpad pinch and the wheel zoom about the pointer. A translucent readout rolls in tenths and the first small view carries a frame of what is on screen.",
+  "spec": [
+    ["One transform", "the photo box (560 × 336 design px, the image object-fit cover inside it) has scale s and offset (tx, ty) in the stage's coordinates, applied as one transform: translate(tx, ty) scale(s), origin 0 0. The readout and the overview frame are functions of s, tx, ty"],
+    ["Pinch is solved", "at touch-down the image point under each finger is recorded; on every move the raw scale is the ratio of finger distances (raw log s = log s0 + log(d / d0)), the offset is solved so the midpoint's image point stays under the midpoint, then the band is applied: in log space beyond log 1 and log smax the excess goes through (x·D·0.55)/(D + 0.55·x), D = log 1.6, and the offset beyond its bounds through the same band with D = a third of the stage (187 px across, 112 px down). Rotation is ignored. Lifting one finger hands over to a pan and a second finger put down mid-pan starts a pinch, both from the drawn state through the band's inverse, so nothing jumps"],
+    ["Release", "from the s on screen and the pinch's velocity in log space the rest is projected with d = 0.99 (log s + v × 0.099 s) and clamped to [1, smax]; log s is a critically damped spring (response 0.35 s) from there. The offset is the image point under the last midpoint, clamped to the bounds of the scale on screen, plus a residual spring of the same response that carries the band's stretch away: no frame shows empty stage"],
+    ["Pan and throw", "one pointer after 8 px of travel (no jump: the grab is where the drag commits) moves the image 1:1; the offset band gives past the bounds. Release throws: v from the last 80 ms, coast with d = 0.998 (v decays by e^(−2.002 t)); when the coast would leave the bounds it is handed to a critically damped spring (response 0.4 s) that lands on the bound with the speed it arrived with. Any new touch catches s and the offset where they are"],
+    ["smax", "3, or less when the image's own pixels would be shown at more than 2× at that scale: smax = min(3, 2 / cover) with cover = the image's pixels per design px at 1×. The Ash vase photo is 700 px wide shown at 560: 0.8 per px, so it came to 2.5; the three other views come to 3, 3 and 2.85"],
+    ["Double tap", "two taps within 300 ms and 24 px (up to up): from 1× to 2.5× about the tapped point (that image point stays under the tap; the offset is clamped to the bounds on the same spring), from any zoom back to 1× about the tap, bounds applied the same way"],
+    ["Wheel", "ctrl wheel (a trackpad pinch): s × exp(−deltaY × 0.01) about the pointer. A plain wheel notch (a mouse) zooms about the pointer at exp(−deltaY × 0.0022), about 1.25× a notch; a plain scroll from a trackpad (fractional or small deltas, or a sideways part) pans while zoomed and is left alone at 1×. Both zooms go through the same band; when the wheel rests for 150 ms the band springs back"],
+    ["Readout and frame", "a translucent pill is uncovered from its centre while s > 1.02 (a spring on the cover); its digits are two rolling wheels fed by a spring on the tenths (response 0.1 s): the tens wheel carries over in the last tenth, and at rest both wheels sit on whole digits. The first small view carries a 1.5 px #1d1d1f frame at (−tx / s, −ty / s, 560 / s, 336 / s) scaled into the thumbnail (80 × 48), moving 1:1 with the pan; it follows the selected view"],
+    ["Small views", "four buttons under the stage; a lime ring (2 px, with a white gap) is the one lime and glides between them on a spring. A choice zooms back first when needed, then the new photo is uncovered by a clip from the side of the new view over the old one, at 1×"],
+    ["Keys", "the stage is focusable with a label and a polite status line (\"Zoom 2.5 times\"): + and − zoom 1.5× about the centre, 0 resets, arrows pan 40 px, 1 to 4 choose a view"],
+    ["Loop", "the thumbnail is built at load through the real handlers and held: two finger discs apart on the flower at 2.4×. About 5 s in the ghost pushes a little past the maximum and lets go, throws against an edge, pinches past it and lets go, double taps back to 1×, picks the second view and pinches in on it; it yields to a real pointer, touch or key and resumes after 4.5 s"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-11-30"],
+  "where": "A product page on a Qbix client's shop, such as Forma's: the hero photo that a visitor wants to look at closely, on a phone with two fingers or on a laptop with a trackpad.",
+  "rules": [
+    "One transform: scale s and offset (tx, ty), applied as translate then scale from the origin. Everything else is a function of those three numbers.",
+    "A pinch is solved, not animated: both image points that were under the fingers stay under them (error under half a pixel inside the limits). Beyond 1× and smax only the band gives, in log space; the offset beyond bounds gives through its own band.",
+    "Handovers never jump: a lifted finger leaves a pan on the remaining finger's image point; a new finger starts a pinch from the state on screen, through the band's inverse.",
+    "Release projects (d = 0.99) and springs, critically damped, from the s and velocity on screen; the offset is clamped to the bounds of the scale on screen every frame, so no empty stage shows.",
+    "A throw coasts with d = 0.998 and is turned by the edge into a spring that carries the speed. Nothing stops dead and nothing bounces on its own.",
+    "Anything is caught where it is by a new touch.",
+    "One lime: the selection ring of the current small view. The frame and the readout are ink and white.",
+    "Keyboard twins for everything, a labelled focusable stage, real buttons for the views, a polite status line. Under reduced motion the piece rests at 1× and changes in place."
+  ],
+  "tags": ["pinch", "zoom", "pan", "photo", "viewer", "gesture", "touch", "trackpad", "spring", "rubber band", "projection", "momentum", "double tap", "images"]
+}
+</script>
+<style data-code>
+/* Pinch zoom. A Forma product viewer in the system face, drawn 600 × 468 and scaled to the room it is given (1× in a tile).
+   The photo box is 560 × 336 inside the stage; its transform (translate, then scale from 0 0) is set from script and is the only thing that moves the photo.
+   The one lime is the selection ring under the current small view (.pz-mark). */
+.pz-win { --pz-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: relative; width: 600px; height: 468px; background: #fff; color: #1d1d1f; border-radius: 20px; box-shadow: 0 4px 24px rgba(0, 0, 0, .08);
+  overflow: hidden; isolation: isolate; transform-origin: 0 0; transform: scale(var(--s, 1));
+  font: 400 14px/18px var(--pz-f); letter-spacing: -.01em; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pz-win :where(button) { font: inherit; letter-spacing: inherit; color: inherit; margin: 0; }
+.pz-win :where(p, h2) { margin: 0; }
+.pz-win.is-drag, .pz-win.is-drag * { cursor: grabbing !important; }
+
+.pz-top { position: absolute; left: 0; right: 0; top: 0; height: 48px; display: flex; align-items: center; justify-content: space-between; padding: 0 24px; }
+.pz-ttl { font: 600 17px/48px var(--pz-f); letter-spacing: -.01em; }
+.pz-sub { font: 400 13px/48px var(--pz-f); letter-spacing: -.006em; color: #6e6e73; }
+
+/* the stage: a rounded window on the photo; touch-action none so the page never takes the gesture */
+.pz-stage { position: absolute; left: 20px; top: 48px; width: 560px; height: 336px; border-radius: 18px; overflow: hidden; background: #f5f5f7; isolation: isolate;
+  cursor: grab; touch-action: none; outline: none; -webkit-tap-highlight-color: transparent; }
+.pz-stage:focus-visible { outline: 2px solid #1d1d1f; outline-offset: 3px; }
+.pz-ly { position: absolute; inset: 0; overflow: hidden; }
+.pz-ly[hidden] { display: none; }
+.pz-ph { position: absolute; left: 0; top: 0; width: 560px; height: 336px; transform-origin: 0 0; }
+.pz-ph img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); filter: var(--f, none); pointer-events: none; -webkit-user-drag: none; }
+
+/* the readout: a translucent pill uncovered from its centre; digits are two wheels */
+.pz-pill { position: absolute; left: 12px; top: 12px; z-index: 3; display: flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 15px; pointer-events: none;
+  background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 6px 20px rgba(0, 0, 0, .12); font: 600 15px/20px var(--pz-f); letter-spacing: -.01em; clip-path: inset(0 50% round 15px); visibility: hidden; }
+.pz-wh { display: block; width: 9px; height: 20px; overflow: hidden; text-align: center; }
+.pz-wh > span { display: block; will-change: transform; }
+.pz-wh b { display: block; height: 20px; font-weight: 600; }
+.pz-dot { width: 4px; text-align: center; }
+.pz-x { margin-left: 2px; }
+
+/* the small views: four buttons 80 × 48; the lime ring glides under the current one, the frame on it shows what is on screen */
+.pz-views { position: absolute; left: 20px; top: 396px; width: 356px; height: 48px; }
+.pz-th { position: absolute; top: 0; width: 80px; height: 48px; padding: 0; border: 0; border-radius: 10px; overflow: hidden; background: #f5f5f7; cursor: pointer;
+  transition: transform 100ms cubic-bezier(.4, 0, .2, 1); -webkit-tap-highlight-color: transparent; }
+.pz-th img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: var(--pos, 50% 50%); filter: var(--f, none); pointer-events: none; }
+.pz-th:active { transform: scale(.97); }
+.pz-th:focus-visible { outline: 2px solid #1d1d1f; outline-offset: 6px; }
+.pz-mark { position: absolute; left: 0; top: 0; width: 80px; height: 48px; border-radius: 10px; pointer-events: none;
+  box-shadow: 0 0 0 2px #fff, 0 0 0 4px #B8FF00, 0 0 0 5px rgba(60, 80, 0, .22); }
+.pz-frw { position: absolute; left: 0; top: 0; width: 80px; height: 48px; border-radius: 10px; overflow: hidden; pointer-events: none; clip-path: inset(50% round 10px); visibility: hidden; }
+.pz-fr { position: absolute; left: 0; top: 0; width: 80px; height: 48px; box-shadow: inset 0 0 0 1.5px #1d1d1f, 0 0 0 1px rgba(255, 255, 255, .5); }
+
+.pz-cap { position: absolute; right: 20px; top: 396px; height: 48px; display: flex; flex-direction: column; justify-content: center; align-items: flex-end; text-align: right; }
+.pz-vn { display: block; font: 600 15px/20px var(--pz-f); letter-spacing: -.01em; }
+.pz-hint { font: 400 13px/18px var(--pz-f); letter-spacing: -.006em; color: #6e6e73; }
+@media (prefers-reduced-motion: reduce) { .pz-win *, .pz-win *::before, .pz-win *::after { transition-duration: 1ms !important; } }
+</style>
+<style>
+  html[data-tone='paper'], body { background: #f5f5f7; }
+  .pzw { display: grid; gap: 12px; justify-items: start; }
+  .pz-cp { margin: 0; font: 500 13px/18px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; color: #6e6e73; }
+  html.qm-tile .pz-cp { display: none; }
+  html.qm-tile .qm-stage { padding: 16px; }
+  .pz-fit { position: relative; }
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  /* the ghost's fingers: soft discs, as swipe-actions' finger at 24 px */
+  .pz-finger { position: fixed; left: 0; top: 0; z-index: 9999; width: var(--d, 24px); height: var(--d, 24px); border-radius: 50%; pointer-events: none; will-change: transform;
+    background: rgba(255, 255, 255, .6); box-shadow: 0 0 0 1px rgba(0, 0, 0, .16), 0 6px 18px rgba(0, 0, 0, .22); transition: opacity 240ms cubic-bezier(.4, 0, .2, 1); }
+  .pz-finger i { position: absolute; inset: 0; border-radius: 50%; background: rgba(255, 255, 255, .5); transform: scale(1); transition: transform 100ms cubic-bezier(.4, 0, .2, 1); }
+  .pz-finger.is-down i { transform: scale(.82); }
+  .pz-finger.is-off { opacity: 0; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+  <div class="pzw">
+    <p class="pz-cp">Forma · Product viewer</p>
+    <div class="pz-fit" id="pz-fit">
+<!-- code -->
+<section class="pz-win" id="pz-win" aria-label="Ash vase viewer">
+  <header class="pz-top"><h2 class="pz-ttl">Ash vase</h2><span class="pz-sub">Forma · $68</span></header>
+  <div class="pz-stage" id="pz-stage" tabindex="0" role="group" aria-label="Ash vase, front view. Pinch or scroll to zoom, drag to pan, double tap to zoom in and out. Plus and minus zoom, zero resets, arrows pan, 1 to 4 choose a view.">
+    <div class="pz-ly" id="pz-l0"><div class="pz-ph"><img src="../assets/art/vase.webp" width="700" height="1050" alt="Ash vase, a fluted glass over a dried flower" draggable="false"></div></div>
+    <div class="pz-ly" id="pz-l1" hidden><div class="pz-ph"><img src="../assets/art/vase.webp" width="700" height="1050" alt="" draggable="false"></div></div>
+    <div class="pz-pill" id="pz-pill" aria-hidden="true"><span class="pz-wh"><span id="pz-wt"><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b></span></span><span class="pz-dot">.</span><span class="pz-wh"><span id="pz-wu"><b>0</b><b>1</b><b>2</b><b>3</b><b>4</b><b>5</b><b>6</b><b>7</b><b>8</b><b>9</b><b>0</b></span></span><span class="pz-x">×</span></div>
+  </div>
+  <div class="pz-views" id="pz-views" role="group" aria-label="Views">
+    <i class="pz-mark" id="pz-mark"></i>
+    <button class="pz-th" type="button" data-i="0" style="left:0" aria-label="Front view" aria-pressed="true"><img src="../assets/art/vase.webp" width="700" height="1050" alt="" draggable="false"></button>
+    <button class="pz-th" type="button" data-i="1" style="left:92px" aria-label="Side view" aria-pressed="false"><img src="../assets/art/calla.webp" width="900" height="600" alt="" draggable="false"></button>
+    <button class="pz-th" type="button" data-i="2" style="left:184px" aria-label="Detail view" aria-pressed="false"><img src="../assets/art/glass.webp" width="900" height="597" alt="" draggable="false"></button>
+    <button class="pz-th" type="button" data-i="3" style="left:276px" aria-label="View from above" aria-pressed="false"><img src="../assets/art/bottle.webp" width="800" height="1202" alt="" draggable="false"></button>
+    <div class="pz-frw" id="pz-frw"><i class="pz-fr" id="pz-fr"></i></div>
+  </div>
+  <div class="pz-cap" aria-hidden="true"><span class="pz-vn" id="pz-vn">Front</span><span class="pz-hint">Pinch, drag or double tap</span></div>
+  <p class="sr-only" id="pz-msg" role="status" aria-live="polite"></p>
+</section>
+<!-- /code -->
+    </div>
+  </div>
+  <div class="qm-ui"><span>Pinch, drag or double tap the photo. Ctrl and scroll zooms, a wheel zooms about the pointer. On the stage + and − zoom, 0 resets, arrows pan, 1 to 4 choose a view</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Pinch zoom. One transform: scale s and offset (tx, ty) in the stage's coordinates (560 × 336 design px), applied as translate then scale from 0 0.
+   A gesture holds a raw log scale lsr, the image point m that belongs under the point M (the midpoint of the fingers, one finger, or the wheel's pointer):
+   draw(): log s = band(lsr), offset = band(M − m·s, bounds(s)). So both image points stay under both fingers while inside the limits, and the band is the only thing that ever gives.
+   Released, the gesture is projected (d = 0.99 for the scale, 0.998 for a throw) and springs from the values on screen. One page clock S.t (the sum of the frames' dt) drives every rule,
+   so frame() can be stepped. */
+const PZ = (() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TAU = Math.PI * 2;
+  const W = 560, H = 336, TW = 80, TH = 48, PITCH = 92;                    // design px: the photo box, a small view, the distance between small views
+  const SLOP = 8, DBL_T = 0.3, DBL_D = 24;                                // px before a drag commits; a double tap: 300 ms, 24 px
+  const DS = Math.log(1.6), DX = W / 3, DY = H / 3;                       // band: log space D = log 1.6; offsets a third of the stage
+  const KS = 0.99 / (1 - 0.99) / 1000;                                    // seconds a d = 0.99 release coasts for (0.099)
+  const CK = -1000 * Math.log(0.998);                                     // the throw's decay per second (d = 0.998)
+  const RS = 0.35, RE = 0.4, RK = 0.3, RN = 0.1, RV = 0.5, RM = 0.35, RL = 0.2;   // responses in seconds: scale, edge, readout cover, digits, view swap, mark, label
+  const ZK = 1.5, TAP = 2.5, PAN = 40, WZ = 0.01, WM = 0.0022, REST = 0.15;   // key zoom, double tap scale, key pan, wheel rates, wheel rest
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const n2 = (x) => Math.round(x * 100) / 100;
+  const rb = (x, D) => (x * D * 0.55) / (D + 0.55 * x);                    // Apple's rubber band, constant 0.55
+  const rbi = (y, D) => { y = Math.min(y, D * 0.985); return (y * D) / (0.55 * (D - y)); };   // its inverse
+
+  /* a spring from the value and velocity on screen: the closed form, critically damped unless z says less */
+  const sp = (x, resp, z = 1, e = 0.02) => ({ x, v: 0, T: x, w: TAU / resp, z, e, on: false });
+  function crit(s, dt) {
+    const A = s.x - s.T, w = s.w, B = s.v + w * A, e = Math.exp(-w * dt);
+    s.x = s.T + (A + B * dt) * e; s.v = (B - w * (A + B * dt)) * e;
+  }
+  function adv(s, dt) {
+    if (!s.on) return;
+    if (reduced) { s.x = s.T; s.v = 0; s.on = false; return; }
+    crit(s, dt);
+    if (Math.abs(s.x - s.T) < s.e && Math.abs(s.v) < s.e * 20) { s.x = s.T; s.v = 0; s.on = false; }
+  }
+  function aim(s, T, resp, v) { s.T = T; if (resp) s.w = TAU / resp; if (v !== undefined) s.v = v; s.on = true; kick(); }
+
+  /* the views: the Ash vase and three other views of one product, in grey */
+  const GREY = 'grayscale(1) brightness(1.65) contrast(.9)', GREY2 = 'grayscale(1) brightness(1.04) contrast(.96)', GREY3 = 'grayscale(1) brightness(1.4) contrast(.95)';
+  const VIEWS = [
+    { name: 'Front', label: 'front view', src: '../assets/art/vase.webp', nw: 700, nh: 1050, pos: '50% 36%', f: GREY },
+    { name: 'Side', label: 'side view', src: '../assets/art/calla.webp', nw: 900, nh: 600, pos: '50% 50%', f: GREY3 },
+    { name: 'Detail', label: 'detail view', src: '../assets/art/glass.webp', nw: 900, nh: 597, pos: '50% 50%', f: GREY2 },
+    { name: 'Above', label: 'view from above', src: '../assets/art/bottle.webp', nw: 800, nh: 1202, pos: '40% 38%', f: GREY2 },
+  ];
+  // smax: 3, or less when the image's own pixels would be shown at over 2× (cover = image px per design px at 1×)
+  const calcMax = (v) => { const cover = Math.max(W / v.nw, H / v.nh); return Math.floor(Math.min(3, 2 / cover) * 100 + 1e-6) / 100; };
+  for (const v of VIEWS) v.smax = calcMax(v);
+
+  const $ = (id) => document.getElementById('pz-' + id);
+  const win = $('win'), stage = $('stage'), pill = $('pill'), views = $('views'), mark = $('mark'), frw = $('frw'), fr = $('fr'), vn = $('vn'), msg = $('msg');
+  const ths = Array.from(views.querySelectorAll('.pz-th'));
+  const layers = [0, 1].map((i) => { const ly = $('l' + i); return { ly, ph: ly.firstElementChild, img: ly.querySelector('img') }; });
+  const wt = $('wt'), wu = $('wu');
+  const LH = 20;                                                          // a digit's height in the wheels
+  const put = (el, k, v) => { const c = el._c || (el._c = {}); if (c[k] !== v) { c[k] = v; el.style[k] = v; } };
+  layers.forEach((L, i) => { L.img.addEventListener('load', () => { const v = VIEWS[L.view]; if (v && L.img.naturalWidth) { v.nw = L.img.naturalWidth; v.nh = L.img.naturalHeight; v.smax = calcMax(v); } }); });
+  ths.forEach((b, i) => { b.querySelector('img').style.setProperty('--pos', VIEWS[i].pos); b.querySelector('img').style.setProperty('--f', VIEWS[i].f); });
+  const paint = (L, i) => { L.view = i; const v = VIEWS[i]; L.img.src = v.src; L.img.style.setProperty('--pos', v.pos); L.img.style.setProperty('--f', v.f); L.img.alt = i === S.view && L === layers[S.cur] ? `Ash vase, ${v.label}` : ''; };
+  const smax = () => VIEWS[S.view].smax;
+
+  /* --- the one transform: s, tx, ty --- */
+  const S = { t: 0, ls: 0, s: 1, tx: 0, ty: 0, mode: 'idle', view: 0, cur: 0, pend: null, wl: 0, said: 'Zoom 1 time' };
+  let SW = null;                                                          // a view swap in progress: { p, dir, old }
+  let F = { on: false };                                                  // a free motion after release
+  const G = { lsr: 0, mx: 0, my: 0, Mx: 0, My: 0, d0: 1, l0: 0 };        // the held gesture
+  const ptrs = new Map();
+  let smp = [], lastTap = null, manual = false;
+  const K = sp(0, RK, 1, 0.002), N = sp(10, RN, 1, 0.002), MK = sp(0, RM, 1, 0.02), LB = sp(1, RL, 1, 0.002);
+  let labelTo = null;
+
+  const bounds = (s) => s >= 1 ? { x0: W * (1 - s), x1: 0, y0: H * (1 - s), y1: 0 } : { x0: W * (1 - s) / 2, x1: W * (1 - s) / 2, y0: H * (1 - s) / 2, y1: H * (1 - s) / 2 };
+  const bandS = (l) => { const m = Math.log(smax()); return l < 0 ? -rb(-l, DS) : l > m ? m + rb(l - m, DS) : l; };
+  const invS = (l) => { const m = Math.log(smax()); return l < 0 ? -rbi(-l, DS) : l > m ? m + rbi(l - m, DS) : l; };
+  const bandO = (v, lo, hi, D) => v < lo ? lo - rb(lo - v, D) : v > hi ? hi + rb(v - hi, D) : v;
+  const invO = (v, lo, hi, D) => v < lo ? lo - rbi(lo - v, D) : v > hi ? hi + rbi(v - hi, D) : v;
+  const baseAt = (s, M, m) => { const b = bounds(s); return { x: clamp(M.x - m.x * s, b.x0, b.x1), y: clamp(M.y - m.y * s, b.y0, b.y1) }; };
+
+  const clk = (e) => (manual ? S.t * 1000 : (e && e.timeStamp) || performance.now());
+  const geom = () => { const r = stage.getBoundingClientRect(); return { l: r.left, t: r.top, sc: r.width / W || 1 }; };
+  const loc = (x, y, g = geom()) => ({ x: (x - g.l) / g.sc, y: (y - g.t) / g.sc });
+
+  function sample(t) {
+    smp.push([t, S.ls, S.tx, S.ty]);
+    while (smp.length > 2 && t - smp[0][0] > 150) smp.shift();
+  }
+  function vel(t) {                                                       // the drawn log s, tx, ty over the last 80 ms; zero if the hand rested
+    const b = smp[smp.length - 1];
+    if (!b || t - b[0] > 80) return { ls: 0, x: 0, y: 0 };
+    let a = smp[0];
+    for (const q of smp) if (b[0] - q[0] <= 80) { a = q; break; }
+    const dt = b[0] - a[0];
+    return dt < 8 ? { ls: 0, x: 0, y: 0 } : { ls: ((b[1] - a[1]) / dt) * 1000, x: ((b[2] - a[2]) / dt) * 1000, y: ((b[3] - a[3]) / dt) * 1000 };
+  }
+
+  /* the held gesture draws the state: scale through its band, offset solved from M and m then through its band */
+  function draw(t) {
+    let l = reduced ? clamp(G.lsr, 0, Math.log(smax())) : bandS(G.lsr);
+    const s = Math.exp(l), b = bounds(s);
+    const rx = G.Mx - G.mx * s, ry = G.My - G.my * s;
+    S.ls = l; S.s = s;
+    S.tx = reduced ? clamp(rx, b.x0, b.x1) : bandO(rx, b.x0, b.x1, DX);
+    S.ty = reduced ? clamp(ry, b.y0, b.y1) : bandO(ry, b.y0, b.y1, DY);
+    sample(t);
+    kick();
+  }
+  function grab(M) {                                                      // m is the image point under M in the raw state that draws to what is on screen: no jump
+    const s = S.s, b = bounds(s);
+    const Tx = invO(S.tx, b.x0, b.x1, DX), Ty = invO(S.ty, b.y0, b.y1, DY);
+    G.lsr = invS(S.ls); G.mx = (M.x - Tx) / s; G.my = (M.y - Ty) / s; G.Mx = M.x; G.My = M.y;
+  }
+  const halt = () => { F.on = false; if (S.mode === 'wheel') S.mode = 'idle'; };   // a new touch catches s and the offset where they are
+
+  /* --- free motion after release --- */
+  function finalState(Ts, M, m) { S.ls = Ts; S.s = Math.exp(Ts); const bs = baseAt(S.s, M, m); S.tx = bs.x; S.ty = bs.y; }
+  function startAnchor(Ts, M, m, v) {                                     // the scale springs to Ts about M; the offset is M's image point clamped to the bounds, plus a residual that eases the band's stretch away
+    if (reduced) { finalState(Ts, M, m); F.on = false; kick(); return; }
+    const b0 = baseAt(S.s, M, m), eps = 1 / 240, b1 = baseAt(Math.exp(S.ls + v.ls * eps), M, m);
+    F = { on: true, kind: 'anchor', M, m, Ts, ls: sp(S.ls, RS, 1, 2e-4), rx: sp(S.tx - b0.x, RS), ry: sp(S.ty - b0.y, RS) };
+    aim(F.ls, Ts, RS, v.ls); aim(F.rx, 0, RS, v.x - (b1.x - b0.x) / eps); aim(F.ry, 0, RS, v.y - (b1.y - b0.y) / eps);
+  }
+  const axis = (x, v, lo, hi) => ({ x, v: clamp(v, -4000, 4000), T: 0, w: TAU / RE, mode: x < lo || x > hi ? 'spring' : 'coast' });
+  function startCoast(v) {                                                // one finger's throw: coast with d = 0.998, turned into a spring by the edge
+    const b = bounds(S.s);
+    if (reduced) { S.tx = clamp(S.tx, b.x0, b.x1); S.ty = clamp(S.ty, b.y0, b.y1); F.on = false; kick(); return; }
+    F = { on: true, kind: 'coast', a: [axis(S.tx, v.x, b.x0, b.x1), axis(S.ty, v.y, b.y0, b.y1)] };
+    kick();
+  }
+  function startGoto(x, y) {                                              // arrows: the offset springs to a target inside the bounds
+    const b = bounds(S.s), tx = clamp(x, b.x0, b.x1), ty = clamp(y, b.y0, b.y1);
+    if (reduced) { S.tx = tx; S.ty = ty; F.on = false; kick(); return; }
+    F = { on: true, kind: 'coast', a: [{ x: S.tx, v: 0, T: tx, w: TAU / RS, mode: 'goto' }, { x: S.ty, v: 0, T: ty, w: TAU / RS, mode: 'goto' }] };
+    kick();
+  }
+  function stepAxis(a, lo, hi, dt) {
+    if (a.mode === 'rest') return;
+    if (a.mode === 'coast') {
+      const e = Math.exp(-CK * dt), nx = a.x + (a.v * (1 - e)) / CK;
+      a.v *= e;
+      if (nx < lo || nx > hi) { a.x = nx < lo ? lo : hi; a.mode = 'spring'; a.w = TAU / RE; }   // the coast would leave the bounds: a spring takes the speed
+      else a.x = nx;
+      if (a.mode === 'coast' && Math.abs(a.v) < 8) { a.mode = 'rest'; a.v = 0; }
+      return;
+    }
+    const T = a.mode === 'goto' ? a.T : clamp(a.x, lo, hi);
+    a.T = T; crit(a, dt);
+    if (Math.abs(a.x - T) < 0.02 && Math.abs(a.v) < 0.5) { a.x = T; a.v = 0; a.mode = 'rest'; }
+  }
+  function stepFree(dt) {
+    if (F.kind === 'anchor') {
+      adv(F.ls, dt); adv(F.rx, dt); adv(F.ry, dt);
+      S.ls = F.ls.x; S.s = Math.exp(S.ls);
+      const bs = baseAt(S.s, F.M, F.m);
+      S.tx = bs.x + F.rx.x; S.ty = bs.y + F.ry.x;
+      if (!F.ls.on && !F.rx.on && !F.ry.on) F.on = false;
+    } else {
+      const b = bounds(S.s);
+      stepAxis(F.a[0], b.x0, b.x1, dt); stepAxis(F.a[1], b.y0, b.y1, dt);
+      S.tx = F.a[0].x; S.ty = F.a[1].x;
+      if (F.a[0].mode === 'rest' && F.a[1].mode === 'rest') F.on = false;
+    }
+  }
+
+  /* release: project the scale with d = 0.99, clamp to [1, smax], spring about the last midpoint; a throw coasts if the scale stays */
+  function release(t, cancel) {
+    const v = cancel ? { ls: 0, x: 0, y: 0 } : vel(t);
+    const Ts = clamp(S.ls + v.ls * KS, 0, Math.log(smax()));
+    const M = { x: G.Mx, y: G.My }, m = { x: G.mx, y: G.my };
+    if (Math.abs(Ts - S.ls) > 1e-3) startAnchor(Ts, M, m, v); else startCoast(v);
+    kick();
+  }
+  function zoomTo(Ts, M) {                                                // a double tap, the keys: about a stage point, from the state on screen
+    halt();
+    const m = { x: (M.x - S.tx) / S.s, y: (M.y - S.ty) / S.s };
+    startAnchor(clamp(Ts, 0, Math.log(smax())), M, m, { ls: 0, x: 0, y: 0 });
+    kick();
+  }
+  const centre = { x: W / 2, y: H / 2 };
+
+  /* --- views --- */
+  function pick(i) {
+    if (i === S.view && S.pend === null) return;
+    if (S.pend === i) return;
+    S.pend = i;
+    aim(MK, i * PITCH, RM);
+    labelTo = i; aim(LB, 0, RL);
+    ths.forEach((b, j) => b.setAttribute('aria-pressed', j === i ? 'true' : 'false'));
+    kick();
+  }
+  function startSwap(i) {
+    const from = S.view, L = layers[1 - S.cur];
+    paint(L, i);
+    L.ly.hidden = false; L.ph.style.transform = 'none'; L._c = {};
+    L.ly.style.zIndex = '2'; layers[S.cur].ly.style.zIndex = '1';
+    S.view = i; S.cur = 1 - S.cur; S.pend = null;
+    L.img.alt = `Ash vase, ${VIEWS[i].label}`;
+    stage.setAttribute('aria-label', `Ash vase, ${VIEWS[i].label}. Pinch or scroll to zoom, drag to pan, double tap to zoom in and out. Plus and minus zoom, zero resets, arrows pan, 1 to 4 choose a view.`);
+    const old = layers[S.cur ^ 1];
+    S.ls = 0; S.s = 1; S.tx = 0; S.ty = 0;
+    if (reduced) { old.ly.hidden = true; L.ly.style.clipPath = ''; SW = null; say(`${VIEWS[i].name}, view ${i + 1} of 4`); kick(); return; }
+    SW = { p: sp(0, RV, 1, 0.0005), dir: i > from ? 1 : -1, old };
+    aim(SW.p, 1, RV);
+    say(`${VIEWS[i].name}, view ${i + 1} of 4`);
+  }
+  function endSwap() {
+    const L = layers[S.cur];
+    put(L.ly, 'clipPath', 'none'); SW.old.ly.hidden = true; SW.old.ph.style.transform = 'none'; SW.old._c = {};
+    SW = null;
+  }
+
+  const say = (t) => { msg.textContent = ''; clearTimeout(say.k); say.k = setTimeout(() => { msg.textContent = t; }, 30); };
+  const fmt = (s) => (s < 1.02 ? '1' : String(Math.round(s * 10) / 10));
+  function announce() {
+    const t = `Zoom ${fmt(S.s)} ${fmt(S.s) === '1' ? 'time' : 'times'}`;
+    if (t !== S.said) { S.said = t; say(t); }
+  }
+
+  /* --- one frame of the world --- */
+  function frame(dt) {
+    S.t += dt;
+    if (S.mode === 'wheel' && S.t - S.wl > REST) { S.mode = 'idle'; release(S.t * 1000, true); }   // the wheel rests: the band springs back
+    if (F.on) stepFree(dt);
+    if (S.pend !== null && !SW && !F.on && S.mode === 'idle') {
+      if (S.s !== 1 || S.tx !== 0 || S.ty !== 0) zoomTo(0, centre);                                  // zoomed: it springs back first, then the swap
+      else startSwap(S.pend);
+    }
+    if (SW) { adv(SW.p, dt); if (!SW.p.on) endSwap(); }
+    adv(K, dt); adv(N, dt); adv(MK, dt); adv(LB, dt);
+    K.T = S.s > 1.02 ? 1 : 0;
+    if (K.x !== K.T && !K.on) { K.on = true; }
+    const n = Math.round(clamp(S.s, 1, 9.9) * 10);
+    if (K.x < 0.002 && !K.on) { N.x = N.T = n; N.v = 0; N.on = false; }          // covered: the digits are set unseen
+    else if (n !== N.T) aim(N, n, RN);
+    if (labelTo !== null && LB.x < 0.01) { vn.textContent = VIEWS[labelTo].name; labelTo = null; aim(LB, 1, RL); }
+    if (!F.on && S.mode === 'idle' && !SW) announce();
+    render();
+  }
+
+  /* --- draw everything from s, tx, ty --- */
+  function render() {
+    const L = layers[S.cur];
+    put(L.ph, 'transform', S.s === 1 && S.tx === 0 && S.ty === 0 ? 'none' : `translate(${n2(S.tx)}px, ${n2(S.ty)}px) scale(${Math.round(S.s * 1000000) / 1000000})`);
+    if (SW) {
+      const c = clamp(SW.p.x, 0, 1) * 100;
+      put(L.ly, 'clipPath', SW.dir > 0 ? `inset(0 0 0 ${n2(100 - c)}%)` : `inset(0 ${n2(100 - c)}% 0 0)`);
+    }
+    const k = clamp(K.x, 0, 1);
+    put(pill, 'visibility', k < 0.002 ? 'hidden' : 'visible');
+    put(pill, 'clipPath', k >= 0.999 ? 'inset(0 0 0 0 round 15px)' : `inset(0 ${n2((1 - k) * 50)}% round 15px)`);
+    const d = Math.max(10, N.x), fr10 = d % 10, ten = Math.floor(d / 10) + clamp(fr10 - 9, 0, 1);
+    put(wu, 'transform', `translateY(${n2(-fr10 * LH)}px)`);
+    put(wt, 'transform', `translateY(${n2(-ten * LH)}px)`);
+    put(mark, 'transform', `translateX(${n2(MK.x)}px)`);
+    put(frw, 'transform', `translateX(${n2(MK.x)}px)`);
+    put(frw, 'visibility', k < 0.002 ? 'hidden' : 'visible');
+    put(frw, 'clipPath', k >= 0.999 ? 'inset(0 0 0 0 round 10px)' : `inset(${n2((1 - k) * 50)}% round 10px)`);
+    const fx = TW / W, fy = TH / H;                                      // the overview frame: the visible part of the photo in the small view's coordinates
+    put(fr, 'transform', `translate(${n2(-S.tx / S.s * fx)}px, ${n2(-S.ty / S.s * fy)}px)`);
+    put(fr, 'width', n2(TW / S.s) + 'px'); put(fr, 'height', n2(TH / S.s) + 'px');
+    put(vn, 'clipPath', LB.x >= 0.999 ? 'none' : `inset(0 ${n2((1 - clamp(LB.x, 0, 1)) * 100)}% 0 0)`);
+  }
+
+  /* --- the loop --- */
+  let raf = 0, last = 0;
+  const busy = () => F.on || SW || S.mode === 'wheel' || S.pend !== null || K.on || N.on || MK.on || LB.on || labelTo !== null || (K.x > 0.002) !== (S.s > 1.02);
+  function kick() { if (!raf && !manual) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function tick(now) {
+    raf = 0;
+    frame(clamp((now - last) / 1000, 0.001, 0.1)); last = now;
+    if (busy()) raf = requestAnimationFrame(tick);
+  }
+  function advance(sec) { for (let i = 0, n = Math.round(sec * 60); i < n; i++) frame(1 / 60); }
+
+  /* --- the hands: pointers (a mouse, fingers, or the ghost), all through the same handlers --- */
+  const mid = () => { const [a, b] = Array.from(ptrs.values()); return { x: (a.lx + b.lx) / 2, y: (a.ly + b.ly) / 2, d: Math.hypot(a.lx - b.lx, a.ly - b.ly) }; };
+  function startPinch(t) {
+    smp.length = 0;
+    const m = mid(); grab(m);
+    G.d0 = Math.max(m.d, 4); G.l0 = G.lsr;
+    S.mode = 'pinch'; stage.classList.add('is-drag'); win.classList.add('is-drag');
+  }
+  stage.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button > 0) return;
+    if (ptrs.size >= 2) return;
+    halt();
+    const g = geom(), p = loc(e.clientX, e.clientY, g);
+    ptrs.set(e.pointerId, { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t0: clk(e), type: e.pointerType, lx: p.x, ly: p.y });
+    try { stage.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic pointer */ }
+    if (ptrs.size === 1) { S.mode = 'wait'; smp.length = 0; } else startPinch(clk(e));
+  });
+  addEventListener('pointermove', (e) => {
+    const p = ptrs.get(e.pointerId);
+    if (!p) return;
+    const g = geom(), l = loc(e.clientX, e.clientY, g);
+    p.x = e.clientX; p.y = e.clientY; p.lx = l.x; p.ly = l.y;
+    const t = clk(e);
+    if (S.mode === 'wait') {
+      if (Math.hypot(p.x - p.x0, p.y - p.y0) < SLOP * g.sc) return;
+      S.mode = 'pan'; grab(l);                                           // the grab is where the drag commits: no jump by the slop
+      stage.classList.add('is-drag'); win.classList.add('is-drag');
+    }
+    if (S.mode === 'pan') { G.Mx = l.x; G.My = l.y; draw(t); }
+    else if (S.mode === 'pinch') {
+      const m = mid();
+      G.lsr = G.l0 + Math.log(m.d / G.d0); G.Mx = m.x; G.My = m.y; draw(t);
+    }
+  });
+  function end(e, cancel) {
+    const p = ptrs.get(e.pointerId);
+    if (!p) return;
+    ptrs.delete(e.pointerId);
+    const t = clk(e);
+    if (S.mode === 'pinch') {                                           // one finger lifts: the other keeps its image point and pans
+      const r = Array.from(ptrs.values())[0];
+      S.mode = 'pan'; grab({ x: r.lx, y: r.ly });
+      return;
+    }
+    stage.classList.remove('is-drag'); win.classList.remove('is-drag');
+    if (S.mode === 'pan') { S.mode = 'idle'; release(t, cancel); }
+    else if (S.mode === 'wait') {
+      S.mode = 'idle';
+      const l = { x: p.lx, y: p.ly };
+      grab(l);
+      if (!cancel && t - p.t0 < 400) {
+        const now = t / 1000;
+        if (lastTap && now - lastTap.t <= DBL_T && Math.hypot(p.x - lastTap.x, p.y - lastTap.y) <= DBL_D) {   // a double tap: 1× to 2.5× on the point, any zoom back to 1×
+          lastTap = null;
+          zoomTo(S.s > 1.02 ? 0 : Math.log(TAP), l);
+          return;
+        }
+        lastTap = { t: now, x: p.x, y: p.y };
+      }
+      release(t, true);                                                 // a caught, stretched state goes home
+    }
+    kick();
+  }
+  addEventListener('pointerup', (e) => end(e, false));
+  addEventListener('pointercancel', (e) => end(e, true));
+  stage.addEventListener('dragstart', (e) => e.preventDefault());
+  stage.addEventListener('contextmenu', (e) => { if (ptrs.size) e.preventDefault(); });
+
+  /* the wheel: ctrl (a trackpad pinch) zooms exp(−deltaY × 0.01) about the pointer; a plain notch zooms slower; a plain trackpad scroll pans when zoomed; the band springs back 150 ms after the last event */
+  stage.addEventListener('wheel', (e) => {
+    if (ptrs.size) return;
+    let dy = e.deltaY, dx = e.deltaX;
+    if (e.deltaMode === 1) { dy *= 16; dx *= 16; } else if (e.deltaMode === 2) { dy *= 300; dx *= 300; }
+    const notch = e.deltaMode !== 0 || (Math.abs(dy) >= 50 && dx === 0 && dy === Math.round(dy));
+    const mode = e.ctrlKey ? 'zoom' : notch ? 'notch' : S.s > 1.02 || S.mode === 'wheel' ? 'pan' : null;
+    if (!mode) return;                                                  // a trackpad scroll at 1×: nothing to pan, left to the page
+    e.preventDefault();
+    const g = geom(), l = loc(e.clientX, e.clientY, g);
+    if (S.mode !== 'wheel') { halt(); S.mode = 'wheel'; smp.length = 0; grab(l); }
+    if (mode === 'pan') { G.Mx -= dx / g.sc; G.My -= dy / g.sc; }
+    else { G.lsr += -dy * (mode === 'zoom' ? WZ : WM); G.Mx = l.x; G.My = l.y; }
+    S.wl = S.t; draw(S.t * 1000);
+  }, { passive: false });
+
+  /* --- keys: + and − zoom 1.5× about the centre, 0 resets, arrows pan 40 px, 1 to 4 choose a view --- */
+  win.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey || ptrs.size) return;
+    const onStage = e.target === stage;
+    let used = true;
+    const z = (f) => { zoomTo(Math.abs(S.ls + Math.log(f)) < 0.04 ? 0 : S.ls + Math.log(f), centre); };
+    switch (e.key) {
+      case '+': case '=': z(ZK); break;
+      case '-': case '_': z(1 / ZK); break;
+      case '0': zoomTo(0, centre); break;
+      case 'ArrowLeft': case 'ArrowRight': case 'ArrowUp': case 'ArrowDown':
+        if (!onStage) { used = false; break; }
+        halt(); startGoto(S.tx + (e.key === 'ArrowLeft' ? PAN : e.key === 'ArrowRight' ? -PAN : 0), S.ty + (e.key === 'ArrowUp' ? PAN : e.key === 'ArrowDown' ? -PAN : 0));
+        break;
+      case '1': case '2': case '3': case '4': pick(+e.key - 1); break;
+      default: used = false;
+    }
+    if (used) e.preventDefault();
+  });
+  views.addEventListener('click', (e) => { const b = e.target.closest && e.target.closest('.pz-th'); if (b) pick(+b.dataset.i); });
+
+  /* --- states the page starts from --- */
+  function reset() {                                                  // everything back, at once
+    F = { on: false }; ptrs.clear(); S.mode = 'idle'; S.pend = null; SW = null; lastTap = null; smp.length = 0; labelTo = null;
+    S.view = 0; S.cur = 0; S.ls = 0; S.s = 1; S.tx = 0; S.ty = 0; S.said = 'Zoom 1 time';
+    layers.forEach((L, i) => { L._c = {}; L.ph.style.transform = 'none'; L.ly.style.clipPath = 'none'; L.ly.style.zIndex = ''; L.ly.hidden = i === 1; });
+    paint(layers[0], 0); layers[0].img.alt = 'Ash vase, front view';
+    K.x = K.T = 0; K.on = false; K.v = 0; N.x = N.T = 10; N.on = false; N.v = 0; MK.x = MK.T = 0; MK.on = false; MK.v = 0; LB.x = LB.T = 1; LB.on = false; LB.v = 0;
+    vn.textContent = VIEWS[0].name;
+    ths.forEach((b, j) => b.setAttribute('aria-pressed', j === 0 ? 'true' : 'false'));
+    stage.classList.remove('is-drag'); win.classList.remove('is-drag');
+    stage.setAttribute('aria-label', 'Ash vase, front view. Pinch or scroll to zoom, drag to pan, double tap to zoom in and out. Plus and minus zoom, zero resets, arrows pan, 1 to 4 choose a view.');
+    render();
+  }
+  paint(layers[0], 0); layers[0].img.alt = 'Ash vase, front view';
+  reset();
+  return {
+    reduced, win, stage, layers, ths, views: VIEWS, S, G, F: () => F, K, N, MK, ptrs, reset, frame, advance, kick, render, pick, zoomTo, say, release, W, H, TW, TH, PITCH,
+    manual(on) { manual = on; if (on && raf) { cancelAnimationFrame(raf); raf = 0; } else if (!on) kick(); },
+    scale: () => geom().sc,
+    cl(lx, ly) { const g = geom(); return { x: g.l + lx * g.sc, y: g.t + ly * g.sc }; },
+    smaxNow: smax,
+    bounds, held: () => ptrs.size > 0 || S.mode === 'wheel',
+    state() { return { t: S.t, s: S.s, ls: S.ls, tx: S.tx, ty: S.ty, mode: S.mode, view: S.view, pend: S.pend, sw: SW ? SW.p.x : null, K: K.x, N: N.x, free: F.on ? F.kind : null, smax: smax(), mk: MK.x, lb: LB.x, G: { lsr: G.lsr, mx: G.mx, my: G.my, Mx: G.Mx, My: G.My } }; },
+  };
+})();
+</script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NOG = /[?&]nog\b/.test(location.search);                           // test switch: no ghost
+  const fit = document.getElementById('pz-fit'), win = PZ.win;
+  const mkFinger = () => { const f = document.createElement('div'); f.className = 'pz-finger is-off'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = '<i></i>'; document.body.appendChild(f); return f; };
+  // the window is drawn 600 × 468 and scaled to the room it is given (1× in a tile); a whole number of 40ths so edges land on pixels
+  function size() {
+    const W = innerWidth, H = innerHeight, tile = document.documentElement.classList.contains('qm-tile');
+    const pad = tile ? 16 : Math.min(72, Math.max(24, 0.06 * Math.min(W, H))), ui = tile ? 0 : 46, cap = tile ? 0 : 30;
+    let s = Math.max(0.5, Math.min((W - 2 * pad) / 600, (H - 2 * pad - ui - cap) / 468, 1.6));
+    s = Math.floor(40 * s) / 40;
+    fit.style.setProperty('--s', s.toFixed(4)); win.style.setProperty('--s', s.toFixed(4));
+    fit.style.width = (600 * s).toFixed(2) + 'px'; fit.style.height = (468 * s).toFixed(2) + 'px';
+    hands.forEach((h) => h.el.style.setProperty('--d', (24 * s).toFixed(2) + 'px'));
+  }
+  const hands = [0, 1].map((i) => ({ id: 77 + i, x: 0, y: 0, down: false, el: mkFinger() }));
+  size();
+  addEventListener('resize', size);
+
+  /* the hands: two finger discs and two pointers that fire real pointer events at whatever is under them */
+  const mv = QM.bezier(0.65, 0, 0.35, 1);
+  const raf = () => new Promise((r) => requestAnimationFrame(r));
+  let epoch = 0, resumeT = 0;
+  const w = (ms) => new Promise((r) => setTimeout(r, ms));
+  const gap = async (my, ms) => { await w(ms); if (my !== epoch) throw 0; };
+  function fire(h, type, x, y) {
+    const el = document.elementFromPoint(x, y) || document.body;
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: h.id, pointerType: 'touch', isPrimary: h.id === 77,
+      button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' || type === 'pointercancel' ? 0 : 1, width: 1, height: 1, pressure: type === 'pointerup' ? 0 : 0.5, view: window }));
+    return el;
+  }
+  function place(h, x, y) {
+    h.x = x; h.y = y;
+    const d = parseFloat(h.el.style.getPropertyValue('--d')) || 24;
+    h.el.style.transform = `translate3d(${(x - d / 2).toFixed(1)}px, ${(y - d / 2).toFixed(1)}px, 0)`;
+  }
+  const press = (h) => { h.el.classList.add('is-down'); h.down = true; fire(h, 'pointerdown', h.x, h.y); };
+  const lift = (h) => { fire(h, 'pointerup', h.x, h.y); h.down = false; h.el.classList.remove('is-down'); };
+  const ease = { move: mv, flick: (p) => Math.pow(p, 1.6), lin: (p) => p };
+  const L = (lx, ly) => PZ.cl(lx, ly);                                      // stage design px to client px
+  /* each listed finger goes to its target in ms; held down, every frame is a pointermove at the real time */
+  async function glide(my, tg, ms, k = 'move') {
+    const from = tg.map((t) => ({ x: t.h.x, y: t.h.y })), t0 = performance.now();
+    for (;;) {
+      await raf();
+      if (my !== epoch) throw 0;
+      const p = Math.min(1, (performance.now() - t0) / ms), e = ease[k](p);
+      tg.forEach((t, i) => { place(t.h, from[i].x + (t.x - from[i].x) * e, from[i].y + (t.y - from[i].y) * e); if (t.h.down) fire(t.h, 'pointermove', t.h.x, t.h.y); });
+      if (p >= 1) break;
+    }
+  }
+  const to1 = (my, lx, ly, ms, k) => { const p = L(lx, ly); return glide(my, [{ h: hands[0], x: p.x, y: p.y }], ms, k); };
+  // two fingers about a midpoint (design px) with the half distance (hx, hy)
+  const two = (my, cx, cy, hx, hy, ms, k) => { const a = L(cx - hx, cy - hy), b = L(cx + hx, cy + hy); return glide(my, [{ h: hands[0], x: a.x, y: a.y }, { h: hands[1], x: b.x, y: b.y }], ms, k); };
+  async function tapAt(my, lx, ly) { const p = L(lx, ly); place(hands[0], p.x, p.y); press(hands[0]); await gap(my, 60); lift(hands[0]); }
+  async function tapEl(my, el) {                                           // a press and a click on a button
+    const r = el.getBoundingClientRect();
+    await glide(my, [{ h: hands[0], x: r.left + r.width / 2, y: r.top + r.height / 2 }], 380);
+    press(hands[0]); await gap(my, 90); lift(hands[0]);
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+  }
+
+  /* the pose the page loads in, built through the real handlers and held: two fingers apart on the flower at 2.4× */
+  const F0 = { x: 178, y: 148 }, F1 = { x: 282, y: 168 }, HX = 25, HY = 11, RHO = 2.4;
+  function pose() {
+    PZ.reset(); PZ.manual(true);
+    hands.forEach((h) => { h.down = false; h.el.classList.remove('is-down'); });
+    if (reduced) { PZ.manual(false); return; }
+    const a = L(F0.x - HX, F0.y - HY), b = L(F0.x + HX, F0.y + HY);
+    place(hands[0], a.x, a.y); place(hands[1], b.x, b.y);
+    hands.forEach((h) => h.el.classList.remove('is-off'));
+    press(hands[0]); press(hands[1]);
+    const N = 44;
+    for (let i = 1; i <= N; i++) {
+      const p = mv(i / N), cx = F0.x + (F1.x - F0.x) * p, cy = F0.y + (F1.y - F0.y) * p, k = 1 + (RHO - 1) * p;
+      const pa = L(cx - HX * k, cy - HY * k), pb = L(cx + HX * k, cy + HY * k);
+      place(hands[0], pa.x, pa.y); fire(hands[0], 'pointermove', pa.x, pa.y);
+      place(hands[1], pb.x, pb.y); fire(hands[1], 'pointermove', pb.x, pb.y);
+      PZ.advance(1 / 60);
+    }
+    PZ.advance(1);                                                          // the readout's digits have settled; the hands do not move
+    PZ.manual(false);
+  }
+
+  /* the ghost's film: lets go, throws against an edge, pinches past the limit and lets go, double taps back, picks the second view, pinches in */
+  async function script(first) {
+    if (NOG || reduced) return;
+    const my = ++epoch;
+    try {
+      const start = first ? (QM.tile ? 5000 : 1800) : 600;
+      while (first && performance.now() < start) await gap(my, 60);
+      if (!first) await gap(my, start);
+      hands.forEach((h) => h.el.classList.remove('is-off'));
+      if (!hands[0].down) {                                                 // the loop's later turns start from the first view at 1×
+        if (PZ.S.view !== 0 || PZ.S.pend !== null) { await tapEl(my, PZ.ths[0]); await gap(my, 1500); }
+        await two(my, F0.x, F0.y, HX, HY, 600);
+        hands.forEach((h) => press(h));
+        await two(my, F1.x, F1.y, HX * RHO, HY * RHO, 1000);
+        await gap(my, 500);
+      }
+      await two(my, F1.x, F1.y, HX * RHO * 1.12, HY * RHO * 1.12, 170, 'flick');       // a little past the limit, at speed
+      hands.forEach((h) => lift(h));
+      await gap(my, 650);
+      await to1(my, 400, 236, 340); await gap(my, 40);
+      press(hands[0]); await to1(my, 200, 116, 230, 'flick'); lift(hands[0]);           // a throw: it lands on an edge
+      await gap(my, 900);
+      await two(my, 280, 168, 28, 12, 320);
+      hands.forEach((h) => press(h));
+      await two(my, 280, 168, 28 * 1.5, 12 * 1.5, 130, 'lin');
+      await two(my, 280, 168, 28 * 3.6, 12 * 3.6, 420);                                // past the limit: the band gives
+      await gap(my, 220);
+      hands.forEach((h) => lift(h));
+      await gap(my, 800);
+      await to1(my, 430, 100, 320); await gap(my, 40);
+      await tapAt(my, 430, 100); await gap(my, 110); await tapAt(my, 430, 100);          // a double tap: back to 1×
+      await gap(my, 450);
+      await tapEl(my, PZ.ths[1]);
+      await gap(my, 650);
+      await two(my, 290, 160, 22, 9, 300);
+      hands.forEach((h) => press(h));
+      await two(my, 300, 160, 22 * 2.2, 9 * 2.2, 450);                                 // pinches in on the second view
+      await gap(my, 100);
+      hands.forEach((h) => lift(h));
+      await gap(my, 1000);
+      hands.forEach((h) => h.el.classList.add('is-off'));
+      await gap(my, 300);
+    } catch (e) { if (e !== 0) console.error(e); return; }
+    if (my === epoch) script(false);
+  }
+  function stop() {
+    epoch++;
+    hands.forEach((h) => { if (h.down) { fire(h, 'pointercancel', h.x, h.y); h.down = false; h.el.classList.remove('is-down'); } h.el.classList.add('is-off'); });
+  }
+  if (!QM.tile && !reduced && !NOG) {                                       // a real mouse, finger, wheel or key takes over; the ghost comes back after 4.5 s of quiet
+    const busyHand = () => win.matches(':hover') || (win.contains(document.activeElement) && document.activeElement !== document.body);
+    const touch = (e) => {
+      if (!e.isTrusted) return;
+      stop();
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again() { if (!busyHand() && !PZ.held()) { pose(); script(true); } else resumeT = setTimeout(again, 1500); }, 4500);
+    };
+    addEventListener('pointerdown', touch, { capture: true, passive: true });
+    addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') touch(e); }, { capture: true, passive: true });
+    addEventListener('wheel', touch, { capture: true, passive: true });
+    addEventListener('keydown', touch, { capture: true });
+  }
+  QM.demo({ kind: 'loop', restart() { stop(); pose(); script(true); } });
+  window.__pzHands = hands;
+  pose();
+  if (!reduced && !NOG) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => script(true));
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,612 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pull to refresh · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "pull-refresh", "title": "Pull to refresh", "group": "studio", "added": "2026-11-30", "cat": "scroll", "order": 20,
+  "kind": "loop", "tone": "paper", "shot": 1400, "preview": { "secs": 9, "skip": 4500 },
+  "line": "g = band(hand), D = 220 · tick n drawn over 6n to 6n + 6 px · mark 72 · hold 64 · run 1.6 s, 0.9 s a turn · response 0.4 s",
+  "summary": "Forma's orders in a white window with a translucent bar. Pull the list down at the top and it follows the hand under a rubber band, opening a gap; in the gap a ring of twelve ticks is drawn one at a time, the n-th over 6n to 6n + 6 px of gap, so the ring is a ruler of the pull. At 72 px it is complete, gives one small step and the line under it rolls to Release to refresh. Let go past the mark and the gap settles to 64 px while one bright tick chases round; after 1.6 s two new orders are uncovered at the top as the gap closes, so the rows below only ever move down. Let go short and the ticks are taken back in reverse. Touch, mouse, a trackpad's two-finger pull and the R key all drive the same value.",
+  "spec": [
+    ["One value", "g, the gap in px between the bar and the first row. Held: g = band(travel), band(x) = (x · D · 0.55) / (D + 0.55 · x), D = 220 px, travel = how far the hand has moved down since the drag committed (8 px of slop, no jump). Released: a critically damped spring (response 0.4 s) from the g and the hand's velocity on screen, to 64 (refreshing) or 0. The content is translated by g (a transform, nothing reflows); everything else is a function of g or of the refresh clock"],
+    ["The ring is a ruler", "twelve ticks round a 28 px ring, 2.5 px round strokes from 7 to 13 px of radius, tick 0 at the top, clockwise. Tick n is drawn from its inner end outward as g goes from 6n to 6n + 6 px; at 72 px all twelve are full. The ring is uncovered with the gap (it grows from nothing between 14 and 22 px and is full size from 36.5 px, always 4 px clear of the bar and of the first row) and centred in the gap, the group of ring and line centred once the line is there. Ticks are #86868b while pulling and #1d1d1f when complete"],
+    ["The step", "crossing 72 upward gives the ring one impulse on a critically damped spring (response 0.22 s, peak 1.12, 1 → 1.12 → 1, it cannot overshoot) and rolls the line to Release to refresh; crossing downward rolls it back by the same path, and the ticks leave in reverse as g falls"],
+    ["Refresh", "released past 72 (or R, or the Refresh button): g springs to 64 and the run starts from the tick at the top. One tick is lime, travelling clockwise at 0.9 s a turn in twelve steps, with the three behind it #1d1d1f, #86868b, #c7c7cc and the rest #e8e8ed; the line rolls to Updating…. After 1.6 s of the run's own clock (and with the hand off) two orders are inserted at the top with their height covered and g springs 64 → 0"],
+    ["Arrival", "with p = 1 − g / 64 the two rows' uncovered height is e = 136 p: the first 64 px of it is exactly 64 − g, the remaining 72 opens on the same spring. The first old row sits at 64 + 72 p below the bar, so it only ever moves down. The count in the bar and the line (Updated just now) roll; the ring and the line are covered with the gap as g closes. If the list is scrolled the position is held, so the new rows arrive above it"],
+    ["Three inputs, one value", "touch or mouse: after an 8 px downward slop at scrollTop 0 the drag is the pull (an upward move or a drag that starts lower scrolls the list; a mouse scrolls it by hand; overscroll-behavior: contain). Wheel or trackpad: at scrollTop 0 negative deltaY adds to the travel (clamped to 600 px), positive takes it back, and when no wheel event has arrived for 120 ms the travel is released as if a hand let go, so a strong two-finger pull past the mark refreshes on rest. Keyboard: R or the Refresh button opens g to 64 by its spring and runs the same refresh"],
+    ["During the refresh", "the list scrolls as normal and the gap scrolls away with the content; pulling again only stretches g beyond 64 under the band (g = 64 + band(travel)) and returns to 64; the arrival waits for the hand and for g to be back at 64, and a second refresh cannot start until the first has finished"],
+    ["Lime", "exactly one point per frame while nothing is held: at rest the dot of the newest order; from the first pixel of a pull it steps to #c7c7cc; while refreshing the chasing tick is the lime; once the new rows have uncovered 21 px the newest one takes the dot in the same frame the tick leaves. Never two"],
+    ["Loop", "the thumbnail's pose is built at load through the real handlers and held: the list pulled to a gap of 84 px, the full ring in ink with Release to refresh, the finger down. After about 5 s the ghost eases back under the mark, pulls past again and lets go, the refresh runs and two rows arrive, it scrolls the list down and back, then a short pull is let go; all through real pointer events, yielding to any mouse, touch or key and resuming after 4.5 s"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-11-30"],
+  "where": "Forma's orders in a Qbix client dashboard, or any list in a product Qbix ships (Kova's transactions, Willow Counseling's bookings), where a person wants fresh data without hunting for a button.",
+  "rules": [
+    "One pull value, g. Held it is the band of the hand's travel, exactly, every frame; released it is a critically damped spring (response 0.4 s) from the g and velocity on screen. The content is translated by g, never moved by margin; ring, line, dot and rows are functions of g or of the refresh clock.",
+    "The ring is a ruler: tick n is drawn from its inner end outward over 6n to 6n + 6 px of gap and the ticks leave in reverse as g falls. The one step (1 → 1.12 → 1) fires only when 72 is crossed upward.",
+    "Release past 72 holds the gap at 64 and runs; the arrival uncovers the new rows by exactly the amount the gap closes, so the first old row only moves down. If the list is scrolled, the position is held.",
+    "Wheel and trackpad feed the same travel at scrollTop 0 and are released 120 ms after the last event; a pull during the refresh only stretches the gap; a second refresh cannot start until the first has finished.",
+    "Exactly one lime while nothing is held: the newest order's dot, then the chasing tick, then the new newest order's dot. A rolling line is never half-cut at rest.",
+    "Real list in a real scroll area with a label, polite announcements (Updating orders, 2 new orders), a real Refresh button, R as the keyboard twin. Under reduced motion the bar says Updating… and the rows appear in place.",
+    "System face, Apple neutrals (#1d1d1f, #6e6e73, #86868b, #c7c7cc, #e8e8ed), ticks drawn as 2.5 px round strokes."
+  ],
+  "tags": ["pull to refresh", "scroll", "list", "orders", "ring", "ticks", "ruler", "rubber band", "spring", "wheel", "trackpad", "touch", "keyboard", "Forma"]
+}
+</script>
+<style data-code>
+/* Pull to refresh. Forma's orders in the system face, drawn 600 × 468 and scaled to the room it is given (1× in a tile).
+   A real scroll area under a translucent 52 px bar; rows are 68 px, placed from script. One value g (the gap under the bar) moves the content by transform.
+   The one lime: the newest order's dot at rest, the chasing tick while refreshing. */
+.pr-win { --pr-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: relative; width: 600px; height: 468px; background: #fff; color: #1d1d1f; border-radius: 20px; box-shadow: 0 4px 24px rgba(0, 0, 0, .08);
+  overflow: hidden; isolation: isolate; transform-origin: 0 0; transform: scale(var(--s, 1));
+  font: 400 14px/18px var(--pr-f); letter-spacing: -.01em; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pr-win :where(button) { font: inherit; letter-spacing: inherit; color: inherit; margin: 0; }
+.pr-win :where(p, h2, ul) { margin: 0; }
+.pr-win.is-drag, .pr-win.is-drag * { cursor: grabbing !important; }
+
+/* the bar: translucent, the list scrolls under it */
+.pr-top { position: absolute; left: 0; right: 0; top: 0; height: 52px; z-index: 6; display: flex; align-items: center; padding: 0 12px 0 28px;
+  background: rgba(255, 255, 255, .72); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); }
+.pr-top::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: rgba(0, 0, 0, .1); opacity: 0; transition: opacity 160ms cubic-bezier(.4, 0, .2, 1); }
+.pr-win.is-scrolled .pr-top::after { opacity: 1; }
+.pr-ttl { font: 600 17px/52px var(--pr-f); letter-spacing: -.01em; }
+.pr-cnt { position: relative; margin-left: 10px; height: 20px; overflow: hidden; font: 400 13px/20px var(--pr-f); letter-spacing: -.006em; color: #6e6e73; }
+.pr-btn { margin: 0 0 0 auto; height: 34px; padding: 0 14px 0 10px; border: 0; border-radius: 999px; background: transparent; display: flex; align-items: center; gap: 6px; cursor: pointer;
+  font: 500 14px/34px var(--pr-f); letter-spacing: -.006em; color: #1d1d1f; transition: background-color 120ms cubic-bezier(.4, 0, .2, 1), color 120ms cubic-bezier(.4, 0, .2, 1), transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.pr-btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (hover: hover) { .pr-btn:hover { background: rgba(0, 0, 0, .05); } }
+.pr-btn:active { transform: scale(.97); background: rgba(0, 0, 0, .08); }
+.pr-btn[aria-disabled='true'] { color: #86868b; cursor: default; background: transparent; transform: none; }
+.pr-btn:focus-visible { outline: 2px solid #1d1d1f; outline-offset: 1px; }
+
+/* the list is a real scroll area; the gap and rows are placed from script */
+.pr-list { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; touch-action: pan-y; outline: none; }
+.pr-list::-webkit-scrollbar { display: none; }
+.pr-list:focus-visible { outline: 2px solid #1d1d1f; outline-offset: -3px; border-radius: 20px; }
+.pr-in { position: relative; width: 600px; }
+.pr-ul { position: absolute; left: 0; top: 52px; width: 600px; height: 0; margin: 0; padding: 0; list-style: none; will-change: transform; }
+.pr-foot { position: absolute; left: 0; width: 600px; height: 44px; }
+
+/* the gap: it is the first thing in the content, as tall as g; the ring and the line ride in it and are clipped to it */
+.pr-gap { position: absolute; left: 0; top: 52px; width: 600px; height: 0; overflow: hidden; visibility: hidden; pointer-events: none; }
+.pr-ring { position: absolute; left: 285px; top: 0; width: 30px; height: 30px; overflow: visible; transform-origin: 15px 15px; will-change: transform; }
+.pr-ring line { stroke-width: 2.5; stroke-linecap: round; }
+.pr-line { position: absolute; left: 190px; top: 0; width: 220px; height: 18px; overflow: hidden; text-align: center; will-change: transform, clip-path; }
+.pr-rs { position: absolute; left: 0; right: 0; top: 0; white-space: nowrap; will-change: transform; }
+.pr-line .pr-rs { font: 400 14px/18px var(--pr-f); letter-spacing: -.01em; color: #6e6e73; }
+.pr-cnt .pr-rs { text-align: left; }
+
+/* an order: a clip the arrival uncovers, and the row inside it */
+.pr-item { position: absolute; left: 0; top: 0; width: 600px; height: 68px; overflow: hidden; background: #fff; will-change: transform; }
+.pr-item[hidden] { display: none; }
+.pr-row { position: absolute; left: 0; top: 0; width: 600px; height: 68px; background: #fff; transition: background-color 100ms cubic-bezier(.4, 0, .2, 1); }
+.pr-row.is-press { background: #f5f5f7; }
+.pr-row::after { content: ''; position: absolute; left: 28px; right: 0; bottom: 0; height: 1px; background: rgba(0, 0, 0, .1); }
+.pr-dot { position: absolute; left: 10px; top: 17px; width: 10px; height: 10px; border-radius: 50%; background: #c7c7cc; }
+.pr-dot.is-lime { background: #B8FF00; box-shadow: inset 0 0 0 1px rgba(40, 60, 0, .22); }
+.pr-body { position: absolute; left: 28px; right: 20px; top: 12px; }
+.pr-l1 { display: flex; align-items: baseline; gap: 8px; height: 21px; }
+.pr-num { font: 600 16px/21px var(--pr-f); letter-spacing: -.014em; }
+.pr-who { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 15px/21px var(--pr-f); letter-spacing: -.01em; color: #6e6e73; }
+.pr-tot { font: 600 15px/21px var(--pr-f); letter-spacing: -.01em; }
+.pr-l2 { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin-top: 3px; height: 19px; }
+.pr-it { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font: 400 14px/19px var(--pr-f); letter-spacing: -.006em; color: #6e6e73; }
+.pr-tm { flex: none; font: 400 13px/19px var(--pr-f); letter-spacing: -.006em; color: #86868b; }
+@media (prefers-reduced-motion: reduce) { .pr-win *, .pr-win *::before, .pr-win *::after { transition-duration: 1ms !important; } }
+</style>
+<style>
+  html[data-tone='paper'], body { background: #f5f5f7; }
+  .prw { display: grid; gap: 12px; justify-items: start; }
+  .pr-cap { margin: 0; font: 500 13px/18px -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; color: #6e6e73; }
+  html.qm-tile .pr-cap { display: none; }
+  html.qm-tile .qm-stage { padding: 16px; }
+  .pr-fit { position: relative; }
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  /* the ghost's finger: a soft disc */
+  .pr-finger { position: fixed; left: 0; top: 0; z-index: 9999; width: var(--d, 44px); height: var(--d, 44px); border-radius: 50%; pointer-events: none; will-change: transform;
+    background: rgba(255, 255, 255, .6); box-shadow: 0 0 0 1px rgba(0, 0, 0, .16), 0 6px 18px rgba(0, 0, 0, .22); transition: opacity 240ms cubic-bezier(.4, 0, .2, 1); }
+  .pr-finger i { position: absolute; inset: 0; border-radius: 50%; background: rgba(255, 255, 255, .5); transform: scale(1); transition: transform 100ms cubic-bezier(.4, 0, .2, 1); }
+  .pr-finger.is-down i { transform: scale(.82); }
+  .pr-finger.is-off { opacity: 0; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+  <div class="prw">
+    <p class="pr-cap">Forma · Orders</p>
+    <div class="pr-fit" id="pr-fit">
+<!-- code -->
+<section class="pr-win" id="pr-win" aria-label="Orders">
+  <header class="pr-top">
+    <h2 class="pr-ttl">Orders</h2>
+    <span class="pr-cnt" id="pr-cnt"><span class="sr-only" id="pr-cnts">9 open</span></span>
+    <button class="pr-btn" id="pr-btn" type="button" aria-label="Refresh orders (R)"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M16.3 10.2a6.3 6.3 0 1 1-2-4.6"/><path d="M16.6 3.2v3.7h-3.7"/></svg>Refresh</button>
+  </header>
+  <div class="pr-list" id="pr-list" tabindex="0" role="region" aria-label="Orders, scrollable">
+    <div class="pr-in" id="pr-in">
+      <div class="pr-gap" id="pr-gap" aria-hidden="true">
+        <svg class="pr-ring" id="pr-ring" viewBox="-15 -15 30 30" focusable="false"></svg>
+        <div class="pr-line" id="pr-line"></div>
+      </div>
+      <ul class="pr-ul" id="pr-ul" aria-label="Orders, newest first">
+        <li class="pr-item" data-new hidden><div class="pr-row"><i class="pr-dot" role="img" aria-label="New"></i><div class="pr-body"><div class="pr-l1"><span class="pr-num">#1050</span><span class="pr-who">Eli T.</span><span class="pr-tot">$88.00</span></div><div class="pr-l2"><span class="pr-it">Cup and saucer ×2</span><time class="pr-tm">Just now</time></div></div></div></li>
+        <li class="pr-item" data-new hidden><div class="pr-row"><div class="pr-body"><div class="pr-l1"><span class="pr-num">#1049</span><span class="pr-who">Hana S.</span><span class="pr-tot">$204.00</span></div><div class="pr-l2"><span class="pr-it">Ash vase, tea bowls ×2</span><time class="pr-tm">Just now</time></div></div></div></li>
+        <li class="pr-item"><div class="pr-row"><i class="pr-dot is-lime" role="img" aria-label="New"></i><div class="pr-body"><div class="pr-l1"><span class="pr-num">#1048</span><span class="pr-who">Mara K.</span><span class="pr-tot">$148.00</span></div><div class="pr-l2"><span class="pr-it">Ash vase, linen napkins ×4</span><time class="pr-tm">2 min ago</time></div></div></div></li>
+        <li class="pr-item"><div class="pr-row"><div class="pr-body"><div class="pr-l1"><span class="pr-num">#1047</span><span class="pr-who">Theo B.</span><span class="pr-tot">$96.00</span></div><div class="pr-l2"><span class="pr-it">Tea bowls ×4</span><time class="pr-tm">14 min ago</time></div></div></div></li>
+        <li class="pr-item"><div class="pr-row"><div class="pr-body"><div class="pr-l1"><span class="pr-num">#1046</span><span class="pr-who">Ines R.</span><span class="pr-tot">$212.00</span></div><div class="pr-l2"><span class="pr-it">Ash vase ×2, bud vase</span><time class="pr-tm">41 min ago</time></div></div></div></li>
+        <li class="pr-item"><div class="pr-row"><div class="pr-body"><div class="pr-l1"><span class="pr-num">#1045</span><span class="pr-who">Leo M.</span><span class="pr-tot">$184.00</span></div><div class="pr-l2"><span class="pr-it">Stoneware plate set</span><time class="pr-tm">1 hr ago</time></div></div></div></li>
+        <li class="pr-item"><div class="pr-row"><div class="pr-body"><div class="pr-l1"><span class="pr-num">#1044</span><span class="pr-who">Noor A.</span><span class="pr-tot">$72.00</span></div><div class="pr-l2"><span class="pr-it">Serving bowl</span><time class="pr-tm">2 hr ago</time></div></div></div></li>
+        <li class="pr-item"><div class="pr-row"><div class="pr-body"><div class="pr-l1"><span class="pr-num">#1043</span><span class="pr-who">Dana R.</span><span class="pr-tot">$118.00</span></div><div class="pr-l2"><span class="pr-it">Bud vase, candle holder</span><time class="pr-tm">3 hr ago</time></div></div></div></li>
+        <li class="pr-item"><div class="pr-row"><div class="pr-body"><div class="pr-l1"><span class="pr-num">#1042</span><span class="pr-who">Sam W.</span><span class="pr-tot">$64.00</span></div><div class="pr-l2"><span class="pr-it">Oil jug</span><time class="pr-tm">5 hr ago</time></div></div></div></li>
+        <li class="pr-item"><div class="pr-row"><div class="pr-body"><div class="pr-l1"><span class="pr-num">#1041</span><span class="pr-who">Priya N.</span><span class="pr-tot">$138.00</span></div><div class="pr-l2"><span class="pr-it">Mugs ×6</span><time class="pr-tm">Yesterday</time></div></div></div></li>
+        <li class="pr-item"><div class="pr-row"><div class="pr-body"><div class="pr-l1"><span class="pr-num">#1040</span><span class="pr-who">Jonas H.</span><span class="pr-tot">$156.00</span></div><div class="pr-l2"><span class="pr-it">Tall vase</span><time class="pr-tm">Yesterday</time></div></div></div></li>
+      </ul>
+      <div class="pr-foot" id="pr-foot" aria-hidden="true"></div>
+    </div>
+  </div>
+  <p class="sr-only" id="pr-msg" role="status" aria-live="polite"></p>
+</section>
+<!-- /code -->
+    </div>
+  </div>
+  <div class="qm-ui"><span>Pull the list down past the mark and let go, or press R. A mouse drag, a touch, or a two-finger pull on a trackpad all work; the Refresh button does the same</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Pull to refresh. One value, g: the gap in px between the bar and the first row. Held, g = band(the hand's travel); released, g is a critically damped
+   spring from the g and velocity on screen, to 64 (refreshing) or 0. The content is translated by g. The ring's ticks, the line, the dot and the arriving rows are
+   functions of g or of the refresh clock S.t - S.runT. One page clock S.t (the sum of the frames' dt) drives every rule, so frame() can be stepped. */
+const PR = (() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const TAU = Math.PI * 2, E = Math.E;
+  const W = 600, RH = 68, TOP = 52, FOOT = 44, NEWH = 2 * RH;           // design px: row width and height, the bar, the line under the list, the two arriving rows
+  const D = 220, MARK = 72, HOLD = 64, TICK = 6, SLOP = 8, WMAX = 600;  // rubber band constant, the ring is complete at 72, the gap held while refreshing, px of gap per tick, slop, wheel travel cap
+  const R0 = 7, R1 = 13, NT = 12, RUN = reduced ? 1 : 1.6, TURN = 0.9, SWAP = 21;   // tick radii, ticks, the run's length, seconds a turn, px of new row uncovered before it takes the dot
+  const RG = 0.4, RP = 0.22, RR = 0.28, RZ = 0.4, BUMP = 0.12;          // responses in seconds: g, the ring's step, a rolling line, the scroll to the top; the step's height
+  const INK = '#1d1d1f', GREY = '#86868b', LIME = '#B8FF00', CHASE = [LIME, INK, GREY, '#c7c7cc'], REST = '#e8e8ed';
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const n2 = (x) => Math.round(x * 100) / 100;
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const band = (x) => (x * D * 0.55) / (D + 0.55 * x);                    // Apple's rubber band, constant 0.55
+  const unband = (y) => { y = clamp(y, 0, D - 1); return (D * y) / (0.55 * (D - y)); };
+
+  /* a spring from the value and velocity on screen: the closed form, critically damped unless z says less */
+  const sp = (x, resp, z = 1, e = 0.02) => ({ x, v: 0, T: x, w: TAU / resp, z, e, on: false });
+  function adv(s, dt) {
+    if (!s.on) return;
+    if (reduced) { s.x = s.T; s.v = 0; s.on = false; return; }
+    const A = s.x - s.T, w = s.w, z = s.z;
+    let x, v;
+    if (z >= 0.999) { const B = s.v + w * A, e = Math.exp(-w * dt); x = s.T + (A + B * dt) * e; v = (B - w * (A + B * dt)) * e; }
+    else {
+      const wd = w * Math.sqrt(1 - z * z), e = Math.exp(-z * w * dt), c = Math.cos(wd * dt), sn = Math.sin(wd * dt), C = (s.v + z * w * A) / wd;
+      x = s.T + e * (A * c + C * sn); v = e * (s.v * c - ((z * w * s.v + w * w * A) / wd) * sn);
+    }
+    s.x = x; s.v = v;
+    if (Math.abs(x - s.T) < s.e && Math.abs(v) < s.e * 20) { s.x = s.T; s.v = 0; s.on = false; }
+  }
+  function aim(s, T, resp, z = 1, v) { s.T = T; if (resp) s.w = TAU / resp; s.z = z; if (v !== undefined) s.v = v; s.on = true; kick(); }
+
+  const $ = (id) => document.getElementById('pr-' + id);
+  const win = $('win'), list = $('list'), inner = $('in'), ul = $('ul'), foot = $('foot'), gap = $('gap'), ring = $('ring'), lineEl = $('line'), cntEl = $('cnt'), cntS = $('cnts'), btn = $('btn'), msg = $('msg');
+  const put = (el, k, v) => { const c = el._c || (el._c = {}); if (c[k] !== v) { c[k] = v; el.style[k] = v; } };
+  const att = (el, k, v) => { const c = el._a || (el._a = {}); if (c[k] !== v) { c[k] = v; el.setAttribute(k, v); } };
+  const say = (t) => { msg.textContent = ''; clearTimeout(say.k); say.k = setTimeout(() => { msg.textContent = t; }, 30); };
+  const scale = () => win.getBoundingClientRect().width / W || 1;
+
+  /* --- a rolling line: three slots in a clip, each at a vertical place (0 shown, -1 above, +1 below) on its own spring; a new text comes up from below, the old one leaves
+         upward, and asking again for a text still in view brings it back by the same path. At rest one slot is at 0 and the others are parked out of the clip. --- */
+  function makeRoll(el, LH) {
+    const slots = [0, 1, 2].map(() => { const s = document.createElement('span'); s.className = 'pr-rs'; s.setAttribute('aria-hidden', 'true'); el.appendChild(s); return { el: s, txt: '', y: sp(1, RR, 1, 0.0005) }; });
+    let cur = slots[0];
+    const park = (s) => { s.y.x = s.y.T = 1; s.y.v = 0; s.y.on = false; };
+    const R = {
+      set(text) {
+        if (cur.txt === text) return;
+        if (reduced) return R.snap(text);
+        const back = slots.find((s) => s !== cur && s.txt === text && Math.abs(s.y.x) < 0.999);
+        if (back) {                                                    // reverse: the text still in view returns, the others go the way they were
+          for (const o of slots) if (o !== back && Math.abs(o.y.x) < 0.999) aim(o.y, o.y.x < back.y.x ? -1 : 1, RR);
+          aim(back.y, 0, RR); cur = back; return;
+        }
+        let f = slots.find((s) => s !== cur && Math.abs(s.y.x) >= 0.999);
+        if (!f) f = slots.filter((s) => s !== cur).sort((a, b) => Math.abs(b.y.x) - Math.abs(a.y.x))[0];
+        f.txt = text; f.el.textContent = text; f.y.x = 1; f.y.v = 0; aim(f.y, 0, RR);
+        for (const o of slots) if (o !== f && Math.abs(o.y.x) < 0.999) aim(o.y, -1, RR);
+        cur = f;
+      },
+      snap(text) {
+        cur = slots[0]; cur.txt = text; cur.el.textContent = text; cur.y.x = cur.y.T = 0; cur.y.v = 0; cur.y.on = false;
+        for (const s of slots) if (s !== cur) { s.txt = ''; park(s); }
+      },
+      adv(dt) { for (const s of slots) adv(s.y, dt); },
+      get on() { return slots.some((s) => s.y.on); },
+      draw() { for (const s of slots) { const y = s.y.x; put(s.el, 'visibility', Math.abs(y) >= 0.999 ? 'hidden' : 'visible'); put(s.el, 'transform', Math.abs(y) < 0.0005 ? 'none' : `translate3d(0, ${n2(y * LH)}px, 0)`); } },
+      get text() { return cur.txt; },
+    };
+    R.snap('');
+    return R;
+  }
+  const LR = makeRoll(lineEl, 18), CR = makeRoll(cntEl, 20);
+  { // the count's window is as wide as its widest text, so nothing beside it moves
+    const m = document.createElement('span'); m.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font:400 13px/20px ' + getComputedStyle(win).getPropertyValue('--pr-f'); cntEl.appendChild(m);
+    let mx = 0; for (const t of ['9 open', '11 open', 'Updating…']) { m.textContent = t; mx = Math.max(mx, m.getBoundingClientRect().width / scale()); }
+    m.remove(); cntEl.style.width = Math.ceil(mx) + 4 + 'px';
+  }
+  const setCount = (t) => { CR.set(t); cntS.textContent = t; };
+
+  /* --- the ring: twelve ticks drawn as strokes from the inner end outward; the lines are made here so the markup stays short --- */
+  const NS = 'http://www.w3.org/2000/svg';
+  const ticks = Array.from({ length: NT }, (_, n) => {
+    const a = (n * TAU) / NT, dx = Math.sin(a), dy = -Math.cos(a), l = document.createElementNS(NS, 'line');
+    l.setAttribute('x1', n2(dx * R0)); l.setAttribute('y1', n2(dy * R0)); l.setAttribute('x2', n2(dx * R0)); l.setAttribute('y2', n2(dy * R0)); l.setAttribute('visibility', 'hidden');
+    ring.appendChild(l);
+    return { l, dx, dy };
+  });
+
+  /* --- the orders --- */
+  const items = Array.from(ul.children).map((el) => ({ el, row: el.firstElementChild, dot: el.querySelector('.pr-dot'), isNew: el.hasAttribute('data-new') }));
+  const neu = items.filter((r) => r.isNew), old = items.filter((r) => !r.isNew);
+  const dotOld = old[0].dot, dotNew = neu[0].dot;
+  const rowOf = (el) => { const li = el && el.closest && el.closest('.pr-item'); return li ? items.find((r) => r.el === li) : null; };
+
+  /* --- the world --- */
+  const G = sp(0, RG, 1, 0.02);                                         // g, the one pull value
+  const P = sp(1, RP, 1, 0.0005);                                       // the ring's step
+  const Z = sp(0, RZ, 1, 0.1);                                          // the scroll to the top that Refresh makes
+  const S = { t: 0, phase: 'idle', runT: 0, armed: false, shown: false, ins: false, e: 0, A: 0, comp: false, sc: 0, si: 0, dl: 0, total: 0 };   // phase: idle, run (g held at 64), close (the arrival)
+  const Wh = { on: false, t: 0, base: 0, k: 0 };                        // a wheel pull: its travel
+  let held = null, ptr = null, manual = false;
+  const hold = () => (held && held.mode === 'pull') || Wh.on;
+  const pulling = () => hold() && S.phase === 'idle';
+
+  /* --- one frame of the world --- */
+  function frame(dt) {
+    S.t += dt;
+    if (!hold()) adv(G, dt);
+    if (S.phase === 'run') { if (S.t - S.runT >= RUN && !hold() && !G.on && (reduced || Math.abs(G.x - HOLD) < 0.3)) arrive(); }
+    else if (S.phase === 'close' && !G.on && G.x < 0.05) finish();
+    const armed = G.x > MARK;
+    if (armed !== S.armed) {                                           // the one step: crossing 72 upward; and the line, which rolls back by the same path
+      S.armed = armed;
+      if (S.phase === 'idle') { if (armed) { if (!reduced) { P.v += BUMP * P.w * E; P.on = true; } LR.set('Release to refresh'); } else LR.set('Pull to refresh'); }
+    }
+    adv(P, dt); LR.adv(dt); CR.adv(dt);
+    if (Z.on) { adv(Z, dt); list.scrollTop = Z.x; }
+    layout();
+    if (S.phase === 'close' && S.comp) {                                // the list is scrolled: what is on screen stays where it is. The scroll position is whole px, the rest is a shift of the content
+      const A = G.x + S.e;
+      if (list.scrollTop !== S.si) S.sc += list.scrollTop - S.si;       // the hand scrolled meanwhile
+      if (A > S.A) S.sc += A - S.A;
+      S.si = Math.round(S.sc); if (list.scrollTop !== S.si) list.scrollTop = S.si;
+      S.dl = S.si - S.sc;
+    } else S.dl = 0;
+    render();
+    S.A = G.x + S.e;
+  }
+  function layout() {
+    const e = !S.shown ? 0 : S.ins ? NEWH * (1 - clamp(G.x / HOLD, 0, 1)) : NEWH;   // the new rows' uncovered height: 64 − g of it exactly, the rest on the same spring
+    S.e = e; S.total = TOP + G.x + e + old.length * RH;
+    put(inner, 'height', n2(S.total + FOOT) + 'px'); put(foot, 'top', n2(S.total) + 'px');
+  }
+
+  /* --- draw everything from g and the refresh clock --- */
+  function render() {
+    const g = G.x, e = S.e, ph = S.phase, phi = ph === 'idle' ? 0 : 8;
+    const swap = S.shown && !(S.ins && e < SWAP);                       // the newest new row has taken the dot
+    const limeOn = ph === 'idle' ? !pulling() && g < 0.3 : ph === 'run' ? reduced : swap;                // under reduced motion there is no chasing tick, so the dot keeps it
+    const k = Math.min(1, Math.max(0, g - 8) / 28.5) * smooth(14, 22, g);   // the ring grows from nothing at 14 px to 28.5 px at 36.5 px of gap: 4 px clear of the bar and of the row
+    const c = g / 2 - 9.5 * smooth(34, 56, g);                          // centred in the gap; once the line is there, the group of ring and line is
+    put(gap, 'height', n2(g) + 'px'); put(gap, 'visibility', g < 0.5 ? 'hidden' : 'visible'); put(gap, 'transform', S.dl ? `translate3d(0, ${n2(S.dl)}px, 0)` : 'none');
+    put(ring, 'transform', `translate3d(0, ${n2(c - 15)}px, 0) scale(${Math.round(k * P.x * 1000) / 1000})`); put(ring, 'visibility', k < 0.01 ? 'hidden' : 'visible');
+    const head = Math.floor(((S.t - S.runT) / TURN) * NT) % NT;
+    for (let n = 0; n < NT; n++) {                                      // tick n is drawn over 6n to 6n + 6 px of g (8 px later while refreshing, so the held ring is full)
+      const f = clamp((g + phi - n * TICK) / TICK, 0, 1), t = ticks[n], r = R0 + f * (R1 - R0);
+      let col;
+      if (ph === 'run' || (ph === 'close' && !swap)) { const d = (head - n + NT) % NT; col = d < 4 ? CHASE[d] : REST; } else col = ph === 'idle' && g <= MARK ? GREY : INK;
+      att(t.l, 'x2', n2(t.dx * r)); att(t.l, 'y2', n2(t.dy * r)); att(t.l, 'stroke', col); att(t.l, 'visibility', f < 0.002 ? 'hidden' : 'visible');
+    }
+    const u = smooth(40, 54, g);
+    put(lineEl, 'transform', `translate3d(0, ${n2(c + 18.5)}px, 0)`); put(lineEl, 'clipPath', u >= 1 ? 'none' : `inset(0 0 ${n2((1 - u) * 100)}% 0)`);
+    LR.draw(); CR.draw();
+    put(ul, 'transform', `translate3d(0, ${n2(g + S.dl)}px, 0)`);             // the content is translated by g
+    let y = 0;
+    for (const r of neu) { const h = S.shown ? clamp(e - y, 0, RH) : 0; r.el.hidden = !S.shown; put(r.el, 'height', n2(h) + 'px'); put(r.el, 'transform', `translate3d(0, ${n2(y)}px, 0)`); y += RH; }
+    y = e;
+    for (const r of old) { put(r.el, 'transform', `translate3d(0, ${n2(y)}px, 0)`); y += RH; }
+    put(dotOld, 'visibility', swap ? 'hidden' : 'visible'); put(dotNew, 'visibility', swap ? 'visible' : 'hidden');
+    dotOld.classList.toggle('is-lime', !swap && limeOn); dotNew.classList.toggle('is-lime', swap && limeOn);
+    att(dotOld, 'aria-label', 'New'); att(dotNew, 'aria-label', 'New');
+  }
+
+  /* --- the loop --- */
+  let raf = 0, last = 0;
+  const busy = () => hold() || S.phase !== 'idle' || G.on || P.on || Z.on || LR.on || CR.on;
+  function kick() { if (!raf && !manual) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  function tick(now) { raf = 0; frame(clamp((now - last) / 1000, 0.001, 0.1)); last = now; if (busy()) raf = requestAnimationFrame(tick); }
+  function advance(sec) { for (let i = 0, n = Math.round(sec * 60); i < n; i++) frame(1 / 60); }
+  const clk = (e) => (manual ? S.t * 1000 : (e && e.timeStamp) || performance.now());
+
+  /* --- the refresh --- */
+  const setBtn = (off) => att(btn, 'aria-disabled', off ? 'true' : 'false');
+  function beginRun(v) {
+    S.phase = 'run'; S.runT = S.t; setBtn(true); say('Updating orders');
+    if (reduced) { setCount('Updating…'); kick(); return; }
+    LR.set('Updating…'); aim(G, HOLD, RG, 1, v || 0);
+  }
+  function arrive() {                                                   // the run is over: the rows come in at the top as the gap closes
+    setBtn(true);
+    if (reduced) {
+      if (!S.shown && list.scrollTop > 8) list.scrollTop += NEWH;
+      S.phase = 'idle'; S.shown = true; S.ins = false; setBtn(false); setCount('11 open'); say('2 new orders'); return;
+    }
+    S.phase = 'close';
+    if (!S.shown) { S.shown = true; S.ins = true; S.comp = list.scrollTop > 8; S.sc = S.si = list.scrollTop; layout(); S.A = G.x + S.e; setCount('11 open'); LR.set('Updated just now'); say('2 new orders'); }
+    else { S.comp = false; LR.set('Up to date'); say('No new orders'); }
+    aim(G, 0, RG, 1, G.v);
+  }
+  function finish() { S.phase = 'idle'; S.ins = false; S.comp = false; S.armed = false; LR.snap('Pull to refresh'); setBtn(false); }
+  function release(v) {                                                  // a hand (or a wheel at rest) lets go
+    if (S.phase === 'idle') { if (G.x > MARK) beginRun(v); else aim(G, 0, RG, 1, v); }
+    else if (S.phase === 'run') aim(G, HOLD, RG, 1, v);
+  }
+  function refresh() {                                                   // R, or the button: the gap opens by itself
+    if (S.phase !== 'idle' || hold()) return false;
+    if (list.scrollTop > 1) { if (reduced) list.scrollTop = 0; else { Z.x = list.scrollTop; Z.v = 0; aim(Z, 0, RZ, 1, 0); } }
+    beginRun(G.v); return true;
+  }
+
+  /* --- the hand: a pointer (a mouse, a finger, or the ghost), all through the same handlers. x, y are client px --- */
+  function vel(s, t) {                                                   // g over the last 80 ms; 0 if the hand rested
+    const b = s[s.length - 1];
+    if (!b || t - b[0] > 80) return 0;
+    let a = s[0];
+    for (const q of s) if (b[0] - q[0] <= 80) { a = q; break; }
+    const dt = b[0] - a[0];
+    return dt < 8 ? 0 : ((b[1] - a[1]) / dt) * 1000;
+  }
+  addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button > 0) return;
+    const t = e.target;
+    if (!(t.closest && t.closest('.pr-list')) || ptr !== null || Wh.on) return;
+    Z.on = false;
+    const atTop = list.scrollTop <= 0.5, caught = atTop && G.on && S.phase !== 'close' && !reduced;
+    if (caught) { G.on = false; G.v = 0; }                              // a gap in flight is caught where it is
+    const row = rowOf(t);
+    ptr = e.pointerId;
+    held = { x0: e.clientX, y0: e.clientY, mode: 'wait', type: e.pointerType, trusted: e.isTrusted, atTop, caught, T: G.T, row, s: [], grabY: 0, t0: 0, base: 0, ay: 0, sc0: 0 };
+    if (row) row.row.classList.add('is-press');                         // answers on press
+  });
+  addEventListener('pointermove', (e) => {
+    const h = held;
+    if (!h || e.pointerId !== ptr || h.mode === 'off') return;
+    const sc = scale();
+    if (h.mode === 'wait') {
+      const dx = e.clientX - h.x0, dy = e.clientY - h.y0;
+      if (Math.hypot(dx, dy) < SLOP * sc) return;
+      if (h.row) h.row.row.classList.remove('is-press');
+      if (Math.abs(dy) < Math.abs(dx)) { h.mode = 'off'; return; }
+      if (h.atTop && dy > 0 && !reduced && S.phase !== 'close') {        // downward from the top: the pull, 1:1 under the band from here (no jump by the slop)
+        h.mode = 'pull'; h.grabY = e.clientY;
+        h.base = S.phase === 'run' ? HOLD : 0; if (G.x < h.base) h.base = G.x;
+        h.t0 = unband(Math.max(0, G.x - h.base));
+        G.on = false; G.v = 0; win.classList.add('is-drag');
+        try { list.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic pointer */ }
+      } else if (h.type === 'mouse' || !h.trusted) {                     // a mouse (or the ghost) scrolls the list by hand
+        h.mode = 'scroll'; h.ay = e.clientY; h.sc0 = list.scrollTop;
+        try { list.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic pointer */ }
+      } else { h.mode = 'off'; return; }                                 // touch: the list's own scroll has it
+    }
+    if (h.mode === 'scroll') { list.scrollTop = h.sc0 - (e.clientY - h.ay) / sc; return; }
+    const tr = Math.max(0, h.t0 + (e.clientY - h.grabY) / sc);
+    G.x = h.base + band(tr); G.v = 0; G.T = G.x; G.on = false;
+    const t = clk(e);
+    h.s.push([t, G.x]);
+    while (h.s.length > 2 && t - h.s[0][0] > 120) h.s.shift();
+    kick();
+  });
+  function end(e) {
+    const h = held;
+    if (!h || e.pointerId !== ptr) return;
+    held = null; ptr = null;
+    if (h.row) h.row.row.classList.remove('is-press');
+    win.classList.remove('is-drag');
+    if (h.mode === 'pull') release(vel(h.s, clk(e)));
+    else if (h.caught) aim(G, h.T, RG, 1, 0);                           // a tap that caught the gap lets it go on
+    kick();
+  }
+  addEventListener('pointerup', end);
+  addEventListener('pointercancel', end);
+  // a touch that has begun a downward pull at the top is not the browser's to scroll
+  list.addEventListener('touchmove', (e) => {
+    const h = held;
+    if (!h || h.type === 'mouse' || !h.atTop || reduced || S.phase === 'close' || !e.touches[0]) return;
+    if ((h.mode === 'pull' || (h.mode === 'wait' && e.touches[0].clientY > h.y0)) && e.cancelable) e.preventDefault();
+  }, { passive: false });
+
+  /* --- the wheel and the trackpad: at the top, negative deltaY adds to the travel; 120 ms without an event and it is released as if a hand let go --- */
+  function wheelEnd() { if (!Wh.on) return; Wh.on = false; release(0); kick(); }
+  list.addEventListener('wheel', (e) => {
+    if (reduced || held || e.ctrlKey || S.phase === 'close') return;
+    const dy = (e.deltaY * (e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? list.clientHeight : 1)) / scale();
+    if (!Wh.on) {
+      Z.on = false;
+      if (list.scrollTop > 0.5 || dy >= 0) return;
+      Wh.on = true; Wh.base = S.phase === 'run' ? HOLD : 0; if (G.x < Wh.base) Wh.base = G.x;
+      Wh.t = unband(Math.max(0, G.x - Wh.base)); G.on = false; G.v = 0;
+    }
+    Wh.t = clamp(Wh.t - dy, 0, WMAX);
+    if (dy > 0 && Wh.t <= 0) { G.x = G.T = Wh.base; wheelEnd(); if (!e.cancelable) return; e.preventDefault(); return; }   // back at the top: what is left is the list's to scroll
+    e.preventDefault();
+    G.x = Wh.base + band(Wh.t); G.T = G.x; G.v = 0; G.on = false;
+    clearTimeout(Wh.k); Wh.k = setTimeout(wheelEnd, 120);
+    kick();
+  }, { passive: false });
+
+  list.addEventListener('scroll', () => { win.classList.toggle('is-scrolled', list.scrollTop > 2); }, { passive: true });
+  win.addEventListener('dragstart', (e) => e.preventDefault());
+  win.addEventListener('contextmenu', (e) => { if (held && held.type !== 'mouse') e.preventDefault(); });
+  btn.addEventListener('click', () => { if (btn.getAttribute('aria-disabled') !== 'true') refresh(); });
+  addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'r' || e.key === 'R') { if (e.target && /^(input|textarea|select)$/i.test(e.target.tagName)) return; e.preventDefault(); refresh(); }
+    else if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' '].includes(e.key)) Z.on = false;
+  });
+
+  /* --- the state the page starts from --- */
+  function reset() {                                                    // everything back, at once
+    held = null; ptr = null; clearTimeout(Wh.k); Wh.on = false; win.classList.remove('is-drag');
+    for (const s of [G, P, Z]) { s.on = false; s.v = 0; }
+    G.x = G.T = 0; P.x = P.T = 1; Z.on = false;
+    Object.assign(S, { phase: 'idle', runT: 0, armed: false, shown: false, ins: false, comp: false, A: 0, dl: 0 });
+    for (const r of items) r.row.classList.remove('is-press');
+    list.scrollTop = 0; setBtn(false);
+    LR.snap('Pull to refresh'); CR.snap('9 open'); cntS.textContent = '9 open';
+    layout(); render();
+  }
+  reset();
+  return {
+    reduced, win, list, items, S, G, P, LR, CR, ticks, reset, frame, advance, kick, render, layout, scale, refresh, release, say, band, unband, wheelEnd,
+    HOLD, MARK, RH, TOP, NEWH, D,
+    manual(on) { manual = on; if (on && raf) { cancelAnimationFrame(raf); raf = 0; } else if (!on) kick(); },
+    get held() { return held; }, get wheel() { return Wh; },
+    pt(lx, ly) { const r = win.getBoundingClientRect(), s = scale(); return { x: r.left + lx * s, y: r.top + ly * s }; },
+    state() { return { t: S.t, g: G.x, v: G.v, T: G.T, phase: S.phase, e: S.e, shown: S.shown, armed: S.armed, p: P.x, line: LR.text, total: S.total }; },
+  };
+})();
+</script>
+<script>
+(() => {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const NOG = /[?&]nog\b/.test(location.search);                           // test switch: no ghost
+  const fit = document.getElementById('pr-fit'), win = PR.win;
+  const finger = document.createElement('div');
+  finger.className = 'pr-finger is-off'; finger.setAttribute('aria-hidden', 'true'); finger.innerHTML = '<i></i>';
+  document.body.appendChild(finger);
+  // the window is drawn 600 × 468 and scaled to the room it is given (1× in a tile); a whole number of 40ths so edges land on pixels
+  function size() {
+    const W = innerWidth, H = innerHeight, tile = document.documentElement.classList.contains('qm-tile');
+    const pad = tile ? 16 : Math.min(72, Math.max(24, 0.06 * Math.min(W, H))), ui = tile ? 0 : 46, cap = tile ? 0 : 30;
+    let s = Math.max(0.5, Math.min((W - 2 * pad) / 600, (H - 2 * pad - ui - cap) / 468, 1.6));
+    s = Math.floor(40 * s) / 40;
+    fit.style.setProperty('--s', s.toFixed(4)); win.style.setProperty('--s', s.toFixed(4));
+    fit.style.width = (600 * s).toFixed(2) + 'px'; fit.style.height = (468 * s).toFixed(2) + 'px';
+    finger.style.setProperty('--d', (44 * s).toFixed(2) + 'px');
+  }
+  size();
+  addEventListener('resize', size);
+
+  /* the hand: a finger disc and a pointer that fires real pointer events at whatever is under it */
+  const PID = 77;
+  const hand = { x: 0, y: 0, down: false };
+  const mv = QM.bezier(0.65, 0, 0.35, 1);
+  const raf = () => new Promise((r) => requestAnimationFrame(r));
+  let epoch = 0, resumeT = 0;
+  const w = (ms) => new Promise((r) => setTimeout(r, ms));
+  const gap = async (my, ms) => { await w(ms); if (my !== epoch) throw 0; };
+  function fire(type, x, y) {
+    const el = document.elementFromPoint(x, y) || document.body;
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: PID, pointerType: 'touch', isPrimary: true,
+      button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' || type === 'pointercancel' ? 0 : 1, width: 1, height: 1, pressure: type === 'pointerup' ? 0 : 0.5, view: window }));
+    return el;
+  }
+  function place(x, y) {
+    hand.x = x; hand.y = y;
+    const d = parseFloat(finger.style.getPropertyValue('--d')) || 44;
+    finger.style.transform = `translate3d(${(x - d / 2).toFixed(1)}px, ${(y - d / 2).toFixed(1)}px, 0)`;
+  }
+  const press = () => { finger.classList.add('is-down'); hand.down = true; fire('pointerdown', hand.x, hand.y); };
+  const lift = () => { fire('pointerup', hand.x, hand.y); hand.down = false; finger.classList.remove('is-down'); };
+  /* the finger goes to (x, y) in ms; held down, every frame is a pointermove at the real time */
+  async function glide(my, x, y, ms) {
+    const x0 = hand.x, y0 = hand.y, t0 = performance.now();
+    for (;;) {
+      await raf();
+      if (my !== epoch) throw 0;
+      const p = Math.min(1, (performance.now() - t0) / ms), e = mv(p);
+      place(x0 + (x - x0) * e, y0 + (y - y0) * e);
+      if (hand.down) fire('pointermove', hand.x, hand.y);
+      if (p >= 1) break;
+    }
+  }
+  const slide = (my, dy, ms) => glide(my, hand.x, hand.y + dy * PR.scale(), ms);              // dy in design px
+  const to = (my, lx, ly, ms) => { const p = PR.pt(lx, ly); return glide(my, p.x, p.y, ms); };
+  const FX = 430, FY = 60;                                                                      // where the finger lands: a blank part of the first row
+  const PULL = 8 + 247;                                                                         // slop + the travel that is a gap of 84 px: band(247) = 84
+
+  /* the pose the page loads in, built through the real handlers and held: the list pulled to a gap of 84 px, the ring complete, the finger down */
+  function pose() {
+    PR.reset(); PR.manual(true);
+    if (reduced) { PR.manual(false); return; }
+    const p = PR.pt(FX, FY), s = PR.scale();
+    place(p.x, p.y); finger.classList.remove('is-off');
+    press();
+    const N = 48;
+    for (let i = 1; i <= N; i++) { place(p.x, p.y + PULL * s * mv(i / N)); fire('pointermove', hand.x, hand.y); PR.advance(1 / 60); }
+    PR.advance(1);                                                                              // the step and the line's roll have settled; the hand does not move
+    PR.manual(false);
+  }
+
+  /* the ghost's film: eases back under the mark, pulls past again and lets go, the refresh runs and two rows arrive, it scrolls the list down and back, then a short pull is let go */
+  async function script(first) {
+    if (NOG || reduced) return;
+    const my = ++epoch;
+    try {
+      const start = first ? (QM.tile ? 5000 : 1800) : 700;
+      while (first && performance.now() < start) await gap(my, 60);
+      if (!first) await gap(my, start);
+      finger.classList.remove('is-off');
+      if (!hand.down) {                                                                         // the loop's later turns start from a closed list
+        { const q = PR.pt(FX, FY); await glide(my, q.x, q.y, 700); } await gap(my, 150);
+        press(); await slide(my, PULL, 1200); await gap(my, 700);
+      }
+      await slide(my, -112, 850); await gap(my, 250);                                          // back under the mark: the ticks leave
+      await slide(my, 165, 700); await gap(my, 250);                                            // past it again
+      lift();                                                                                   // released: the gap settles to 64 and the run starts
+      await gap(my, 200);
+      await to(my, FX, 330, 600);
+      while (PR.S.phase !== 'idle') await gap(my, 60);
+      await gap(my, 200);
+      press(); await slide(my, -240, 700); await gap(my, 150);                                  // the list scrolls down under the hand (a mouse-like drag)
+      await slide(my, 240, 700); await gap(my, 100); lift();                                    // and back
+      await gap(my, 150);
+      await to(my, FX, 100, 500);
+      press(); await slide(my, 120, 700); await gap(my, 300); lift();                           // a short pull, let go
+      await gap(my, 1100);
+      await glide(my, innerWidth * 0.86, innerHeight * 0.9, 700);
+      finger.classList.add('is-off');
+      await gap(my, 900);
+      PR.reset();                                                                               // the next turn starts from the 9 orders
+    } catch (e) { if (e !== 0) console.error(e); return; }
+    if (my === epoch) script(false);
+  }
+  function stop() {
+    epoch++;
+    if (hand.down) { fire('pointercancel', hand.x, hand.y); hand.down = false; finger.classList.remove('is-down'); }
+    finger.classList.add('is-off');
+  }
+  if (!QM.tile && !reduced && !NOG) {                                                           // a real mouse, finger or key takes over; the ghost comes back after 4.5 s of quiet
+    const busyHand = () => win.matches(':hover') || (win.contains(document.activeElement) && document.activeElement !== document.body);
+    const touch = (e) => {
+      if (!e.isTrusted) return;
+      stop();
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again() { if (!busyHand() && !PR.held && PR.S.phase === 'idle') { pose(); script(true); } else resumeT = setTimeout(again, 1500); }, 4500);
+    };
+    addEventListener('pointerdown', touch, { capture: true, passive: true });
+    addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') touch(e); }, { capture: true, passive: true });
+    addEventListener('keydown', touch, { capture: true });
+    addEventListener('wheel', touch, { capture: true, passive: true });
+  }
+  QM.demo({ kind: 'loop', restart() { stop(); pose(); script(true); } });
+  window.__prFinger = finger;
+  pose();
+  if (!reduced && !NOG) (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => script(true));
+})();
+</script>
+</body>
+</html>
