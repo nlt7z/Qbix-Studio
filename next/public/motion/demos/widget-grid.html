@@ -1,0 +1,881 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Widget grid · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "widget-grid", "title": "Widget grid", "group": "studio", "added": "2026-12-01", "cat": "cards", "order": 50,
+  "kind": "loop", "preview": { "secs": 9, "skip": 4700 }, "tone": "paper", "shot": 1400,
+  "line": "4 columns · packs up · every card a 0.32 s spring · lift 1.02 on 0.2 s · release carries the hand's last 80 ms",
+  "summary": "Strata's dashboard in a browser window: eight widgets (Files, Members and Storage figures, a sparkline, a bar chart, an activity list, a plan ring and the latest build) on a four-column grid that packs upward like a real dashboard. Drag a widget by its body and it lifts and follows the hand 1:1 while a slot shows where it will land; the others re-pack live, each gliding on its own critically damped spring from where it is. Let go and it springs into the slot with the hand's own velocity. Pull a card's corner and its frame follows the hand between cells while the content is laid out again for each size it crosses: more bars, more days, more rows. One lime: the sparkline's last point.",
+  "spec": [
+    ["Layout model", "a layout is an ordered list of items with (x, y, w, h) in cells on 4 columns and at most 4 rows (a 163 x 86 px cell, 12 px gaps). Solve(base, item, rect): the item is placed first at its rect, every other item is placed in the reading order (y, then x) of the base layout at the first free place that fits, then each item moves up as far as it can. Eight widgets fill 14 of the 16 cells. The base is the layout at the press and does not change during a gesture, so the result depends only on the slot or size: deterministic, and nothing swaps back and forth while the hand rests"],
+    ["Slot", "the slot is the cell nearest the card's top-left (in cells), among the cells whose layout fits in 4 rows and moves at most three other widgets (a calm re-pack: a cell that would shuffle the whole board is skipped), with a quarter-cell hysteresis: the held slot is kept while its distance is within 0.25 of the best one. The slot (a #ececf0 ground with a 1 px #e1e1e6 edge, the card's 14 px radius) is drawn under every card and moves on its own spring (0.32 s)"],
+    ["Cards", "each card's drawn x, y, width and height are critically damped springs (response 0.32 s, exact closed form) towards its cell rect, stepped from the values and velocities on screen; a new layout only retargets them, so a card can be turned round mid-flight. A moving card is drawn above the resting ones and below the lifted one; it carries its own white ground and 1 px edge"],
+    ["Drag", "pointer captured on press, a 4 px slop; the card then lifts (scale 1.02 and a deeper shadow on a 0.2 s spring, a 0.985 press before that) and follows the hand 1:1 from the grab offset, error 0 in every frame. Release: x and y spring from where they are with the hand's velocity over the last 80 ms as the initial velocity, critically damped to the slot; the shadow settles. Escape while held sends every card back to the layout at the press. A press on a card still settling freezes it where it is"],
+    ["Resize", "a grip at the bottom-right corner is uncovered from the corner on hover; its frame (the right and bottom edges) follows the hand 1:1 between 1 x 1 and the right edge of the grid by 3 rows, past those bounds with a rubber band (x D 0.55 / (D + 0.55 x)); the target size is the nearest cell count (a quarter-cell hysteresis) that fits, the others re-pack live, and on release the size springs to the snapped cells from the hand's velocity"],
+    ["Content", "each widget lays out again for each cell size it crosses: the bar chart shows 3, 5, 7 or 9 bars by width and names and values from two rows tall, the sparkline 5, 7, 14 or 21 days, the activity list 1, 3 or 5 rows, the figures a small chart or a usage bar. What fits is the board's: it has room for 4 rows, so a widget can only grow into free cells or push others. The content fills the drawn frame; when the cell size changes the old layout is wiped away (0.09 s, from the bottom), swapped while covered and the new one uncovered (0.18 s), so two layouts are never visible"],
+    ["The one lime", "a 6 px dot with a 1.5 px ink ring at the sparkline's last point; when the card is resized the dot glides on its own spring to the new end of the line while the line is changed. Everything else is ink, #6e6e73, #86868b and the greys of the Apple look"],
+    ["Keyboard", "cards are focusable with a roving tabindex (arrows move between them); Space or Enter picks one up (it lifts), arrows move it by a cell, Shift and arrows resize it by a cell, Space or Enter drops, Escape cancels; every move is announced in a polite live region (Uploads moved to column 3, row 1). Rings come from a class set only by real key input"],
+    ["Loop", "the thumbnail is the bar chart held lifted under a closed hand between two columns, its slot showing, the neighbours settled in their new places, built at load through the real handlers on a stepped clock. About 5 s later the hand carries it to the right half and drops it, pulls the activity list's corner one row down (the build card makes way), drags Files across the top and back, then undoes both by real drags. It yields to a real mouse, finger or key and returns after 4.5 s. Reduced motion: a settled still, moves and resizes change in place, no ghost"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-01"],
+  "where": "A product's own dashboard or a client's admin home (Strata's overview, Forma's shop summary, Kova's account screen) where each person arranges the widgets they watch.",
+  "rules": [
+    "A layout is an ordered list of cell rects, packed upward. During a gesture it is solved from the layout at the press with the held item placed first, so it depends only on the slot or size, never on the path of the hand.",
+    "Every card is its own spring on x, y, width and height, started from the value and velocity on screen. The lifted card is the exception while the hand holds it: its x and y are the hand's, 1:1 from the grab offset.",
+    "The slot is the cell nearest the card with a quarter-cell hysteresis, so a hand resting on a cell boundary changes nothing.",
+    "Content fills the drawn frame and is laid out again only when the cell size crosses a layout; the old layout is covered before the new one is uncovered, never both.",
+    "One lime point. A card in motion is drawn above resting ones and under the lifted one; a release starts the spring at the hand's velocity.",
+    "Escape sends every card back to the layout at the press. Keyboard and pointer share one layout code path; rings only from real key input. Under reduced motion a layout change and a resize happen in place and the piece rests on a settled still."
+  ],
+  "tags": ["dashboard", "widgets", "grid", "drag", "resize", "spring", "re-pack", "keyboard", "web app", "sparkline", "bar chart", "cards"]
+}
+</script>
+<style data-code>
+/* Widget grid. Strata's dashboard in a white browser window, in the system face with Apple's neutrals. Every card is placed from script (render()): x, y, width and height are springs.
+   The one lime is the sparkline's last point. Small UI feedback easing: ui (.4, 0, .2, 1); arrivals expo out (.16, 1, .3, 1). */
+.wg-fit { position: relative; width: calc(720px * var(--s, 1)); height: calc(462px * var(--s, 1)); }
+.wg { --wg-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: absolute; left: 0; top: 0; width: 720px; height: 462px; transform: scale(var(--s, 1)); transform-origin: 0 0; background: #fff; border-radius: 24px; overflow: hidden;
+  font: 400 13px/18px var(--wg-f); letter-spacing: -.006em; color: #1d1d1f; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .08); }
+.wg :where(p, b, i, u, em, ul, li) { margin: 0; padding: 0; }
+
+/* the browser: a bar with the address, then the app */
+.wg-bar { height: 36px; display: flex; align-items: center; justify-content: center; }
+.wg-url { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 14px 0 11px; border-radius: 999px; background: #f5f5f7; font: 400 12px/18px var(--wg-f); letter-spacing: -.006em; color: #6e6e73; }
+.wg-url svg { display: block; width: 11px; height: 11px; fill: none; stroke: #86868b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.wg-app { position: relative; height: 426px; background: #f5f5f7; overflow: hidden; border-radius: 0 0 24px 24px; }
+.wg-top { position: absolute; left: 16px; right: 16px; top: 0; height: 36px; display: flex; align-items: center; justify-content: space-between; }
+.wg-brand { display: flex; align-items: center; gap: 8px; font: 500 13px/18px var(--wg-f); letter-spacing: -.01em; }
+.wg-brand b { font-weight: 600; }
+.wg-brand svg { display: block; width: 16px; height: 16px; }
+.wg-brand i { width: 1px; height: 12px; background: rgba(0, 0, 0, .14); }
+.wg-range { display: flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px 0 9px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06); font: 500 12px/18px var(--wg-f); letter-spacing: -.006em; color: #1d1d1f; font-variant-numeric: tabular-nums; }
+.wg-range svg { display: block; width: 13px; height: 13px; fill: none; stroke: #6e6e73; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the grid: cards and the slot are placed in the app's own px */
+.wg-grid { position: absolute; left: 0; top: 0; right: 0; bottom: 0; overscroll-behavior: contain; -webkit-tap-highlight-color: transparent; }
+.wg-slot { position: absolute; left: 0; top: 0; z-index: 0; border-radius: 14px; background: #ececf0; box-shadow: inset 0 0 0 1px #e1e1e6; visibility: hidden; pointer-events: none; will-change: transform; }
+.wg-card { position: absolute; left: 0; top: 0; z-index: 1; border-radius: 14px; background: #fff; cursor: grab; touch-action: none; outline: none; will-change: transform; --l: 0;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 calc(18px * var(--l)) calc(36px * var(--l)) calc(-8px * var(--l)) rgba(0, 0, 0, calc(.26 * var(--l))); }
+.wg.is-drag, .wg.is-drag .wg-card, .wg.is-drag .wg-grip { cursor: grabbing; }
+.wg.is-rs, .wg.is-rs .wg-card, .wg.is-rs .wg-grip { cursor: nwse-resize; }
+.wg-clip { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; }
+.wg-v { position: absolute; inset: 0; }
+.wg-v p { margin: 0; }
+.wg-t { font: 500 13px/16px var(--wg-f); letter-spacing: -.01em; color: #6e6e73; white-space: nowrap; }
+.wg-c { font: 400 12px/16px var(--wg-f); letter-spacing: -.006em; color: #6e6e73; white-space: nowrap; }
+.wg-n { height: 30px; overflow: hidden; font: 600 26px/30px var(--wg-f); letter-spacing: -.022em; font-variant-numeric: tabular-nums; color: #1d1d1f; white-space: nowrap; }
+.wg-nv { display: block; will-change: transform; }
+.wg-st { position: absolute; left: 14px; top: 12px; }
+
+/* a resize grip at the bottom-right corner, uncovered from the corner on hover */
+.wg-grip { position: absolute; right: 0; bottom: 0; z-index: 2; width: 30px; height: 30px; cursor: nwse-resize; touch-action: none; }
+.wg-grip svg { position: absolute; right: 7px; bottom: 7px; width: 12px; height: 12px; fill: none; stroke: #86868b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+  clip-path: inset(100% 0 0 100%); transition: clip-path 180ms cubic-bezier(.16, 1, .3, 1); }
+.wg-card.is-hot .wg-grip svg { clip-path: inset(0); }
+@media (hover: none) { .wg-grip svg { clip-path: inset(0); } }
+
+/* figures: a stack, and to the right (one row tall) or below (two rows or more) a small chart */
+.wg-fig .wg-mini { position: absolute; display: flex; align-items: flex-end; gap: 4px; }
+.wg-mini i { flex: 1; min-width: 0; border-radius: 3px 3px 1px 1px; background: #d2d2d7; }
+.wg-mini i.k { background: #86868b; }
+.wg-fig.is-r .wg-mini { left: 156px; right: 14px; top: 16px; bottom: 14px; }
+.wg-fig.is-b .wg-mini { left: 14px; right: 14px; top: 92px; bottom: 14px; }
+.wg-use { position: absolute; left: 156px; right: 14px; top: 26px; }
+.wg-use u { display: block; height: 8px; border-radius: 4px; background: #e8e8ed; overflow: hidden; text-decoration: none; }
+.wg-use u b { display: block; height: 100%; width: 56%; border-radius: 4px; background: #1d1d1f; }
+.wg-use .wg-c { margin-top: 8px; }
+.wg-fig.is-b .wg-use { left: 14px; right: 14px; top: 90px; }
+.wg-rows { position: absolute; left: 14px; right: 14px; top: 116px; }
+.wg-rows p { display: flex; justify-content: space-between; height: 28px; align-items: center; font: 400 13px/16px var(--wg-f); letter-spacing: -.01em; box-shadow: inset 0 1px 0 rgba(0, 0, 0, .08); }
+.wg-rows p span { color: #6e6e73; font-variant-numeric: tabular-nums; }
+
+/* views: a line chart placed from script (it follows the drawn frame) and the lime point */
+.wg-spk { position: absolute; overflow: visible; fill: none; stroke: #1d1d1f; stroke-width: 1.75; }
+.wg-spk path { vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.wg-spk .base { stroke: #e8e8ed; stroke-width: 1; }
+.wg-v.is-c .wg-st { top: 12px; }
+.wg-v.is-c .wg-row { position: absolute; left: 14px; right: 14px; bottom: 10px; display: flex; justify-content: space-between; align-items: baseline; }
+.wg-row b { font: 600 17px/20px var(--wg-f); letter-spacing: -.014em; font-variant-numeric: tabular-nums; }
+.wg-days { position: absolute; left: 14px; right: 14px; bottom: 10px; display: flex; justify-content: space-between; font: 400 12px/16px var(--wg-f); color: #86868b; font-variant-numeric: tabular-nums; }
+.wg-dot { position: absolute; left: 0; top: 0; z-index: 1; width: 6px; height: 6px; border-radius: 50%; background: #B8FF00; box-shadow: 0 0 0 1.5px #1d1d1f; pointer-events: none; will-change: transform; }
+
+/* uploads by project: columns of a bar with its value above and its name below */
+.wg-bc .wg-t { position: absolute; left: 14px; top: 12px; }
+.wg-bc .wg-t2 { position: absolute; right: 14px; top: 12px; font: 400 12px/16px var(--wg-f); color: #86868b; white-space: nowrap; }
+.wg-bars { position: absolute; left: 14px; right: 14px; display: flex; gap: 10px; }
+.wg-bc.is-t .wg-bars { top: 40px; bottom: 12px; }
+.wg-bc.is-s .wg-bars { top: 34px; bottom: 10px; gap: 8px; }
+.wg-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; }
+.wg-ba { position: relative; flex: 1; width: 100%; }
+.wg-ba u { position: absolute; left: 16%; right: 16%; bottom: 0; border-radius: 5px 5px 2px 2px; background: #d2d2d7; text-decoration: none; }
+.wg-ba u.k { background: #1d1d1f; }
+.wg-ba b { position: absolute; left: -4px; right: -4px; margin-bottom: 3px; text-align: center; font: 500 12px/14px var(--wg-f); letter-spacing: -.006em; color: #6e6e73; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.wg-col span { margin-top: 5px; height: 16px; font: 400 12px/16px var(--wg-f); color: #6e6e73; white-space: nowrap; }
+
+/* activity */
+.wg-ac .wg-t { position: absolute; left: 14px; top: 12px; }
+.wg-ul { position: absolute; left: 14px; right: 14px; top: 34px; list-style: none; }
+.wg-ul li { display: flex; align-items: center; gap: 8px; height: 40px; }
+.wg-av { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #e8e8ed; font: 600 12px/14px var(--wg-f); font-style: normal; color: #1d1d1f; }
+.wg-who { min-width: 0; flex: 1; }
+.wg-who b, .wg-who em { display: block; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wg-who b { font: 500 13px/16px var(--wg-f); letter-spacing: -.01em; }
+.wg-who em { font: 400 12px/16px var(--wg-f); color: #6e6e73; letter-spacing: -.006em; }
+.wg-ul time { flex: none; font: 400 12px/16px var(--wg-f); color: #86868b; }
+
+/* plan usage: a ring in ink */
+.wg-rw { position: absolute; }
+.wg-rw svg { display: block; width: 100%; height: 100%; }
+.wg-rw b { position: absolute; inset: 0; display: grid; place-items: center; font: 600 12px/14px var(--wg-f); letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.wg-rg .wg-rt { position: absolute; }
+.wg-rg.is-s .wg-rw { left: 14px; top: 19px; width: 48px; height: 48px; }
+.wg-rg.is-s .wg-rt { left: 72px; right: 8px; top: 19px; }
+.wg-rg.is-w .wg-rw { left: 14px; top: 15px; width: 56px; height: 56px; }
+.wg-rg.is-w .wg-rw b { font-size: 13px; }
+.wg-rg.is-w .wg-rt { left: 82px; right: 14px; top: 14px; }
+.wg-rg.is-w .wg-rt p + p { margin-top: 0; }
+.wg-rg.is-t .wg-rw { left: 50%; top: 18px; width: 96px; height: 96px; margin-left: -48px; }
+.wg-rg.is-t .wg-rw b { font-size: 22px; letter-spacing: -.02em; }
+.wg-rg.is-t .wg-rt { left: 14px; right: 14px; top: 126px; text-align: center; }
+.wg-rt .wg-t { color: #1d1d1f; }
+.wg-rg.is-s .wg-rt .wg-c { white-space: normal; }
+
+/* focus rings come only from real key input (the class), never from :focus-visible, which a synthetic hand can trigger */
+.wg-card::after { content: ''; position: absolute; inset: -3px; border-radius: 17px; pointer-events: none; }
+.wg.is-kb .wg-card:focus::after { box-shadow: 0 0 0 2px #1d1d1f; }
+
+@media (prefers-reduced-motion: reduce) { .wg * { transition: none !important; } }
+</style>
+<style>
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  html.qm-tile .qm-stage { padding: 14px; }
+  /* the ghost's hand: a drawn open hand, a closed one and a resize arrow, the hot spot at the middle */
+  .wg-hand { position: fixed; left: 0; top: 0; z-index: 9999; width: 28px; height: 28px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); transition: opacity 240ms cubic-bezier(.4, 0, .2, 1); }
+  .wg-hand.is-off { opacity: 0; }
+  .wg-hand svg { display: block; width: 28px; height: 28px; }
+  .wg-hand .wg-hc, .wg-hand .wg-hr { display: none; }
+  .wg-hand.is-down .wg-hc { display: inline; }
+  .wg-hand.is-down .wg-ho { display: none; }
+  .wg-hand.is-rs .wg-hr { display: inline; }
+  .wg-hand.is-rs .wg-ho, .wg-hand.is-rs .wg-hc { display: none; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="wg-fit" id="wg-fit">
+ <section class="wg" id="wg-card" aria-label="Strata dashboard, widgets on a grid">
+  <div class="wg-bar" aria-hidden="true"><span class="wg-url"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.200" y="5.200" width="7.600" height="5" rx="1.500"/><path d="M4 5.200V3.800a2 2 0 0 1 4 0v1.400"/></svg>strata.studio/overview</span></div>
+  <div class="wg-app" id="wg-app">
+   <div class="wg-top">
+    <div class="wg-brand"><svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="4.500" fill="#1d1d1f"/><path d="M4.200 5.600h7.600M4.200 8h7.600M4.200 10.400h5" stroke="#fff" stroke-width="1.400" stroke-linecap="round" fill="none"/></svg><b>Strata</b><i></i><span>Overview</span></div>
+    <span class="wg-range"><svg viewBox="0 0 14 14" aria-hidden="true"><rect x="1.800" y="2.800" width="10.400" height="9.400" rx="2.400"/><path d="M1.800 5.800h10.400M4.600 1.600v2.400M9.400 1.600v2.400"/></svg>Nov 24 – 30</span>
+   </div>
+   <div class="wg-grid" id="wg-grid" role="group" aria-label="Widgets">
+    <div class="wg-slot" id="wg-slot" aria-hidden="true"></div>
+   </div>
+  </div>
+  <p class="sr-only" id="wg-help">Space picks the widget up, arrow keys move it by a cell, Shift and arrow keys resize it, Space drops it, Escape cancels.</p>
+  <p class="sr-only" id="wg-msg" role="status" aria-live="polite"></p>
+ </section>
+</div>
+<!-- /code -->
+  <div class="qm-ui"><span>Drag a widget by its body, pull its corner to resize. Keys: Tab to a widget, Space picks it up, arrows move it, Shift and arrows resize it, Space drops it, Escape cancels</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Layout solver. A layout is { id: { x, y, w, h } } in cells on 4 columns. solve() puts the held item first at its rect, every other item at the first free place that fits in the reading
+   order of the base layout, then lets each item move up as far as it can. A pure function of (base, item, rect): the same slot always gives the same layout. */
+/* solver:begin */
+const COLS = 4, MAXR = 4, MAXC = 3;                                                          // columns, rows the board has room for, the tallest a widget can be
+function solve(base, id, fr) {
+  const order = Object.keys(base).filter((k) => k !== id).sort((a, b) => base[a].y - base[b].y || base[a].x - base[b].x || (a < b ? -1 : 1));
+  const occ = [];
+  const cell = (x, y) => (occ[y] || (occ[y] = [0, 0, 0, 0]));
+  const fits = (x, y, w, h) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (cell(i, j)[i]) return false; return true; };
+  const mark = (r, v) => { for (let j = r.y; j < r.y + r.h; j++) for (let i = r.x; i < r.x + r.w; i++) cell(i, j)[i] = v; };
+  const L = {};
+  const f = { x: Math.min(fr.x, COLS - fr.w), y: fr.y, w: fr.w, h: fr.h };
+  L[id] = f; mark(f, 1);
+  for (const k of order) {
+    const b = base[k]; let p = null;
+    for (let y = 0; !p; y++) for (let x = 0; x <= COLS - b.w; x++) if (fits(x, y, b.w, b.h)) { p = { x, y, w: b.w, h: b.h }; break; }
+    L[k] = p; mark(p, 1);
+  }
+  for (let moved = true; moved;) {                                                           // gravity: every item moves up as far as it can, the top ones first
+    moved = false;
+    for (const k of Object.keys(L).sort((a, b) => L[a].y - L[b].y || L[a].x - L[b].x)) {
+      const r = L[k]; mark(r, 0);
+      while (r.y > 0 && fits(r.x, r.y - 1, r.w, r.h)) { r.y--; moved = true; }
+      mark(r, 1);
+    }
+  }
+  let rows = 0;
+  for (const k in L) rows = Math.max(rows, L[k].y + L[k].h);
+  return { L, rows };
+}
+/* solver:end */
+</script>
+<script data-code>
+/* Widget grid. Strata's dashboard: seven widgets on a 4-column grid. Every card's drawn x, y, width and height are critically damped springs towards its cell rect, started from the value and
+   velocity on screen; a hand moving a card or its corner is the one thing that overrides them, 1:1 from where it took hold. Everything runs from frame(dt) on one clock: the page's own
+   (performance.now()), or a stepped one for tests (manual / advance). Units are design px: the window is drawn 720 wide. */
+const WG = (() => {
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById('wg-' + id);
+  const root = $('card'), app = $('app'), grid = $('grid'), slotEl = $('slot'), msg = $('msg');
+  const VW = 720, GX = 16, GY = 36, CW = 163, U = 86, G = 12, PX = CW + G, PY = U + G;       // the app's width, the grid's origin, a cell, the gap, the pitches
+  const R_POS = 0.32, R_LIFT = 0.2, R_PRESS = 0.1, R_DOT = 0.25, OUT = 0.09, IN = 0.18;     // responses and times (s)
+  const SLOP = 4, CALM = 3, HYST = 0.25, LIFT = 0.02, PRESS = 0.015, ROLL = 7500;                      // px of slop, widgets a drag may move, the slot's hysteresis (cells), the lift's scale, the press's, ms to the first storage tick
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const eo = (p) => 1 - Math.pow(1 - p, 3);
+  const band = (x, D = 80) => (x * D * 0.55) / (D + 0.55 * Math.abs(x));                     // rubber band past a bound
+
+  /* a critically damped spring, exact for any dt: x(t) = T + (d + (v + w d) t) e^(-w t). It always starts from the x and v on screen; a retarget only changes T */
+  const mk = (x = 0, resp = R_POS) => ({ x, v: 0, T: x, w: (2 * Math.PI) / resp });
+  function step(s, dt, ex, ev) {
+    const d = s.x - s.T;
+    if (d === 0 && s.v === 0) return false;
+    if (REDUCED) { s.x = s.T; s.v = 0; return false; }
+    const c = s.v + s.w * d, e = Math.exp(-s.w * dt);
+    s.x = s.T + (d + c * dt) * e; s.v = (s.v - s.w * c * dt) * e;
+    if (Math.abs(s.x - s.T) < ex && Math.abs(s.v) < ev) { s.x = s.T; s.v = 0; return false; }
+    return true;
+  }
+
+  /* the data: a month of views, the projects' uploads, the activity */
+  const SERIES = [1390, 1510, 1470, 1360, 1440, 1580, 1500, 1560, 1470, 1410, 1490, 1620, 1670, 1550, 1540, 1660, 1620, 1590, 1700, 1640, 1806, 1580, 1620, 1710, 1790, 1840, 1960, 1980];
+  const FILES = [18, 22, 15, 30, 26, 19, 28, 24, 31, 18, 40, 27, 35, 38], MEMBERS = [6, 7, 7, 8, 8, 7, 9, 8, 9, 8, 10, 9, 11, 12], BUILDS = [34, 30, 38, 31, 29, 33, 27, 30, 26, 29, 24, 27, 21, 18];
+  const UP = [['Strata', 58], ['Forma', 42], ['Harbor', 33], ['Kova', 31], ['Alder', 27], ['Willow', 24], ['Fable', 21], ['TTS', 19], ['Pine', 15]];
+  const ACT = [['M', 'Mara', 'Published tokens', '2 min'], ['I', 'Ilya', 'Replied in Kova', '18 min'], ['S', 'Sera', 'Approved Willow', '1 h'], ['T', 'Theo', 'Exported 4 files', '3 h'], ['N', 'Noor', 'Added a logo', '5 h'], ['D', 'Dana', 'Shared Alder kit', '1 d']];
+  const sum = (a) => a.reduce((s, x) => s + x, 0), fmt = (n) => n.toLocaleString('en-US');
+  const DAYS = (n) => { const d = new Date(Date.UTC(2026, 10, 30 - n + 1)); return d.toLocaleDateString('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' }); };
+  const pct14 = Math.round((sum(SERIES.slice(-14)) / sum(SERIES.slice(-28, -14)) - 1) * 100), pct7 = Math.round((sum(SERIES.slice(-7)) / sum(SERIES.slice(-14, -7)) - 1) * 100);
+  let storage = 8.4;
+
+  const mini = (vals, n) => { const v = vals.slice(-n), mx = Math.max(...v); return `<div class="wg-mini">${v.map((x, i) => `<i${i === v.length - 1 ? ' class="k"' : ''} style="height:${Math.round(20 + (x / mx) * 80)}%"></i>`).join('')}</div>`; };
+  const shape = (w, h) => (h >= 2 ? 'b' : w >= 2 ? 'r' : 's');
+  const figKey = (w, h) => shape(w, h) + (w >= 3 ? 'x' : '');
+  const fig = (label, value, cap, extra, w, h) => `<div class="wg-v wg-fig is-${shape(w, h)}"><div class="wg-st"><p class="wg-t">${label}</p><p class="wg-n"><span class="wg-nv">${value}</span></p><p class="wg-c">${cap}</p></div>${extra}</div>`;
+  const sparkPath = (v) => {
+    const lo = Math.min(...v), hi = Math.max(...v), pad = (hi - lo) * 0.12 || 1, a = lo - pad, b = hi + pad;
+    const pts = v.map((x, i) => [(i / (v.length - 1)) * 100, 100 - ((x - a) / (b - a)) * 100]);
+    return { d: 'M' + pts.map((p) => p[0].toFixed(2) + ' ' + p[1].toFixed(2)).join('L'), fy: pts[pts.length - 1][1] / 100 };
+  };
+  const CR = {                                                                              // the sparkline's box in the card, from the drawn frame
+    c: (W) => ({ x: 14, y: 33, w: W - 34, h: 22 }),
+    r: (W, H) => ({ x: 156, y: 18, w: W - 176, h: H - 38 }),
+    b: (W, H) => ({ x: 14, y: 96, w: W - 34, h: H - 124 }),
+  };
+  const WIDGETS = {
+    files: { name: 'Files', key: figKey, html: (w, h) => ({ html: fig('Files', '1,284', '38 added this week', w >= 2 || h >= 2 ? mini(FILES, w >= 3 ? 14 : 7) : '', w, h) }) },
+    members: { name: 'Members', key: figKey, html: (w, h) => ({ html: fig('Members', '12', '3 invites waiting', w >= 2 || h >= 2 ? mini(MEMBERS, w >= 3 ? 14 : 7) : '', w, h) }) },
+    builds: { name: 'Latest build', key: figKey, html: (w, h) => ({ html: fig('Latest build', '1.8 s', 'forma.studio is live', w >= 2 || h >= 2 ? mini(BUILDS, w >= 3 ? 14 : 7) : '', w, h) }) },
+    storage: { name: 'Storage', key: (w, h) => figKey(w, h) + (h >= 3 ? '3' : ''), html: (w, h) => {
+      const s = shape(w, h), use = s === 's' ? '' : `<div class="wg-use"><u><b></b></u>${s === 'r' ? '<p class="wg-c">56% used</p>' : ''}</div>`;
+      const rows = s === 'b' ? `<div class="wg-rows"><p>Strata<span>3.1 GB</span></p><p>Forma<span>2.4 GB</span></p>${h >= 3 ? '<p>Kova<span>1.6 GB</span></p>' : ''}</div>` : '';
+      return { html: fig('Storage', storage.toFixed(1) + ' GB', 'of 15 GB', use + rows, w, h) };
+    } },
+    views: { name: 'Views', key: (w, h) => w + (h >= 2 ? 't' : 's'), html: (w, h) => {
+      const n = [5, 7, 14, 21][w - 1], v = SERIES.slice(-n), tot = fmt(sum(v)), sp = sparkPath(v);
+      const label = w === 1 ? 'Views' : w === 2 ? 'Views this week' : `Views, ${n} days`;
+      const cap = w === 1 ? 'Last 5 days' : w === 2 ? `Up ${pct7}% on last week` : w === 3 ? `Up ${pct14}% on the fortnight` : 'Last 21 days';
+      const k = h >= 2 ? 'b' : w === 1 ? 'c' : 'r';
+      const svg = `<svg class="wg-spk" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${k === 'b' ? '<path class="base" d="M0 100H100"/>' : ''}<path d="${sp.d}"/></svg>`;
+      const head = k === 'c' ? `<div class="wg-st"><p class="wg-t">${label}</p></div><div class="wg-row"><b>${tot}</b><span class="wg-c">${cap}</span></div>`
+        : `<div class="wg-st"><p class="wg-t">${label}</p><p class="wg-n"><span class="wg-nv">${tot}</span></p><p class="wg-c">${cap}</p></div>`;
+      const days = k === 'b' ? `<div class="wg-days"><span>${DAYS(n)}</span><span>${DAYS(1)}</span></div>` : '';
+      return { html: `<div class="wg-v wg-spkv is-${k}">${head}${svg}${days}</div>`, vw: { k, fy: sp.fy, cr: CR[k] } };
+    } },
+    uploads: { name: 'Uploads', key: (w, h) => w + (h >= 2 ? 't' : 's'), html: (w, h) => {
+      const n = 3 + 2 * (w - 1), t = h >= 2, cols = UP.slice(0, n).map(([nm, x], i) => { const p = Math.round((x / 58) * 86);
+        return `<div class="wg-col"><div class="wg-ba"><u${i === 0 ? ' class="k"' : ''} style="height:${p}%"></u>${t ? `<b style="bottom:${p}%">${x}</b>` : ''}</div>${t ? `<span>${nm}</span>` : ''}</div>`; }).join('');
+      return { html: `<div class="wg-v wg-bc ${t ? 'is-t' : 'is-s'}"><p class="wg-t">Uploads by project</p>${w >= 2 ? '<p class="wg-t2">This month</p>' : ''}<div class="wg-bars">${cols}</div></div>` };
+    } },
+    activity: { name: 'Activity', key: (w, h) => h + (w >= 2 ? 'w' : 'n'), html: (w, h) => {
+      const n = Math.max(1, Math.floor((h * U + (h - 1) * G - 46) / 40));
+      const rows = ACT.slice(0, n).map((a) => `<li><i class="wg-av">${a[0]}</i><span class="wg-who"><b>${a[1]}</b><em>${a[2]}</em></span>${w >= 2 ? `<time>${a[3]}</time>` : ''}</li>`).join('');
+      return { html: `<div class="wg-v wg-ac"><p class="wg-t">Activity</p><ul class="wg-ul">${rows}</ul></div>` };
+    } },
+    plan: { name: 'Plan usage', key: (w, h) => (h >= 2 ? 't' : w >= 2 ? 'w' : 's'), html: (w, h) => {
+      const s = h >= 2 ? 't' : w >= 2 ? 'w' : 's', C = 2 * Math.PI * 19, P = 10 / 15;
+      const ring = `<div class="wg-rw"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="19" fill="none" stroke="#e8e8ed" stroke-width="6"/><circle cx="24" cy="24" r="19" fill="none" stroke="#1d1d1f" stroke-width="6" stroke-linecap="round" stroke-dasharray="${(P * C).toFixed(2)} ${C.toFixed(2)}" transform="rotate(-90 24 24)"/></svg><b>${Math.round(P * 100)}%</b></div>`;
+      const txt = s === 'w' ? '<p class="wg-t">Plan usage</p><p class="wg-c">10 of 15 projects</p><p class="wg-c">Renews Dec 1</p>' : '<p class="wg-t">Plan usage</p><p class="wg-c">10 of 15 projects</p>';
+      return { html: `<div class="wg-v wg-rg is-${s}">${ring}<div class="wg-rt">${txt}</div></div>` };
+    } },
+  };
+  const ORDER = ['files', 'members', 'views', 'uploads', 'activity', 'storage', 'plan', 'builds'];
+  const START = { files: { x: 0, y: 0, w: 1, h: 1 }, members: { x: 1, y: 0, w: 1, h: 1 }, views: { x: 2, y: 0, w: 2, h: 1 }, uploads: { x: 0, y: 1, w: 2, h: 2 }, activity: { x: 2, y: 1, w: 1, h: 2 }, storage: { x: 3, y: 1, w: 1, h: 1 }, plan: { x: 3, y: 2, w: 1, h: 1 }, builds: { x: 0, y: 3, w: 2, h: 1 } };
+  const clone = (L) => { const o = {}; for (const k in L) o[k] = { x: L[k].x, y: L[k].y, w: L[k].w, h: L[k].h }; return o; };
+  const same = (A, B) => ORDER.every((k) => A[k].x === B[k].x && A[k].y === B[k].y && A[k].w === B[k].w && A[k].h === B[k].h);
+  const cellRect = (r) => ({ x: GX + r.x * PX, y: GY + r.y * PY, w: r.w * CW + (r.w - 1) * G, h: r.h * U + (r.h - 1) * G });
+
+  /* the cards */
+  const cards = {}, byEl = new Map(), list = [];
+  for (const id of ORDER) {
+    const el = document.createElement('div');
+    el.className = 'wg-card'; el.id = 'wg-c-' + id; el.tabIndex = -1; el.setAttribute('role', 'group'); el.setAttribute('aria-roledescription', 'widget'); el.setAttribute('aria-describedby', 'wg-help');
+    el.innerHTML = '<div class="wg-clip">' + (id === 'views' ? '<i class="wg-dot"></i>' : '') + '</div><i class="wg-grip" aria-hidden="true"><svg viewBox="0 0 12 12"><path d="M3 10.500 10.500 3M7 10.500 10.500 7"/></svg></i>';
+    grid.appendChild(el);
+    const c = { id, name: WIDGETS[id].name, el, clip: el.firstChild, dot: id === 'views' ? el.querySelector('.wg-dot') : null, sx: mk(), sy: mk(), sw: mk(), sh: mk(), lf: mk(0, R_LIFT), pr: mk(0, R_PRESS), ox: mk(0, R_DOT), oy: mk(0, R_DOT),
+      cell: null, rect: null, key: '', tkey: '', cph: 'rest', cp: 0, view: null, vw: null, nv: null, hx: false, hs: false, frozen: false, rel: false, mv: false, cc: {} };
+    cards[id] = c; byEl.set(el, c); list.push(c);
+  }
+  const put = (o, k, v) => { if (o.cc[k] !== v) { o.cc[k] = v; return true; } return false; };
+
+  /* state */
+  const S = { t: 0, man: false, off: 0 };
+  let LAY = clone(START), CUR = LAY, mode = 'idle';                                          // the committed layout, the one the cards aim at; mode: idle, press, rpress, drag, resize, kb, dead
+  let ptr = null, drag = null, rs = null, kb = null, smp = [], hot = null, slotOn = false, slotId = null, rov = 'files', FIT = 1, VR = null, raf = 0, last = 0, nextRoll = ROLL, rollTimer = 0;
+  const P = { x: -999, y: -999, has: false };
+  const slot = { x: mk(), y: mk(), w: mk(), h: mk() }, slotC = { cc: {} };
+  const roll = { ph: 'rest', p: 0, off: 0 };
+  const now = () => (S.man ? S.t : performance.now() + S.off);
+  const tm = (e) => (!S.man && e.isTrusted ? e.timeStamp + S.off : now());
+  const say = (t) => { msg.textContent = ''; void msg.offsetWidth; msg.textContent = t; };
+  const measure = () => { VR = app.getBoundingClientRect(); FIT = VR.width / VW || 1; };
+
+  /* the content of a card: laid out for its cell size, filling the drawn frame; swapped only while covered */
+  function setView(c) {
+    const r = c.cell, W = WIDGETS[c.id], b = W.html(r.w, r.h), old = c.vw;
+    if (c.view) c.view.remove();
+    c.clip.insertAdjacentHTML('afterbegin', b.html);
+    c.view = c.clip.firstElementChild; c.key = W.key(r.w, r.h); c.vw = b.vw || null;
+    c.nv = c.id === 'storage' ? c.view.querySelector('.wg-nv') : null;
+    c.spk = c.id === 'views' ? c.view.querySelector('.wg-spk') : null;
+    c.cc.cp = null; c.cc.sp = null;
+    if (c.id === 'views' && c.vw && old) {                                                    // the lime point stays where it was and glides to the new end of the line
+      const Wd = c.sw.x, H = c.sh.x, a = endPos(old, Wd, H), n = endPos(c.vw, Wd, H);
+      c.ox.x = a.x - n.x; c.oy.x = a.y - n.y; c.ox.T = c.oy.T = 0; c.ox.v = c.oy.v = 0;
+    }
+    if (c.nv) c.nv.style.transform = '';
+  }
+  const endPos = (vw, W, H) => { const q = vw.cr(W, H); return { x: q.x + q.w, y: q.y + q.h * vw.fy }; };
+  const label = (c) => { const r = c.cell, t = `${c.name}, column ${r.x + 1}, row ${r.y + 1}, ${r.w} by ${r.h}`; if (put(c, 'al', t)) c.el.setAttribute('aria-label', t); };
+
+  /* aim every card at a layout: only the targets change, the springs keep their values and velocities */
+  function aim(L) {
+    CUR = L;
+    for (const c of list) {
+      const r = L[c.id], rc = cellRect(r);
+      c.cell = r; c.rect = rc; c.tkey = WIDGETS[c.id].key(r.w, r.h);
+      if (!c.hx && !c.frozen) { c.sx.T = rc.x; c.sy.T = rc.y; }
+      if (!c.hs && !c.frozen) { c.sw.T = rc.w; c.sh.T = rc.h; }
+      label(c);
+    }
+    if (slotOn && slotId) { const sr = cellRect(L[slotId]); slot.x.T = sr.x; slot.y.T = sr.y; slot.w.T = sr.w; slot.h.T = sr.h; }
+  }
+  function placeSlot(c, L) {                                                                  // the slot appears where the card is, instantly (it is under the card)
+    slotOn = true; slotId = c.id;
+    const sr = cellRect(L[c.id]);
+    for (const [k, v] of [['x', sr.x], ['y', sr.y], ['w', sr.w], ['h', sr.h]]) { slot[k].x = slot[k].T = v; slot[k].v = 0; }
+  }
+  function reset(L = START) {
+    LAY = clone(L); CUR = LAY; mode = 'idle'; ptr = null; drag = rs = kb = null; smp = []; slotOn = false; slotId = null; hot = null;
+    storage = 8.4; roll.ph = 'rest'; roll.p = 0; nextRoll = now() + ROLL;
+    root.classList.remove('is-drag', 'is-rs');
+    for (const c of list) {
+      const rc = cellRect(LAY[c.id]);
+      c.cell = LAY[c.id]; c.rect = rc; c.hx = c.hs = c.frozen = c.rel = false; c.cph = 'rest'; c.cp = 0; c.el.classList.remove('is-hot');
+      for (const [s, v] of [[c.sx, rc.x], [c.sy, rc.y], [c.sw, rc.w], [c.sh, rc.h], [c.lf, 0], [c.pr, 0], [c.ox, 0], [c.oy, 0]]) { s.x = s.T = v; s.v = 0; }
+      c.vw = null; setView(c); c.tkey = c.key;
+      label(c);
+    }
+    setRov(rov);
+    frame(0);
+  }
+
+  /* one frame */
+  function frame(dt) {
+    const t = now();
+    let busy = false;
+    if (mode === 'drag') dragApply(); else if (mode === 'resize') resizeApply();
+    if (mode === 'drag' || mode === 'resize' || mode === 'press' || mode === 'rpress') busy = true;
+    for (const c of list) {
+      let m = false;
+      if (c.hx) { c.sx.T = c.sx.x; c.sy.T = c.sy.x; c.sx.v = c.sy.v = 0; } else { m = step(c.sx, dt, 0.01, 0.1) || m; m = step(c.sy, dt, 0.01, 0.1) || m; }
+      if (c.hs) { c.sw.T = c.sw.x; c.sh.T = c.sh.x; c.sw.v = c.sh.v = 0; } else { m = step(c.sw, dt, 0.01, 0.1) || m; m = step(c.sh, dt, 0.01, 0.1) || m; }
+      m = step(c.lf, dt, 0.001, 0.01) || m; m = step(c.pr, dt, 0.001, 0.01) || m;
+      if (c.dot) { m = step(c.ox, dt, 0.01, 0.1) || m; m = step(c.oy, dt, 0.01, 0.1) || m; }
+      m = stepContent(c, dt) || m;
+      c.mv = m; busy = m || busy;
+      if (c.rel && !m) c.rel = false;
+    }
+    for (const k of ['x', 'y', 'w', 'h']) busy = step(slot[k], dt, 0.01, 0.1) || busy;
+    if (slotOn && !drag && !rs && !kb && !busy && !list.some((c) => c.rel)) slotOn = false;
+    busy = stepRoll(dt, t, busy) || busy;
+    render();
+    return busy;
+  }
+  function stepContent(c, dt) {
+    if (c.key !== c.tkey || c.cph !== 'rest') {
+      if (REDUCED) { c.cph = 'rest'; c.cp = 0; if (c.key !== c.tkey) { c.cell = CUR[c.id]; setView(c); } return false; }
+      if (c.cph === 'rest') { c.cph = 'out'; c.cp = 0; }
+      if (c.cph === 'out') { c.cp = Math.min(1, c.cp + dt / OUT); if (c.cp >= 1) { setView(c); c.cph = 'in'; c.cp = 0; } }
+      else if (c.cph === 'in') { c.cp = Math.min(1, c.cp + dt / IN); if (c.cp >= 1) { c.cph = 'rest'; c.cp = 0; } }
+      return true;
+    }
+    return false;
+  }
+  /* the storage figure: it ticks up now and then while everything is at rest; the old figure rolls up out of its window, the new one rises into it, never both */
+  function stepRoll(dt, t, busy) {
+    if (REDUCED) return false;
+    const c = cards.storage;
+    if (roll.ph === 'rest') {
+      if (t >= nextRoll) { if (!busy && mode === 'idle' && !kb && !c.mv && c.cph === 'rest' && c.nv && storage < 9.0) { roll.ph = 'out'; roll.p = 0; } else nextRoll = t + 1000; }
+      else if (!busy) armRoll(t);
+      if (roll.ph === 'rest') return false;
+    }
+    if (roll.ph === 'out') { roll.p = Math.min(1, roll.p + dt / OUT); roll.off = -roll.p * roll.p * roll.p; if (roll.p >= 1) { storage = Math.round((storage + 0.1) * 10) / 10; if (c.nv) c.nv.textContent = storage.toFixed(1) + ' GB'; roll.ph = 'in'; roll.p = 0; roll.off = 1; } }
+    else if (roll.ph === 'in') { roll.p = Math.min(1, roll.p + dt / IN); roll.off = 1 - eo(roll.p); if (roll.p >= 1) { roll.ph = 'rest'; roll.off = 0; nextRoll = t + 9000; } }
+    return roll.ph !== 'rest';
+  }
+  function armRoll(t) { if (S.man || rollTimer) return; rollTimer = setTimeout(() => { rollTimer = 0; wake(); }, Math.max(0, nextRoll - t) + 20); }
+
+  function render() {
+    const cp = cards.storage;
+    if (cp.nv) { const k = roll.off === 0 ? '' : `translate3d(0, ${(roll.off * 100).toFixed(2)}%, 0)`; if (put(cp, 'rn', k)) cp.nv.style.transform = k; }
+    for (const c of list) {
+      let x = c.sx.x, y = c.sy.x, W = c.sw.x, H = c.sh.x;
+      const rest = !c.mv && c.lf.x === 0 && c.pr.x === 0 && !c.hx && !c.hs;
+      if (rest) { x = Math.round(x * FIT) / FIT; y = Math.round(y * FIT) / FIT; W = Math.round(W * FIT) / FIT; H = Math.round(H * FIT) / FIT; }
+      const sc = 1 + LIFT * c.lf.x - PRESS * c.pr.x;
+      const tr = `translate3d(${x.toFixed(3)}px, ${y.toFixed(3)}px, 0)` + (Math.abs(sc - 1) > 0.00005 ? ` scale(${sc.toFixed(4)})` : '');
+      if (put(c, 't', tr)) c.el.style.transform = tr;
+      const wv = W.toFixed(3) + 'px', hv = H.toFixed(3) + 'px';
+      if (put(c, 'w', wv)) c.el.style.width = wv;
+      if (put(c, 'h', hv)) c.el.style.height = hv;
+      const z = c.lf.x > 0.001 && (c.hx || kb && kb.c === c) ? 6 : c.hs ? 6 : c.rel ? 5 : c.mv ? 3 : 1;
+      if (put(c, 'z', z)) c.el.style.zIndex = z;
+      if (put(c, 'l', c.lf.x.toFixed(4))) c.el.style.setProperty('--l', c.lf.x.toFixed(4));
+      const k = c.cph === 'out' ? `inset(0 0 ${(c.cp * c.cp * c.cp * 100).toFixed(2)}% 0)` : c.cph === 'in' ? `inset(0 0 ${((1 - eo(c.cp)) * 100).toFixed(2)}% 0)` : 'none';
+      if (put(c, 'cp', k)) c.view.style.clipPath = k;
+      if (c.spk && c.vw) {                                                                    // the sparkline follows the frame; the lime point sits on its end plus the glide
+        const q = c.vw.cr(W, H);
+        const sp = `${q.x.toFixed(2)}|${q.y.toFixed(2)}|${q.w.toFixed(2)}|${q.h.toFixed(2)}`;
+        if (put(c, 'sp', sp)) { const s = c.spk.style; s.left = q.x.toFixed(2) + 'px'; s.top = q.y.toFixed(2) + 'px'; s.width = Math.max(1, q.w).toFixed(2) + 'px'; s.height = Math.max(1, q.h).toFixed(2) + 'px'; }
+        const e = endPos(c.vw, W, H), dx = clamp(e.x + c.ox.x, 9, W - 9), dy = clamp(e.y + c.oy.x, 9, H - 9);
+        const dt = `translate3d(${(dx - 3).toFixed(2)}px, ${(dy - 3).toFixed(2)}px, 0)`;
+        if (put(c, 'dt', dt)) c.dot.style.transform = dt;
+      }
+    }
+    const on = slotOn;
+    if (put(slotC, 'on', on)) slotEl.style.visibility = on ? 'visible' : 'hidden';
+    if (on) {
+      const tr = `translate3d(${slot.x.x.toFixed(3)}px, ${slot.y.x.toFixed(3)}px, 0)`;
+      if (put(slotC, 't', tr)) slotEl.style.transform = tr;
+      const w = slot.w.x.toFixed(3) + 'px', h = slot.h.x.toFixed(3) + 'px';
+      if (put(slotC, 'w', w)) slotEl.style.width = w;
+      if (put(slotC, 'h', h)) slotEl.style.height = h;
+    }
+  }
+
+  /* picking a slot or a size: among the cells whose layout fits the board, the one nearest the hand, kept while within a quarter cell of the best */
+  const rowsOf = (L) => { let r = 0; for (const k in L) r = Math.max(r, L[k].y + L[k].h); return r; };
+  function slotLayout(g, x, y, w, h) {                                                       // g: a gesture { L0, o, memo }; the layout for the held item at (x, y) of size (w, h)
+    const key = `${x},${y},${w},${h}`;
+    let v = g.memo.get(key);
+    if (!v) {
+      if (x === g.o.x && y === g.o.y && w === g.o.w && h === g.o.h) v = { L: g.L0, rows: rowsOf(g.L0), n: 0 };
+      else { v = solve(g.L0, g.c.id, { x, y, w, h }); v.n = ORDER.filter((k) => k !== g.c.id && (v.L[k].x !== g.L0[k].x || v.L[k].y !== g.L0[k].y)).length; }
+      g.memo.set(key, v);
+    }
+    return v;
+  }
+  function pickSlot(g, fx, fy) {
+    const { w, h } = g.o, cands = [];
+    for (let y = 0; y <= MAXR - h; y++) for (let x = 0; x <= COLS - w; x++) cands.push({ x, y, d: Math.hypot(x - fx, y - fy) });
+    cands.sort((a, b) => a.d - b.d || a.y - b.y || a.x - b.x);
+    const ok = (q) => { const v = slotLayout(g, q.x, q.y, w, h); return v.rows <= MAXR && v.n <= CALM; };     // a calm re-pack: at most three other widgets move
+    let best = cands.find(ok) || { x: g.o.x, y: g.o.y, d: 0 };
+    const cur = g.slot;
+    if (cur && ok(cur) && Math.hypot(cur.x - fx, cur.y - fy) <= best.d + HYST) return cur;
+    return { x: best.x, y: best.y };
+  }
+  function pickSize(g, Wc, Hc) {
+    const { x, y } = g.o, cands = [];
+    for (let m = 1; m <= MAXC; m++) for (let n = 1; n <= COLS - x; n++) cands.push({ w: n, h: m, d: Math.hypot(n - Wc, m - Hc) });
+    cands.sort((a, b) => a.d - b.d || a.h - b.h || a.w - b.w);
+    const ok = (q) => slotLayout(g, x, y, q.w, q.h).rows <= MAXR;
+    const best = cands.find(ok) || { w: g.o.w, h: g.o.h, d: 0 };
+    const cur = g.size;
+    if (cur && ok(cur) && Math.hypot(cur.w - Wc, cur.h - Hc) <= best.d + HYST) return cur;
+    return { w: best.w, h: best.h };
+  }
+
+  /* the hand: a mouse, a finger or the ghost, all through the same handlers */
+  function onPoint(e) {
+    const r = VR || (VR = app.getBoundingClientRect()), f = r.width / VW || 1;
+    FIT = f;
+    P.x = (e.clientX - r.left) / f; P.y = (e.clientY - r.top) / f; P.has = e.pointerType !== 'touch';
+  }
+  function sample(t, a, b) { smp.push([t, a, b]); while (smp.length > 2 && t - smp[0][0] > 150) smp.shift(); }
+  function vel(t) {                                                                          // the last 80 ms of the dragged value, zero if the hand rested
+    const b = smp[smp.length - 1];
+    if (!b || t - b[0] > 80) return { x: 0, y: 0 };
+    let a = smp[0];
+    for (const q of smp) if (b[0] - q[0] <= 80) { a = q; break; }
+    const dt = b[0] - a[0];
+    return dt < 8 ? { x: 0, y: 0 } : { x: ((b[1] - a[1]) / dt) * 1000, y: ((b[2] - a[2]) / dt) * 1000 };
+  }
+  function setHot(c) {
+    if (hot === c) return;
+    if (hot) hot.el.classList.remove('is-hot');
+    hot = c;
+    if (hot) hot.el.classList.add('is-hot');
+  }
+
+  grid.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button > 0) return;
+    if (ptr) return;
+    const cel = e.target.closest('.wg-card');
+    if (!cel) return;
+    const c = byEl.get(cel);
+    if (kb) kbDrop();
+    if (e.isTrusted) root.classList.remove('is-kb');
+    VR = app.getBoundingClientRect(); onPoint(e);                                            // a press reads the window's box afresh
+    const isGrip = !!e.target.closest('.wg-grip');
+    ptr = { id: e.pointerId, x0: e.clientX, y0: e.clientY, c, el: cel };
+    c.frozen = true;                                                                         // a press catches a card still settling: it stays where it is
+    for (const s of [c.sx, c.sy, c.sw, c.sh]) { s.T = s.x; s.v = 0; }
+    c.pr.T = isGrip ? 0 : 1; mode = isGrip ? 'rpress' : 'press'; smp.length = 0;
+    try { cel.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic pointer */ }
+    if (e.isTrusted) { try { cel.focus({ preventScroll: true }); } catch (err) { /* nothing */ } }
+    wake();
+  });
+  addEventListener('pointermove', (e) => {
+    const t = tm(e);
+    onPoint(e);
+    if (ptr && e.pointerId === ptr.id) {
+      if (mode === 'press' || mode === 'rpress') {
+        if (Math.hypot(e.clientX - ptr.x0, e.clientY - ptr.y0) < SLOP) { wake(); return; }
+        if (mode === 'press') startDrag(t); else startResize(t);
+      }
+      if (mode === 'drag') { dragApply(); sample(t, drag.c.sx.x, drag.c.sy.x); }
+      else if (mode === 'resize') { resizeApply(); sample(t, rs.c.sw.x, rs.c.sh.x); }
+    } else if (!ptr && !kb && e.pointerType !== 'touch') {
+      const cel = e.target && e.target.closest ? e.target.closest('.wg-card') : null;
+      setHot(cel ? byEl.get(cel) : null);
+    }
+    wake();
+  }, { passive: true });
+  function end(e, cancel) {
+    if (!ptr || e.pointerId !== ptr.id) return;
+    const t = tm(e), c = ptr.c;
+    ptr = null; root.classList.remove('is-drag', 'is-rs');
+    if (mode === 'drag') drop(t, cancel);
+    else if (mode === 'resize') dropSize(t, cancel);
+    else { c.frozen = false; c.pr.T = 0; aim(CUR); mode = 'idle'; }                              // a press that never passed the slop is a click (or the end of a cancelled gesture)
+    wake();
+  }
+  addEventListener('pointerup', (e) => end(e, false));
+  addEventListener('pointercancel', (e) => end(e, true));
+  document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { P.has = false; if (!ptr) setHot(null); wake(); } });
+  grid.addEventListener('dragstart', (e) => e.preventDefault());
+  grid.addEventListener('contextmenu', (e) => { if (ptr) e.preventDefault(); });
+
+  function startDrag(t) {
+    const c = ptr.c, L0 = clone(LAY), o = L0[c.id];
+    c.frozen = false; c.pr.T = 0; c.lf.T = 1; c.hx = true; c.rel = false;
+    drag = { c, L0, o: { ...o }, slot: { x: o.x, y: o.y }, grab: { x: P.x - c.sx.x, y: P.y - c.sy.x }, memo: new Map() };   // the grab is where the drag begins: no jump by the slop
+    placeSlot(c, L0); aim(L0);
+    setHot(null); root.classList.add('is-drag'); mode = 'drag'; smp.length = 0; sample(t, c.sx.x, c.sy.x);
+  }
+  function dragApply() {
+    const g = drag, c = g.c;
+    c.sx.x = c.sx.T = P.x - g.grab.x; c.sy.x = c.sy.T = P.y - g.grab.y; c.sx.v = c.sy.v = 0;
+    const s = pickSlot(g, (c.sx.x - GX) / PX, (c.sy.x - GY) / PY);
+    if (s.x !== g.slot.x || s.y !== g.slot.y) { g.slot = s; aim(slotLayout(g, s.x, s.y, g.o.w, g.o.h).L); }
+  }
+  function drop(t, cancel) {
+    const g = drag, c = g.c, v = cancel ? { x: 0, y: 0 } : vel(t);
+    c.hx = false; c.lf.T = 0; c.rel = true;
+    c.sx.v = v.x; c.sy.v = v.y;                                                              // the release velocity (the last 80 ms) is the spring's initial velocity
+    const L = CUR;
+    drag = null; mode = 'idle';
+    const moved = !same(L, g.L0);
+    LAY = L; aim(L);
+    if (moved) say(`${c.name} moved to column ${L[c.id].x + 1}, row ${L[c.id].y + 1}`);
+  }
+  function startResize(t) {
+    const c = ptr.c, L0 = clone(LAY), o = L0[c.id];
+    c.frozen = false; c.pr.T = 0; c.hs = true; c.rel = false;
+    rs = { c, L0, o: { ...o }, size: { w: o.w, h: o.h }, grab: { x: P.x - (c.sx.x + c.sw.x), y: P.y - (c.sy.x + c.sh.x) }, memo: new Map() };
+    rs.slot = { x: o.x, y: o.y };
+    placeSlot(c, L0); aim(L0);
+    setHot(c); root.classList.add('is-rs'); mode = 'resize'; smp.length = 0; sample(t, c.sw.x, c.sh.x);
+  }
+  function resizeApply() {
+    const g = rs, c = g.c, o = g.o;
+    const Wd = P.x - g.grab.x - c.sx.x, Hd = P.y - g.grab.y - c.sy.x;                      // the right and bottom edges are under the hand
+    const Wmin = CW, Wmax = (COLS - o.x) * PX - G, Hmin = U, Hmax = MAXC * PY - G;
+    const W = Wd < Wmin ? Wmin + band(Wd - Wmin) : Wd > Wmax ? Wmax + band(Wd - Wmax) : Wd;
+    const H = Hd < Hmin ? Hmin + band(Hd - Hmin) : Hd > Hmax ? Hmax + band(Hd - Hmax) : Hd;
+    c.sw.x = c.sw.T = W; c.sh.x = c.sh.T = H; c.sw.v = c.sh.v = 0;
+    const s = pickSize(g, (Wd + G) / PX, (Hd + G) / PY);
+    if (s.w !== g.size.w || s.h !== g.size.h) { g.size = s; aim(slotLayout(g, o.x, o.y, s.w, s.h).L); }
+  }
+  function dropSize(t, cancel) {
+    const g = rs, c = g.c, v = cancel ? { x: 0, y: 0 } : vel(t);
+    c.hs = false; c.rel = true; c.sw.v = v.x; c.sh.v = v.y;
+    const L = CUR, moved = !same(L, g.L0);
+    rs = null; mode = 'idle'; LAY = L; aim(L);
+    if (moved) say(`${c.name} resized to ${L[c.id].w} by ${L[c.id].h}`);
+  }
+  function restore() {                                                                        // every card back to the starting layout, on its springs
+    if (kb) kbCancel();
+    LAY = clone(START); aim(LAY); wake();
+  }
+  function cancelGesture() {                                                                  // Escape while held: every card goes back to the layout at the press
+    if (drag) { const g = drag, c = g.c; c.hx = false; c.lf.T = 0; c.rel = true; c.sx.v = c.sy.v = 0; drag = null; LAY = g.L0; aim(g.L0); mode = 'dead'; root.classList.remove('is-drag'); say(`${c.name} put back`); }
+    else if (rs) { const g = rs, c = g.c; c.hs = false; c.rel = true; c.sw.v = c.sh.v = 0; rs = null; LAY = g.L0; aim(g.L0); mode = 'dead'; root.classList.remove('is-rs'); say(`${c.name} put back`); }
+    wake();
+  }
+
+  /* the keys: a roving tabindex; Space or Enter picks a card up, arrows move it by a cell, Shift and arrows resize it, Space drops it, Escape puts it back */
+  function setRov(id) { rov = id; for (const c of list) c.el.tabIndex = c.id === id ? 0 : -1; }
+  grid.addEventListener('focusin', (e) => { const cel = e.target.closest('.wg-card'); if (cel) setRov(byEl.get(cel).id); });
+  const readOrder = () => list.slice().sort((a, b) => LAY[a.id].y - LAY[b.id].y || LAY[a.id].x - LAY[b.id].x);
+  function kbPick(c) {
+    const L0 = clone(LAY), o = L0[c.id];
+    kb = { c, L0, o: { ...o }, rect: { ...o }, memo: new Map() };
+    c.lf.T = 1; c.rel = false; placeSlot(c, L0); aim(L0); mode = 'kb';
+    say(`${c.name} picked up, column ${o.x + 1}, row ${o.y + 1}. Arrow keys move it, Shift and arrow keys resize it, Space drops it, Escape cancels.`);
+    wake();
+  }
+  function kbTry(x, y, w, h, text) {
+    const g = kb;
+    const mv = w === g.rect.w && h === g.rect.h;
+    if (x < 0 || y < 0 || w < 1 || h < 1 || w > COLS || h > MAXC || y + h > MAXR || (mv && x + w > COLS)) { say(`${g.c.name} can't go further`); return; }
+    const v = slotLayout(g, Math.min(x, COLS - w), y, w, h);
+    if (v.rows > MAXR) { say(`${g.c.name} can't go there`); return; }
+    aim(v.L); g.rect = { ...v.L[g.c.id] };
+    const r = g.rect; say(text(r));
+    wake();
+  }
+  function kbDrop() {
+    const g = kb, c = g.c;
+    c.lf.T = 0; c.rel = true; kb = null; mode = 'idle';
+    const moved = !same(CUR, g.L0);
+    LAY = CUR; aim(CUR);
+    say(moved ? `${c.name} dropped in column ${CUR[c.id].x + 1}, row ${CUR[c.id].y + 1}` : `${c.name} dropped`);
+    wake();
+  }
+  function kbCancel() {
+    const g = kb, c = g.c;
+    c.lf.T = 0; c.rel = true; kb = null; mode = 'idle'; LAY = g.L0; aim(g.L0);
+    say(`${c.name} put back`);
+    wake();
+  }
+  grid.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const cel = e.target.closest('.wg-card');
+    if (!cel) return;
+    const c = byEl.get(cel);
+    if (e.key === ' ' || e.key === 'Enter') {
+      if (e.target !== cel) return;
+      if (kb && kb.c === c) kbDrop(); else if (!kb && mode === 'idle') kbPick(c);
+      e.preventDefault(); return;
+    }
+    if (e.key === 'Escape') { if (kb) { kbCancel(); e.preventDefault(); } return; }
+    const dx = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0, dy = e.key === 'ArrowUp' ? -1 : e.key === 'ArrowDown' ? 1 : 0;
+    if (!dx && !dy) return;
+    e.preventDefault();
+    if (kb && kb.c === c) {
+      const r = kb.rect, g = kb.c.name;
+      if (e.shiftKey) kbTry(r.x, r.y, r.w + dx, r.h + dy, (q) => `${g} resized to ${q.w} by ${q.h}`);
+      else kbTry(r.x + dx, r.y + dy, r.w, r.h, (q) => `${g} moved to column ${q.x + 1}, row ${q.y + 1}`);
+    } else if (!kb) {                                                                        // not holding one: the arrows move the focus through the widgets in reading order
+      const o = readOrder(), i = o.indexOf(c), n = o[clamp(i + (dx + dy), 0, o.length - 1)];
+      if (n !== c) n.el.focus({ preventScroll: true });
+    }
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && (mode === 'drag' || mode === 'resize')) { cancelGesture(); return; }
+    if (!e.isTrusted || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+    root.classList.add('is-kb');
+  }, true);
+
+  /* the loop */
+  function wake() { if (!raf && !S.man) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop() { raf = 0; const t = performance.now(), dt = clamp((t - last) / 1000, 0.001, 0.1); last = t; if (frame(dt)) wake(); }
+  function manual(on) {
+    if (on) { if (S.man) return; S.t = performance.now() + S.off; S.man = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    else { if (!S.man) return; S.off = S.t - performance.now(); S.man = false; wake(); }
+  }
+  function advance(ms) { if (!S.man) return; const F = 1000 / 60; for (let n = Math.round(ms / F); n > 0; n--) { S.t += F; frame(F / 1000); } }
+
+  measure(); reset();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { measure(); wake(); });
+  return { S, P, cards, list, slot, roll, root, app, grid, slotEl, msg, constants: { VW, GX, GY, CW, U, G, PX, PY, COLS, MAXR, MAXC, CALM, HYST, SLOP, R_POS, R_LIFT }, START, ORDER, measure, reset, manual, advance, frame, render, wake, now, aim, solve, clone, same, cellRect, rowsOf, vel, setRov, cancelGesture, restore, kbPick, kbDrop, kbCancel,
+    get LAY() { return LAY; }, get CUR() { return CUR; }, get mode() { return mode; }, get drag() { return drag; }, get rs() { return rs; }, get kb() { return kb; }, get slotOn() { return slotOn; }, get storage() { return storage; }, get hot() { return hot; }, get fit() { return FIT; },
+    set nextRoll(v) { nextRoll = v; },
+    toClient(x, y) { const r = app.getBoundingClientRect(), s = r.width / VW || 1; return { x: r.left + x * s, y: r.top + y * s }; }, get scale() { return app.getBoundingClientRect().width / VW || 1; } };
+})();
+</script>
+<script>
+(() => {
+  const reduced = QM.reduced, fit = document.getElementById('wg-fit'), card = WG.root;
+  const NOG = /[?&]nog\b/.test(location.search);                             // test switch: no ghost
+  // the window is drawn 720 × 462 and scaled to the room it is given
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    const s = Math.max(0.4, Math.min(aw / 720, ah / 462, 1.7));
+    card.style.setProperty('--s', s.toFixed(5)); fit.style.setProperty('--s', s.toFixed(5));
+    WG.measure();
+  }
+  size();
+  new ResizeObserver(() => { size(); if (holdPose) pose(); }).observe(fit.parentElement);
+
+  /* ---- the ghost: a drawn hand that fires real pointer events at whatever is under it ---- */
+  const hand = document.createElement('div');
+  hand.className = 'wg-hand is-off'; hand.setAttribute('aria-hidden', 'true');
+  hand.innerHTML = '<svg viewBox="0 0 28 28"><defs>'
+    + '<g id="wg-oh"><rect x="7" y="3" width="4.200" height="14" rx="2.100"/><rect x="11.600" y="1.600" width="4.200" height="15.400" rx="2.100"/><rect x="16.200" y="3" width="4.200" height="14" rx="2.100"/><rect x="20.800" y="6" width="3.900" height="11" rx="1.950"/><rect x="6" y="11" width="18.700" height="12" rx="5.500"/><rect x="2.200" y="12.500" width="4" height="9.500" rx="2" transform="rotate(-30 4.200 17)"/></g>'
+    + '<g id="wg-ch"><rect x="5" y="10" width="20" height="13" rx="6"/><rect x="6" y="6" width="4.300" height="8" rx="2.150"/><rect x="10.600" y="5" width="4.300" height="8" rx="2.150"/><rect x="15.200" y="5" width="4.300" height="8" rx="2.150"/><rect x="19.800" y="6" width="4.300" height="8" rx="2.150"/><rect x="3" y="14" width="9" height="4.200" rx="2.100"/></g></defs>'
+    + '<g class="wg-ho"><use href="#wg-oh" fill="#fff" stroke="#0b0c0e" stroke-width="3.200" stroke-linejoin="round"/><use href="#wg-oh" fill="#fff"/><path d="M11.400 10.500V16M16 10.500V16M20.600 11V16" stroke="#0b0c0e" stroke-opacity=".35" stroke-width="1" stroke-linecap="round" fill="none"/></g>'
+    + '<g class="wg-hc"><use href="#wg-ch" fill="#fff" stroke="#0b0c0e" stroke-width="3.200" stroke-linejoin="round"/><use href="#wg-ch" fill="#fff"/><path d="M10.450 7.500V12M15.050 6.500V12M19.650 7.500V12" stroke="#0b0c0e" stroke-opacity=".35" stroke-width="1" stroke-linecap="round" fill="none"/></g>'
+    + '<g class="wg-hr"><path d="M8.500 8.500 19.500 19.500M8.500 8.500H14M8.500 8.500V14M19.500 19.500H14M19.500 19.500V14" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M8.500 8.500 19.500 19.500M8.500 8.500H14M8.500 8.500V14M19.500 19.500H14M19.500 19.500V14" fill="none" stroke="#0b0c0e" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
+  document.body.appendChild(hand);
+  const HX = 14, HY = 14;                                                    // the hot spot: the middle of the hand
+  const PID = 77, ease = QM.bezier(0.65, 0, 0.35, 1), soft = QM.bezier(0.45, 0, 0.55, 1), land = QM.bezier(0.3, 0, 0.2, 1);
+  let SEG = [], TOTAL = 0, PP = { x: 0, y: 0 }, down = false, live = false, resumeT = 0, holdPose = false, raf = 0, gStart = 0, ghostOn = false, loops = 0, idx = 0, active = null, onGrip = false;
+  const C = (p) => WG.toClient(p.x, p.y);
+  function fire(type, x, y) {
+    const el = document.elementFromPoint(x, y) || document.body;
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: PID, pointerType: 'mouse', isPrimary: true,
+      button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' ? 0 : down || type === 'pointerdown' ? 1 : 0, view: window }));
+    return el;
+  }
+  function put(p) {
+    const c = C(p); PP = { x: p.x, y: p.y }; hand.style.transform = `translate3d(${(c.x - HX).toFixed(1)}px, ${(c.y - HY).toFixed(1)}px, 0)`;
+    const el = fire('pointermove', c.x, c.y);
+    if (!down) onGrip = !!(el.closest && el.closest('.wg-grip'));
+    hand.classList.toggle('is-rs', onGrip || WG.mode === 'resize');
+  }
+  const press = () => { const c = C(PP); down = true; hand.classList.add('is-down'); const el = fire('pointerdown', c.x, c.y); onGrip = !!(el.closest && el.closest('.wg-grip')); hand.classList.toggle('is-rs', onGrip); };
+  const lift = () => { const c = C(PP); fire('pointerup', c.x, c.y); down = false; hand.classList.remove('is-down'); hand.classList.remove('is-rs'); onGrip = false; };
+  const showHand = (on) => hand.classList.toggle('is-off', !on || reduced);
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+
+  /* where the hand takes hold: the blank part of a card's top (clear of its text), or its corner grip */
+  const rectOf = (id) => WG.cellRect(WG.LAY[id]);
+  const bodyPt = (id) => { const r = rectOf(id); return id === 'uploads' ? { x: r.x + r.w * 0.58, y: r.y + 24 } : id === 'files' ? { x: r.x + r.w - 26, y: r.y + 24 } : { x: r.x + r.w * 0.6, y: r.y + 24 }; };
+  const gripPt = (id) => { const r = rectOf(id); return { x: r.x + r.w - 11, y: r.y + r.h - 11 }; };
+
+  /* the film: a segment is { ms, init(), at(k) }, started in order when the ghost's time reaches it, so a coarse frame skips nothing */
+  const POSE = { dx: 1.12 * 175, dy: 0.22 * 98 };                            // the bar chart held at 1.12 columns right and 0.22 row down of its place: between two columns
+  function build(first) {
+    SEG = []; let t0 = 0;
+    const seg = (ms, o) => { SEG.push(Object.assign({ a: t0, b: t0 + ms, ms }, o)); t0 += ms; };
+    const go = (to, ms, e = ease) => { let f, p; seg(ms, { init() { f = { x: PP.x, y: PP.y }; p = typeof to === 'function' ? to() : to; }, at(k) { put({ x: f.x + (p.x - f.x) * e(k), y: f.y + (p.y - f.y) * e(k) }); } }); };
+    const hold = (ms) => seg(ms, { at() {} });
+    const act = (fn) => seg(0, { init: fn, at() {} });
+    const by = (dx, dy) => () => ({ x: PP.x + dx, y: PP.y + dy });
+    const P_ = 175, Q_ = 98;
+    if (!first) {                                                            // the loop's start: back to the layout, then the hand takes the bar chart to where the thumbnail holds it
+      act(() => { if (!WG.same(WG.LAY, WG.START)) WG.restore(); if (!firstRun) { PP = { x: 640, y: 392 }; put(PP); } });
+      go(() => ({ x: 640, y: 392 }), 700); hold(60);
+      go(() => bodyPt('uploads'), 800); hold(120);
+      act(press); hold(90);
+      go(by(POSE.dx, POSE.dy), 620, soft); hold(600);
+    }
+    go(by(0.91 * P_, -0.2 * Q_), 1150, soft); hold(60);               // on to the right half: the others re-pack around it
+    act(lift); hold(1150);                                                   // dropped: it springs into its slot with the hand's speed
+    go(() => gripPt('activity'), 800); hold(420);                            // the activity list's corner is uncovered
+    act(press); hold(90);
+    go(by(0, Q_), 900, soft); hold(150); act(lift); hold(1250);              // one row taller: more rows appear
+    go(() => bodyPt('files'), 800); hold(160);
+    act(press); hold(90);
+    go(by(3 * P_, 0), 1200, soft); hold(380);                                // a figure dragged across the top
+    go(by(-3 * P_, 0), 1200, soft); hold(120); act(lift); hold(900);       // and back
+    go(() => gripPt('activity'), 800); hold(300);
+    act(press); hold(90);
+    go(by(0, -Q_), 800, soft); hold(150); act(lift); hold(1000);            // the list one row shorter again
+    go(() => bodyPt('uploads'), 900); hold(160);
+    act(press); hold(90);
+    go(by(-2 * P_, 0), 1150, soft); hold(120); act(lift); hold(1300);       // the bar chart back to the left: the starting layout
+    TOTAL = t0;
+  }
+  function play(g) {
+    if (!SEG.length) return;
+    for (; idx < SEG.length && SEG[idx].b <= g; idx++) {                     // finish every segment the clock has passed
+      const s = SEG[idx];
+      if (active !== s) { active = s; s.init && s.init(); }
+      if (s.ms > 0) s.at(1);
+    }
+    const s = SEG[idx];
+    if (!s) return;
+    if (active !== s) { active = s; s.init && s.init(); }
+    s.at(clamp01((g - s.a) / s.ms));
+  }
+  function tick(now) {
+    raf = 0;
+    if (!live) return;
+    if (!ghostOn && now < gStart) { raf = requestAnimationFrame(tick); return; }
+    if (!ghostOn) start();
+    const g = now - gStart;
+    if (g >= TOTAL) { if (down) lift(); again(); return; }
+    play(g);
+    raf = requestAnimationFrame(tick);
+  }
+  function start() { ghostOn = true; holdPose = false; build(firstRun); idx = 0; active = null; showHand(true); }
+  let firstRun = true;
+  function again() { loops++; firstRun = false; begin(performance.now() + 600); }
+  function begin(startAt) { live = true; gStart = startAt; ghostOn = false; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+
+  /* the pose the page loads in, built at once through the real handlers on a stepped clock and held: the hand takes the bar chart and holds it lifted between two columns,
+     its slot showing, the neighbours settled in their new places */
+  function pose() {
+    const pending = live && !ghostOn ? gStart : 0;
+    stopScript();
+    WG.reset();
+    if (reduced) return;
+    WG.manual(true);
+    const a = bodyPt('uploads'), b = { x: a.x + POSE.dx, y: a.y + POSE.dy };
+    put(a); WG.advance(60); press();
+    for (let i = 1; i <= 26; i++) { const k = soft(i / 26); put({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }); WG.advance(1000 / 60); }
+    WG.advance(900);                                                         // rests: the slot and the neighbours have settled
+    WG.manual(false);
+    PP = { x: b.x, y: b.y };
+    showHand(true);
+    holdPose = true; firstRun = true;
+    if (pending) begin(pending);
+  }
+  function script(first) {
+    if (reduced || NOG) return;
+    firstRun = first;
+    begin(performance.now() + (first ? (QM.tile ? 5000 : 3600) : 900));
+  }
+  function stopScript() { live = false; cancelAnimationFrame(raf); raf = 0; ghostOn = false; holdPose = false; if (down) { lift(); } showHand(false); }
+  // a real mouse, finger or key takes over; the ghost comes back after 4.5 s of quiet
+  if (!QM.tile && !reduced && !NOG) {
+    const busyHand = () => card.matches(':hover') || (card.contains(document.activeElement) && document.activeElement !== document.body && card.classList.contains('is-kb')) || WG.mode !== 'idle';
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;                                // the ghost's own events do not count
+      if (live || holdPose) stopScript();
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again2() { if (!busyHand()) script(false); else resumeT = setTimeout(again2, 1500); }, 4500);
+    };
+    for (const ev of ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart']) addEventListener(ev, touch, { passive: true, capture: true });
+  }
+  // for tests: the script on a virtual clock (the page's own clock steps with it)
+  window.__wg = { WG, put, fire, press, lift, pose, build, play, begin, stopScript, size, hand, rectOf, bodyPt, gripPt, POSE, get TOTAL() { return TOTAL; }, get holdPose() { return holdPose; }, get loops() { return loops; }, get PP() { return PP; }, get down() { return down; }, get ghostOn() { return ghostOn; },
+    hold() { clearTimeout(resumeT); stopScript(); },
+    start(first) { firstRun = first !== false; ghostOn = true; holdPose = false; build(firstRun); idx = 0; active = null; showHand(true); },
+    virtual(from, to, dt = 1000 / 60) { WG.manual(true); for (let g = from; g < to; g += dt) { play(Math.min(g, TOTAL - 1)); WG.advance(dt); } } };
+  QM.demo({ kind: 'loop', restart() { stopScript(); pose(); script(true); } });
+  pose();
+  script(true);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); if (holdPose || reduced) pose(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,632 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nav morph · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "nav-morph", "title": "Nav morph", "group": "studio", "added": "2026-12-01", "cat": "buttons", "order": 10,
+  "kind": "loop", "preview": { "secs": 9, "skip": 4700 }, "tone": "paper", "shot": 1400,
+  "line": "one panel · left, width and height are springs (0.32 s) · switch 90 ms out, 0.2 s in · safe triangle 300 ms · close grace 200 ms",
+  "summary": "Forma's website header in a browser window: the wordmark, four menus (Objects, Studio, Journal, Visit) and a Shop button over a hero photograph. Rest the pointer on a menu for 120 ms and one white panel is uncovered under the bar from its top edge; move along the bar and the same panel follows, sliding and changing shape between menus of four different sizes while a small notch rides under the hovered label. The contents of each menu are laid out at their own size and are swapped in sequence: the old ones slide 24 px out the way the pointer left and are covered in 90 ms, the new ones come in from the other side once the old have gone, so two menus' text never share the panel. A pointer heading down into the panel across a neighbouring label does not switch menus (the safe triangle), and leaving everything closes the panel after a 200 ms grace by the way it opened.",
+  "spec": [
+    ["One panel", "its left, width and height are three critically damped springs (response 0.32 s, w = 2 pi / 0.32) stepped from the value and velocity on screen; a switch only retargets them, so a change of mind mid-flight never restarts anything. The ground (white, 1 px rgba(0,0,0,.08) edge, 0 10px 30px rgba(0,0,0,.12) shadow, 16 px radius) is drawn from those three values every frame and the contents box is clipped to it. The notch is a fourth spring on x (same response), drawn clamped inside the panel's straight top edge (left + 16 + 8 to right - 16 - 8)"],
+    ["Open and close", "opening uncovers the panel from its top edge: a clip on its height plus a 6 px drop under the bar, on a spring with response 0.22 s; closing takes it back by the same path. Closed, a menu opens after 120 ms of hover while the pointer rests or moves under 200 px/s; a click, Enter, Space or Down opens at once. Open, hovering another menu switches at once unless the safe triangle holds"],
+    ["Contents swap", "each menu's contents are their own layer laid out at that menu's size (Objects 576 x 180, Studio 468 x 238, Journal 648 x 260, Visit 372 x 196). On a switch the old layer slides 24 px towards the side the pointer left by and is covered (opacity and a clip from that side) in 90 ms; the new layer comes in from the other side, 24 px to 0 and uncovered, in 0.2 s, but only once every other layer is at nothing. One value per layer, v = 1 - (1 - p)^3, p stepped at 1 / 0.09 s out and 1 / 0.2 s in, so ease-in on the way out, ease-out on the way in, and a layer interrupted half way turns back from where it is. In no frame do two menus' text have visible pixels"],
+    ["Safe triangle", "while open, when the pointer leaves the current menu for a neighbour, the triangle is taken from the last point inside the current menu to the panel's top-left and top-right corners, 4 px of margin. While the pointer is inside it and its last move was heading down (dy > 0 over about 50 ms) hovering the neighbour does not switch; it is given up after 300 ms, when the pointer leaves the triangle, or when a move is not heading down, and the menu under the pointer takes over. A slow horizontal move leaves the triangle at once and switches; a stop inside it switches after 300 ms. Entering the panel drops it"],
+    ["Close grace", "the pointer outside the header and the panel (the 6 px gap between them counts as inside) for 200 ms closes it; back inside within the 200 ms cancels. The pointer on the wordmark or Shop is still the header"],
+    ["The wash", "one #f5f5f7 12 px wash inside the panel on four springs (x, y, width, height, response 0.2 s) glides between the hovered or focused links; it is covered (opacity, 0.1 s) when the pointer leaves the links and covered with the old layer on a switch, and the next link snaps it into place rather than flying in from the previous menu's layout"],
+    ["Keys and touch", "the menus are buttons with aria-expanded and aria-controls; Enter, Space or Down opens and focuses the first link; Left and Right move between menus with the panel morphing while it is open; Escape closes and returns focus to the menu; Tab and Down and Up move through the open panel's links. Rings come from a class set only by real key input. A tap opens and switches, a tap on the open menu or outside closes. Reduced motion is a still with the panel open under Journal; switching changes in place"],
+    ["Loop", "the thumbnail's pose is built at load through the real handlers on the page's own clock and held: the panel open and settled under Journal, the notch under the label, the arrow resting on the label with its tip below the text. After about 5 s the ghost glides to Objects (the panel morphs through Studio), Studio, Journal, back to Objects, then runs diagonally across Studio into the panel's far right (Objects stays), hovers two objects (the wash glides), leaves the header (the panel closes) and starts again; it yields to a real mouse, touch or key and resumes after 4.5 s"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-01"],
+  "where": "The header of a client's marketing site (Forma's, a Qbix launch site) where a few menus each hold a different amount of content and the navigation should feel like one object, not four dropdowns.",
+  "rules": [
+    "One panel. Its left, width and height are springs started from the value and velocity on screen; a switch retargets, never restarts. The ground is drawn from those three values every frame.",
+    "Two menus' contents never share the panel. The old go out (24 px, covered in 90 ms) before the new come in; each menu's layer is laid out at its own size and is clipped, never rescaled.",
+    "Intent, the web way: 120 ms of rest to open, no delay once open, the safe triangle for a pointer heading down across a neighbour (given up after 300 ms or when it stops heading in), a 200 ms grace before closing.",
+    "The wash glides between links inside one menu and is covered, not flown, between menus.",
+    "The notch is clamped inside the panel's straight top edge, whatever the spring is doing.",
+    "The one lime: a 6 px dot under the menu of the page you are on. Menu labels #1d1d1f, the open menu unchanged (the notch and the panel say which), a closed menu hovered gets a #f5f5f7 pill.",
+    "Real buttons with aria-expanded and aria-controls, a full keyboard path, focus rings only from real key input, touch taps for opening and closing."
+  ],
+  "tags": ["navigation", "mega menu", "header", "panel morph", "spring", "hover intent", "safe triangle", "wash", "keyboard", "web", "Forma"]
+}
+</script>
+<style data-code>
+/* Nav morph. Forma's site header in a white browser window, in the system face with Apple's neutrals. One panel drops under the bar and follows the menus:
+   its place and size are set from script (render()), because they are springs. The one lime is the dot under the page you are on. */
+.nm-fit { position: relative; width: calc(720px * var(--s, 1)); height: calc(462px * var(--s, 1)); }
+.nm { --nm-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: absolute; left: 0; top: 0; width: 720px; height: 462px; transform: scale(var(--s, 1)); transform-origin: 0 0; background: #fff; border-radius: 24px; overflow: hidden;
+  font: 400 14px/20px var(--nm-f); letter-spacing: -.01em; color: #1d1d1f; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .08); }
+.nm :where(h2, h3, p) { margin: 0; }
+.nm :where(button) { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; }
+.nm :where(a) { color: inherit; text-decoration: none; }
+.nm button, .nm a { -webkit-tap-highlight-color: transparent; }
+.nm button:focus, .nm button:focus-visible, .nm a:focus, .nm a:focus-visible { outline: none; }
+
+/* the browser: a bar with the address, then the site */
+.nm-bar { height: 36px; display: flex; align-items: center; justify-content: center; }
+.nm-url { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 14px 0 11px; border-radius: 999px; background: #f5f5f7; font: 400 12px/18px var(--nm-f); letter-spacing: -.006em; color: #6e6e73; }
+.nm-url svg { display: block; width: 11px; height: 11px; fill: none; stroke: #86868b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.nm-site { position: relative; height: 426px; }
+
+/* the header: the wordmark, four menus, Shop. A menu is a 32 px pill; the lime dot hangs under the one for the page you are on */
+.nm-head { position: absolute; left: 0; top: 0; right: 0; height: 60px; z-index: 6; display: flex; align-items: center; justify-content: space-between; padding: 0 24px 0 28px; }
+.nm-logo { font: 600 19px/24px var(--nm-f); letter-spacing: -.022em; }
+.nm-nav { display: flex; align-items: center; gap: 2px; }
+.nm-m { position: relative; height: 32px; padding: 0 12px; border-radius: 999px; font: 500 14px/32px var(--nm-f); letter-spacing: -.01em; color: #1d1d1f; white-space: nowrap;
+  transition: background-color 160ms cubic-bezier(.4, 0, .2, 1), transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.nm-m.is-hot { background: #f5f5f7; }
+.nm-m:active { transform: scale(.97); }
+.nm-m[aria-current]::after { content: ''; position: absolute; left: 50%; top: 34px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #B8FF00; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1); }
+.nm-shop { margin-left: 12px; height: 32px; padding: 0 16px; border-radius: 999px; background: #1d1d1f; color: #fff; font: 500 14px/32px var(--nm-f); letter-spacing: -.01em;
+  transition: background-color 160ms cubic-bezier(.4, 0, .2, 1), transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.nm-shop:hover { background: #3a3a3d; }
+.nm-shop:active { transform: scale(.97); }
+
+/* the hero */
+.nm-hero { position: absolute; left: 12px; right: 12px; top: 60px; bottom: 12px; border-radius: 22px; overflow: hidden; background: #f5f5f7; }
+.nm-hero img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; filter: saturate(0) contrast(1.04); pointer-events: none; }
+.nm-hero h2 { position: absolute; left: 28px; bottom: 24px; font: 600 30px/32px var(--nm-f); letter-spacing: -.022em; }
+.nm-cta { position: absolute; right: 28px; bottom: 28px; font: 500 14px/20px var(--nm-f); letter-spacing: -.01em; }
+
+/* the panel: a box of three springs. The ground, the notch and the contents are layers of it; the root's clip uncovers it from the top edge */
+.nm-pan { position: absolute; left: 0; top: 0; z-index: 5; visibility: hidden; pointer-events: none; will-change: transform; }
+.nm-pan.is-on { pointer-events: auto; }
+.nm-g { position: absolute; inset: 0; border-radius: 16px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 10px 30px rgba(0, 0, 0, .12); }
+.nm-notch { position: absolute; left: 0; top: -7px; width: 16px; height: 8px; display: block; overflow: visible; will-change: transform; }
+.nm-ct { position: absolute; inset: 0; border-radius: 16px; overflow: hidden; }
+.nm-wash { position: absolute; left: 0; top: 0; width: 0; height: 0; border-radius: 12px; background: #f5f5f7; opacity: 0; will-change: transform; }
+
+/* each menu's contents: a layer laid out at the menu's own size, anchored at the panel's top left */
+.nm-ly { position: absolute; left: 0; top: 0; visibility: hidden; opacity: 0; pointer-events: none; box-sizing: border-box; will-change: transform, opacity; }
+.nm-ly.is-cur { pointer-events: auto; }
+.nm-ly[data-i="0"] { width: 576px; height: 180px; }
+.nm-ly[data-i="1"] { width: 468px; height: 238px; }
+.nm-ly[data-i="2"] { width: 648px; height: 260px; }
+.nm-ly[data-i="3"] { width: 372px; height: 196px; }
+.nm-lk { position: relative; display: block; border-radius: 12px; }
+.nm-t { display: block; font: 500 14px/18px var(--nm-f); letter-spacing: -.01em; white-space: nowrap; }
+.nm-s { display: block; font: 400 13px/18px var(--nm-f); letter-spacing: -.006em; color: #6e6e73; font-variant-numeric: tabular-nums; }
+.nm-rw .nm-s, .nm-ob .nm-s { white-space: nowrap; }
+.nm-col > h3, .nm-hr > h3 { font: 500 12px/16px var(--nm-f); letter-spacing: -.006em; color: #86868b; }
+.nm-ph { display: block; border-radius: 8px; object-fit: cover; background: #f5f5f7; filter: saturate(0) contrast(1.04); pointer-events: none; }
+
+/* Objects: four photographs with their names and prices */
+.nm-ob { display: grid; grid-template-columns: repeat(4, 138px); padding: 12px; }
+.nm-ob .nm-lk { padding: 8px; }
+.nm-ob .nm-ph { width: 122px; height: 96px; }
+.nm-ob .nm-t { margin-top: 8px; }
+/* Studio: two columns of links with a short line each */
+.nm-st { display: grid; grid-template-columns: 1fr 1fr; padding: 14px; }
+.nm-col > h3 { padding: 8px 12px 6px; }
+.nm-rw { padding: 12px; }
+/* Journal: one feature and the recent posts */
+.nm-jo { display: grid; grid-template-columns: 292px 1fr; column-gap: 14px; padding: 14px; }
+.nm-ft { padding: 8px; }
+.nm-ft .nm-ph { width: 276px; height: 148px; }
+.nm-ft .nm-t { margin-top: 10px; font-size: 15px; font-weight: 600; }
+.nm-ft .nm-s { margin-top: 2px; }
+.nm-jo .nm-rw { padding: 9px 12px; }
+.nm-jo .nm-po .nm-s { color: #86868b; }
+.nm-all { font: 500 14px/18px var(--nm-f); letter-spacing: -.01em; }
+/* Visit: the address, the hours and a small map drawn in lines */
+.nm-vi { display: grid; grid-template-columns: 124px 1fr; column-gap: 16px; padding: 16px; }
+.nm-map { display: block; width: 124px; height: 164px; }
+.nm-vi .nm-rw { padding: 8px; }
+.nm-hr { padding: 4px 8px; margin: 4px 0; }
+.nm-hr p { font: 400 13px/18px var(--nm-f); letter-spacing: -.006em; color: #6e6e73; }
+.nm-hr h3 { margin-bottom: 2px; }
+
+/* focus rings come only from real key input (the class), never from :focus-visible, which a synthetic hand can trigger */
+.nm.is-kb .nm-m:focus, .nm.is-kb .nm-shop:focus { outline: 2px solid #1d1d1f; outline-offset: 2px; }
+.nm.is-kb .nm-lk:focus, .nm.is-kb .nm-logo:focus, .nm.is-kb .nm-cta:focus { outline: 2px solid #1d1d1f; outline-offset: -2px; }
+
+@media (prefers-reduced-motion: reduce) { .nm * { transition: none !important; } }
+</style>
+<style>
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  html.qm-tile .qm-stage { padding: 14px; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="nm-fit" id="nm-fit">
+ <section class="nm" id="nm-card" aria-label="Forma website with a navigation panel">
+  <div class="nm-bar" aria-hidden="true"><span class="nm-url"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.200" y="5.200" width="7.600" height="5" rx="1.500"/><path d="M4 5.200V3.800a2 2 0 0 1 4 0v1.400"/></svg>forma.studio/objects</span></div>
+  <div class="nm-site" id="nm-site">
+   <header class="nm-head" id="nm-head">
+    <a class="nm-logo" href="#" id="nm-logo">Forma</a>
+    <nav class="nm-nav" aria-label="Main">
+     <button type="button" class="nm-m" id="nm-b-objects" aria-expanded="false" aria-controls="nm-p-objects" aria-current="page">Objects</button>
+     <button type="button" class="nm-m" id="nm-b-studio" aria-expanded="false" aria-controls="nm-p-studio">Studio</button>
+     <button type="button" class="nm-m" id="nm-b-journal" aria-expanded="false" aria-controls="nm-p-journal">Journal</button>
+     <button type="button" class="nm-m" id="nm-b-visit" aria-expanded="false" aria-controls="nm-p-visit">Visit</button>
+     <button type="button" class="nm-shop" id="nm-shop">Shop</button>
+    </nav>
+   </header>
+
+   <div class="nm-pan" id="nm-pan">
+    <div class="nm-g" id="nm-g"></div>
+    <svg class="nm-notch" id="nm-notch" viewBox="0 0 16 8" aria-hidden="true"><path d="M0 8L6.400 1.600Q8 0 9.600 1.600L16 8" fill="#fff" stroke="rgba(0,0,0,.08)" stroke-width="1"/></svg>
+    <div class="nm-ct" id="nm-ct">
+     <i class="nm-wash" id="nm-wash"></i>
+
+     <div class="nm-ly nm-ob" id="nm-p-objects" data-i="0" role="group" aria-label="Objects">
+      <a class="nm-lk" href="#"><img class="nm-ph" src="../assets/art/vase.webp" alt="" draggable="false" style="object-position:50% 56%"><span class="nm-t">Cloche vase</span><span class="nm-s">$68</span></a>
+      <a class="nm-lk" href="#"><img class="nm-ph" src="../assets/art/calla.webp" alt="" draggable="false"><span class="nm-t">Fluted glass</span><span class="nm-s">$28</span></a>
+      <a class="nm-lk" href="#"><img class="nm-ph" src="../assets/art/bottle.webp" alt="" draggable="false" style="object-position:50% 38%"><span class="nm-t">Oil bottle</span><span class="nm-s">$42</span></a>
+      <a class="nm-lk" href="#"><img class="nm-ph" src="../assets/art/glass.webp" alt="" draggable="false"><span class="nm-t">Pressed tumbler</span><span class="nm-s">$24</span></a>
+     </div>
+
+     <div class="nm-ly nm-st" id="nm-p-studio" data-i="1" role="group" aria-label="Studio">
+      <div class="nm-col"><h3>Workshop</h3>
+       <a class="nm-lk nm-rw" href="#"><span class="nm-t">Process</span><span class="nm-s">Clay to kiln in six steps.</span></a>
+       <a class="nm-lk nm-rw" href="#"><span class="nm-t">Makers</span><span class="nm-s">Nine people, one workshop.</span></a>
+       <a class="nm-lk nm-rw" href="#"><span class="nm-t">Commissions</span><span class="nm-s">Sets for cafés and homes.</span></a></div>
+      <div class="nm-col"><h3>Services</h3>
+       <a class="nm-lk nm-rw" href="#"><span class="nm-t">Care guide</span><span class="nm-s">Wash, stack and repair.</span></a>
+       <a class="nm-lk nm-rw" href="#"><span class="nm-t">Wholesale</span><span class="nm-s">For shops and cafés.</span></a>
+       <a class="nm-lk nm-rw" href="#"><span class="nm-t">Gift cards</span><span class="nm-s">From $25, sent today.</span></a></div>
+     </div>
+
+     <div class="nm-ly nm-jo" id="nm-p-journal" data-i="2" role="group" aria-label="Journal">
+      <a class="nm-lk nm-ft" href="#"><img class="nm-ph" src="../assets/art/ring.webp" alt="" draggable="false"><span class="nm-t">Inside the kiln room</span><span class="nm-s">Twelve hours at 1,240 degrees, and what the glaze does in them.</span></a>
+      <div class="nm-col"><h3>Recent</h3>
+       <a class="nm-lk nm-rw nm-po" href="#"><span class="nm-t">How a glaze is born</span><span class="nm-s">Nov 24</span></a>
+       <a class="nm-lk nm-rw nm-po" href="#"><span class="nm-t">Eight cups for a Seattle café</span><span class="nm-s">Nov 17</span></a>
+       <a class="nm-lk nm-rw nm-po" href="#"><span class="nm-t">Notes on a quieter shop page</span><span class="nm-s">Nov 9</span></a>
+       <a class="nm-lk nm-rw nm-all" href="#">All posts ↗︎</a></div>
+     </div>
+
+     <div class="nm-ly nm-vi" id="nm-p-visit" data-i="3" role="group" aria-label="Visit">
+      <svg class="nm-map" viewBox="0 0 124 164" role="img" aria-label="Map of the workshop at 214 Alder Street" fill="none" stroke-linecap="round" stroke-linejoin="round">
+       <rect width="124" height="164" rx="12" fill="#f5f5f7"/>
+       <g stroke="#d2d2d7" stroke-width="1.600"><path d="M0 36H124M0 84H124M0 134H124M30 0V164M80 0V164"/><path d="M0 156L124 38"/></g>
+       <g stroke="#86868b" stroke-width="1.600"><path d="M0 112C26 94 42 128 70 110S108 92 124 100"/><path d="M0 121C26 103 42 137 70 119S108 101 124 109"/></g>
+       <circle cx="55" cy="60" r="6" fill="#fff" stroke="#1d1d1f" stroke-width="1.700"/><circle cx="55" cy="60" r="1.900" fill="#1d1d1f" stroke="none"/>
+      </svg>
+      <div class="nm-col">
+       <a class="nm-lk nm-rw" href="#"><span class="nm-t">214 Alder Street</span><span class="nm-s">Portland, OR 97214</span></a>
+       <div class="nm-hr"><h3>Hours</h3><p>Tue to Sat, 10 to 6</p><p>Sun 11 to 4, Mon closed</p></div>
+       <a class="nm-lk nm-rw nm-all" href="#">Plan a visit ↗︎</a>
+      </div>
+     </div>
+    </div>
+   </div>
+
+   <div class="nm-hero">
+    <img src="../assets/art/objects.webp" alt="" draggable="false">
+    <h2>Quiet things for the table.</h2>
+    <a class="nm-cta" href="#">Shop the spring line ↗︎</a>
+   </div>
+  </div>
+  <p class="sr-only" id="nm-msg" role="status" aria-live="polite"></p>
+ </section>
+</div>
+<!-- /code -->
+  <div class="qm-ui"><span>Rest on a menu to open the panel, move along the bar to morph it, cross a neighbour on the way down into the panel (no switch), leave to close. Keys: Enter, Space or Down opens, Left and Right switch, Escape closes</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Nav morph. One panel on four springs (left, width, height, notch) plus an open spring; each menu's contents are a layer with one value (how much of it is shown).
+   Everything runs from frame(dt) on one clock: the page's own (performance.now()), or a stepped one for tests (manual / advance). Timers (intent 120 ms, grace 200 ms,
+   the triangle's 300 ms) are deadlines checked in the frame, never setTimeout, so a busy machine cannot make them late. Units are card px; the site is drawn 720 wide. */
+const NM = (() => {
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById('nm-' + id);
+  const card = $('card'), site = $('site'), head = $('head'), pan = $('pan'), gnd = $('g'), notch = $('notch'), ct = $('ct'), wash = $('wash'), msg = $('msg');
+  const FW = 720, HEADH = 60, TOP = 66, DROP = 6, RAD = 16, NHW = 8, MARG = 16;             // the site's width, the header's height, the panel's top (6 px under the bar), the drop, radius, half notch, margin to the window
+  const R_PAN = 0.32, R_OPEN = 0.22, R_WASH = 0.2;                                          // spring responses (s)
+  const OUT = 0.09, IN = 0.2, SLIDE = 24;                                                   // contents: out in 90 ms, in over 0.2 s, 24 px
+  const INTENT = 120, SLOWPX = 200, GRACE = 200, TRI = 300, TRIM = 4, FRAME = 1000 / 60;    // hover intent, px/s, close grace, triangle (ms), its margin (px)
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+  /* a critically damped spring, exact for any dt: x(t) = T + (d + (v + w d) t) e^(-w t). It always starts from the x and v on screen; a retarget only changes T */
+  const mk = (x = 0, resp = R_PAN) => ({ x, v: 0, T: x, w: (2 * Math.PI) / resp });
+  function step(s, dt, ex, ev) {
+    const d = s.x - s.T;
+    if (d === 0 && s.v === 0) return false;
+    const c = s.v + s.w * d, e = Math.exp(-s.w * dt);
+    s.x = s.T + (d + c * dt) * e; s.v = (s.v - s.w * c * dt) * e;
+    if (Math.abs(s.x - s.T) < ex && Math.abs(s.v) < ev) { s.x = s.T; s.v = 0; return false; }
+    return true;
+  }
+  const snapTo = (s, x) => { s.x = s.T = x; s.v = 0; };
+  const SP = { L: mk(), W: mk(), H: mk(), N: mk(), o: mk(0, R_OPEN), wx: mk(0, R_WASH), wy: mk(0, R_WASH), ww: mk(0, R_WASH), wh: mk(0, R_WASH) };
+
+  /* the menus: the button, its layer, the measures (laid out by the page, never assumed) */
+  const M = Array.from(head.querySelectorAll('.nm-m')).map((btn, i) => ({ btn, i, ly: ct.querySelector('.nm-ly[data-i="' + i + '"]'), name: btn.textContent.trim(), c: 0, bx: 0, bw: 0, hx0: 0, hx1: 0, W: 0, H: 0, links: [] }));
+  const LY = M.map(() => ({ p: 0, side: 1 }));                                              // p: how much of the layer is shown, 0 to 1; side: the side it is displaced to (-1 left, 1 right)
+  function measure() {
+    M.forEach((m) => {
+      m.bx = m.btn.offsetLeft; m.bw = m.btn.offsetWidth; m.c = m.bx + m.bw / 2; m.W = m.ly.offsetWidth; m.H = m.ly.offsetHeight;
+      m.links = Array.from(m.ly.querySelectorAll('.nm-lk')).map((el) => ({ el, x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight }));
+    });
+    M.forEach((m, i) => {                                                                     // the hit box of a menu: the whole height of the header, out to half way to its neighbours
+      m.hx0 = i ? (M[i - 1].bx + M[i - 1].bw + m.bx) / 2 : m.bx - 6;
+      m.hx1 = i < M.length - 1 ? (m.bx + m.bw + M[i + 1].bx) / 2 : m.bx + m.bw + 6;
+    });
+    if (open && cur >= 0) retarget(cur);
+    wake();
+  }
+  const tgt = (i) => { const m = M[i]; return { L: Math.round(clamp(m.c - m.W / 2, MARG, FW - MARG - m.W)), W: m.W, H: m.H, N: Math.round(m.c) }; };
+  function retarget(i) { const T = tgt(i); SP.L.T = T.L; SP.W.T = T.W; SP.H.T = T.H; SP.N.T = T.N; }
+
+  /* state */
+  const S = { t: 0, man: false, off: 0 };
+  let cur = -1, open = false, viaClick = false, held = -1, pend = -1;                      // the menu the panel is on, open, opened by a click, a menu just clicked shut, a menu waiting for focus on its first link
+  let hoverM = -1, at = -1, zone = 'out', cand = -1, candT = 0, outT = -1;                 // the pill, the menu under the pointer, the zone, the intent candidate, when the pointer left everything
+  let tri = null, inCur = false, lastIn = null, headDown = false, washLy = -1, wA = 0, lastInput = 'ptr';
+  const P = { x: -999, y: -999, has: false };
+  let hist = [], raf = 0, last = 0;
+  const now = () => (S.man ? S.t : performance.now() + S.off);
+  const say = (t) => { msg.textContent = t; };
+
+  /* open, switch, close */
+  function show(i) {
+    const T = tgt(i), first = !open && SP.o.x < 0.02, was = cur;
+    open = true; cur = i;
+    if (first || REDUCED) {                                                                 // from closed (or with no motion) everything is simply there
+      snapTo(SP.L, T.L); snapTo(SP.W, T.W); snapTo(SP.H, T.H); snapTo(SP.N, T.N);
+      LY.forEach((l, k) => { l.p = k === i ? 1 : 0; });
+      if (REDUCED) snapTo(SP.o, 1);
+    } else {
+      retarget(i);
+      if (was !== i) swap(was, i);
+    }
+    SP.o.T = 1;
+    cand = -1; tri = null;
+    sync(); say(M[i].name + ' menu open'); wake();
+  }
+  /* the old layer goes out towards the side the pointer left by, the new one comes from the other side. A layer that is part way in keeps its side, so nothing jumps */
+  function swap(a, b) {
+    const dir = b > a ? 1 : -1;
+    if (LY[a].p >= 0.999) LY[a].side = -dir;
+    if (LY[b].p < 0.001) LY[b].side = dir;
+  }
+  function close() {
+    if (!open) return;
+    open = false; viaClick = false; cand = -1; outT = -1; tri = null; pend = -1;
+    SP.o.T = 0; if (REDUCED) snapTo(SP.o, 0);
+    sync(); say('Menu closed'); wake();
+  }
+  function sync() {
+    M.forEach((m, k) => {
+      m.btn.setAttribute('aria-expanded', open && cur === k ? 'true' : 'false');
+      m.btn.classList.toggle('is-hot', hoverM === k && !open);
+      m.ly.inert = !(open && cur === k);
+      m.ly.classList.toggle('is-cur', open && cur === k);
+    });
+    pan.classList.toggle('is-on', open);
+  }
+
+  /* the pointer: positions in site px, kept for 200 ms so speed and heading can be read */
+  const menuAt = (x, y) => { if (y < 0 || y >= HEADH) return -1; for (const m of M) if (x >= m.hx0 && x < m.hx1) return m.i; return -1; };
+  function zoneOf(x, y) {
+    if (!P.has) return 'out';
+    if (x >= 0 && x < FW && y >= 0 && y < HEADH) return 'head';
+    if (open) {                                                                             // the panel and the 6 px gap above it, the drawn box and the one it is heading for
+      const l = Math.min(SP.L.x, SP.L.T), r = Math.max(SP.L.x + SP.W.x, SP.L.T + SP.W.T), b = TOP + Math.max(SP.H.x, SP.H.T);
+      if (x >= l && x < r && y >= HEADH && y < b) return 'pan';
+    }
+    return 'out';
+  }
+  function speed(t) {                                                                       // px/s over the last 40 to 100 ms; 0 once the pointer has rested for 60 ms
+    const n = hist.length;
+    if (n < 2) return 0;
+    const b = hist[n - 1];
+    if (t - b.t > 60) return 0;
+    let a = hist[0];
+    for (let k = n - 2; k >= 0; k--) if (b.t - hist[k].t >= 40) { a = hist[k]; break; }
+    const dt = b.t - a.t;
+    return dt < 1 ? 0 : (Math.hypot(b.x - a.x, b.y - a.y) / dt) * 1000;
+  }
+  function heading() {                                                                      // dy > 0 over the last 50 ms of moves
+    const n = hist.length;
+    if (n < 2) return false;
+    const b = hist[n - 1];
+    let a = hist[0];
+    for (let k = n - 2; k >= 0; k--) if (b.t - hist[k].t >= 50) { a = hist[k]; break; }
+    return b.y - a.y > 0.5;
+  }
+  /* is p inside the triangle a, (l, TOP), (r, TOP), grown by m px? the signed distance to each edge, inside positive */
+  function inTri(p, a, l, r, m) {
+    const v = [a, { x: l, y: TOP }, { x: r, y: TOP }], area = (v[1].x - v[0].x) * (v[2].y - v[0].y) - (v[1].y - v[0].y) * (v[2].x - v[0].x), sg = area < 0 ? -1 : 1;
+    for (let k = 0; k < 3; k++) {
+      const u = v[k], w = v[(k + 1) % 3], len = Math.hypot(w.x - u.x, w.y - u.y) || 1;
+      if ((sg * ((w.x - u.x) * (p.y - u.y) - (w.y - u.y) * (p.x - u.x))) / len < -m) return false;
+    }
+    return true;
+  }
+  function triHolds(t) {
+    if (!tri) return false;
+    if (t - tri.t0 >= TRI || !headDown || !inTri(P, tri.a, SP.L.T, SP.L.T + SP.W.T, TRIM)) { tri = null; return false; }
+    return true;
+  }
+  function onMove(cx, cy, t) {
+    const r = site.getBoundingClientRect(), sc = r.width / FW || 1;
+    P.x = (cx - r.left) / sc; P.y = (cy - r.top) / sc; P.has = true; lastInput = 'ptr';
+    hist.push({ x: P.x, y: P.y, t });
+    while (hist.length > 2 && t - hist[0].t > 200) hist.shift();
+    headDown = heading();
+    evaluate(t);
+  }
+  function evaluate(t) {
+    zone = zoneOf(P.x, P.y);
+    at = zone === 'head' ? menuAt(P.x, P.y) : -1;
+    hoverM = open ? -1 : at;
+    if (open) {
+      if (zone === 'out') { if (outT < 0) outT = t; tri = null; } else outT = -1;           // coming back inside the grace cancels the close
+      if (at === cur) { inCur = true; lastIn = { x: P.x, y: P.y }; tri = null; }
+      else {
+        if (inCur) { inCur = false; if (zone === 'head' && lastIn) tri = { a: lastIn, t0: t }; }   // left the current menu for a neighbour: the triangle starts at the last point inside it
+        if (zone === 'pan') tri = null;
+      }
+    } else {
+      inCur = false; tri = null; outT = -1;
+      if (at !== held) held = -1;
+      if (at >= 0 && at !== held) { if (cand !== at) { cand = at; candT = t; } } else cand = -1;
+    }
+    M.forEach((m, k) => m.btn.classList.toggle('is-hot', hoverM === k));
+    decide(t);
+    wake();
+  }
+  function decide(t) {
+    if (!P.has && !open) return;
+    if (!open) { if (cand >= 0 && hoverM === cand && t - candT >= INTENT && speed(t) < SLOWPX) { viaClick = false; show(cand); } return; }
+    if (outT >= 0 && t - outT >= GRACE) { close(); return; }
+    if (at >= 0 && at !== cur && !triHolds(t)) show(at);                                    // once open there is no intent delay; the triangle is the only hold
+  }
+
+  /* what the wash sits on: the link under the pointer, or the focused one when the last input was a key */
+  function hotLink() {
+    if (!open || cur < 0) return null;
+    const m = M[cur];
+    if (lastInput === 'key') { const f = document.activeElement; return (card.classList.contains('is-kb') && m.links.find((l) => l.el === f)) || null; }
+    if (!P.has) return null;
+    const px = P.x - SP.L.x, py = P.y - (TOP - DROP * (1 - SP.o.x));
+    return m.links.find((l) => px >= l.x && px < l.x + l.w && py >= l.y && py < l.y + l.h) || null;
+  }
+
+  /* one frame */
+  function frame(dt) {
+    const t = now();
+    decide(t);
+    let busy = false;
+    for (const k of ['L', 'W', 'H', 'N']) busy = step(SP[k], dt, 0.01, 0.1) || busy;
+    busy = step(SP.o, dt, 0.0005, 0.005) || busy;
+    // contents: everything not current goes out; the current one comes in once the rest are at nothing
+    let anyOther = false;
+    LY.forEach((l, k) => { if (k !== cur && l.p > 0) { l.p = Math.max(0, l.p - dt / OUT); busy = true; if (l.p > 0) anyOther = true; } });
+    if (cur >= 0 && !anyOther && LY[cur].p < 1) { LY[cur].p = Math.min(1, LY[cur].p + dt / IN); busy = true; }
+    // the wash
+    const hl = open && SP.o.x > 0.5 && cur >= 0 && LY[cur].p > 0.999 ? hotLink() : null;
+    if (hl) {
+      if (washLy !== cur || wA <= 0.001) { snapTo(SP.wx, hl.x); snapTo(SP.wy, hl.y); snapTo(SP.ww, hl.w); snapTo(SP.wh, hl.h); washLy = cur; }   // from nothing: into place, never from the last menu's layout
+      else { SP.wx.T = hl.x; SP.wy.T = hl.y; SP.ww.T = hl.w; SP.wh.T = hl.h; }
+      wA = Math.min(1, wA + dt / 0.12);
+      if (wA < 1) busy = true;
+    } else if (wA > 0) { wA = Math.max(0, wA - dt / (cur >= 0 && LY[cur].p < 1 ? OUT : 0.1)); busy = true; }
+    for (const k of ['wx', 'wy', 'ww', 'wh']) busy = step(SP[k], dt, 0.02, 0.2) || busy;
+    if (REDUCED) wA = hl ? 1 : 0;
+    render();
+    if (pend >= 0) {
+      if (pend === cur && open && LY[cur].p > 0) { const l = M[cur].links[0]; if (l) l.el.focus({ preventScroll: true }); pend = -1; }
+      else if (pend !== cur || !open) pend = -1;
+      else busy = true;
+    }
+    return busy || cand >= 0 || outT >= 0 || !!tri || pend >= 0;
+  }
+  function render() {
+    const o = clamp(SP.o.x, 0, 1), L = SP.L.x, W = SP.W.x, H = SP.H.x, top = TOP - DROP * (1 - o);
+    pan.style.visibility = o > 0.001 ? 'visible' : 'hidden';
+    pan.style.transform = `translate3d(${L.toFixed(2)}px, ${top.toFixed(2)}px, 0)`;
+    pan.style.width = W + 'px'; pan.style.height = H + 'px';
+    pan.style.clipPath = `inset(${(-12 * o).toFixed(2)}px -50px ${((1 - o) * H - 60 * clamp((o - 0.9) / 0.1, 0, 1)).toFixed(2)}px -50px)`;   // uncovered from the top edge: room for the notch above and the sides' shadow, and the shadow below once it is open
+    const nx = clamp(SP.N.x, L + RAD + NHW, L + W - RAD - NHW);                           // the notch is never off the straight top edge
+    notch.style.transform = `translate3d(${(nx - L - NHW).toFixed(2)}px, 0, 0)`;
+    M.forEach((m, k) => {
+      const l = LY[k], v = 1 - Math.pow(1 - l.p, 3), s = m.ly.style;
+      if (v < 0.002) { s.visibility = 'hidden'; s.opacity = '0'; return; }
+      const c = (1 - v) * 60;
+      s.visibility = 'visible'; s.opacity = v.toFixed(3);
+      s.transform = `translate3d(${(l.side * SLIDE * (1 - v)).toFixed(2)}px, 0, 0)`;
+      s.clipPath = v >= 0.999 ? 'none' : l.side < 0 ? `inset(0 0 0 ${c.toFixed(1)}%)` : `inset(0 ${c.toFixed(1)}% 0 0)`;   // covered from the side it is displaced to
+    });
+    wash.style.transform = `translate3d(${SP.wx.x.toFixed(2)}px, ${SP.wy.x.toFixed(2)}px, 0)`;
+    wash.style.width = Math.max(0, SP.ww.x) + 'px'; wash.style.height = Math.max(0, SP.wh.x) + 'px'; wash.style.opacity = wA.toFixed(3);
+  }
+
+  /* the loop */
+  function wake() { if (!raf && !S.man) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop() { raf = 0; const t = performance.now(), dt = clamp((t - last) / 1000, 0.001, 0.1); last = t; if (frame(dt)) wake(); }
+  function manual(on) {
+    if (on) { if (S.man) return; S.t = performance.now() + S.off; S.man = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    else { if (!S.man) return; S.off = S.t - performance.now(); S.man = false; wake(); }
+  }
+  function advance(ms) { if (!S.man) return; for (let n = Math.round(ms / FRAME); n > 0; n--) { S.t += FRAME; frame(FRAME / 1000); } }
+  function reset() {
+    open = false; cur = -1; viaClick = false; held = -1; pend = -1; cand = -1; outT = -1; tri = null; inCur = false; hoverM = -1; at = -1; wA = 0; washLy = -1; hist = []; P.has = false;
+    Object.values(SP).forEach((s) => snapTo(s, 0));
+    LY.forEach((l) => { l.p = 0; l.side = 1; });
+    sync(); render(); say('');
+  }
+
+  /* the hand: a mouse (or the ghost, which fires the same events) */
+  document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') onMove(e.clientX, e.clientY, now()); }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { P.has = false; evaluate(now()); } });
+  document.addEventListener('pointerdown', (e) => {
+    if (e.isTrusted) { card.classList.remove('is-kb'); lastInput = 'ptr'; }
+    if (open && !(e.target.closest && e.target.closest('.nm-head, .nm-pan'))) close();     // a press outside closes it (a tap, too)
+  }, true);
+  M.forEach((m) => m.btn.addEventListener('click', (e) => {
+    const kb = e.detail === 0 && e.isTrusted, i = m.i;
+    if (open && cur === i) {
+      if (kb) pend = i;                                                                     // Enter or Space on the open menu goes into the panel
+      else if (viaClick) { close(); held = i; }                                             // a second click shuts it, and hovering does not open it again until the pointer leaves
+      else viaClick = true;                                                                 // a click on a menu the hover opened keeps it
+    } else { show(i); viaClick = true; if (kb) pend = i; }
+    wake();
+  }));
+  /* the keys */
+  window.addEventListener('keydown', (e) => {
+    if (!e.isTrusted || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+    card.classList.add('is-kb'); lastInput = 'key'; wake();
+  }, true);
+  card.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const el = e.target, mi = M.findIndex((m) => m.btn === el);
+    if (mi >= 0) {
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (!(open && cur === mi)) show(mi); pend = mi; viaClick = true; wake(); }
+      else if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
+        e.preventDefault();
+        const j = mi + (e.key === 'ArrowRight' ? 1 : -1);
+        if (j >= 0 && j < M.length) { M[j].btn.focus({ preventScroll: true }); if (open) { show(j); viaClick = true; } }
+      } else if (e.key === 'Tab' && !e.shiftKey && open && cur === mi) { e.preventDefault(); pend = mi; wake(); }
+      return;
+    }
+    const li = open && cur >= 0 ? M[cur].links.findIndex((l) => l.el === el) : -1;
+    if (li >= 0) {
+      const ls = M[cur].links, go = (j) => { e.preventDefault(); if (j < 0) M[cur].btn.focus({ preventScroll: true }); else if (j < ls.length) ls[j].el.focus({ preventScroll: true }); };
+      if (e.key === 'ArrowDown') go(li + 1); else if (e.key === 'ArrowUp') go(li - 1);
+      else if (e.key === 'Tab' && e.shiftKey && li === 0) go(-1);
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || !open) return;
+    const a = document.activeElement, inside = a && a !== document.body && card.contains(a);
+    const i = cur;
+    close();
+    if (inside || lastInput === 'key') M[i].btn.focus({ preventScroll: true });             // back on the menu it came from
+  });
+  card.addEventListener('focusin', (e) => { if (open && card.classList.contains('is-kb') && e.target.closest) wake(); });
+  card.addEventListener('focusout', (e) => {                                                // Tab out of the header and the panel closes it
+    if (open && card.classList.contains('is-kb') && !(e.relatedTarget && e.relatedTarget.closest && e.relatedTarget.closest('.nm-head, .nm-pan')) && e.relatedTarget) close();
+  });
+  for (const a of card.querySelectorAll('a[href="#"]')) a.addEventListener('click', (e) => e.preventDefault());
+
+  measure(); reset();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(measure);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measure);
+  return { S, SP, M, LY, P, card, site, head, pan, gnd, notch, ct, wash, constants: { FW, HEADH, TOP, DROP, RAD, NHW, MARG, INTENT, GRACE, TRI, OUT, IN, SLIDE }, measure, reset, manual, advance, frame, render, wake, show, close, tgt, now, evaluate,
+    get open() { return open; }, get cur() { return cur; }, get tri() { return tri; }, get wA() { return wA; }, get hoverM() { return hoverM; }, get cand() { return cand; }, get zone() { return zone; },
+    toClient(x, y) { const r = site.getBoundingClientRect(), s = r.width / FW || 1; return { x: r.left + x * s, y: r.top + y * s }; }, get scale() { return site.getBoundingClientRect().width / FW || 1; } };
+})();
+</script>
+<script>
+(() => {
+  const reduced = QM.reduced, fit = document.getElementById('nm-fit'), card = NM.card;
+  const NOG = /[?&]nog\b/.test(location.search);                             // test switch: no ghost
+  // the window is drawn 720 × 462 and scaled to the room it is given
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    const s = Math.max(0.4, Math.min(aw / 720, ah / 462, 1.7));
+    card.style.setProperty('--s', s.toFixed(5)); fit.style.setProperty('--s', s.toFixed(5));
+    NM.measure();
+  }
+  size();
+  new ResizeObserver(() => { size(); if (holdPose) pose(); }).observe(fit.parentElement);
+
+  /* ---- the ghost: an arrow cursor that fires real pointer events at whatever is under it ---- */
+  const PID = 77, ease = QM.bezier(0.65, 0, 0.35, 1), soft = QM.bezier(0.45, 0, 0.55, 1);
+  let SEG = [], TOTAL = 0, PP = { x: 0, y: 0 }, live = false, epoch = 0, resumeT = 0, holdPose = false, raf = 0, gStart = 0, ghostOn = false, loops = 0;
+  const tip = (i) => ({ x: NM.M[i].c + 14, y: 41 });                         // the arrow's tip rests under the label's text, on the lower part of its pill: it covers no letter
+  const C = (p) => NM.toClient(p.x, p.y);
+  function fire(type, x, y) {
+    const el = document.elementFromPoint(x, y) || document.body;
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: PID, isPrimary: true, button: -1, buttons: 0, view: window }));
+  }
+  function put(p) { const c = C(p); PP = { x: p.x, y: p.y }; QM.ghostAt(c.x, c.y); fire('pointermove', c.x, c.y); }
+
+  function build() {
+    SEG = []; let t0 = 0, cur = { x: PP.x, y: PP.y };
+    const seg = (ms, fn) => { SEG.push({ a: t0, b: t0 + ms, fn }); t0 += ms; };
+    const go = (x, y, ms, e = ease) => { const f = cur; seg(ms, (k) => ({ x: f.x + (x - f.x) * e(k), y: f.y + (y - f.y) * e(k) })); cur = { x, y }; };
+    const hold = (ms) => { const f = cur; seg(ms, () => f); };
+    const T0 = NM.tgt(0), K = NM.constants, lk = NM.M[0].links, mid = (l) => ({ x: T0.L + l.x + l.w / 2, y: K.TOP + l.y + 54 });
+    // Objects, Studio, Journal, back to Objects: the panel morphs each time
+    go(tip(0).x, tip(0).y, 1150, soft); hold(1250);
+    go(tip(1).x, tip(1).y, 800); hold(1150);
+    go(tip(2).x, tip(2).y, 800); hold(1350);
+    go(tip(0).x, tip(0).y, 1200); hold(1000);
+    // the diagonal: from Objects across Studio, down into the far right of the panel. Heading down all the way, inside the triangle: Objects stays
+    go(NM.M[0].c + 8, 24, 260); hold(160);
+    go(T0.L + T0.W - 5, K.TOP + 92, 900, soft); hold(900);
+    // two objects, the wash gliding between them
+    go(mid(lk[2]).x, mid(lk[2]).y, 700); hold(800);
+    go(mid(lk[1]).x, mid(lk[1]).y, 600); hold(900);
+    // out through the bottom of the panel: it closes after the 200 ms grace
+    go(mid(lk[1]).x, K.TOP + T0.H + 66, 700); hold(1500);
+    TOTAL = t0;
+  }
+  const frameAt = (g) => { for (let i = 0; i < SEG.length; i++) if (g < SEG[i].b || i === SEG.length - 1) { const s = SEG[i]; return s.fn(Math.max(0, Math.min(1, (g - s.a) / (s.b - s.a)))); } };
+  function play(g) { put(frameAt(g)); }
+  function tick(now) {
+    raf = 0;
+    if (!ghostOn && now < gStart) { raf = requestAnimationFrame(tick); return; }
+    if (!ghostOn) start();
+    const g = now - gStart;
+    if (g >= TOTAL) { again(); return; }
+    play(g);
+    raf = requestAnimationFrame(tick);
+  }
+  function start() { ghostOn = true; holdPose = false; build(); QM.ghostShow(); }
+  function again() { loops++; begin(performance.now() + 100); }
+  function begin(startAt) { live = true; epoch++; gStart = startAt; ghostOn = false; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+
+  /* the pose the page loads in, built at once through the real handlers on the page's own clock and held: the pointer comes up from the hero to the Journal label, rests,
+     the panel opens under it and settles; the arrow's tip sits under the text of the label */
+  function pose() {
+    const pending = live && !ghostOn ? gStart : 0;                           // a film that has not started yet keeps its start time
+    stopScript();
+    NM.reset(); NM.manual(true);
+    const tp = tip(2), p0 = { x: tp.x + 34, y: tp.y + 110 }, n = 18;
+    for (let i = 0; i <= n; i++) { const k = ease(i / n); put({ x: p0.x + (tp.x - p0.x) * k, y: p0.y + (tp.y - p0.y) * k }); NM.advance(1000 / 60); }
+    NM.advance(260);                                                         // rests: 120 ms of intent, the panel opens
+    NM.advance(1200);                                                        // and settles
+    NM.manual(false);
+    PP = { x: tp.x, y: tp.y };
+    if (!reduced) QM.ghostShow();
+    holdPose = true;
+    if (pending) begin(pending);
+  }
+  function script(first) {
+    if (reduced || NOG) return;
+    begin(performance.now() + (first ? (QM.tile ? 5000 : 3600) : 900));
+  }
+  function stopScript() { live = false; epoch++; cancelAnimationFrame(raf); raf = 0; ghostOn = false; holdPose = false; QM.ghostHide(); }
+  // a real mouse, finger or key takes over; the ghost comes back after 4.5 s of quiet
+  if (!QM.tile && !reduced && !NOG) {
+    const busyHand = () => card.matches(':hover') || (card.contains(document.activeElement) && document.activeElement !== document.body && card.classList.contains('is-kb'));
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;                                // the ghost's own events do not count
+      if (live || holdPose) { stopScript(); }
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again2() { if (!busyHand()) { pose(); script(false); } else resumeT = setTimeout(again2, 1500); }, 4500);
+    };
+    addEventListener('pointermove', touch, { passive: true, capture: true });
+    addEventListener('pointerdown', touch, { passive: true, capture: true });
+    addEventListener('keydown', touch, true);
+  }
+  // the harness hides the ghost when it starts, which can come after the pose on a slow machine: while the pose is held the cursor stays where it is
+  const hideGhost = QM.ghostHide;
+  QM.ghostHide = () => { if (!holdPose) hideGhost(); };
+  // for tests: the script on a virtual clock (the page's own clock steps with it)
+  window.__nm = { NM, tip, put, fire, pose, build, play, begin, stopScript, size, get TOTAL() { return TOTAL; }, get holdPose() { return holdPose; }, get loops() { return loops; },
+    hold() { clearTimeout(resumeT); stopScript(); },
+    virtual(from, to, dt = 1000 / 60) { NM.manual(true); for (let g = from; g < to; g += dt) { play(Math.min(g, TOTAL - 1)); NM.advance(dt); } } };
+  QM.demo({ kind: 'loop', restart() { stopScript(); pose(); script(true); } });
+  pose();
+  script(true);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); if (holdPose || reduced) pose(); });
+})();
+</script>
+</body>
+</html>

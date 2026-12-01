@@ -1,0 +1,643 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Endless grid · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "endless-grid", "title": "Endless grid", "group": "studio", "added": "2026-12-01", "cat": "images", "order": 30,
+  "kind": "loop", "preview": { "secs": 9, "skip": 4700 }, "tone": "paper", "shot": 1400,
+  "line": "one offset · drag 1:1 after 4 px · throw d = 0.998 · scale 1 to 0.92 on a 0.35 s spring · hover lift 1.03 on 0.2 s",
+  "summary": "A studio's index as an endless wall in a browser window: 23 project tiles in five staggered columns of three heights, in grey photographs with a name and a year each, that repeat without an edge in both directions. Drag it and the wall follows the hand 1:1; let go and it coasts with the hand's speed (d = 0.998) until it stops, and a new press catches it exactly where it is. The wheel and a trackpad pan it, Shift with a mouse wheel pans sideways. Speed is felt: the wall steps back a little about the window's centre when it is flung and settles as it slows. At rest the tile under the pointer lifts and its name and year are uncovered under it; a caption at the foot names the tile nearest the centre and rolls when that changes.",
+  "spec": [
+    ["One offset", "the wall's state is one 2D offset (ox, oy) and its velocity. A tile's place is a function of it: x = XMIN + ((column x + ox - XMIN) mod 740) + 740 k, y = YMIN + ((tile y + oy - YMIN) mod 648), so there is no edge and no seam and an offset of any number of pattern sizes draws the same. A fixed pool of 46 tile elements (23 tiles in two horizontal copies) is placed with transforms only; the ones off the window are hidden"],
+    ["The pattern", "five columns 148 px apart (136 px tiles, 12 px gutters), each column its own run of tall (168), middle (132) and short (96) tiles that adds up to 648 px, alternate columns shifted by 90 px (half a tall tile). 23 distinct tiles, each with its own photograph, name and year (Forma, Kova, Willow Counseling, Strata, the TTS Editor and others)"],
+    ["Drag", "the pointer is captured on press; after 4 px of travel the wall follows the hand 1:1 from where the drag began (offset = offset at the slop + pointer travel, no jump by the slop). A press that never passes the slop is a click and the hover state stays. Open hand over the wall, closed hand while held"],
+    ["Throw", "on release the velocity is taken over the last 80 ms of samples (zero if the hand rested), and the wall coasts in both axes with d = 0.998: v(t) = v0 e^(-2.002 t), x += v0 (1 - e^(-2.002 dt)) / 2.002, until under 5 px/s. A press during the coast catches it where it is: the offset is untouched. No bounds, so no rubber band"],
+    ["Wheel", "a wheel event pans by (deltaX, deltaY): lines times 16, pages times the window. Shift with a vertical-only wheel pans sideways. The page does not scroll; a wheel during a coast stops it. A trackpad's own momentum is the device's; none is added"],
+    ["Speed is felt", "the wall's scale is a critically damped spring (response 0.35 s) towards 1 - 0.08 smoothstep(0, 2400 px/s, speed) about the window's centre, so a hard throw steps the wall back to 0.92 and it settles to exactly 1 as it slows. The tiles a scale of 0.92 uncovers at the edges are already in the pool"],
+    ["Hover", "at rest (the wall under 20 px/s, the pointer not sweeping) the tile under the pointer lifts to 1.03 on a critically damped spring (response 0.2 s) with a soft shadow, and its name and year, on their own white strip, are uncovered from the bottom edge by a clip over 0.18 s; leaving covers them by the same path. Text is never half cut at rest"],
+    ["Caption", "a pill at the foot of the window (80% white, blur 20 px, a lime square of 8 px before the text) names the tile nearest the centre, \"Kova · Brand, 2025\". When it changes the old name is covered upward in 90 ms (ease in) and the new one uncovered from below in 0.18 s (ease out) under one clip, never both in view; the pill's width follows the text on a spring (0.22 s). At most one change per 120 ms while flung. The lime square is the only lime"],
+    ["Keyboard", "the wall is a focusable region with a label; arrows pan by one column or one tile on a critically damped spring (response 0.32 s) from the offset and velocity on screen, Shift+arrows by three, repeated keys add to the target, Enter announces the centre tile in a polite live region. Rings come from a class set only by real key input"],
+    ["Loop", "the thumbnail's pose is built at load through the real handlers on a stepped clock and held: the wall a little off the pattern's start, an open hand over a tile with its name uncovered, the caption naming the centre tile. After about 5 s the hand drags the wall diagonally and throws it (the coast, the step back and the settle), catches it, pans it by wheel, hovers a tile and throws it the other way; it yields to a real mouse, wheel, finger or key and resumes after 4.5 s. Reduced motion: the pose as a still, no springs, throws stop on release"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-01"],
+  "where": "A studio's or a maker's portfolio index (Qbix's own work page, a client's lookbook), where the wall itself is the invitation to explore and every tile is a project.",
+  "rules": [
+    "One offset and one velocity are the whole state. Every tile is placed from them modulo the pattern, from a fixed pool of elements moved with transforms; never create or remove tiles while it moves.",
+    "A drag follows the hand 1:1 from where it began and ends in a throw from the last 80 ms of the hand. A coast is v0 e^(-2.002 t); a press catches it exactly where it is.",
+    "Speed is a scale, not a blur: a critically damped spring about the centre, between 1 and 0.92, exactly 1 at rest. Nothing bounces.",
+    "The hover and the name belong to rest only. The name is uncovered by a clip and never half cut at rest; the caption rolls by covering the old name upward and uncovering the new from below, never both at once.",
+    "Every photograph is drawn with saturate(0) so the one lime, the caption's square, stands alone.",
+    "Real focus, real keys: arrows, Shift+arrows and Enter, rings only from real key input. Touch is the pointer (touch-action none). Reduced motion keeps a complete still."
+  ],
+  "tags": ["portfolio", "endless wall", "drag", "throw", "momentum", "wheel", "trackpad", "wrap", "hover", "caption", "keyboard", "web", "images"]
+}
+</script>
+<style data-code>
+/* Endless grid. A studio's index as an endless wall in a white browser window, in the system face with Apple's neutrals. Every tile is placed from the wall's one offset
+   in script (render()), because the offset is a spring, a coast or a hand. The one lime is the square before the caption's name. Easing for small UI feedback: ui (.4, 0, .2, 1). */
+.eg-fit { position: relative; width: calc(720px * var(--s, 1)); height: calc(462px * var(--s, 1)); }
+.eg { --eg-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: absolute; left: 0; top: 0; width: 720px; height: 462px; transform: scale(var(--s, 1)); transform-origin: 0 0; background: #fff; border-radius: 24px; overflow: hidden;
+  font: 400 13px/18px var(--eg-f); letter-spacing: -.006em; color: #1d1d1f; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .08); }
+.eg :where(p, b, i) { margin: 0; }
+
+/* the browser: a bar with the address, then the wall */
+.eg-bar { height: 36px; display: flex; align-items: center; justify-content: center; }
+.eg-url { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 14px 0 11px; border-radius: 999px; background: #f5f5f7; font: 400 12px/18px var(--eg-f); letter-spacing: -.006em; color: #6e6e73; }
+.eg-url svg { display: block; width: 11px; height: 11px; fill: none; stroke: #86868b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the wall: a region you drag. The wall layer is scaled about the window's centre by the speed spring; every photograph is grey (saturate 0), so the one lime stands alone */
+.eg-view { position: relative; height: 426px; overflow: hidden; cursor: grab; touch-action: none; overscroll-behavior: contain; outline: none; -webkit-tap-highlight-color: transparent; }
+.eg-view.is-drag, .eg-view.is-drag * { cursor: grabbing; }
+.eg-wall { position: absolute; left: 0; top: 0; width: 720px; height: 426px; transform-origin: 360px 213px; will-change: transform; filter: saturate(0) contrast(1.04); }
+.eg-t { position: absolute; left: 0; top: 0; width: 136px; border-radius: 12px; overflow: hidden; background: #f5f5f7; visibility: hidden; will-change: transform;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, calc(.22 * var(--l, 0))); }
+.eg-t.is-flat { box-shadow: none; }
+.eg-t img { display: block; width: 100%; height: 100%; object-fit: cover; pointer-events: none; -webkit-user-drag: none; }
+/* the name and year: their own white strip inside the tile's foot, uncovered from its bottom edge by a clip */
+.eg-lab { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 6px 9px 7px; border-radius: 8px; background: #fff; visibility: hidden; clip-path: inset(100% 0 0 0); pointer-events: none; }
+.eg-lab.is-top { top: 6px; bottom: auto; }
+.eg-lab b { display: block; font: 600 13px/16px var(--eg-f); letter-spacing: -.01em; white-space: nowrap; }
+.eg-lab span { display: block; font: 400 12px/16px var(--eg-f); letter-spacing: -.006em; color: #6e6e73; white-space: nowrap; font-variant-numeric: tabular-nums; }
+
+/* the caption: a small translucent pill at the foot, on its own ground; one clip box shows one name at a time */
+.eg-cap { position: absolute; left: 50%; bottom: 14px; z-index: 2; height: 36px; padding: 0 16px 0 14px; display: flex; align-items: center; gap: 9px; border-radius: 999px; pointer-events: none; transform: translateX(-50%);
+  background: rgba(255, 255, 255, .8); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 10px 30px rgba(0, 0, 0, .12); }
+.eg-sq { flex: none; width: 8px; height: 8px; border-radius: 2px; background: #B8FF00; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .1); }
+.eg-ct { display: block; height: 20px; overflow: hidden; white-space: nowrap; }
+.eg-cl { display: block; font: 500 13px/20px var(--eg-f); letter-spacing: -.01em; font-variant-numeric: tabular-nums; will-change: transform; }
+.eg-ms { position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; font: 500 13px/20px var(--eg-f); letter-spacing: -.01em; font-variant-numeric: tabular-nums; pointer-events: none; }
+
+/* focus rings come only from real key input (the class), never from :focus-visible, which a synthetic hand can trigger */
+.eg-view::after { content: ''; position: absolute; inset: 0; z-index: 3; border-radius: 0 0 24px 24px; pointer-events: none; }
+.eg.is-kb .eg-view:focus::after { box-shadow: inset 0 0 0 2px #1d1d1f; }
+
+@media (prefers-reduced-motion: reduce) { .eg * { transition: none !important; } }
+</style>
+<style>
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  html.qm-tile .qm-stage { padding: 14px; }
+  /* the ghost's hand: a drawn open hand and a closed one, the hot spot at the palm */
+  .eg-hand { position: fixed; left: 0; top: 0; z-index: 9999; width: 28px; height: 28px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); transition: opacity 240ms cubic-bezier(.4, 0, .2, 1); }
+  .eg-hand.is-off { opacity: 0; }
+  .eg-hand svg { display: block; width: 28px; height: 28px; }
+  .eg-hand .eg-hc { display: none; }
+  .eg-hand.is-down .eg-hc { display: inline; }
+  .eg-hand.is-down .eg-ho { display: none; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="eg-fit" id="eg-fit">
+ <section class="eg" id="eg-card" aria-label="Studio index, an endless wall of projects">
+  <div class="eg-bar" aria-hidden="true"><span class="eg-url"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.200" y="5.200" width="7.600" height="5" rx="1.500"/><path d="M4 5.200V3.800a2 2 0 0 1 4 0v1.400"/></svg>qbix.space/work</span></div>
+  <div class="eg-view" id="eg-view" role="region" aria-label="Project wall. Drag or scroll to move it, arrow keys pan by one tile, Shift and arrows by three, Enter names the project in the centre." tabindex="0">
+   <div class="eg-wall" id="eg-wall"></div>
+   <div class="eg-cap" id="eg-cap" aria-hidden="true"><i class="eg-sq"></i><span class="eg-ct" id="eg-ct"><span class="eg-cl" id="eg-cl"></span></span></div>
+   <span class="eg-ms" id="eg-ms" aria-hidden="true"></span>
+  </div>
+  <p class="sr-only" id="eg-msg" role="status" aria-live="polite"></p>
+ </section>
+</div>
+<!-- /code -->
+  <div class="qm-ui"><span>Drag the wall, let go to throw it, press to catch it. The wheel pans, Shift and the wheel go sideways. Keys: arrows pan by a tile, Shift by three, Enter names the centre</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Endless grid. The wall is one offset (ox, oy) and its velocity; a tile's place is a function of it, wrapped modulo the pattern, from a fixed pool of tile elements moved by transforms.
+   A hand drags it 1:1 and throws it (v from the last 80 ms, then v0 e^(-2.002 t)); the wheel and the keys move the same offset. Speed is felt as a scale spring about the centre.
+   Everything runs from frame(dt) on one clock: the page's own (performance.now()), or a stepped one for tests (manual / advance). Units are design px: the window is drawn 720 wide. */
+const EG = (() => {
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById('eg-' + id);
+  const card = $('card'), view = $('view'), wall = $('wall'), cap = $('cap'), capT = $('ct'), capL = $('cl'), msg = $('msg'), meas = $('ms');
+  const VW = 720, VH = 426, CX = VW / 2, CY = VH / 2;                                      // the wall's window, its centre
+  const TW = 136, GUT = 12, PX = TW + GUT, NC = 5, PW = NC * PX;                           // tile width, gutter, column pitch, the pattern's width (740)
+  const U = 36, PH = 18 * U;                                                               // heights in units: tall 5 u, middle 4 u, short 3 u, each less the gutter; every column adds up to 18 u (648 px)
+  const SMIN = 0.92, XMIN = -170, YMIN = -190;                                             // the smallest scale; where a tile's place starts (so every tile the scale uncovers is in the pool)
+  const LX0 = CX - CX / SMIN - 2, LX1 = CX + (VW - CX) / SMIN + 2, LY0 = CY - CY / SMIN - 2, LY1 = CY + (VH - CY) / SMIN + 2;   // the wall coordinates the window can show at SMIN
+  const CK = -1000 * Math.log(0.998);                                                      // the throw's decay per second (d = 0.998)
+  const R_SC = 0.35, R_LIFT = 0.2, R_GO = 0.32, R_W = 0.22, LAB = 0.18, OUT = 0.09, IN = 0.18;   // responses and times (s)
+  const SLOP = 4, VSTOP = 5, VREST = 20, VMAX = 8000, PSLOW = 250, SWAP = 120, CAPV = 600, HOLD = 150;             // px of slop, the coast's end, rest speed, a throw's cap (px/s), a moving pointer's speed, ms between caption changes, the speed above which the caption starts no swap, ms the centre tile must hold first
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const mod = (a, n) => ((a % n) + n) % n;
+  const ss = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+  const eo = (p) => 1 - Math.pow(1 - p, 3);
+
+  /* a critically damped spring, exact for any dt: x(t) = T + (d + (v + w d) t) e^(-w t). It always starts from the x and v on screen; a retarget only changes T */
+  const mk = (x = 0, resp = R_SC) => ({ x, v: 0, T: x, w: (2 * Math.PI) / resp });
+  function step(s, dt, ex, ev) {
+    const d = s.x - s.T;
+    if (d === 0 && s.v === 0) return false;
+    if (REDUCED) { s.x = s.T; s.v = 0; return false; }
+    const c = s.v + s.w * d, e = Math.exp(-s.w * dt);
+    s.x = s.T + (d + c * dt) * e; s.v = (s.v - s.w * c * dt) * e;
+    if (Math.abs(s.x - s.T) < ex && Math.abs(s.v) < ev) { s.x = s.T; s.v = 0; return false; }
+    return true;
+  }
+
+  /* the projects: a column is a run of heights (T tall, M middle, S short) that adds up to 18 units; the photographs are drawn in grey */
+  const H = { T: 5 * U - GUT, M: 4 * U - GUT, S: 3 * U - GUT };
+  const COLS = [
+    { run: 'TTMM', ph: 0, items: [['Forma', 'Spring line', 2026, 'vase', '50% 40%'], ['Kova', 'Brand', 2025, 'curves'], ['Willow', 'Site', 2024, 'sam', '50% 30%', 'Willow Counseling'], ['Strata', 'Tokens', 2026, 'lime-bloom']] },
+    { run: 'STMSS', ph: 90, items: [['TTS Editor', 'Voices', 2026, 'lime-waves'], ['Alder & Co', 'Identity', 2024, 'wall', '50% 30%'], ['Forma', 'Packaging', 2025, 'glass'], ['Kova', 'Cards', 2026, 'lime-arc'], ['Pine & Pour', 'Menu', 2024, 'slices']] },
+    { run: 'TSTT', ph: 0, items: [['Harbor Dental', 'Site', 2023, 'ava', '50% 30%'], ['Strata', 'Library', 2026, 'lime-lattice'], ['Fable Books', 'Shop', 2025, 'bottle', '50% 38%'], ['Lumen Yoga', 'Brand', 2024, 'lime-slice']] },
+    { run: 'MSMSM', ph: 90, items: [['Willow', 'Booking', 2025, 'calla', '50% 50%', 'Willow Counseling'], ['Nori Foods', 'Labels', 2025, 'cross'], ['TTS Editor', 'Timeline', 2026, 'lime-sphere'], ['Forma', 'Journal', 2026, 'container'], ['Oak & Ash', 'Site', 2023, 'block']] },
+    { run: 'STSMS', ph: 0, items: [['Kova', 'Web app', 2026, 'lime-dune'], ['Strata', 'Docs', 2025, 'lime-cubes'], ['Cedar Café', 'Signage', 2024, 'lime-fold'], ['Willow', 'Intake form', 2025, 'ring', '50% 50%', 'Willow Counseling'], ['Northwind', 'Campaign', 2026, 'lime-tube']] },
+  ];
+  const TILES = [], R = [];
+  COLS.forEach((col, c) => {
+    let y = col.ph;
+    col.items.forEach((it, i) => {
+      const k = col.run[i], h = H[k], id = TILES.length;
+      const t = { id, c, i, h, y0: y, x0: c * PX, name: it[0], what: it[1], year: it[2], img: it[3], pos: it[4] || '50% 50%', full: it[5] || it[0] };
+      t.cap = `${t.full} · ${t.what}, ${t.year}`; t.sub = `${t.what}, ${t.year}`;
+      TILES.push(t);
+      y += { T: 5 * U, M: 4 * U, S: 3 * U }[k];
+    });
+  });
+  for (const t of TILES) for (let kx = 0; kx < 2; kx++) {                                   // the pool: every tile in two horizontal copies, 46 elements, made once
+    const el = document.createElement('div');
+    el.className = 'eg-t is-flat'; el.style.height = t.h + 'px';
+    el.innerHTML = `<img src="../assets/art/${t.img}.webp" alt="" draggable="false" style="object-position:${t.pos}"><i class="eg-lab"><b>${t.name.replace(/&/g, '&amp;')}</b><span>${t.sub}</span></i>`;
+    wall.appendChild(el);
+    R.push({ t, kx, el, lab: el.lastChild, X: 0, Y: 0, h: t.h, x0: t.x0, y0: t.y0, on: false, top: false, lf: mk(0, R_LIFT), lp: 0, lT: 0, c: {} });
+  }
+  const put = (r, k, v) => { if (r.c[k] !== v) { r.c[k] = v; return true; } return false; };
+
+  /* state */
+  const S = { t: 0, man: false, off: 0 };
+  let ox = 0, oy = 0, vx = 0, vy = 0, mode = 'idle';                                       // the one offset and its velocity; mode: idle, wait (pressed), drag, coast, goto (keys), wheel
+  const sc = mk(1, R_SC), gx = mk(0, R_GO), gy = mk(0, R_GO);                              // the speed's scale, the key pans
+  let ptr = null, grab = null, smp = [], lastWheel = -1e9, hov = null, FIT = 1, VR = null, lastThrow = null, raf = 0, last = 0;   // VR: the window's box on screen, read on resize and on a press, never per move
+  const P = { x: -999, y: -999, has: false };
+  let hist = [], lastInput = 'ptr';
+  const now = () => (S.man ? S.t : performance.now() + S.off);
+  const tm = (e) => (!S.man && e.isTrusted ? e.timeStamp + S.off : now());
+  const say = (t) => { msg.textContent = ''; void msg.offsetWidth; msg.textContent = t; };
+
+  /* the caption: one clip box and one line of text; the text is swapped only while it is covered */
+  const CP = { shown: -1, target: -1, phase: 'rest', p: 0, u: 0, lastSwap: -1e9, tSince: 0 };
+  const capW = mk(0, R_W);
+  let widths = [];
+  function measure() {
+    widths = TILES.map((t) => { meas.textContent = t.cap; return Math.ceil(meas.offsetWidth) + 1; });
+    VR = view.getBoundingClientRect(); FIT = VR.width / VW || 1;
+    const cw = Math.max(...widths) + 47; CAPBOX = { x0: CX - cw / 2 - 8, x1: CX + cw / 2 + 8, y0: VH - 14 - 36 - 8 };
+    LABH = R[0].lab.offsetHeight || 46;
+    if (CP.shown >= 0) { capW.T = widths[CP.shown]; if (CP.phase === 'rest') { capW.x = capW.T; capW.v = 0; } capT.style.width = capW.x + 'px'; }
+  }
+  const setText = (id) => { CP.shown = id; capL.textContent = TILES[id].cap; };
+  function stepCap(dt, t, sp) {
+    let busy = false;
+    if (REDUCED) {
+      if (CP.shown !== CP.target && CP.target >= 0) { setText(CP.target); capW.x = capW.T = widths[CP.shown] || 0; capT.style.width = capW.x + 'px'; }
+      return false;
+    }
+    /* a swap starts only when the wall is slow and the centre tile has held, so the pill keeps one whole name while it is flung; a swap that has started always finishes */
+    if (CP.phase === 'rest' && CP.target !== CP.shown && CP.target >= 0) {
+      if (sp <= CAPV && t - CP.tSince >= HOLD && t - CP.lastSwap >= SWAP) { CP.phase = 'out'; CP.p = 0; }
+      busy = true;
+    }
+    if (CP.phase === 'out') {
+      CP.p = Math.min(1, CP.p + dt / OUT); CP.u = -CP.p * CP.p * CP.p; busy = true;
+      if (CP.p >= 1) { setText(CP.target); CP.lastSwap = t; CP.phase = 'in'; CP.p = 0; CP.u = 1; }   // the new name starts rising in the same frame the old one is gone
+    }
+    if (CP.phase === 'in') {
+      CP.p = Math.min(1, CP.p + dt / IN); CP.u = 1 - eo(CP.p); busy = true;
+      if (CP.p >= 1) { CP.phase = 'rest'; CP.u = 0; }
+    }
+    capW.T = CP.phase !== 'rest' ? Math.max(widths[CP.shown] || 0, widths[CP.target] || 0) : widths[CP.shown] || 0;
+    if (capW.x === 0) { capW.x = capW.T; capW.v = 0; }
+    busy = step(capW, dt, 0.05, 0.5) || busy;
+    return busy;
+  }
+  function renderCap() {
+    const k = CP.u === 0 ? 'none' : `translate3d(0, ${(CP.u * 100).toFixed(2)}%, 0)`;
+    if (capL._k !== k) { capL._k = k; capL.style.transform = k; }
+    const w = capW.x.toFixed(2) + 'px';
+    if (capT._w !== w) { capT._w = w; capT.style.width = w; }
+  }
+
+  /* where every tile is: a function of the offset only */
+  function place() {
+    for (const r of R) {
+      r.X = XMIN + mod(r.x0 + ox - XMIN, PW) + r.kx * PW;
+      r.Y = YMIN + mod(r.y0 + oy - YMIN, PH);
+      r.vis = r.X + TW > LX0 && r.X < LX1 && r.Y + r.h > LY0 && r.Y < LY1;
+    }
+  }
+  /* the name strip sits in the tile's foot; where that would meet the caption's box (the widest caption, plus 8 px) or the wall's bottom edge it is uncovered at the tile's top instead, by the same clip from the top */
+  let LABH = 46, CAPBOX = { x0: 0, x1: 0, y0: VH - 58 };
+  const hitsCap = (x0, x1, y0, y1) => x1 > CAPBOX.x0 && x0 < CAPBOX.x1 && y1 > CAPBOX.y0 && y0 < VH;
+  function labelTop(r) {
+    const x0 = r.X + 6, x1 = r.X + TW - 6, by1 = r.Y + r.h - 6, by0 = by1 - LABH, ty0 = r.Y + 6, ty1 = ty0 + LABH;
+    const bottomBad = by1 > VH - 4 || by0 < 4 || hitsCap(x0, x1, by0, by1), topBad = ty0 < 4 || ty1 > VH - 4 || hitsCap(x0, x1, ty0, ty1);
+    return !bottomBad ? 'bottom' : !topBad ? 'top' : null;                                 // null: neither place is clear, so the name is left covered
+  }
+  const tileAt = (x, y) => { for (const r of R) if (r.vis && x >= r.X && x < r.X + TW && y >= r.Y && y < r.Y + r.h) return r; return null; };
+  const posAt = (r, x, y) => ({ X: XMIN + mod(r.x0 + x - XMIN, PW) + r.kx * PW, Y: YMIN + mod(r.y0 + y - YMIN, PH) });
+  function nearest(x, y) {                                                                 // the tile nearest the window's centre for an offset (x, y): 0 if the centre is inside it
+    let best = null, bd = 1e9;
+    for (const r of R) {
+      const p = posAt(r, x, y);
+      if (!(p.X + TW > LX0 && p.X < LX1 && p.Y + r.h > LY0 && p.Y < LY1)) continue;
+      const d = Math.hypot(Math.max(p.X - CX, 0, CX - (p.X + TW)), Math.max(p.Y - CY, 0, CY - (p.Y + r.h)));
+      if (d < bd) { bd = d; best = r; }
+    }
+    return best;
+  }
+  function centreTile() {                                                                  // the one named now keeps the name for 8 px of difference
+    let best = null, bd = 1e9, cur = null, cd = 1e9;
+    for (const r of R) {
+      if (!r.vis) continue;
+      const d = Math.hypot(Math.max(r.X - CX, 0, CX - (r.X + TW)), Math.max(r.Y - CY, 0, CY - (r.Y + r.h)));
+      if (d < bd) { bd = d; best = r; }
+      if (r.t.id === CP.target && d < cd) { cd = d; cur = r; }
+    }
+    return cur && cd <= bd + 8 ? cur : best;
+  }
+
+  /* the hand's speed, from samples of the drawn offset: the last 80 ms, zero if it rested */
+  function sample(t) { smp.push([t, ox, oy]); while (smp.length > 2 && t - smp[0][0] > 150) smp.shift(); }
+  function vel(t) {
+    const b = smp[smp.length - 1];
+    if (!b || t - b[0] > 80) return { x: 0, y: 0 };
+    let a = smp[0];
+    for (const q of smp) if (b[0] - q[0] <= 80) { a = q; break; }
+    const dt = b[0] - a[0];
+    return dt < 8 ? { x: 0, y: 0 } : { x: ((b[1] - a[1]) / dt) * 1000, y: ((b[2] - a[2]) / dt) * 1000 };
+  }
+  function speedNow(t) {
+    if (mode === 'coast') return Math.hypot(vx, vy);
+    if (mode === 'goto') return Math.hypot(gx.v, gy.v);
+    if (mode === 'drag' || mode === 'wheel') { const v = vel(t); return Math.hypot(v.x, v.y); }
+    return 0;
+  }
+  function pspeed(t) {                                                                     // the pointer's own speed (px/s) over the last 40 to 100 ms; 0 once it has rested for 60 ms
+    const n = hist.length;
+    if (n < 2) return 0;
+    const b = hist[n - 1];
+    if (t - b.t > 60) return 0;
+    let a = hist[0];
+    for (let k = n - 2; k >= 0; k--) if (b.t - hist[k].t >= 40) { a = hist[k]; break; }
+    const dt = b.t - a.t;
+    return dt < 1 ? 0 : (Math.hypot(b.x - a.x, b.y - a.y) / dt) * 1000;
+  }
+  function halt() { if (mode === 'coast' || mode === 'goto' || mode === 'wheel') { mode = 'idle'; } vx = vy = 0; gx.v = gy.v = 0; }   // a new touch catches the wall where it is: the offset is not touched
+
+  /* one frame */
+  function frame(dt) {
+    const t = now();
+    let busy = false;
+    if (mode === 'coast') {
+      const e = Math.exp(-CK * dt);
+      ox += (vx * (1 - e)) / CK; oy += (vy * (1 - e)) / CK; vx *= e; vy *= e;
+      if (Math.hypot(vx, vy) < VSTOP) { vx = vy = 0; mode = 'idle'; } else busy = true;
+    } else if (mode === 'goto') {
+      busy = step(gx, dt, 0.02, 0.5); busy = step(gy, dt, 0.02, 0.5) || busy;
+      ox = gx.x; oy = gy.x;
+      if (!busy) { ox = gx.T; oy = gy.T; mode = 'idle'; }
+    } else if (mode === 'wheel') {
+      if (t - lastWheel > 160) mode = 'idle'; else busy = true;
+    } else if (mode === 'drag') busy = true;
+    const sp = speedNow(t);
+    sc.T = REDUCED ? 1 : 1 - (1 - SMIN) * ss(0, 2400, sp);                                 // reduced motion: the scale stays 1
+    busy = step(sc, dt, 0.0005, 0.005) || busy;
+    sc.x = clamp(sc.x, SMIN, 1);
+    place();
+    // hover: at rest, the tile under the pointer
+    let want = null;
+    if (P.has && (mode === 'idle' || mode === 'wait') && sp < VREST && pspeed(t) < PSLOW) {
+      const s = sc.x;
+      want = tileAt(CX + (P.x - CX) / s, CY + (P.y - CY) / s);
+    }
+    if (P.has && hist.length && t - hist[hist.length - 1].t < 120) busy = true;           // the pointer may still be coming to rest
+    if (want !== hov) {
+      if (hov) { hov.lf.T = 0; hov.lT = 0; }
+      hov = want;
+      if (hov) {
+        const side = labelTop(hov);
+        hov.lf.T = 1; hov.lT = side ? 1 : 0;
+        if (side && hov.lp < 0.01) { const top = side === 'top'; if (top !== hov.top) { hov.top = top; hov.lab.classList.toggle('is-top', top); } }   // the side is chosen as the name starts to be uncovered, and kept
+      }
+    }
+    // the caption names the tile nearest the centre
+    const ct = centreTile();
+    if (ct) { if (CP.target < 0) { CP.target = ct.t.id; CP.tSince = t; setText(CP.target); capW.x = capW.T = widths[CP.shown] || 0; } else if (CP.target !== ct.t.id) { CP.target = ct.t.id; CP.tSince = t; } }
+    busy = stepCap(dt, t, sp) || busy;
+    // the tiles
+    const still = sp < VREST && mode !== 'drag';
+    for (const r of R) {
+      if (r.lf.x !== 0 || r.lf.T !== 0) busy = step(r.lf, dt, 0.001, 0.01) || busy;
+      if (!still && r.lp > 0) r.lp = 0;                                                    // a wall that moves covers every name at once, so none crosses the caption
+      if (r.lT && r.lp < 1) { r.lp = REDUCED ? 1 : Math.min(1, r.lp + dt / LAB); if (r.lp < 1) busy = true; }
+      else if (!r.lT && r.lp > 0) { r.lp = REDUCED ? 0 : Math.max(0, r.lp - dt / LAB); if (r.lp > 0) busy = true; }
+    }
+    render();
+    return busy;
+  }
+  function render() {
+    const s = sc.x, rest = mode === 'idle' && s === 1;
+    const k = s === 1 ? 'translate3d(0, 0, 0)' : `translate3d(0, 0, 0) scale(${s.toFixed(5)})`;
+    if (wall._k !== k) { wall._k = k; wall.style.transform = k; }
+    for (const r of R) {
+      if (!r.vis) { if (r.on) { r.on = false; r.el.style.visibility = 'hidden'; } continue; }
+      if (!r.on) { r.on = true; r.el.style.visibility = 'visible'; }
+      let X = r.X, Y = r.Y;
+      if (rest) { X = Math.round(X * FIT) / FIT; Y = Math.round(Y * FIT) / FIT; }          // at rest whole device pixels, so nothing is blurry
+      const l = r.lf.x, tr = `translate3d(${X.toFixed(3)}px, ${Y.toFixed(3)}px, 0)` + (l > 0.0005 ? ` scale(${(1 + 0.03 * l).toFixed(4)})` : '');
+      if (put(r, 't', tr)) r.el.style.transform = tr;
+      const z = l > 0.0005 ? '3' : '';
+      if (put(r, 'z', z)) r.el.style.zIndex = z;
+      if (put(r, 'fl', l > 0.0005)) { r.el.classList.toggle('is-flat', !(l > 0.0005)); }
+      if (l > 0.0005 && put(r, 'sh', l.toFixed(3))) r.el.style.setProperty('--l', l.toFixed(3));
+      const v = eo(r.lp), cp = v <= 0.001 ? 'inset(100% 0 0 0)' : v >= 0.999 ? 'none' : r.top ? `inset(0 0 ${((1 - v) * 100).toFixed(2)}% 0)` : `inset(${((1 - v) * 100).toFixed(2)}% 0 0 0)`;
+      if (put(r, 'cp', cp)) { r.lab.style.clipPath = cp; r.lab.style.visibility = v <= 0.001 ? 'hidden' : 'visible'; }
+    }
+    renderCap();
+  }
+
+  /* the loop */
+  function wake() { if (!raf && !S.man) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop() { raf = 0; const t = performance.now(), dt = clamp((t - last) / 1000, 0.001, 0.1); last = t; if (frame(dt)) wake(); }
+  function manual(on) {
+    if (on) { if (S.man) return; S.t = performance.now() + S.off; S.man = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    else { if (!S.man) return; S.off = S.t - performance.now(); S.man = false; wake(); }
+  }
+  function advance(ms) { if (!S.man) return; const F = 1000 / 60; for (let n = Math.round(ms / F); n > 0; n--) { S.t += F; frame(F / 1000); } }
+  function reset(x = 0, y = 0) {
+    ox = x; oy = y; vx = vy = 0; mode = 'idle'; ptr = null; grab = null; smp = []; hist = []; hov = null; P.has = false; lastThrow = null;
+    sc.x = sc.T = 1; sc.v = 0; gx.x = gx.T = gy.x = gy.T = 0; gx.v = gy.v = 0;
+    for (const r of R) { r.lf.x = r.lf.T = 0; r.lf.v = 0; r.lp = 0; r.lT = 0; r.top = false; r.lab.classList.remove('is-top'); }
+    CP.shown = CP.target = -1; CP.phase = 'rest'; CP.u = 0; CP.p = 0; CP.lastSwap = -1e9; CP.tSince = 0; capW.x = capW.T = 0; capW.v = 0; capL.textContent = ''; capL._k = ''; capL.style.transform = 'none';
+    view.classList.remove('is-drag');
+    place(); frame(0);
+  }
+
+  /* the hand: a mouse, a finger or the ghost, all through the same handlers */
+  function onPoint(e, t) {
+    const r = VR || (VR = view.getBoundingClientRect()), f = r.width / VW || 1;
+    FIT = f;
+    if (e.pointerType === 'touch') { P.has = false; return f; }
+    P.x = (e.clientX - r.left) / f; P.y = (e.clientY - r.top) / f; P.has = true;
+    hist.push({ x: P.x * f, y: P.y * f, t });                                              // in px on screen: the pointer's own speed
+    while (hist.length > 2 && t - hist[0].t > 200) hist.shift();
+    return f;
+  }
+  view.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button > 0) return;
+    if (ptr) return;
+    if (e.isTrusted) { card.classList.remove('is-kb'); lastInput = 'ptr'; }
+    const t = tm(e);
+    VR = view.getBoundingClientRect();                                                     // a press reads the window's box afresh
+    onPoint(e, t);
+    halt();
+    ptr = { id: e.pointerId, x0: e.clientX, y0: e.clientY };
+    mode = 'wait'; smp.length = 0;
+    try { view.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic pointer */ }
+    wake();
+  });
+  addEventListener('pointermove', (e) => {
+    const t = tm(e), f = onPoint(e, t);
+    if (ptr && e.pointerId === ptr.id) {
+      if (mode === 'wait') {
+        if (Math.hypot(e.clientX - ptr.x0, e.clientY - ptr.y0) < SLOP) { wake(); return; }
+        mode = 'drag'; grab = { x: e.clientX, y: e.clientY, ox, oy };                       // the grab is where the drag begins: no jump by the slop
+        view.classList.add('is-drag'); smp.length = 0; sample(t);
+      }
+      if (mode === 'drag') { ox = grab.ox + (e.clientX - grab.x) / f; oy = grab.oy + (e.clientY - grab.y) / f; sample(t); }
+    }
+    wake();
+  }, { passive: true });
+  function end(e, cancel) {
+    if (!ptr || e.pointerId !== ptr.id) return;
+    const t = tm(e);
+    ptr = null; view.classList.remove('is-drag');
+    if (mode === 'drag') {
+      const v = cancel ? { x: 0, y: 0 } : vel(t), sp = Math.hypot(v.x, v.y);
+      if (REDUCED || sp < VSTOP) { mode = 'idle'; vx = vy = 0; lastThrow = null; }
+      else { const k = Math.min(1, VMAX / sp); vx = v.x * k; vy = v.y * k; mode = 'coast'; lastThrow = { t, ox, oy, vx, vy }; }
+    } else if (mode === 'wait') mode = 'idle';                                              // a press that never passed the slop is a click: the hover stays
+    wake();
+  }
+  addEventListener('pointerup', (e) => end(e, false));
+  addEventListener('pointercancel', (e) => end(e, true));
+  document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { P.has = false; wake(); } });
+  view.addEventListener('dragstart', (e) => e.preventDefault());
+  view.addEventListener('contextmenu', (e) => { if (ptr) e.preventDefault(); });
+
+  /* the wheel and a trackpad pan the offset by the event's deltas; Shift with a vertical-only wheel pans sideways; the device's own momentum is all there is */
+  view.addEventListener('wheel', (e) => {
+    if (e.ctrlKey) return;
+    let dx = e.deltaX, dy = e.deltaY;
+    if (e.deltaMode === 1) { dx *= 16; dy *= 16; } else if (e.deltaMode === 2) { dx *= VW; dy *= VH; }
+    if (e.shiftKey && dx === 0) { dx = dy; dy = 0; }
+    e.preventDefault();
+    if (ptr) return;
+    const t = tm(e);
+    if (mode === 'coast' || mode === 'goto' || mode === 'idle' || mode === 'wait') { halt(); mode = 'wheel'; smp.length = 0; sample(t); }
+    const f = FIT || 1;
+    ox -= dx / f; oy -= dy / f; lastWheel = t; sample(t);
+    wake();
+  }, { passive: false });
+
+  /* the keys: arrows pan by one column or one tile on a spring from the offset and velocity on screen, Shift by three, repeats add to the target; Enter names the centre tile */
+  const colOf = (c) => COLS[c].items.map((_, i) => TILES.find((t) => t.c === c && t.i === i));
+  function vstep(dir, n) {                                                                 // the distance from the centre tile's centre to the centre of the tile n places on in its column
+    const ct = (mode === 'goto' ? nearest(gx.T, gy.T) : null) || centreTile(), list = colOf(ct.t.c), L = list.length;
+    let d = 0, i = ct.t.i;
+    for (let k = 0; k < n; k++) { const a = list[i], b = list[mod(i + dir, L)]; d += a.h / 2 + GUT + b.h / 2; i = mod(i + dir, L); }
+    return d;
+  }
+  function pan(dx, dy) {                                                                   // move the offset by (dx, dy) from where it is going
+    if (REDUCED) { halt(); ox += dx; oy += dy; mode = 'idle'; wake(); return; }
+    if (mode !== 'goto') {
+      const cv = mode === 'coast' ? { x: vx, y: vy } : { x: 0, y: 0 };
+      halt(); gx.x = gx.T = ox; gy.x = gy.T = oy; gx.v = cv.x; gy.v = cv.y;                // from the offset and the velocity on screen
+    }
+    gx.T += dx; gy.T += dy; mode = 'goto'; wake();
+  }
+  view.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const n = e.shiftKey ? 3 : 1;
+    if (e.key === 'ArrowLeft') pan(PX * n, 0);
+    else if (e.key === 'ArrowRight') pan(-PX * n, 0);
+    else if (e.key === 'ArrowUp') pan(0, vstep(-1, n));
+    else if (e.key === 'ArrowDown') pan(0, -vstep(1, n));
+    else if (e.key === 'Enter' || e.key === ' ') { const ct = centreTile(); if (ct) say(`${ct.t.full}, ${ct.t.what}, ${ct.t.year}`); }
+    else return;
+    e.preventDefault();
+  });
+  window.addEventListener('keydown', (e) => {
+    if (!e.isTrusted || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+    card.classList.add('is-kb'); lastInput = 'key';
+  }, true);
+  view.addEventListener('blur', () => { /* the ring is the class on the card; it stays until a press */ });
+
+  measure(); reset();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { measure(); wake(); });
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measure);
+  return { S, sc, gx, gy, CP, capW, TILES, R, P, view, wall, cap, card, msg, constants: { VW, VH, CX, CY, TW, GUT, PX, PW, PH, U, SMIN, XMIN, YMIN, CK, R_SC, R_LIFT, R_GO, SLOP, VSTOP, VREST, LAB }, measure, reset, manual, advance, frame, render, place, wake, now, tileAt, centreTile, nearest, labelTop, vstep, pan, halt, vel,
+    set(x, y) { ox = x; oy = y; mode = 'idle'; vx = vy = 0; place(); },
+    get o() { return { x: ox, y: oy }; }, get v() { return { x: vx, y: vy }; }, get mode() { return mode; }, get hov() { return hov; }, get lastThrow() { return lastThrow; }, get fit() { return FIT; }, get widths() { return widths; },
+    toClient(x, y) { const r = view.getBoundingClientRect(), s = r.width / VW || 1; return { x: r.left + x * s, y: r.top + y * s }; }, get scale() { return view.getBoundingClientRect().width / VW || 1; } };
+})();
+</script>
+<script>
+(() => {
+  const reduced = QM.reduced, fit = document.getElementById('eg-fit'), card = EG.card, view = EG.view;
+  const NOG = /[?&]nog\b/.test(location.search);                             // test switch: no ghost
+  // the window is drawn 720 × 462 and scaled to the room it is given
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    const s = Math.max(0.4, Math.min(aw / 720, ah / 462, 1.7));
+    card.style.setProperty('--s', s.toFixed(5)); fit.style.setProperty('--s', s.toFixed(5));
+    EG.measure();
+  }
+  size();
+  new ResizeObserver(() => { size(); if (holdPose) pose(); }).observe(fit.parentElement);
+
+  /* ---- the ghost: a drawn hand that fires real pointer and wheel events at whatever is under it ---- */
+  const hand = document.createElement('div');
+  hand.className = 'eg-hand is-off'; hand.setAttribute('aria-hidden', 'true');
+  hand.innerHTML = '<svg viewBox="0 0 28 28"><defs>'
+    + '<g id="eg-oh"><rect x="7" y="3" width="4.200" height="14" rx="2.100"/><rect x="11.600" y="1.600" width="4.200" height="15.400" rx="2.100"/><rect x="16.200" y="3" width="4.200" height="14" rx="2.100"/><rect x="20.800" y="6" width="3.900" height="11" rx="1.950"/><rect x="6" y="11" width="18.700" height="12" rx="5.500"/><rect x="2.200" y="12.500" width="4" height="9.500" rx="2" transform="rotate(-30 4.200 17)"/></g>'
+    + '<g id="eg-ch"><rect x="5" y="10" width="20" height="13" rx="6"/><rect x="6" y="6" width="4.300" height="8" rx="2.150"/><rect x="10.600" y="5" width="4.300" height="8" rx="2.150"/><rect x="15.200" y="5" width="4.300" height="8" rx="2.150"/><rect x="19.800" y="6" width="4.300" height="8" rx="2.150"/><rect x="3" y="14" width="9" height="4.200" rx="2.100"/></g></defs>'
+    + '<g class="eg-ho"><use href="#eg-oh" fill="#fff" stroke="#0b0c0e" stroke-width="3.200" stroke-linejoin="round"/><use href="#eg-oh" fill="#fff"/><path d="M11.400 10.500V16M16 10.500V16M20.600 11V16" stroke="#0b0c0e" stroke-opacity=".35" stroke-width="1" stroke-linecap="round" fill="none"/></g>'
+    + '<g class="eg-hc"><use href="#eg-ch" fill="#fff" stroke="#0b0c0e" stroke-width="3.200" stroke-linejoin="round"/><use href="#eg-ch" fill="#fff"/><path d="M10.450 7.500V12M15.050 6.500V12M19.650 7.500V12" stroke="#0b0c0e" stroke-opacity=".35" stroke-width="1" stroke-linecap="round" fill="none"/></g></svg>';
+  document.body.appendChild(hand);
+  const HX = 14, HY = 14;                                                    // the hot spot: the middle of the palm
+  const PID = 77, ease = QM.bezier(0.65, 0, 0.35, 1), soft = QM.bezier(0.45, 0, 0.55, 1), flick = (p) => Math.pow(p, 1.6);
+  let SEG = [], TOTAL = 0, PP = { x: 0, y: 0 }, down = false, live = false, resumeT = 0, holdPose = false, raf = 0, gStart = 0, ghostOn = false, loops = 0, idx = 0, active = null;
+  const C = (p) => EG.toClient(p.x, p.y);
+  function fire(type, x, y) {
+    const el = document.elementFromPoint(x, y) || document.body;
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: PID, pointerType: 'mouse', isPrimary: true,
+      button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' ? 0 : down || type === 'pointerdown' ? 1 : 0, view: window }));
+  }
+  function put(p) { const c = C(p); PP = { x: p.x, y: p.y }; hand.style.transform = `translate3d(${(c.x - HX).toFixed(1)}px, ${(c.y - HY).toFixed(1)}px, 0)`; fire('pointermove', c.x, c.y); }
+  const press = () => { const c = C(PP); down = true; hand.classList.add('is-down'); fire('pointerdown', c.x, c.y); };
+  const lift = () => { const c = C(PP); fire('pointerup', c.x, c.y); down = false; hand.classList.remove('is-down'); };
+  function wheel(dx, dy) {
+    const c = C(PP), el = document.elementFromPoint(c.x, c.y) || document.body;
+    el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, composed: true, clientX: c.x, clientY: c.y, deltaX: dx, deltaY: dy, deltaMode: 0, view: window }));
+  }
+  const showHand = (on) => hand.classList.toggle('is-off', !on || reduced);
+
+  /* the film: a segment is { ms, init(), at(k), done() }, started in order when the ghost's time reaches it, so a coarse frame skips nothing */
+  function build() {
+    SEG = []; let t0 = 0;
+    const flip = loops % 2 === 1, M = (p) => (flip ? { x: 720 - p.x, y: 426 - p.y } : p);
+    const seg = (ms, o) => { SEG.push(Object.assign({ a: t0, b: t0 + ms, ms }, o)); t0 += ms; };
+    const go = (to, ms, e = ease) => { let f, p; seg(ms, { init() { f = { x: PP.x, y: PP.y }; p = typeof to === 'function' ? to() : to; }, at(k) { put({ x: f.x + (p.x - f.x) * e(k), y: f.y + (p.y - f.y) * e(k) }); } }); };
+    const hold = (ms) => seg(ms, { at() {} });
+    const act = (fn) => seg(0, { init: fn, at() {} });
+    const pan = (dx, dy, ms) => { let sent = 0; seg(ms, { init() { sent = 0; }, at(k) { const f = soft(k); if (f > sent) { wheel(dx * (f - sent), dy * (f - sent)); sent = f; } } }); };
+    const near = (x, y) => () => {                                           // the upper middle of the tile whose middle is nearest (x, y): the hand covers none of its name
+      const p = M({ x, y }); let b = null, bd = 1e9;
+      for (const r of EG.R) { if (!r.vis || r.h < 132 || r.X < 20 || r.X + 136 > 700 || r.Y < 24 || r.Y + r.h / 2 > 284) continue; const d = Math.hypot(r.X + 68 - p.x, r.Y + r.h / 2 - p.y); if (d < bd) { bd = d; b = r; } }
+      return b ? { x: b.X + 68, y: EG.labelTop(b) === 'top' ? b.Y + b.h - 34 : b.Y + Math.min(40, b.h * 0.34) } : p;
+    };
+    go(M({ x: 600, y: 350 }), 700); hold(60);
+    act(press);
+    go(M({ x: 500, y: 296 }), 640); hold(130);                               // a slow drag first: the wall is under the hand
+    go(M({ x: 190, y: 70 }), 210, flick);                                    // then a flick, and let go: a throw
+    act(lift); hold(1000);                                                   // the coast, the step back, the settle begins
+    act(press); hold(380); act(lift); hold(220);                             // caught where it is
+    pan(150, 400, 900); hold(380);                                           // the wheel pans by a trackpad's curve
+    go(near(330, 190), 700); hold(1800);                                     // a tile at rest: lifted, its name uncovered
+    act(press); hold(90);
+    go(() => ({ x: PP.x + (flip ? -1 : 1) * 70, y: PP.y + (flip ? -1 : 1) * 40 }), 330);
+    go(() => ({ x: PP.x + (flip ? -1 : 1) * 190, y: PP.y + (flip ? -1 : 1) * 120 }), 230, flick);
+    act(lift); hold(1500);
+    TOTAL = t0;
+  }
+  function play(g) {
+    if (!SEG.length) return;
+    for (; idx < SEG.length && SEG[idx].b <= g; idx++) {                     // finish every segment the clock has passed
+      const s = SEG[idx];
+      if (active !== s) { active = s; s.init && s.init(); }
+      if (s.ms > 0) s.at(1);
+    }
+    const s = SEG[idx];
+    if (!s) return;
+    if (active !== s) { active = s; s.init && s.init(); }
+    s.at(clamp01((g - s.a) / s.ms));
+  }
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  function tick(now) {
+    raf = 0;
+    if (!live) return;
+    if (!ghostOn && now < gStart) { raf = requestAnimationFrame(tick); return; }
+    if (!ghostOn) start();
+    const g = now - gStart;
+    if (g >= TOTAL) { if (down) lift(); again(); return; }
+    play(g);
+    raf = requestAnimationFrame(tick);
+  }
+  function start() { ghostOn = true; holdPose = false; build(); idx = 0; active = null; showHand(true); }
+  function again() { loops++; begin(performance.now() + 100); }
+  function begin(startAt) { live = true; gStart = startAt; ghostOn = false; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+
+  /* the pose the page loads in, built at once through the real handlers on the page's own clock and held: the hand comes in, takes the wall and drags it a little off the pattern's start,
+     lets go at rest, and comes to rest over a tile: it lifts, its name is uncovered, the caption names the centre tile */
+  const POSE = { dx: -44, dy: -64 }, REST = { x: 520, y: 118 };
+  function pose() {
+    const pending = live && !ghostOn ? gStart : 0;
+    stopScript();
+    EG.reset(); EG.manual(true);
+    const a = { x: 560, y: 300 }, b = { x: a.x + POSE.dx, y: a.y + POSE.dy };
+    put(a); EG.advance(40); press();
+    for (let i = 1; i <= 22; i++) { const k = ease(i / 22); put({ x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k }); EG.advance(1000 / 60); }
+    EG.advance(160); lift();                                                // let go at rest: no throw
+    const rt = poseRest(), n = 16;
+    for (let i = 1; i <= n; i++) { const k = ease(i / n); put({ x: b.x + (rt.x - b.x) * k, y: b.y + (rt.y - b.y) * k }); EG.advance(1000 / 60); }
+    EG.advance(900);                                                         // rests: hover, the name, the caption have settled
+    EG.manual(false);
+    PP = { x: rt.x, y: rt.y };
+    if (!reduced) showHand(true);
+    holdPose = true;
+    if (pending) begin(pending);
+  }
+  function poseRest() {                                                      // the hand rests on the upper middle of a tile near REST, so its name (in the tile's foot) is clear
+    let b = null, bd = 1e9;
+    for (const r of EG.R) { if (!r.vis || r.h < 132 || r.X < 20 || r.X + 136 > 700 || r.Y < 24 || r.Y + r.h / 2 > 284) continue; const d = Math.hypot(r.X + 68 - REST.x, r.Y + r.h / 2 - REST.y); if (d < bd) { bd = d; b = r; } }
+    return b ? { x: b.X + 68, y: EG.labelTop(b) === 'top' ? b.Y + b.h - 34 : b.Y + Math.min(40, b.h * 0.34) } : REST;
+  }
+  function script(first) {
+    if (reduced || NOG) return;
+    begin(performance.now() + (first ? (QM.tile ? 5000 : 3600) : 900));
+  }
+  function stopScript() { live = false; cancelAnimationFrame(raf); raf = 0; ghostOn = false; holdPose = false; if (down) { lift(); } showHand(false); }
+  // a real mouse, wheel, finger or key takes over; the ghost comes back after 4.5 s of quiet
+  if (!QM.tile && !reduced && !NOG) {
+    const busyHand = () => card.matches(':hover') || (card.contains(document.activeElement) && document.activeElement !== document.body && card.classList.contains('is-kb'));
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;                                // the ghost's own events do not count
+      if (live || holdPose) stopScript();
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again2() { if (!busyHand()) { pose(); script(false); } else resumeT = setTimeout(again2, 1500); }, 4500);
+    };
+    for (const ev of ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart']) addEventListener(ev, touch, { passive: true, capture: true });
+  }
+  // the harness hides its own ghost when it starts; this piece draws its own hand and never shows the harness arrow
+  // for tests: the script on a virtual clock (the page's own clock steps with it)
+  window.__eg = { EG, put, fire, press, lift, wheel, pose, build, play, begin, stopScript, size, hand, get TOTAL() { return TOTAL; }, get holdPose() { return holdPose; }, get loops() { return loops; }, set loops(v) { loops = v; }, get PP() { return PP; }, get down() { return down; },
+    hold() { clearTimeout(resumeT); stopScript(); },
+    start() { ghostOn = true; holdPose = false; build(); idx = 0; active = null; showHand(true); },
+    virtual(from, to, dt = 1000 / 60) { EG.manual(true); for (let g = from; g < to; g += dt) { play(Math.min(g, TOTAL - 1)); EG.advance(dt); } } };
+  QM.demo({ kind: 'loop', restart() { stopScript(); pose(); script(true); } });
+  pose();
+  script(true);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); if (holdPose || reduced) pose(); });
+})();
+</script>
+</body>
+</html>

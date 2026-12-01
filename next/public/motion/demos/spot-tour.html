@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Spotlight tour · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "spot-tour", "title": "Spotlight tour", "group": "studio", "added": "2026-12-01", "cat": "feedback", "order": 40,
+  "kind": "loop", "preview": { "secs": 9, "skip": 4800 }, "tone": "paper", "shot": 1400,
+  "line": "hole x y w h r on five springs (0.42 s) · frost clip from the springs · card springs 0.42 s · text out 0.12 s, in 0.2 s",
+  "summary": "Strata's web app in a browser window (a sidebar of projects, a toolbar with Share, New and Take the tour, a table of files, a storage chart) with a five-step product tour. Everything but the step's target sits under one layer of white frost; the target shows through a rounded hole with a 1.5 px ink ring. The hole's x, y, width, height and radius are five critically damped springs, so it glides and reshapes from the project list to the New button, a table row, the chart and the Take the tour button; the frost is one clip path redrawn from those springs every frame. A white coach card with a notch aimed at the target sits on the side with the most room and travels with the hole; its words are covered and uncovered in sequence, the step count and the step dots follow. A row below the fold is scrolled in by a critically damped scroll while the hole follows its live box.",
+  "spec": [
+    ["The hole", "x, y, w, h and r are five critically damped springs (response 0.42 s, w = 2 pi / 0.42) stepped from the value and velocity on screen; a new step only retargets them, so a Next pressed mid-flight never restarts anything. The target is measured from the page every frame (its live box grown by 6 px, its radius plus 6). The ring is a 1.5 px #1d1d1f border drawn on that same box; Done covers the card towards the toolbar (0.16 s), then sets the target to the whole window; the ring and frost clear on a 0.3 s spring"],
+    ["The frost", "one layer over the app: rgba(255,255,255,.66) with a 3 px backdrop blur, clipped by an even-odd path (the window minus the rounded hole) rebuilt from the five springs every frame, so the target underneath is crisp and clickable and nothing else is. Clicking the frost does nothing"],
+    ["The card", "300 px wide, 14 px radius, 0 10px 30px rgba(0,0,0,.12) with a 1 px rgba(0,0,0,.08) edge. Its side is the one with the most room as a share of the card's size (right, below, left, above), kept unless another is 0.25 better. x, y and the height are critically damped springs (0.42 s, 0.3 s), the place 14 px off the hole; the notch's place along the edge is a spring (0.3 s) aimed at the target's centre, clamped 18 px from the corners, and each side's notch grows from its base on its own spring"],
+    ["Moving the card", "if the card, moving in step with the hole, would meet it (a straight path is sampled 24 times against the hole's own path), a waypoint beside the hole is tried first; if none is clear the card is covered towards the edge that faces the old target (0.12 s), parked while the hole glides, and uncovered from the edge that faces the new one (0.2 s) once the hole has cleared its place. A drawn card is also held 4 px off the hole in every frame"],
+    ["Words", "the title, the line, the step number and Next's label are one block: old covered upward under a clip with an 8 px slide (0.12 s, ease in), swapped while covered, new uncovered from below (0.2 s, ease out), only then; the card's height is a spring to the new content's height, measured from the page. Five dots under the words: the current one a 16 px pill, each width a spring (0.25 s)"],
+    ["Scroll", "a target out of view is scrolled in by a critically damped spring on the table's scrollTop (0.45 s) from the position and speed on screen; the hole follows the row's live box in every frame of it, while the card is placed from where the row will settle. A wheel takes the scroll over at once"],
+    ["Keys and touch", "Next, Back, Done and the close button are buttons; Right or Enter next, Left back, Escape ends; focus goes into the card when the tour starts, Tab cycles Back, Next and close, and the end returns focus to Take the tour. Clicking the target also advances. Every step is announced in a polite region. Rings come from a class set only by real key input. Taps work. Reduced motion is a still at step 3 with steps changing in place"],
+    ["Loop", "the thumbnail's pose (step 3 of 5 settled on a row, the card below it, the arrow resting under Next) is built at load through the real handlers on the page's own clock and held. After about 5 s the ghost goes Back (the table scrolls up), Next to the row again (it scrolls in), Next, Next, Done (the card tucks into the toolbar, the hole opens to the whole window), Take the tour (the frost returns as the hole shrinks onto step 1), Next, Next, and repeats. It yields to a real mouse, touch or key and resumes after 4.5 s"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-01"],
+  "where": "A web app's first-run tour or a feature announcement in Strata, the TTS Editor or a client dashboard: five short steps, a way to start it again from the toolbar, nothing that needs a phone.",
+  "rules": [
+    "One hole, five springs. A step retargets them from the value and velocity on screen; the frost is one clip path drawn from the springs, never five masks or a tween per step.",
+    "The target is measured every frame, so a scroll, a font swap or a resize cannot leave the hole behind it. The card is placed from where the target will settle.",
+    "The card never sits on the hole: it moves with it when that is clear, goes round it by a waypoint when that is clear, and otherwise is covered, parked and uncovered at the edge that faces the target. Never two texts in one box.",
+    "Everything is reachable by keys (Right or Enter, Left, Escape, Tab cycling the card) and announced; focus rings come from real key input only; clicking the target advances, clicking the frost does nothing.",
+    "The one lime is the card's Next button (ink label). Frost white at 66% with a few px of blur, a ring in #1d1d1f, system face, Apple neutrals."
+  ],
+  "tags": ["product tour", "onboarding", "spotlight", "hole", "frost", "spring", "coach card", "step dots", "keyboard", "web", "Strata"]
+}
+</script>
+<style data-code>
+/* Spotlight tour. Strata's web app in a white browser window (system face, Apple's neutrals), drawn 720 x 462 and scaled to the room it is given.
+   The tour is an overlay inside .st-site: one frost layer (clipped from script by the hole's springs), the ring, and the coach card. The one lime is the card's Next. */
+.st-fit { position: relative; width: calc(720px * var(--s, 1)); height: calc(462px * var(--s, 1)); }
+.st { --st-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: absolute; left: 0; top: 0; width: 720px; height: 462px; transform: scale(var(--s, 1)); transform-origin: 0 0; background: #fff; border-radius: 24px; overflow: hidden;
+  font: 400 14px/20px var(--st-f); letter-spacing: -.01em; color: #1d1d1f; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .08); }
+.st :where(h2, h3, p) { margin: 0; }
+.st :where(button, input) { font: inherit; letter-spacing: inherit; color: inherit; margin: 0; }
+.st :where(button) { border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.st button:focus, .st input:focus, .st [tabindex]:focus { outline: none; }
+.st svg { display: block; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the browser: a bar with the address, then the app */
+.st-bar { height: 36px; display: flex; align-items: center; justify-content: center; }
+.st-url { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 14px 0 11px; border-radius: 999px; background: #f5f5f7; font: 400 12px/18px var(--st-f); letter-spacing: -.006em; color: #6e6e73; }
+.st-url svg { width: 11px; height: 11px; stroke: #86868b; }
+.st-site { position: relative; width: 720px; height: 426px; overflow: hidden; }
+
+/* the sidebar: the Strata mark, four projects, Members */
+.st-side { position: absolute; left: 0; top: 0; width: 180px; height: 426px; background: #f5f5f7; }
+.st-brand { position: absolute; left: 18px; top: 16px; height: 28px; display: flex; align-items: center; gap: 8px; font: 600 16px/20px var(--st-f); letter-spacing: -.016em; }
+.st-brand svg { width: 22px; height: 22px; stroke-width: 1.7; }
+.st-lab { position: absolute; left: 20px; top: 54px; font: 500 12px/16px var(--st-f); letter-spacing: -.006em; color: #86868b; }
+.st-proj { position: absolute; left: 8px; top: 76px; width: 164px; margin: 0; padding: 0; list-style: none; border-radius: 12px; }
+.st-pr { display: flex; align-items: center; gap: 9px; height: 36px; margin-bottom: 2px; padding: 0 10px; border-radius: 10px; font: 500 14px/20px var(--st-f); color: #3a3a3d; white-space: nowrap; cursor: pointer; }
+.st-pr:last-child { margin-bottom: 0; }
+.st-pr svg { width: 18px; height: 18px; flex: none; color: #6e6e73; }
+.st-pr.is-sel { background: #fff; color: #1d1d1f; box-shadow: 0 1px 2px rgba(0, 0, 0, .08), 0 0 0 .5px rgba(0, 0, 0, .04); }
+.st-pr.is-sel svg { color: #1d1d1f; }
+.st-mem { position: absolute; left: 8px; bottom: 14px; width: 164px; height: 36px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 10px; font: 500 14px/20px var(--st-f); color: #3a3a3d; cursor: pointer; }
+.st-mem svg { width: 18px; height: 18px; color: #6e6e73; }
+.st-mem span { margin-left: auto; font: 400 12px/16px var(--st-f); color: #86868b; font-variant-numeric: tabular-nums; }
+
+/* the toolbar */
+.st-main { position: absolute; left: 180px; top: 0; width: 540px; height: 426px; }
+.st-tool { position: absolute; left: 16px; top: 0; width: 508px; height: 52px; display: flex; align-items: center; gap: 8px; }
+.st-title { font: 600 17px/22px var(--st-f); letter-spacing: -.016em; margin-right: 4px; }
+.st-search { flex: 1; min-width: 0; height: 32px; display: flex; align-items: center; gap: 7px; padding: 0 11px; border-radius: 999px; background: #f5f5f7; color: #86868b; }
+.st-search svg { width: 15px; height: 15px; flex: none; }
+.st-search input { flex: 1; min-width: 0; width: 100%; border: 0; background: none; outline: none; padding: 0; font: 400 13px/20px var(--st-f); letter-spacing: -.006em; color: #1d1d1f; user-select: text; -webkit-user-select: text; }
+.st-search input::placeholder { color: #86868b; }
+.st-b { height: 32px; display: inline-flex; align-items: center; gap: 6px; padding: 0 14px; border-radius: 999px; font: 500 14px/20px var(--st-f); letter-spacing: -.01em; white-space: nowrap; color: #1d1d1f; transition: background-color 140ms cubic-bezier(.4, 0, .2, 1), transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.st-b svg { width: 15px; height: 15px; flex: none; stroke-width: 1.7; }
+.st-b.is-ring { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .14); }
+.st-b.is-ring:hover { background: #f5f5f7; }
+.st-b.is-fill { background: #e8e8ed; }
+.st-b.is-fill:hover { background: #dedee3; }
+.st .is-press { transform: scale(.97); }
+
+/* the table: header, then a scrolling body of nine rows of 44 px */
+.st-tab { position: absolute; left: 16px; top: 52px; width: 508px; height: 258px; }
+.st-th { display: grid; grid-template-columns: 1fr 56px 72px 96px; height: 26px; align-items: center; padding: 0 12px; font: 500 12px/16px var(--st-f); letter-spacing: -.006em; color: #86868b; box-shadow: 0 1px 0 rgba(0, 0, 0, .1); }
+.st-th span:nth-child(3), .st-td span:nth-child(3) { text-align: right; }
+.st-th span:nth-child(4), .st-td span:nth-child(4) { text-align: right; }
+.st-body { position: relative; height: 232px; overflow-y: auto; overflow-x: hidden; scrollbar-width: none; overscroll-behavior: contain; }
+.st-body::-webkit-scrollbar { display: none; }
+.st-rows { margin: 0; padding: 0; list-style: none; }
+.st-td { display: grid; grid-template-columns: 1fr 56px 72px 96px; height: 44px; align-items: center; padding: 0 12px; border-radius: 10px; font: 400 13px/18px var(--st-f); letter-spacing: -.006em; color: #6e6e73; font-variant-numeric: tabular-nums; position: relative; }
+.st-td + .st-td::before { content: ''; position: absolute; left: 12px; right: 12px; top: 0; height: 1px; background: rgba(0, 0, 0, .08); }
+.st-td:hover { background: #f5f5f7; }
+.st-td:hover::before, .st-td:hover + .st-td::before { opacity: 0; }
+.st-fn { display: flex; align-items: center; gap: 10px; font: 500 14px/20px var(--st-f); letter-spacing: -.01em; color: #1d1d1f; min-width: 0; white-space: nowrap; }
+.st-fn svg { width: 18px; height: 18px; flex: none; color: #6e6e73; }
+.st-av { width: 24px; height: 24px; border-radius: 50%; background: #e8e8ed; color: #6e6e73; display: flex; align-items: center; justify-content: center; font: 500 12px/1 var(--st-f); letter-spacing: 0; }
+
+/* the usage chart: a card of 14 bars */
+.st-chart { position: absolute; left: 16px; top: 322px; width: 508px; height: 92px; border-radius: 16px; background: #f5f5f7; }
+.st-cs { position: absolute; left: 18px; top: 14px; }
+.st-cs h3 { font: 500 13px/18px var(--st-f); color: #6e6e73; letter-spacing: -.006em; }
+.st-cs b { display: block; margin-top: 2px; font: 600 26px/30px var(--st-f); letter-spacing: -.022em; font-variant-numeric: tabular-nums; }
+.st-cs p { font: 400 12px/16px var(--st-f); color: #86868b; margin-top: 1px; }
+.st-cl { position: absolute; right: 18px; top: 12px; font: 400 12px/16px var(--st-f); color: #86868b; }
+.st-bars { position: absolute; right: 18px; bottom: 12px; height: 52px; display: flex; align-items: flex-end; gap: 6px; }
+.st-bars i { display: block; width: 14px; border-radius: 4px; background: #d2d2d7; }
+.st-bars i:last-child { background: #6e6e73; }
+
+/* the tour: the frost (one layer, clipped from script), the ring, the card */
+.st-frost { position: absolute; left: 0; top: 0; width: 720px; height: 426px; z-index: 5; background: rgba(255, 255, 255, .64); -webkit-backdrop-filter: blur(1.5px); backdrop-filter: blur(1.5px); visibility: hidden; pointer-events: none; }
+.st-frost.is-on { pointer-events: auto; }
+.st-ring { position: absolute; left: 0; top: 0; z-index: 6; box-shadow: 0 0 0 1.5px #1d1d1f; pointer-events: none; visibility: hidden; will-change: transform; }
+.st-co { position: absolute; left: 0; top: 0; z-index: 8; width: 300px; display: none; visibility: hidden; will-change: transform; }
+.st-cg { position: absolute; inset: 0; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 10px 30px rgba(0, 0, 0, .12); }
+.st-nt { position: absolute; left: 0; top: 0; width: 16px; height: 8px; overflow: visible; transform-origin: 50% 100%; visibility: hidden; pointer-events: none; stroke: none; }
+.st-nt path { fill: #fff; stroke: rgba(0, 0, 0, .08); stroke-width: 1; }
+.st-ct { position: absolute; inset: 0; border-radius: 14px; overflow: hidden; }
+.st-top { position: absolute; left: 16px; right: 12px; top: 12px; height: 24px; display: flex; align-items: center; justify-content: space-between; }
+.st-cnt { display: inline-flex; align-items: center; gap: 4px; font: 500 13px/18px var(--st-f); letter-spacing: -.006em; color: #6e6e73; font-variant-numeric: tabular-nums; }
+.st-n { display: inline-block; min-width: 8px; text-align: center; }
+.st-x { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #6e6e73; transition: background-color 140ms cubic-bezier(.4, 0, .2, 1), transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.st-x:hover { background: #f5f5f7; }
+.st-x svg { width: 12px; height: 12px; stroke-width: 1.8; }
+.st-tx { position: absolute; left: 16px; top: 42px; width: 268px; }
+.st-t { font: 600 15px/20px var(--st-f); letter-spacing: -.01em; color: #1d1d1f; }
+.st-bd { margin-top: 4px; font: 400 13px/18px var(--st-f); letter-spacing: -.006em; color: #6e6e73; text-wrap: pretty; }
+.st-pr-probe { visibility: hidden; pointer-events: none; }
+.st-foot { position: absolute; left: 16px; right: 12px; bottom: 14px; height: 32px; display: flex; align-items: center; }
+.st-dots { display: flex; align-items: center; gap: 6px; height: 32px; }
+.st-dots i { display: block; width: 6px; height: 6px; border-radius: 3px; background: #d2d2d7; flex: none; }
+.st-btns { margin-left: auto; display: flex; align-items: center; gap: 4px; }
+.st-back { height: 32px; padding: 0 12px; border-radius: 999px; font: 500 14px/32px var(--st-f); letter-spacing: -.01em; color: #1d1d1f; transition: background-color 140ms cubic-bezier(.4, 0, .2, 1), color 140ms, transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.st-back:hover { background: #f5f5f7; }
+.st-back[aria-disabled="true"] { color: #aeaeb2; cursor: default; background: none; }
+.st-next { height: 32px; min-width: 64px; padding: 0 16px; border-radius: 999px; background: #B8FF00; color: #1d1d1f; font: 500 14px/32px var(--st-f); letter-spacing: -.01em; text-align: center; transition: background-color 140ms cubic-bezier(.4, 0, .2, 1), transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.st-next:hover { background: #c9f24a; }
+
+/* focus rings come only from real key input (the class), never from :focus-visible, which a synthetic hand can trigger */
+.st.is-kb button:focus, .st.is-kb .st-pr:focus, .st.is-kb .st-body:focus, .st.is-kb .st-search:focus-within { outline: 2px solid #1d1d1f; outline-offset: 2px; }
+.st.is-kb .st-x:focus { outline-offset: 0; }
+.st.is-kb .st-td:focus { outline: 2px solid #1d1d1f; outline-offset: -2px; }
+
+@media (prefers-reduced-motion: reduce) { .st * { transition: none !important; } }
+</style>
+<style>
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  html.qm-tile .qm-stage { padding: 14px; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="st-fit" id="st-fit">
+ <section class="st" id="st-card" aria-label="Strata web app with a product tour">
+  <div class="st-bar" aria-hidden="true"><span class="st-url"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.2" y="5.2" width="7.6" height="5" rx="1.5"/><path d="M4 5.2V3.8a2 2 0 0 1 4 0v1.4"/></svg>strata.studio/forma</span></div>
+  <div class="st-site" id="st-site">
+   <aside class="st-side" aria-label="Projects">
+    <div class="st-brand"><svg viewBox="0 0 22 22" aria-hidden="true"><path d="M3 7.500L11 3.500L19 7.500L11 11.500Z"/><path d="M3 11.500L11 15.500L19 11.500"/><path d="M3 15.500L11 19.500L19 15.500"/></svg>Strata</div>
+    <p class="st-lab">Projects</p>
+    <ul class="st-proj" id="st-proj">
+     <li class="st-pr is-sel" tabindex="0"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M6.500 2.500h5M7.500 2.500v3C5.500 6.800 4.500 8.300 4.500 10.500 4.500 13.500 6.300 15.500 9 15.500s4.500-2 4.500-5c0-2.200-1-3.700-3-5v-3"/></svg>Forma</li>
+     <li class="st-pr" tabindex="-1"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="9" cy="9" r="6.500"/><path d="M9 5.500v7M11.200 7.200c-.5-.8-1.400-1-2.200-.9-1.100.2-1.500 1.300-.6 1.900.9.600 2.500.4 2.900 1.400.3 1-.7 1.700-1.900 1.600-.8-.1-1.400-.4-1.800-1"/></svg>Kova</li>
+     <li class="st-pr" tabindex="-1"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.500 14.500C3.500 8.500 7 4.500 14.500 3.500c0 7-3.500 11-10 11zM3.500 14.500L10 8"/></svg>Willow Counseling</li>
+     <li class="st-pr" tabindex="-1"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M3.500 7.500v3M6.500 4.500v9M9.500 6.500v5M12.500 3.500v11M15 7v4"/></svg>TTS Editor</li>
+    </ul>
+    <div class="st-mem" tabindex="-1"><svg viewBox="0 0 18 18" aria-hidden="true"><circle cx="7" cy="6.500" r="2.600"/><path d="M2.500 14.500c0-2.500 2-4 4.500-4s4.500 1.500 4.500 4"/><path d="M11.500 4.200a2.600 2.600 0 0 1 0 4.600M13.500 10.800c1.300.6 2.200 1.800 2.200 3.700"/></svg>Members<span>6</span></div>
+   </aside>
+   <div class="st-main">
+    <header class="st-tool" id="st-tool">
+     <h2 class="st-title">Forma</h2>
+     <label class="st-search"><svg viewBox="0 0 15 15" aria-hidden="true"><circle cx="6.500" cy="6.500" r="4.600"/><path d="M10 10l3.200 3.200"/></svg><input type="text" placeholder="Search files" aria-label="Search files" autocomplete="off" spellcheck="false"></label>
+     <button type="button" class="st-b is-ring" id="st-share">Share</button>
+     <button type="button" class="st-b is-fill" id="st-new"><svg viewBox="0 0 15 15" aria-hidden="true"><path d="M7.500 2.500v10M2.500 7.500h10"/></svg>New</button>
+     <button type="button" class="st-b is-ring" id="st-tour"><svg viewBox="0 0 15 15" aria-hidden="true"><circle cx="7.500" cy="7.500" r="5.800"/><path d="M6.300 5.200l3.400 2.300-3.400 2.300z"/></svg>Take the tour</button>
+    </header>
+    <div class="st-tab" role="table" aria-label="Files in Forma">
+     <div class="st-th" role="row"><span role="columnheader">Name</span><span role="columnheader">Owner</span><span role="columnheader">Size</span><span role="columnheader">Updated</span></div>
+     <div class="st-body" id="st-body" tabindex="0" aria-label="Files">
+      <ul class="st-rows" role="rowgroup">
+       <li class="st-td" role="row"><span class="st-fn" role="cell"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.500h5.500l3.500 3.500v8.500a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 3.500 14.500v-10A1.500 1.500 0 0 1 5 3zM10.500 2.500V6H14"/></svg>Brand moodboard</span><span role="cell"><i class="st-av">SR</i></span><span role="cell">12.4 MB</span><span role="cell">Today</span></li>
+       <li class="st-td" role="row"><span class="st-fn" role="cell"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.500h5.500l3.500 3.500v8.500a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 3.500 14.500v-10A1.500 1.500 0 0 1 5 3zM10.500 2.500V6H14"/></svg>Colour tokens</span><span role="cell"><i class="st-av">MK</i></span><span role="cell">48 KB</span><span role="cell">Today</span></li>
+       <li class="st-td" role="row"><span class="st-fn" role="cell"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.500h5.500l3.500 3.500v8.500a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 3.500 14.500v-10A1.500 1.500 0 0 1 5 3zM10.500 2.500V6H14"/></svg>Type scale</span><span role="cell"><i class="st-av">MK</i></span><span role="cell">22 KB</span><span role="cell">Yesterday</span></li>
+       <li class="st-td" role="row"><span class="st-fn" role="cell"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.500h5.500l3.500 3.500v8.500a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 3.500 14.500v-10A1.500 1.500 0 0 1 5 3zM10.500 2.500V6H14"/></svg>Product grid</span><span role="cell"><i class="st-av">AL</i></span><span role="cell">2.4 MB</span><span role="cell">Nov 28</span></li>
+       <li class="st-td" role="row"><span class="st-fn" role="cell"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.500h5.500l3.500 3.500v8.500a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 3.500 14.500v-10A1.500 1.500 0 0 1 5 3zM10.500 2.500V6H14"/></svg>Hero banner</span><span role="cell"><i class="st-av">SR</i></span><span role="cell">1.2 MB</span><span role="cell">Nov 27</span></li>
+       <li class="st-td" role="row"><span class="st-fn" role="cell"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.500h5.500l3.500 3.500v8.500a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 3.500 14.500v-10A1.500 1.500 0 0 1 5 3zM10.500 2.500V6H14"/></svg>Footer</span><span role="cell"><i class="st-av">JT</i></span><span role="cell">212 KB</span><span role="cell">Nov 26</span></li>
+       <li class="st-td" role="row" id="st-row"><span class="st-fn" role="cell"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.500h5.500l3.500 3.500v8.500a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 3.500 14.500v-10A1.500 1.500 0 0 1 5 3zM10.500 2.500V6H14"/></svg>Launch email</span><span role="cell"><i class="st-av">AL</i></span><span role="cell">640 KB</span><span role="cell">Nov 24</span></li>
+       <li class="st-td" role="row"><span class="st-fn" role="cell"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.500h5.500l3.500 3.500v8.500a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 3.500 14.500v-10A1.500 1.500 0 0 1 5 3zM10.500 2.500V6H14"/></svg>Care guide</span><span role="cell"><i class="st-av">JT</i></span><span role="cell">84 KB</span><span role="cell">Nov 21</span></li>
+       <li class="st-td" role="row"><span class="st-fn" role="cell"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M5 2.500h5.500l3.500 3.500v8.500a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 3.500 14.500v-10A1.500 1.500 0 0 1 5 3zM10.500 2.500V6H14"/></svg>Price tag</span><span role="cell"><i class="st-av">MK</i></span><span role="cell">48 KB</span><span role="cell">Nov 18</span></li>
+      </ul>
+     </div>
+    </div>
+    <div class="st-chart" id="st-chart" role="img" aria-label="Storage: 8.4 of 15 GB used, last 14 days">
+     <div class="st-cs"><h3>Storage</h3><b>8.4 GB</b><p>of 15 GB used</p></div>
+     <span class="st-cl">Last 14 days</span>
+     <div class="st-bars" aria-hidden="true"><i style="height:22px"></i><i style="height:30px"></i><i style="height:26px"></i><i style="height:36px"></i><i style="height:32px"></i><i style="height:24px"></i><i style="height:40px"></i><i style="height:34px"></i><i style="height:28px"></i><i style="height:44px"></i><i style="height:38px"></i><i style="height:46px"></i><i style="height:42px"></i><i style="height:52px"></i></div>
+    </div>
+   </div>
+
+   <div class="st-frost" id="st-frost" aria-hidden="true"></div>
+   <div class="st-ring" id="st-ring" aria-hidden="true"></div>
+   <div class="st-co" id="st-co" role="group" aria-label="Product tour">
+    <div class="st-cg" id="st-cg"></div>
+    <svg class="st-nt" data-s="B" viewBox="0 0 16 8" aria-hidden="true"><path d="M0 8L6.400 1.600Q8 0 9.600 1.600L16 8"/></svg>
+    <svg class="st-nt" data-s="A" viewBox="0 0 16 8" aria-hidden="true"><path d="M0 8L6.400 1.600Q8 0 9.600 1.600L16 8"/></svg>
+    <svg class="st-nt" data-s="R" viewBox="0 0 16 8" aria-hidden="true"><path d="M0 8L6.400 1.600Q8 0 9.600 1.600L16 8"/></svg>
+    <svg class="st-nt" data-s="L" viewBox="0 0 16 8" aria-hidden="true"><path d="M0 8L6.400 1.600Q8 0 9.600 1.600L16 8"/></svg>
+    <div class="st-ct" id="st-ct">
+     <div class="st-top"><span class="st-cnt" aria-hidden="true"><span class="st-n" id="st-n">3</span> of 5</span><button type="button" class="st-x" id="st-x" aria-label="Close tour"><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 2l8 8M10 2l-8 8"/></svg></button></div>
+     <div class="st-tx" id="st-tx"><h3 class="st-t" id="st-t">Your files</h3><p class="st-bd" id="st-bd"></p></div>
+     <div class="st-foot"><div class="st-dots" id="st-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div><div class="st-btns"><button type="button" class="st-back" id="st-back">Back</button><button type="button" class="st-next" id="st-next">Next</button></div></div>
+    </div>
+   </div>
+   <div class="st-tx st-pr-probe" id="st-probe" aria-hidden="true" style="position:absolute;left:-9999px;top:0"><h3 class="st-t"></h3><p class="st-bd"></p></div>
+  </div>
+  <p class="sr-only" id="st-msg" role="status" aria-live="polite"></p>
+ </section>
+</div>
+<!-- /code -->
+  <div class="qm-ui"><span>Take the tour, then Next and Back (or Right, Left, Enter). Escape ends it. Click the highlighted thing to advance, the frost does nothing. Tab cycles the card</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Spotlight tour. Everything that moves is a critically damped spring stepped from frame(dt) on one clock (the page's own, or a stepped one for tests). The target is measured every frame:
+   the hole's five springs (x, y, w, h, r) are retargeted to its live box (grown by 6 px, radius + 6), the frost is one even-odd clip path rebuilt from them, the ring is the same box.
+   The card is placed from where the target will SETTLE (so a scroll in flight does not drag it around), by a side chosen for room with hysteresis. Units are site px (720 x 426). */
+const ST = (() => {
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById('st-' + id);
+  const win = $('card'), site = $('site'), body = $('body'), frost = $('frost'), ring = $('ring'), co = $('co'), cg = $('cg'), tx = $('tx'), tEl = $('t'), bEl = $('bd'), nEl = $('n'), dotsEl = $('dots'), msg = $('msg');
+  const backB = $('back'), nextB = $('next'), xB = $('x'), tourB = $('tour'), probe = $('probe');
+  const notch = {}; co.querySelectorAll('.st-nt').forEach((n) => { notch[n.dataset.s] = n; });
+  const dots = Array.from(dotsEl.children);
+  const SW = 720, SH = 426, PAD = 6, G = 14, CW = 300, MG = 12, CL = 18, NHW = 8, HYS = 0.25;      // site, ring pad, gap to the hole, card width, margin to the window, notch clamp, half notch, side hysteresis
+  const R_HOLE = 0.42, R_CARD = 0.42, R_H = 0.3, R_N = 0.3, R_NS = 0.2, R_DOT = 0.25, R_FR = 0.3, R_SC = 0.45;   // spring responses (s)
+  const OUT = 0.12, IN = 0.2, DONE_OUT = 0.16, SLIDE = 8, FRAME = 1000 / 60;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const STEPS = [
+    { t: 'Pick a project', b: 'Forma, Kova and the rest live here. One click opens its files.' },
+    { t: 'New file', b: 'Start from a moodboard, a brief or a blank page.' },
+    { t: 'Your files', b: 'Newest first. Open one to edit it, or share it from the toolbar.' },
+    { t: 'Storage', b: '8.4 of 15 GB used. The bars show the last 14 days.' },
+    { t: 'Find this tour here any time', b: 'Take the tour sits in the toolbar whenever you want it again.' },
+  ];
+  const row = $('row');
+  const TG = [$('proj'), $('new'), row, $('chart'), tourB];
+  const WHOLE = { x: 0, y: 0, w: SW, h: SH, r: 0 };
+
+  /* a critically damped spring, exact for any dt: x(t) = T + (d + (v + w d) t) e^(-w t). It always starts from the x and v on screen; a retarget only changes T */
+  const mk = (x = 0, resp = R_HOLE) => ({ x, v: 0, T: x, w: (2 * Math.PI) / resp });
+  function step(s, dt, ex, ev) {
+    if (REDUCED) { s.x = s.T; s.v = 0; return false; }
+    const d = s.x - s.T;
+    if (d === 0 && s.v === 0) return false;
+    const c = s.v + s.w * d, e = Math.exp(-s.w * dt);
+    s.x = s.T + (d + c * dt) * e; s.v = (s.v - s.w * c * dt) * e;
+    if (Math.abs(s.x - s.T) < ex && Math.abs(s.v) < ev) { s.x = s.T; s.v = 0; return false; }
+    return true;
+  }
+  const snapTo = (s, x) => { s.x = s.T = x; s.v = 0; };
+  const SP = { hx: mk(0), hy: mk(0), hw: mk(SW), hh: mk(SH), hr: mk(0), cx: mk(0, R_CARD), cy: mk(0, R_CARD), ch: mk(160, R_H), nx: mk(150, R_N), ny: mk(80, R_N), fr: mk(0, R_FR), sc: mk(0, R_SC),
+    ns: { B: mk(0, R_NS), A: mk(0, R_NS), R: mk(0, R_NS), L: mk(0, R_NS) }, dot: [0, 1, 2, 3, 4].map(() => mk(6, R_DOT)) };
+  snapTo(SP.hw, SW); snapTo(SP.hh, SH);
+
+  /* what the page measures: the card's content height for each step (from a hidden copy of the text block), the targets' radii, the row, the table */
+  const M = { H: [160, 160, 160, 160, 160], R: [12, 16, 10, 16, 16], rowTop: 0, max: 0, vp: 232, rowH: 44 };
+  const pt = probe.querySelector('.st-t'), pb = probe.querySelector('.st-bd');
+  function measure() {
+    M.H = STEPS.map((s) => { pt.textContent = s.t; pb.textContent = s.b; return Math.ceil(probe.offsetHeight) + 100; });
+    M.R = TG.map((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0);
+    M.rowTop = row.offsetTop; M.rowH = row.offsetHeight; M.vp = body.clientHeight; M.max = Math.max(0, body.scrollHeight - body.clientHeight);
+    wake();
+  }
+
+  /* state */
+  const S = { t: 0, man: false, off: 0 };
+  let on = false, fin = null, stepI = 0, side = 'R', rel = 'B', lastInput = 'ptr', focusPending = false, buf = null;
+  const route = { mode: 'glide', via: null, phase: '' };
+  const TX = { shown: 0, want: 0, p: 1, ph: 'in', ob: 8, cb: 1, clip: 'top' };           // the words: p is how much is shown (1 = all); ob and cb remember the offset and cover where a phase began
+  const CP = { p: 0, T: 0, dn: OUT, anchor: 'B' };                                         // the card's cover: p = 1 is fully shown
+  const SC = { on: false };
+  const ev = { teleports: 0, sides: 0, parks: 0, glides: 0, vias: 0 };
+  let raf = 0, last = 0, hole = { ...WHOLE }, cardBox = { x: 0, y: 0, w: CW, h: 160 };
+  const now = () => (S.man ? S.t : performance.now() + S.off);
+  const say = (t) => { msg.textContent = t; };
+
+  /* measuring the page. The site is drawn at SW px and scaled with the window */
+  let sr = null, sk = 1;
+  const readSite = () => { sr = site.getBoundingClientRect(); sk = sr.width / SW || 1; };
+  function boxOf(el) { const r = el.getBoundingClientRect(); return { x: (r.left - sr.left) / sk, y: (r.top - sr.top) / sk, w: r.width / sk, h: r.height / sk }; }
+  function holeOf(i) {
+    const b = boxOf(TG[i]), rad = Math.min(M.R[i], b.h / 2, b.w / 2);
+    return { x: b.x - PAD, y: b.y - PAD, w: b.w + 2 * PAD, h: b.h + 2 * PAD, r: rad + PAD };
+  }
+  function settledOf(i) {                                                                  // where the target will be when the table has stopped
+    const h = holeOf(i);
+    if (i === 2 && SC.on) h.y += body.scrollTop - SC.T;
+    return h;
+  }
+  const lerp = (a, b, s) => a + (b - a) * s;
+  const ov = (C, H, m) => C.x < H.x + H.w + m && C.x + C.w > H.x - m && C.y < H.y + H.h + m && C.y + C.h > H.y - m;
+
+  /* the side with the most room, as a share of the card's own size, with hysteresis */
+  function slackOf(h, Ht) {
+    return { R: (SW - (h.x + h.w) - MG - G - CW) / CW, B: (SH - (h.y + h.h) - MG - G - Ht) / Ht, L: (h.x - MG - G - CW) / CW, A: (h.y - MG - G - Ht) / Ht };
+  }
+  function pickSide(h, Ht, cur) {
+    const s = slackOf(h, Ht); let best = 'R';
+    for (const k of ['B', 'L', 'A']) if (s[k] > s[best] + 1e-9) best = k;
+    if (cur && s[cur] >= s[best] - HYS && s[cur] > -0.02) return cur;
+    return best;
+  }
+  function place(sd, h, Ht) {
+    let x, y;
+    if (sd === 'R' || sd === 'L') { x = sd === 'R' ? h.x + h.w + G : h.x - G - CW; y = clamp(h.y + h.h / 2 - Ht / 2, MG, Math.max(MG, SH - MG - Ht)); }
+    else { y = sd === 'B' ? h.y + h.h + G : h.y - G - Ht; x = clamp(h.x + h.w / 2 - CW / 2, MG, SW - MG - CW); }
+    return { x: Math.round(x), y: Math.round(y) };
+  }
+
+  /* what the card does when the step (or its side) changes: move in step with the hole if that never meets it, else by a waypoint beside the hole, else cover, park, uncover */
+  function conflict(C0, V, C1, H0, H1, m) {
+    const N = 24;
+    for (let k = 0; k <= N; k++) {
+      const s = k / N, H = { x: lerp(H0.x, H1.x, s), y: lerp(H0.y, H1.y, s), w: lerp(H0.w, H1.w, s), h: lerp(H0.h, H1.h, s) };
+      let C;
+      if (!V) C = { x: lerp(C0.x, C1.x, s), y: lerp(C0.y, C1.y, s), w: CW, h: lerp(C0.h, C1.h, s) };
+      else if (s <= 0.5) C = { x: lerp(C0.x, V.x, s * 2), y: lerp(C0.y, V.y, s * 2), w: CW, h: lerp(C0.h, C1.h, s) };
+      else C = { x: lerp(V.x, C1.x, s * 2 - 1), y: lerp(V.y, C1.y, s * 2 - 1), w: CW, h: lerp(C0.h, C1.h, s) };
+      if (ov(C, H, m)) return true;
+    }
+    return false;
+  }
+  function planCard() {
+    const set = settledOf(stepI), Ht = M.H[stepI], C1 = place(side, set, Ht);
+    if (REDUCED) { snapTo(SP.cx, C1.x); snapTo(SP.cy, C1.y); route.mode = 'glide'; route.via = null; CP.p = CP.T = on ? 1 : 0; snapNotch(set); return; }
+    if (CP.p >= 0.5 && on) { const r = nextB.getBoundingClientRect(); buf = { l: r.left, t: r.top, r: r.right, b: r.bottom, until: now() + 450 }; }
+    if (CP.p < 0.5) { route.mode = 'park'; route.phase = 'move'; route.via = null; CP.anchor = side; CP.T = 0; ev.parks++; telePort(C1); snapNotch(set); return; }
+    Object.keys(notch).forEach((k) => { SP.ns[k].T = k === side ? 1 : 0; });
+    const C0 = { x: SP.cx.x, y: SP.cy.x, w: CW, h: SP.ch.x }, H0 = { x: SP.hx.x, y: SP.hy.x, w: SP.hw.x, h: SP.hh.x };
+    if (!conflict(C0, null, { x: C1.x, y: C1.y, w: CW, h: Ht }, H0, set, 8)) { route.mode = 'glide'; route.via = null; ev.glides++; return; }
+    const corners = [[set.x + set.w + G, set.y - G - Ht], [set.x + set.w + G, set.y + set.h + G], [set.x - G - CW, set.y - G - Ht], [set.x - G - CW, set.y + set.h + G]];
+    for (const [vx, vy] of corners) {
+      const V = { x: vx, y: vy };
+      if (vx < 0 || vx + CW > SW || vy < 0 || vy + Ht > SH) continue;
+      if (!conflict(C0, V, { x: C1.x, y: C1.y, w: CW, h: Ht }, H0, set, 8)) { route.mode = 'via'; route.via = V; ev.vias++; return; }
+    }
+    Object.keys(notch).forEach((k) => { SP.ns[k].T = SP.ns[k].x; });                    // a parked card keeps its notch until it is covered
+    route.mode = 'park'; route.phase = 'out'; route.via = null; CP.T = 0; CP.dn = OUT; ev.parks++;
+  }
+  function telePort(C1) { snapTo(SP.cx, C1.x); snapTo(SP.cy, C1.y); ev.teleports++; }
+
+  /* the tour */
+  const scrollFor = (i) => {
+    if (i < 2) return 0;
+    const top = M.rowTop - body.scrollTop;
+    if (top >= 4 && top + M.rowH <= M.vp - 4) return body.scrollTop;
+    return clamp(M.rowTop - 56, 0, M.max);
+  };
+  function setScroll(T) {
+    if (Math.abs(T - body.scrollTop) < 0.5 && !SC.on) return;
+    if (!SC.on) { SP.sc.x = body.scrollTop; SP.sc.v = 0; }
+    SC.on = true; SP.sc.T = T; SC.T = T;
+    if (REDUCED) { body.scrollTop = T; SC.on = false; }
+  }
+  function applyText(i) {
+    tEl.textContent = STEPS[i].t; bEl.textContent = STEPS[i].b; nEl.textContent = String(i + 1);
+    nextB.textContent = i === STEPS.length - 1 ? 'Done' : 'Next';
+    backB.setAttribute('aria-disabled', i === 0 ? 'true' : 'false');
+  }
+  function start(real) {
+    readSite();
+    on = true; fin = null; stepI = 0; TX.want = 0; TX.shown = 0; applyText(0);
+    TX.p = REDUCED ? 1 : 0; TX.ph = 'in'; TX.ob = 8; TX.cb = 1; TX.clip = 'top';
+    const set = settledOf(0), Ht = M.H[0];
+    side = pickSide(set, Ht, null);
+    SP.ch.x = SP.ch.T = Ht; CP.p = REDUCED ? 1 : 0; CP.T = REDUCED ? 1 : 0; CP.anchor = side; CP.dn = OUT;
+    route.mode = 'glide'; route.via = null; route.phase = '';
+    planCard();
+    setScroll(0);
+    SP.fr.T = 1; frost.classList.add('is-on'); ring.style.visibility = 'visible';
+    focusPending = !!real;
+    say('Step 1 of 5: ' + STEPS[0].t);
+    wake();
+  }
+  function snapNotch(set) {
+    const C1 = place(side, set, M.H[stepI]);
+    snapTo(SP.nx, clamp(set.x + set.w / 2 - C1.x, CL, CW - CL)); snapTo(SP.ny, clamp(set.y + set.h / 2 - C1.y, CL, M.H[stepI] - CL));
+    Object.keys(notch).forEach((k) => snapTo(SP.ns[k], k === side ? 1 : 0));
+  }
+  function go(i) {
+    if (!on || i === stepI || i < 0 || i >= STEPS.length) return;
+    readSite();
+    stepI = i; TX.want = i; setScroll(scrollFor(i));
+    const set = settledOf(i), Ht = M.H[i];
+    const was = side; side = pickSide(set, Ht, side); if (was !== side) ev.sides++;
+    if (REDUCED) { applyText(i); TX.shown = i; TX.p = 1; }
+    planCard();
+    say('Step ' + (i + 1) + ' of 5: ' + STEPS[i].t);
+    wake();
+  }
+  const next = (real) => { if (!on) return; if (stepI < STEPS.length - 1) go(stepI + 1); else end(real); };
+  const prev = () => { if (on && stepI > 0) go(stepI - 1); };
+  function end(real) {
+    if (!on) return;
+    const inCard = co.contains(document.activeElement);
+    on = false; frost.classList.remove('is-on');
+    fin = { phase: 'out' }; CP.T = 0; CP.dn = DONE_OUT; route.mode = 'glide'; route.via = null;
+    SP.fr.T = 0;
+    if (REDUCED) { CP.p = 0; fin = { phase: 'open' }; }
+    if (real || inCard) tourB.focus({ preventScroll: true });
+    say('Tour finished');
+    wake();
+  }
+  function reset() {
+    on = false; fin = null; stepI = 0; route.mode = 'glide'; route.via = null; route.phase = '';
+    Object.values(SP).forEach((s) => { if (s && s.w) snapTo(s, s.T); });
+    SP.dot.forEach((d, i) => snapTo(d, i === 0 ? 16 : 6)); Object.values(SP.ns).forEach((s) => snapTo(s, 0));
+    snapTo(SP.hx, 0); snapTo(SP.hy, 0); snapTo(SP.hw, SW); snapTo(SP.hh, SH); snapTo(SP.hr, 0); snapTo(SP.fr, 0);
+    CP.p = CP.T = 0; TX.p = 1; TX.ph = 'in'; TX.ob = 8; TX.cb = 1; TX.shown = TX.want = 0; SC.on = false; body.scrollTop = 0; snapTo(SP.sc, 0);
+    frost.classList.remove('is-on'); cache.clear(); frost.style.visibility = 'hidden'; ring.style.visibility = 'hidden'; co.style.visibility = 'hidden'; co.style.display = 'none'; focusPending = false; buf = null;
+    applyText(0); say('');
+    wake();
+  }
+
+  /* one frame */
+  const cover = (p) => Math.pow(1 - p, 3);                                                    // how covered a thing is when p of it is shown: ease in going out, ease out coming in
+  function txOffset(c) {
+    if (TX.ph === 'out') return TX.cb >= 1 ? -SLIDE : TX.ob + (-SLIDE - TX.ob) * ((c - TX.cb) / (1 - TX.cb));
+    return TX.cb > 0 ? TX.ob * (c / TX.cb) : 0;
+  }
+  function setPhase(ph) { const c = cover(TX.p), o = txOffset(c); TX.ph = ph; TX.ob = o; TX.cb = c; if (ph === 'out' && c === 0) TX.clip = 'bottom'; }
+  function frame(dt) {
+    let busy = false;
+    // the table's scroll glide (a wheel takes it over: SC.on false)
+    if (SC.on) {
+      busy = step(SP.sc, dt, 0.05, 0.5);
+      body.scrollTop = SP.sc.x;
+      if (!busy) { SC.on = false; body.scrollTop = SP.sc.T; }
+      busy = true && SC.on;
+    }
+    readSite();
+    // the target, the side, the card's place
+    if (on) {
+      const live = holeOf(stepI), set = settledOf(stepI), Ht = M.H[stepI];
+      const held = route.mode === 'park' && route.phase === 'out';
+      if (!held) { SP.hx.T = live.x; SP.hy.T = live.y; SP.hw.T = live.w; SP.hh.T = live.h; SP.hr.T = live.r; }
+      const ns = pickSide(set, Ht, side);
+      if (ns !== side) { side = ns; ev.sides++; planCard(); }
+      const C1 = place(side, set, Ht);
+      let tgt = C1;
+      if (route.mode === 'via' && route.via) {
+        tgt = route.via;
+        if (Math.hypot(SP.cx.x - tgt.x, SP.cy.x - tgt.y) < 24) { route.via = null; route.mode = 'glide'; tgt = C1; }
+      }
+      if (!held) { SP.cx.T = Math.round(tgt.x); SP.cy.T = Math.round(tgt.y); SP.ch.T = Ht; }
+      SP.nx.T = clamp(set.x + set.w / 2 - C1.x, CL, CW - CL); SP.ny.T = clamp(set.y + set.h / 2 - C1.y, CL, Ht - CL);
+      SP.fr.T = 1;
+      SP.dot.forEach((d, i) => { d.T = i === stepI ? 16 : 6; });
+    } else if (fin && fin.phase === 'out' && CP.p <= 0) {                                    // the card is covered: the hole opens to the whole window
+      fin.phase = 'open'; SP.hx.T = 0; SP.hy.T = 0; SP.hw.T = SW; SP.hh.T = SH; SP.hr.T = 0;
+    }
+    if (REDUCED && !on && fin && fin.phase === 'open') { SP.hx.T = 0; SP.hy.T = 0; SP.hw.T = SW; SP.hh.T = SH; SP.hr.T = 0; }
+    for (const k of ['hx', 'hy', 'hw', 'hh', 'hr']) busy = step(SP[k], dt, 0.01, 0.1) || busy;
+    for (const k of ['cx', 'cy']) busy = step(SP[k], dt, 0.01, 0.1) || busy;
+    busy = step(SP.ch, dt, 0.01, 0.1) || busy;
+    busy = step(SP.nx, dt, 0.01, 0.1) || busy; busy = step(SP.ny, dt, 0.01, 0.1) || busy;
+    for (const k in SP.ns) busy = step(SP.ns[k], dt, 0.002, 0.02) || busy;
+    SP.dot.forEach((d) => { busy = step(d, dt, 0.01, 0.1) || busy; });
+    busy = step(SP.fr, dt, 0.001, 0.01) || busy;
+    // the card's cover
+    if (CP.p !== CP.T) {
+      if (REDUCED) CP.p = CP.T;
+      else { CP.p = CP.T > CP.p ? Math.min(1, CP.p + dt / IN) : Math.max(0, CP.p - dt / CP.dn); busy = true; }
+    }
+    // park: out, move (the card sits at its new place, covered, until the hole has cleared it), in
+    if (route.mode === 'park') {
+      if (route.phase === 'out' && CP.p <= 0) {
+        route.phase = 'move'; CP.anchor = side;
+        const set = settledOf(stepI), C1 = place(side, set, M.H[stepI]); telePort(C1); snapTo(SP.ch, M.H[stepI]); snapNotch(set);
+      }
+      if (route.phase === 'move' && on) {
+        const set = settledOf(stepI), C1 = place(side, set, M.H[stepI]);
+        const Cb = { x: SP.cx.x, y: SP.cy.x, w: CW, h: SP.ch.x }, Hb = { x: SP.hx.x, y: SP.hy.x, w: SP.hw.x, h: SP.hh.x };
+        const hn = Math.max(Math.abs(Hb.x - set.x), Math.abs(Hb.y - set.y), Math.abs(Hb.w - set.w), Math.abs(Hb.h - set.h));
+        if (!ov(Cb, Hb, 5) && Math.hypot(Cb.x - C1.x, Cb.y - C1.y) < 40 && hn < 120) { CP.T = 1; route.phase = 'in'; }
+      }
+      if (route.phase === 'in' && CP.p >= 1) { route.mode = 'glide'; route.phase = ''; }
+      busy = true;
+    }
+    // the words: out 0.12 s, swapped while covered, in 0.2 s once the card is there
+    if (TX.shown !== TX.want) {
+      if (REDUCED) { TX.shown = TX.want; applyText(TX.want); TX.p = 1; }
+      else {
+        if (TX.ph !== 'out') setPhase('out');
+        TX.p = Math.max(0, TX.p - dt / OUT); busy = true;
+        if (TX.p <= 0) { TX.shown = TX.want; applyText(TX.shown); TX.clip = 'top'; TX.ph = 'in'; TX.ob = SLIDE; TX.cb = 1; }
+      }
+    } else if (TX.p < 1) {
+      if (REDUCED) TX.p = 1;
+      else { if (TX.ph !== 'in') setPhase('in'); if (CP.p > 0.6 || !on) TX.p = Math.min(1, TX.p + dt / IN); busy = true; }
+    }
+    if (focusPending && cover(CP.p) < 0.5 && on) { focusPending = false; nextB.focus({ preventScroll: true }); }
+    // the drawn card is held off the hole in every frame
+    const Hn = { x: SP.hx.x, y: SP.hy.x, w: SP.hw.x, h: SP.hh.x, r: SP.hr.x };
+    let cx = SP.cx.x, cy = SP.cy.x; const ch = SP.ch.x;
+    if (on && CP.p > 0.001) {
+      const C = { x: cx, y: cy, w: CW, h: ch }, m = 4;
+      const sep = { R: C.x >= Hn.x + Hn.w + m - 0.01, L: C.x + CW <= Hn.x - m + 0.01, B: C.y >= Hn.y + Hn.h + m - 0.01, A: C.y + ch <= Hn.y - m + 0.01 };
+      if (!ov(C, Hn, m)) { if (!sep[rel]) rel = ['B', 'A', 'R', 'L'].find((k) => sep[k]) || rel; }
+      else {
+        const push = { R: Hn.x + Hn.w + m - C.x, L: C.x + CW + m - Hn.x, B: Hn.y + Hn.h + m - C.y, A: C.y + ch + m - Hn.y };
+        let k = rel, mn = Math.min(push.R, push.L, push.B, push.A);
+        if (!(push[k] <= mn + 30)) k = ['R', 'L', 'B', 'A'].find((q) => push[q] === mn);
+        rel = k;
+        if (k === 'R') cx = Hn.x + Hn.w + m; else if (k === 'L') cx = Hn.x - m - CW; else if (k === 'B') cy = Hn.y + Hn.h + m; else cy = Hn.y - m - ch;
+      }
+    }
+    cardBox = { x: cx, y: cy, w: CW, h: ch };
+    hole = Hn;
+    render();
+    return busy || (!on && !!fin && fin.phase === 'out');
+  }
+
+  /* drawing */
+  const cache = new Map();
+  const put = (el, k, v) => { const key = el.dataset.k || (el.dataset.k = Math.random().toString(36).slice(2)); const ck = key + k; if (cache.get(ck) !== v) { cache.set(ck, v); el.style[k] = v; } };
+  const f2 = (x) => (Math.round(x * 100) / 100).toFixed(2);
+  function holePath(h) {
+    const w = Math.max(0, h.w), hh = Math.max(0, h.h), r = clamp(h.r, 0, Math.min(w, hh) / 2), x = h.x, y = h.y;
+    return `path(evenodd, "M0 0H${SW}V${SH}H0Z M${f2(x + r)} ${f2(y)}H${f2(x + w - r)}A${f2(r)} ${f2(r)} 0 0 1 ${f2(x + w)} ${f2(y + r)}V${f2(y + hh - r)}A${f2(r)} ${f2(r)} 0 0 1 ${f2(x + w - r)} ${f2(y + hh)}H${f2(x + r)}A${f2(r)} ${f2(r)} 0 0 1 ${f2(x)} ${f2(y + hh - r)}V${f2(y + r)}A${f2(r)} ${f2(r)} 0 0 1 ${f2(x + r)} ${f2(y)}Z")`;
+  }
+  function render() {
+    const fr = clamp(SP.fr.x, 0, 1), h = hole;
+    put(frost, 'visibility', fr > 0.002 ? 'visible' : 'hidden'); put(frost, 'opacity', fr.toFixed(3)); put(frost, 'clipPath', holePath(h));
+    put(ring, 'visibility', fr > 0.002 ? 'visible' : 'hidden'); put(ring, 'opacity', fr.toFixed(3));
+    put(ring, 'transform', `translate3d(${f2(h.x)}px, ${f2(h.y)}px, 0)`); put(ring, 'width', f2(Math.max(0, h.w)) + 'px'); put(ring, 'height', f2(Math.max(0, h.h)) + 'px');
+    put(ring, 'borderRadius', f2(clamp(h.r, 0, Math.min(h.w, h.h) / 2)) + 'px');
+    // the card: a box of springs, covered from the edge that faces its target
+    const c = cover(CP.p), B = cardBox, H = B.h;
+    const vis = c < 0.999;
+    put(co, 'display', vis ? 'block' : 'none'); put(co, 'visibility', vis ? 'visible' : 'hidden');
+    put(co, 'transform', `translate3d(${f2(B.x)}px, ${f2(B.y)}px, 0)`); put(co, 'height', f2(H) + 'px');
+    const e = -20 + c * ((CP.anchor === 'R' || CP.anchor === 'L' ? CW : H) + 40);
+    put(co, 'clipPath', CP.anchor === 'B' ? `inset(-20px -20px ${f2(e)}px -20px)` : CP.anchor === 'A' ? `inset(${f2(e)}px -20px -20px -20px)` : CP.anchor === 'R' ? `inset(-20px ${f2(e)}px -20px -20px)` : `inset(-20px -20px -20px ${f2(e)}px)`);
+    // the notches: each side's grows from its base
+    const nx = clamp(SP.nx.x, CL, CW - CL), ny = clamp(SP.ny.x, CL, H - CL);
+    for (const k in notch) {
+      const n = notch[k], s = clamp(SP.ns[k].x, 0, 1);
+      if (s < 0.002) { put(n, 'visibility', 'hidden'); continue; }
+      put(n, 'visibility', 'visible');
+      const P = k === 'B' ? [nx, 1, 0] : k === 'A' ? [nx, H - 1, 180] : k === 'R' ? [CW - 1, ny, 90] : [1, ny, -90];
+      put(n, 'transform', `translate3d(${f2(P[0] - 8)}px, ${f2(P[1] - 8)}px, 0) rotate(${P[2]}deg) scale(1, ${s.toFixed(3)})`);
+    }
+    // the words
+    const tc = cover(TX.p), o = txOffset(tc);
+    const clip = (box) => (TX.clip === 'bottom' ? `inset(0 0 ${(tc * 100).toFixed(1)}% 0)` : `inset(${(tc * 100).toFixed(1)}% 0 0 0)`);
+    put(tx, 'transform', `translate3d(0, ${f2(o)}px, 0)`); put(tx, 'clipPath', tc < 0.001 ? 'none' : clip());
+    put(nEl, 'transform', `translate3d(0, ${f2(o)}px, 0)`); put(nEl, 'clipPath', tc < 0.001 ? 'none' : clip());
+    // the dots
+    SP.dot.forEach((d, i) => {
+      const k = clamp((d.x - 6) / 10, 0, 1), cl = [Math.round(210 + (29 - 210) * k), Math.round(210 + (29 - 210) * k), Math.round(215 + (31 - 215) * k)];
+      put(dots[i], 'width', f2(d.x) + 'px'); put(dots[i], 'backgroundColor', `rgb(${cl[0]}, ${cl[1]}, ${cl[2]})`);
+    });
+  }
+
+  /* the loop */
+  function wake() { if (!raf && !S.man) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop() { raf = 0; const t = performance.now(), dt = clamp((t - last) / 1000, 0.001, 0.1); last = t; if (frame(dt)) wake(); }
+  function manual(onn) {
+    if (onn) { if (S.man) return; S.t = performance.now() + S.off; S.man = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    else { if (!S.man) return; S.off = S.t - performance.now(); S.man = false; wake(); }
+  }
+  function advance(ms) { if (!S.man) return; for (let n = Math.round(ms / FRAME); n > 0; n--) { S.t += FRAME; frame(FRAME / 1000); } }
+
+  /* input: buttons, the target, keys. A real hand (isTrusted) also moves focus; the ghost's synthetic events never do */
+  const real = (e) => !!(e && e.isTrusted);
+  nextB.addEventListener('click', (e) => { next(real(e)); });
+  backB.addEventListener('click', (e) => { if (backB.getAttribute('aria-disabled') !== 'true') prev(); });
+  xB.addEventListener('click', (e) => { end(real(e)); });
+  tourB.addEventListener('click', (e) => { if (!on) start(real(e)); });
+  site.addEventListener('click', (e) => {                                                    // while the tour runs: the target advances, everything else is dead
+    if (!on) return;
+    if (co.contains(e.target)) return;
+    e.preventDefault(); e.stopPropagation();
+    if (TG[stepI].contains(e.target)) next(real(e));
+    else if (buf && now() < buf.until && e.clientX >= buf.l && e.clientX <= buf.r && e.clientY >= buf.t && e.clientY <= buf.b) { buf = null; next(real(e)); }   // a Next pressed again where the card was a moment ago, while it is covered
+  }, true);
+  frost.addEventListener('mousedown', (e) => e.preventDefault());                           // a press on the frost keeps focus where it is and does nothing
+  document.addEventListener('pointerdown', (e) => {
+    if (e.isTrusted) { win.classList.remove('is-kb'); lastInput = 'ptr'; }
+    const b = e.target.closest && e.target.closest('button'); if (b && win.contains(b)) { b.classList.add('is-press'); }
+  }, true);
+  const unpress = () => { win.querySelectorAll('.is-press').forEach((b) => b.classList.remove('is-press')); };
+  document.addEventListener('pointerup', unpress, true); document.addEventListener('pointercancel', unpress, true);
+  window.addEventListener('keydown', (e) => {
+    if (!e.isTrusted || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+    win.classList.add('is-kb'); lastInput = 'key'; wake();
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if (!on || e.metaKey || e.ctrlKey || e.altKey) return;
+    const inBtn = co.contains(e.target) && e.target.tagName === 'BUTTON';
+    if (e.key === 'ArrowRight' || (e.key === 'Enter' && !inBtn)) { e.preventDefault(); next(real(e)); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); prev(); }
+    else if (e.key === 'Escape') { e.preventDefault(); end(true); }
+    else if (e.key === 'Tab') {
+      const order = [xB, backB, nextB], i = order.indexOf(document.activeElement);
+      if (i < 0) { e.preventDefault(); (e.shiftKey ? nextB : xB).focus({ preventScroll: true }); }
+      else if (e.shiftKey && i === 0) { e.preventDefault(); nextB.focus({ preventScroll: true }); }
+      else if (!e.shiftKey && i === order.length - 1) { e.preventDefault(); xB.focus({ preventScroll: true }); }
+    }
+  });
+  document.addEventListener('focusin', (e) => { if (on && e.isTrusted && !co.contains(e.target) && e.target !== document.body) nextB.focus({ preventScroll: true }); });
+  body.addEventListener('wheel', (e) => { if (e.isTrusted && SC.on) { SC.on = false; SP.sc.T = SP.sc.x; SP.sc.v = 0; } wake(); }, { passive: true });
+  body.addEventListener('scroll', () => wake(), { passive: true });
+
+  reset(); measure();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(measure);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measure);
+  return { S, SP, M, STEPS, TG, TX, CP, SC, route, ev, win, site, body, frost, ring, co, nextB, backB, xB, tourB, notch, dots, SW, SH, CW, PAD, G, constants: { R_HOLE, R_CARD, OUT, IN, SLIDE },
+    measure, reset, manual, advance, frame, render, wake, start, end, go, next, prev, readSite, boxOf, holeOf, settledOf, now,
+    get on() { return on; }, get step() { return stepI; }, get side() { return side; }, get fin() { return fin; }, get hole() { return hole; }, get cardBox() { return cardBox; },
+    toClient(x, y) { const r = site.getBoundingClientRect(), s = r.width / SW || 1; return { x: r.left + x * s, y: r.top + y * s }; }, get scale() { return site.getBoundingClientRect().width / SW || 1; } };
+})();
+</script>
+<script>
+(() => {
+  const reduced = QM.reduced, fit = document.getElementById('st-fit'), card = ST.win;
+  const NOG = /[?&]nog\b/.test(location.search);                             // test switch: no ghost
+  // the window is drawn 720 x 462 and scaled to the room it is given
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    const s = Math.max(0.4, Math.min(aw / 720, ah / 462, 1.7));
+    card.style.setProperty('--s', s.toFixed(5)); fit.style.setProperty('--s', s.toFixed(5));
+    ST.measure();
+  }
+  size();
+  new ResizeObserver(() => { size(); if (holdPose) pose(); }).observe(fit.parentElement);
+
+  /* ---- the ghost: an arrow cursor that fires real pointer and click events at whatever is under it ---- */
+  const PID = 77, ease = QM.bezier(0.65, 0, 0.35, 1), soft = QM.bezier(0.45, 0, 0.55, 1);
+  let ACT = [], TOTAL = 0, ai = 0, PP = { x: 0, y: 0 }, live = false, epoch = 0, resumeT = 0, holdPose = false, raf = 0, gStart = 0, ghostOn = false, loops = 0;
+  const C = (p) => ST.toClient(p.x, p.y);
+  const siteOf = (el) => { const r = el.getBoundingClientRect(), s = ST.scale, sr = ST.site.getBoundingClientRect(); return { x: (r.left + r.width / 2 - sr.left) / s, y: (r.top + r.height / 2 - sr.top) / s, r: (r.right - sr.left) / s, b: (r.bottom - sr.top) / s }; };
+  const centre = (el) => () => { const p = siteOf(el); return { x: p.x, y: p.y }; };
+  const rest = () => { const p = siteOf(ST.nextB); return { x: p.r - 11, y: p.b - 6 }; };         // the arrow's tip below Next's label, near its right end: it covers no letter
+  function fire(type, x, y, kind) {
+    const el = document.elementFromPoint(x, y) || document.body, o = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: PID, isPrimary: true, button: 0, buttons: type.endsWith('down') ? 1 : 0, view: window };
+    el.dispatchEvent(kind === 'mouse' ? new MouseEvent(type, o) : new PointerEvent(type, Object.assign(o, { button: type === 'pointermove' ? -1 : 0 })));
+    return el;
+  }
+  function put(p) { const c = C(p); PP = { x: p.x, y: p.y }; QM.ghostAt(c.x, c.y); fire('pointermove', c.x, c.y); }
+  function down() { const c = C(PP); fire('pointerdown', c.x, c.y); fire('mousedown', c.x, c.y, 'mouse'); }
+  function up() { const c = C(PP); fire('pointerup', c.x, c.y); fire('mouseup', c.x, c.y, 'mouse'); fire('click', c.x, c.y, 'mouse'); }
+
+  function build() {
+    ACT = []; let t = 0, k = 0;
+    const add = (o) => { o.a = t; o.b = t + o.ms; t = o.b; o.started = false; o.done = false; ACT.push(o); };
+    const go = (to, ms, e = ease) => add({ k: 'go', to, ms, e });
+    const hold = (ms) => add({ k: 'hold', ms });
+    const click = () => add({ k: 'click', ms: 110 });
+    const N = centre(ST.nextB), B = centre(ST.backB), T = centre(ST.tourB);
+    // from the pose (step 3): Back (the table scrolls up), Next (it scrolls in), Next, Next, Done, Take the tour, Next, Next
+    hold(300);
+    go(B, 640, soft); click(); hold(1100);
+    go(N, 700); click(); hold(1300);
+    go(N, 640); click(); hold(1000);
+    go(N, 640); click(); hold(900);
+    go(N, 520); click(); hold(1500);
+    go(T, 1100, soft); click(); hold(1500);
+    go(N, 900); click(); hold(1150);
+    go(N, 640); click(); hold(1700);
+    go(rest, 700, soft); hold(500);
+    TOTAL = t;
+  }
+  function begin1(a, g) {
+    a.started = true; a.from = { x: PP.x, y: PP.y };
+    if (a.k === 'go') a.dst = a.to(); else if (a.k === 'click') down();
+  }
+  function finish(a) {
+    if (!a.started) begin1(a);
+    if (a.k === 'go') put(a.dst); else if (a.k === 'click') up();
+    a.done = true;
+  }
+  function play(g) {
+    while (ai < ACT.length && g >= ACT[ai].b) { finish(ACT[ai]); ai++; }
+    if (ai >= ACT.length) return;
+    const a = ACT[ai];
+    if (!a.started) begin1(a, g);
+    if (a.k === 'go') { const k = a.e(Math.max(0, Math.min(1, (g - a.a) / a.ms))); put({ x: a.from.x + (a.dst.x - a.from.x) * k, y: a.from.y + (a.dst.y - a.from.y) * k }); }
+  }
+  function tick(now) {
+    raf = 0;
+    if (!ghostOn && now < gStart) { raf = requestAnimationFrame(tick); return; }
+    if (!ghostOn) startG();
+    const g = now - gStart;
+    if (g >= TOTAL) { play(TOTAL); again(); return; }
+    play(g);
+    raf = requestAnimationFrame(tick);
+  }
+  function startG() { ghostOn = true; holdPose = false; build(); ai = 0; QM.ghostShow(); }
+  function again() { loops++; begin(performance.now() + 100); }
+  function begin(startAt) { live = true; epoch++; gStart = startAt; ghostOn = false; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+
+  /* the pose the page loads in, built at once through the real handlers on the page's own clock and held: Take the tour, Next, Next; the table has scrolled the row in,
+     the card is below it, the arrow's tip sits under Next's label */
+  function click(el) { const p = siteOf(el); PP = { x: p.x, y: p.y }; const c = C(PP); fire('pointermove', c.x, c.y); down(); up(); }
+  function pose() {
+    const pending = live && !ghostOn ? gStart : 0;                           // a film that has not started yet keeps its start time
+    stopScript();
+    ST.reset(); ST.manual(true);
+    click(ST.tourB); ST.advance(1500);
+    click(ST.nextB); ST.advance(1100);
+    click(ST.nextB); ST.advance(1500);
+    const r = rest(), p0 = { x: r.x + 40, y: r.y + 60 }, n = 16;
+    for (let i = 0; i <= n; i++) { const k = ease(i / n); put({ x: p0.x + (r.x - p0.x) * k, y: p0.y + (r.y - p0.y) * k }); ST.advance(1000 / 60); }
+    ST.advance(300);
+    ST.manual(false);
+    PP = { x: r.x, y: r.y };
+    if (!reduced) QM.ghostShow();
+    holdPose = true;
+    if (pending) begin(pending);
+  }
+  function script(first) {
+    if (reduced || NOG) return;
+    begin(performance.now() + (first ? (QM.tile ? 5000 : 3600) : 900));
+  }
+  function stopScript() { live = false; epoch++; cancelAnimationFrame(raf); raf = 0; ghostOn = false; holdPose = false; QM.ghostHide(); }
+  // a real mouse, finger or key takes over; the ghost comes back after 4.5 s of quiet
+  if (!QM.tile && !reduced && !NOG) {
+    const busyHand = () => card.matches(':hover') || (card.contains(document.activeElement) && document.activeElement !== document.body && card.classList.contains('is-kb'));
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;                                // the ghost's own events do not count
+      if (live || holdPose) { stopScript(); }
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again2() { if (!busyHand()) { pose(); script(false); } else resumeT = setTimeout(again2, 1500); }, 4500);
+    };
+    addEventListener('pointermove', touch, { passive: true, capture: true });
+    addEventListener('pointerdown', touch, { passive: true, capture: true });
+    addEventListener('keydown', touch, true);
+  }
+  // the harness hides the ghost when it starts, which can come after the pose on a slow machine: while the pose is held the cursor stays where it is
+  const hideGhost = QM.ghostHide;
+  QM.ghostHide = () => { if (!holdPose) hideGhost(); };
+  // for tests: the script on a virtual clock (the page's own clock steps with it)
+  window.__st = { ST, put, fire, pose, build, play, begin, stopScript, size, rest, click, get ACT() { return ACT; }, get TOTAL() { return TOTAL; }, get holdPose() { return holdPose; }, get loops() { return loops; },
+    hold() { clearTimeout(resumeT); stopScript(); },
+    virtual(from, to, dt = 1000 / 60) { ST.manual(true); if (from === 0) { startG(); } for (let g = from; g < to; g += dt) { play(Math.min(g, TOTAL - 1)); ST.advance(dt); } } };
+  QM.demo({ kind: 'loop', restart() { stopScript(); pose(); script(true); } });
+  pose();
+  script(true);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); if (holdPose || reduced) pose(); });
+})();
+</script>
+</body>
+</html>

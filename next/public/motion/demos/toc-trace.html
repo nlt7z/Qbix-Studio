@@ -1,0 +1,525 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contents trace · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "toc-trace", "title": "Contents trace", "group": "studio", "added": "2026-12-01", "cat": "scroll", "order": 20,
+  "kind": "loop", "preview": { "secs": 9, "skip": 4700 }, "tone": "paper", "shot": 1400,
+  "line": "one path · lit stretch ends are springs in length (0.28 s) · click glide 0.5 s · in view: 12% top, 30% bottom",
+  "summary": "A page of the TTS Editor's docs in a browser window: the article scrolls on the left, and at the right a sticky On this page list has one line running down its left side, a 1 px path that steps in where a sub-heading starts and out where a section starts. Over it a 2 px ink stretch covers exactly the entries whose sections are on screen, from the first to the last, and each end is a critically damped spring in path length, so the stretch slides round the bends instead of jumping; the one lime dot rides its lower end, the reading place. Entries in view are ink, the rest grey. Clicking an entry glides the article there on a second spring that starts from the scroll's own position and speed, and a wheel, key or press on the article takes it back at once. The reading figure under the list rolls its digits.",
+  "spec": [
+    ["The path", "built from the measured list: for each entry a vertical run at x = 0 (h2) or 10 px (h3) over its line box, joined to the next by a 45 degree bend of 10 px where the level changes. The grey path is 1 px #d2d2d7; every entry's start and end are lengths along it (an arc-length table, checked against getTotalLength)"],
+    ["In view", "a section runs from its heading to the next heading of any level. It is in view when 1 px or more of its box lies inside the article's viewport shrunk 12% at the top and 30% at the bottom; at the very bottom the bottom shrink is dropped. a is the start length of the first such entry, b the end length of the last; with none in view the last range stays"],
+    ["The lit stretch", "the same path, 2 px #1d1d1f, round caps, drawn from a to b with stroke-dasharray and stroke-dashoffset. a and b are critically damped springs (response 0.28 s, exact for any dt) stepped every frame from their drawn value and velocity; a new target only retargets them"],
+    ["The dot", "a 7 px lime circle with a 1.5 px #1d1d1f ring at length b (getPointAtLength), the one lime in every frame"],
+    ["Entries", "real anchor links, 13 px; #1d1d1f when their section is in view, #86868b otherwise, a 0.16 s colour change and nothing else. A click or Enter glides the article so the heading lands 16 px below the top: scrollTop on a critically damped spring, response 0.5 s, from the current position and the speed measured over the last 100 ms. A wheel, trackpad, key or press on the article, or any other move of scrollTop, hands over at once"],
+    ["Progress", "scrollTop / (scrollHeight minus clientHeight) in whole percent (100 only at the bottom), three digit wheels on one spring (response 0.28 s) that carry like an odometer, whole at rest; the % sign is fixed and the figure is right aligned"],
+    ["Loop", "the page loads in a held pose (Choose a voice and its two sub-headings in view) built through the real handlers on a stepped clock. After about 5 s a drawn arrow cursor rests over the article and scrolls it along a trackpad curve (it moves scrollTop and sends matching wheel events), clicks Insert a pause, scrolls back up, clicks Get started, wheels to the top and back to the pose; a real wheel, trackpad, pointer or key stops it and it resumes after 4.5 s. Reduced motion: the pose as a still, no springs, instant jumps"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-01"],
+  "where": "The documentation of a Qbix Labs product (the TTS Editor's docs) or a long case study, wherever a reader needs to see the outline of the page and where they are in it.",
+  "rules": [
+    "The trace is one path built from the measured entries; every start and end is a length along it, never a guessed offset. Measure at load, on resize and when fonts arrive, never assume heights.",
+    "Both ends of the lit stretch are springs in length space stepped from the drawn value and velocity; retargeting never restarts them, so the stretch runs round the bends and never jumps diagonally.",
+    "The reader's scroll is never fought: the click glide starts from the scroll's own position and speed, and anything else that moves scrollTop ends it.",
+    "The one lime is the dot at the lit stretch's lower end. Entries change by colour only, never by movement or weight.",
+    "Entries are real links with focus rings from a keyboard class; the article is focusable and scrolls with arrows, Page Up, Page Down and Space natively; the URL hash is left alone.",
+    "Reduced motion: the lit stretch and the dot follow the scroll without springs and a click jumps."
+  ],
+  "tags": ["table of contents", "docs", "scroll spy", "path", "spring", "scroll", "progress", "keyboard", "web", "TTS Editor"]
+}
+</script>
+<style data-code>
+/* Contents trace. A docs page in a white browser window, in the system face with Apple's neutrals. The article scrolls on its own; the list beside it carries one path
+   (a grey line that steps in at sub-headings) and a lit stretch of it, set from script because its ends are springs. The one lime is the dot at the lit end. */
+.tt-fit { position: relative; width: calc(720px * var(--s, 1)); height: calc(462px * var(--s, 1)); }
+.tt { --tt-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: absolute; left: 0; top: 0; width: 720px; height: 462px; transform: scale(var(--s, 1)); transform-origin: 0 0; background: #fff; border-radius: 24px; overflow: hidden;
+  font: 400 14px/20px var(--tt-f); letter-spacing: -.01em; color: #1d1d1f; -webkit-font-smoothing: antialiased;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .08); }
+.tt :where(h1, h2, h3, p, ol, figure, pre) { margin: 0; }
+.tt :where(button) { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; }
+.tt :where(a) { color: inherit; text-decoration: none; }
+.tt a, .tt button { -webkit-tap-highlight-color: transparent; }
+.tt a:focus, .tt a:focus-visible, .tt button:focus, .tt button:focus-visible, .tt [tabindex]:focus, .tt [tabindex]:focus-visible { outline: none; }
+
+/* the browser: a bar with the address, then the site */
+.tt-bar { height: 36px; display: flex; align-items: center; justify-content: center; }
+.tt-url { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 14px 0 11px; border-radius: 999px; background: #f5f5f7; font: 400 12px/18px var(--tt-f); letter-spacing: -.006em; color: #6e6e73; }
+.tt-url svg { display: block; width: 11px; height: 11px; fill: none; stroke: #86868b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.tt-site { position: relative; height: 426px; display: grid; grid-template-rows: 44px 382px; }
+
+/* the docs header: the product, a search pill, two links */
+.tt-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 24px 0 28px; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .1); }
+.tt-brand { justify-self: start; display: flex; align-items: baseline; gap: 7px; font: 600 15px/20px var(--tt-f); letter-spacing: -.012em; }
+.tt-brand span { font-weight: 400; color: #6e6e73; }
+.tt-search { display: flex; align-items: center; gap: 7px; width: 212px; height: 28px; padding: 0 12px 0 10px; border-radius: 999px; background: #f5f5f7; font: 400 13px/18px var(--tt-f); letter-spacing: -.008em; color: #6e6e73; text-align: left; transition: background-color 160ms cubic-bezier(.4, 0, .2, 1), transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.tt-search svg { flex: none; width: 14px; height: 14px; fill: none; stroke: #86868b; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.tt-search i { margin-left: auto; font-style: normal; font-size: 12px; color: #86868b; }
+.tt-search:hover { background: #e8e8ed; }
+.tt-search:active { transform: scale(.97); }
+.tt-links { justify-self: end; display: flex; gap: 20px; font: 400 13px/20px var(--tt-f); letter-spacing: -.008em; color: #6e6e73; }
+.tt-links a { transition: color 160ms cubic-bezier(.4, 0, .2, 1); }
+.tt-links a:hover { color: #1d1d1f; }
+
+/* the body: the article in its own scroll area, the contents beside it */
+.tt-body { display: grid; grid-template-columns: 1fr 196px; min-height: 0; }
+.tt-art { position: relative; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: #d2d2d7 transparent; min-height: 0; }
+.tt-doc { position: relative; padding: 28px 36px 44px 40px; }
+.tt-doc h1 { font: 600 28px/31px var(--tt-f); letter-spacing: -.022em; }
+.tt-lead { margin-top: 10px; font: 400 15px/22px var(--tt-f); letter-spacing: -.012em; color: #6e6e73; }
+.tt-doc h2 { margin-top: 32px; font: 600 20px/25px var(--tt-f); letter-spacing: -.016em; }
+.tt-doc h3 { margin-top: 20px; font: 600 15px/20px var(--tt-f); letter-spacing: -.01em; }
+.tt-doc h2 + p, .tt-doc h3 + p { margin-top: 6px; }
+.tt-doc p { font: 400 13.5px/21px var(--tt-f); letter-spacing: -.008em; }
+.tt-doc p + p { margin-top: 9px; }
+.tt-doc .tt-lead + h2 { margin-top: 30px; }
+.tt-code { margin-top: 12px; padding: 11px 14px; border-radius: 10px; background: #f5f5f7; font: 400 12px/18px ui-monospace, "SF Mono", Menlo, monospace; letter-spacing: 0; color: #1d1d1f; white-space: pre; overflow: hidden; }
+.tt-code i { font-style: normal; color: #6e6e73; }
+.tt-fig { margin-top: 14px; }
+.tt-fig svg { display: block; width: 100%; height: auto; border-radius: 12px; background: #f5f5f7; }
+.tt-fig figcaption { margin-top: 7px; font: 400 12px/16px var(--tt-f); letter-spacing: -.006em; color: #6e6e73; }
+.tt-doc h2, .tt-doc h3 { scroll-margin-top: 16px; }
+
+/* the contents: sticky inside the window, not scrolling. One path to the left of the entries */
+.tt-side { position: sticky; top: 0; align-self: start; padding: 20px 14px 0 22px; }
+.tt-on { font: 500 12px/16px var(--tt-f); letter-spacing: -.006em; color: #86868b; margin-bottom: 10px; }
+.tt-ol { position: relative; }
+.tt-ol ol { list-style: none; padding: 0; }
+.tt-e { display: block; width: fit-content; max-width: 100%; height: 26px; margin-left: 10px; padding: 0 8px 0 6px; font: 400 13px/26px var(--tt-f); letter-spacing: -.008em; color: #86868b; white-space: nowrap; cursor: pointer;
+  transition: color 160ms cubic-bezier(.4, 0, .2, 1); }
+.tt-e3 { margin-left: 20px; }
+.tt-e.is-on { color: #1d1d1f; }
+.tt-e:active { color: #1d1d1f; }
+.tt-nt .tt-e { transition: none; }
+.tt-trace { position: absolute; left: 0; top: 0; overflow: visible; pointer-events: none; }
+.tt-trace path { fill: none; stroke-linejoin: round; stroke-linecap: round; }
+.tt-g { stroke: #d2d2d7; stroke-width: 1; }
+.tt-l { stroke: #1d1d1f; stroke-width: 2; }
+.tt-dot { fill: #B8FF00; stroke: #1d1d1f; stroke-width: 1.5; }
+.tt-prog { display: flex; align-items: center; justify-content: space-between; margin-top: 14px; padding-left: 16px; font: 400 12px/16px var(--tt-f); letter-spacing: -.006em; color: #86868b; }
+.tt-num { display: flex; align-items: center; font: 500 13px/16px var(--tt-f); letter-spacing: -.006em; color: #1d1d1f; font-variant-numeric: tabular-nums; }
+.tt-wh { display: block; width: 8px; height: 16px; overflow: hidden; text-align: center; -webkit-mask-image: linear-gradient(#0000 0, #000 3px, #000 13px, #0000 16px); mask-image: linear-gradient(#0000 0, #000 3px, #000 13px, #0000 16px); }
+.tt-wh b { display: block; font-weight: inherit; will-change: transform; }
+.tt-wh b i { display: block; height: 16px; font-style: normal; }
+.tt-pc { margin-left: 0; }
+
+/* focus rings come only from real key input (the class), never from :focus-visible, which a synthetic hand can trigger */
+.tt.is-kb .tt-brand:focus, .tt.is-kb .tt-links a:focus { outline: 2px solid #1d1d1f; outline-offset: 2px; border-radius: 6px; }
+.tt.is-kb .tt-e:focus { outline: 2px solid #1d1d1f; outline-offset: -2px; border-radius: 8px; }
+.tt.is-kb .tt-search:focus { outline: 2px solid #1d1d1f; outline-offset: 2px; }
+.tt.is-kb .tt-art:focus { outline: 2px solid #1d1d1f; outline-offset: -3px; border-radius: 12px; }
+
+@media (prefers-reduced-motion: reduce) { .tt * { transition: none !important; } }
+</style>
+<style>
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  html.qm-tile .qm-stage { padding: 14px; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="tt-fit" id="tt-fit">
+ <section class="tt" id="tt-card" aria-label="TTS Editor docs with a contents trace">
+  <div class="tt-bar" aria-hidden="true"><span class="tt-url"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.200" y="5.200" width="7.600" height="5" rx="1.500"/><path d="M4 5.200V3.800a2 2 0 0 1 4 0v1.400"/></svg>qbix.space/docs/tts</span></div>
+  <div class="tt-site">
+   <header class="tt-head">
+    <a class="tt-brand" href="#">TTS Editor <span>Docs</span></a>
+    <button type="button" class="tt-search"><svg viewBox="0 0 14 14" aria-hidden="true"><circle cx="6" cy="6" r="4.200"/><path d="M9.200 9.200L12 12"/></svg>Search docs<i aria-hidden="true">⌘K</i></button>
+    <nav class="tt-links" aria-label="Docs"><a href="#">Guides</a><a href="#">API</a></nav>
+   </header>
+   <div class="tt-body">
+    <div class="tt-art" id="tt-art" tabindex="0" role="region" aria-label="Article: Voices and scripts">
+     <article class="tt-doc" id="tt-doc">
+      <h1>Voices and scripts</h1>
+      <p class="tt-lead">Write a line, pick a voice and hear it back in a second. Here is how the TTS Editor turns a script into audio you can ship.</p>
+
+      <h2 id="tt-start">Get started</h2>
+      <p>Open a new project and paste your script into the editor. Each line becomes a clip. Press Space and the first line plays in the default voice, Mara.</p>
+      <p>Nothing is rendered until you press play, so you can change a line as often as you like.</p>
+      <p>Save as you go. Every change is kept, and you can step back through the last 50 edits.</p>
+
+      <h2 id="tt-voice">Choose a voice</h2>
+      <p>The editor ships with 24 voices in nine languages. Every voice has a short sample, so you hear it before you pick it.</p>
+      <h3 id="tt-browse">Browse the library</h3>
+      <p>Filter by language, age and tone. Press Space on any voice to preview it with your own first line, not a stock sentence.</p>
+      <h3 id="tt-clone">Clone your own</h3>
+      <p>Record two minutes of speech and the editor builds a voice in about four minutes. Only you can use it, and you can delete it at any time.</p>
+
+      <h2 id="tt-write">Write a script</h2>
+      <p>Write plainly, the way you would say it. Numbers, dates and prices are read the way people say them, so $1,240 becomes twelve hundred and forty dollars.</p>
+      <p>Use a pause tag where a breath belongs. The editor turns it into a gap of exactly that length.</p>
+      <pre class="tt-code">Welcome to Forma.
+<i>[pause 0.3s]</i>
+Every piece is made by hand
+and fired at 1,240 degrees.</pre>
+      <p>Read it back out loud before you press play. If you stumble over a line, the voice will too.</p>
+
+      <h2 id="tt-edit">Edit the timeline</h2>
+      <p>Every word is a block under a ruler, as wide as it is long. Drag a block's edge to change how long it takes to say, and every block after it moves along.</p>
+      <figure class="tt-fig">
+       <svg viewBox="0 0 420 100" role="img" aria-label="Three word blocks and a pause on a time ruler" fill="none" stroke-linecap="round" stroke-linejoin="round">
+        <g stroke="#d2d2d7" stroke-width="1.6"><path d="M24 76H396"/><path d="M24 70V82M117 72V80M210 70V82M303 72V80M396 70V82"/></g>
+        <g fill="#6e6e73" stroke="none" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Geist, system-ui, sans-serif" font-size="11" letter-spacing="-.1"><text x="24" y="95" text-anchor="middle">0</text><text x="210" y="95" text-anchor="middle">1 s</text><text x="396" y="95" text-anchor="middle">2 s</text></g>
+        <g stroke="#1d1d1f" stroke-width="1.6" fill="#fff"><rect x="24" y="22" width="100" height="34" rx="9"/><rect x="130" y="22" width="52" height="34" rx="9"/><rect x="188" y="22" width="112" height="34" rx="9"/></g>
+        <rect x="306" y="22" width="40" height="34" rx="9" stroke="#86868b" stroke-width="1.6" stroke-dasharray="4 4"/>
+        <g fill="#1d1d1f" stroke="none" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue', Geist, system-ui, sans-serif" font-size="12.500" font-weight="500" letter-spacing="-.1" text-anchor="middle"><text x="74" y="43.500">Welcome</text><text x="156" y="43.500">to</text><text x="244" y="43.500">Forma</text></g>
+        <path d="M292 32V46" stroke="#1d1d1f" stroke-width="1.6"/>
+       </svg>
+       <figcaption>Each word is a block under the ruler. The dashed one is a pause.</figcaption>
+      </figure>
+      <h3 id="tt-stretch">Stretch a word</h3>
+      <p>Drag the right edge of a block, or select it and press the arrow keys. Each press moves it by 0.05 seconds. A word never gets shorter than 0.12 seconds.</p>
+      <h3 id="tt-pause">Insert a pause</h3>
+      <p>Select a block and choose Add pause. A 0.3 second gap opens after it, and the rest of the line slides over to make room.</p>
+      <p>Pauses count towards the total, so a script that runs long is easy to spot. The length shows at the top of the timeline.</p>
+      <h3 id="tt-fix">Fix a pronunciation</h3>
+      <p>Right-click a word and spell it the way it sounds. The editor remembers it for the rest of the project, and for the next one.</p>
+      <p>Pronunciations are saved per voice, so a name is said the same way every time.</p>
+
+      <h2 id="tt-export">Export and share</h2>
+      <p>Export one clip, or the whole script as a single file. Choose WAV for editing and MP3 for the web. Both are ready in a few seconds.</p>
+      <p>Add a link to share a private page where anyone can listen, no account needed. Links last 30 days unless you pick Never.</p>
+      <p>Every export keeps its script, so you can open it again and change a word. Questions? Write to contact@qbix.space and a person answers, usually the same day.</p>
+     </article>
+    </div>
+
+    <aside class="tt-side">
+     <nav aria-label="On this page">
+      <p class="tt-on" id="tt-on">On this page</p>
+      <div class="tt-ol" id="tt-ol">
+       <svg class="tt-trace" id="tt-trace" aria-hidden="true"><path class="tt-g" id="tt-g"/><path class="tt-l" id="tt-lit"/><circle class="tt-dot" id="tt-dot" r="4.250" cx="0" cy="0"/></svg>
+       <ol>
+        <li><a class="tt-e" href="#tt-start">Get started</a></li>
+        <li><a class="tt-e" href="#tt-voice">Choose a voice</a></li>
+        <li><a class="tt-e tt-e3" href="#tt-browse">Browse the library</a></li>
+        <li><a class="tt-e tt-e3" href="#tt-clone">Clone your own</a></li>
+        <li><a class="tt-e" href="#tt-write">Write a script</a></li>
+        <li><a class="tt-e" href="#tt-edit">Edit the timeline</a></li>
+        <li><a class="tt-e tt-e3" href="#tt-stretch">Stretch a word</a></li>
+        <li><a class="tt-e tt-e3" href="#tt-pause">Insert a pause</a></li>
+        <li><a class="tt-e tt-e3" href="#tt-fix">Fix a pronunciation</a></li>
+        <li><a class="tt-e" href="#tt-export">Export and share</a></li>
+       </ol>
+      </div>
+      <p class="tt-prog" aria-hidden="true"><span>Read</span><span class="tt-num"><span class="tt-wh"><b id="tt-w2"><i></i><i>1</i></b></span><span class="tt-wh"><b id="tt-w1"><i></i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i></b></span><span class="tt-wh"><b id="tt-w0"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i><i>0</i></b></span><span class="tt-pc">%</span></span></p>
+     </nav>
+    </aside>
+   </div>
+  </div>
+  <p class="sr-only" id="tt-msg" role="status" aria-live="polite"></p>
+ </section>
+</div>
+<!-- /code -->
+  <div class="qm-ui"><span>Scroll the article and the lit stretch follows, or click an entry to glide there. A wheel, key or press on the article takes over at once. Keys: Tab to the list, Enter to jump, arrows, Page Up, Page Down and Space scroll</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Contents trace. One path built from the measured list; a lit stretch of it whose two ends are critically damped springs in path length; a lime dot at the lower end.
+   Everything runs from frame(dt) on one clock: the page's own (performance.now()), or a stepped one for tests (manual / advance). Units are card px; the window is drawn 720 wide. */
+const TT = (() => {
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById('tt-' + id);
+  const card = $('card'), art = $('art'), doc = $('doc'), ol = $('ol'), svg = $('trace'), pathG = $('g'), pathL = $('lit'), dot = $('dot'), msg = $('msg');
+  const W0 = $('w0'), W1 = $('w1'), W2 = $('w2');
+  const R_TRACE = 0.28, R_GLIDE = 0.5, R_PROG = 0.28;                 // spring responses (s)
+  const TOPS = 0.12, BOTS = 0.30, LAND = 16, XA = 0, XB = 10, PAD = 1, BEND = 10, LH = 16;   // viewport shrink, heading lands 16 px below the top, h2 and h3 x, the stroke's margin, the bend's height, a wheel's line
+  const FRAME = 1000 / 60;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+  /* a critically damped spring, exact for any dt: x(t) = T + (d + (v + w d) t) e^(-w t). It always starts from the x and v on screen; a retarget only changes T */
+  const mk = (x = 0, resp = R_TRACE) => ({ x, v: 0, T: x, w: (2 * Math.PI) / resp });
+  function step(s, dt, ex, ev) {
+    const d = s.x - s.T;
+    if (d === 0 && s.v === 0) return false;
+    const c = s.v + s.w * d, e = Math.exp(-s.w * dt);
+    s.x = s.T + (d + c * dt) * e; s.v = (s.v - s.w * c * dt) * e;
+    if (Math.abs(s.x - s.T) < ex && Math.abs(s.v) < ev) { s.x = s.T; s.v = 0; return false; }
+    return true;
+  }
+  const SP = { A: mk(), B: mk(), P: mk(0, R_PROG) };                  // the lit stretch's start and end (lengths), the progress (percent)
+
+  /* the entries: link, heading, level, section box in article px, line box in list px, start and end lengths along the path */
+  const links = Array.from(ol.querySelectorAll('a.tt-e')), heads = Array.from(doc.querySelectorAll('h2, h3'));
+  const E = links.map((a, i) => ({ a, h: heads[i], lvl: heads[i].tagName === 'H2' ? 2 : 3, top: 0, bot: 0, y0: 0, y1: 0, s0: 0, s1: 0, on: false }));
+  let TOTAL = 0, PTS = [], CUM = [];
+  const scale = () => card.getBoundingClientRect().width / card.offsetWidth || 1;
+  const maxScroll = () => Math.max(0, art.scrollHeight - art.clientHeight);
+
+  /* the path: a vertical run per entry at x = 0 (h2) or 10 (h3) over its line box; where the level changes the runs are joined by a 45 degree bend of 10 px centred on the boundary */
+  function measure() {
+    const s = scale(), ar = art.getBoundingClientRect(), orr = ol.getBoundingClientRect(), st = art.scrollTop;
+    E.forEach((e, i) => {
+      e.top = (e.h.getBoundingClientRect().top - ar.top) / s + st;
+      const r = e.a.getBoundingClientRect();
+      e.y0 = (r.top - orr.top) / s; e.y1 = (r.bottom - orr.top) / s;
+    });
+    E.forEach((e, i) => { e.bot = i < E.length - 1 ? E[i + 1].top : art.scrollHeight; });
+    const X = (e) => (e.lvl === 3 ? XB : XA) + PAD, p = [[X(E[0]), E[0].y0]];
+    for (let i = 0; i < E.length - 1; i++) {
+      const e = E[i], n = E[i + 1], yb = (e.y1 + n.y0) / 2;
+      if (X(n) !== X(e)) p.push([X(e), yb - BEND / 2], [X(n), yb + BEND / 2]);
+    }
+    p.push([X(E[E.length - 1]), E[E.length - 1].y1]);
+    PTS = p; CUM = [0];
+    for (let k = 1; k < p.length; k++) CUM.push(CUM[k - 1] + Math.hypot(p[k][0] - p[k - 1][0], p[k][1] - p[k - 1][1]));
+    const d = 'M' + p.map((q) => q[0].toFixed(3) + ' ' + q[1].toFixed(3)).join('L');
+    pathG.setAttribute('d', d); pathL.setAttribute('d', d);
+    svg.setAttribute('width', 24); svg.setAttribute('height', Math.ceil(E[E.length - 1].y1) + 2);
+    TOTAL = pathG.getTotalLength() || CUM[CUM.length - 1];
+    const lenAt = (y) => {                                            // the arc length at height y: the path only ever runs down
+      for (let k = 1; k < p.length; k++) if (y <= p[k][1] || k === p.length - 1) { const a = p[k - 1][1], b = p[k][1]; return CUM[k - 1] + (CUM[k] - CUM[k - 1]) * (b === a ? 0 : clamp((y - a) / (b - a), 0, 1)); }
+      return 0;
+    };
+    E.forEach((e, i) => {                                             // an entry's start and end: the ends of its own vertical run, so a bend belongs to neither entry
+      const pv = E[i - 1], nx = E[i + 1];
+      e.s0 = lenAt(e.y0 + (pv && X(pv) !== X(e) ? BEND / 2 : 0)); e.s1 = lenAt(e.y1 - (nx && X(nx) !== X(e) ? BEND / 2 : 0));
+    });
+    SP.A.x = clamp(SP.A.x, 0, TOTAL); SP.B.x = clamp(SP.B.x, 0, TOTAL);
+    wake();
+  }
+
+  /* state */
+  const S = { t: 0, man: false, off: 0 };
+  let G = null, lo = 0, hi = 0, hist = [], raf = 0, last = 0, lastSt = -1, ranged = false, lastPct = -1;
+  const now = () => (S.man ? S.t : performance.now() + S.off);
+  const say = (t) => { msg.textContent = t; };
+
+  /* which sections are in view: any of the box inside the viewport shrunk 12% at the top and 30% at the bottom (the bottom shrink goes at the very end of the article) */
+  function view(st) {
+    const H = art.clientHeight, bottom = maxScroll() > 0 && st >= maxScroll() - 1;
+    const a = st + TOPS * H, b = st + (bottom ? 1 : 1 - BOTS) * H;
+    let f = -1, l = -1;
+    for (let i = 0; i < E.length; i++) if (Math.min(E[i].bot, b) - Math.max(E[i].top, a) >= 1) { if (f < 0) f = i; l = i; }
+    return f < 0 ? null : [f, l];
+  }
+
+  /* the glide: scrollTop on a critically damped spring from the position and speed it has */
+  function scrollVel() {
+    const n = hist.length;
+    if (n < 2) return 0;
+    const b = hist[n - 1];
+    if (now() - b.t > 80) return 0;
+    let a = hist[0];
+    for (let k = n - 2; k >= 0; k--) if (b.t - hist[k].t >= 60 || k === 0) { a = hist[k]; break; }
+    const dt = b.t - a.t;
+    return dt < 16 ? 0 : ((b.y - a.y) / dt) * 1000;
+  }
+  function glideTo(y) {
+    const T = clamp(y, 0, maxScroll());
+    if (REDUCED) { G = null; art.scrollTop = T; wake(); return; }
+    const x = art.scrollTop;
+    G = { x, v: scrollVel(), T, w: (2 * Math.PI) / R_GLIDE, set: x };
+    wake();
+  }
+  const cancelGlide = () => { G = null; };
+  function goTo(i, real) {
+    glideTo(E[i].top - LAND);
+    if (real) E[i].h.focus({ preventScroll: true });                // a real click or Enter lands focus on the heading, so the arrow keys and Page Down go on from there (a synthetic hand never moves focus)
+    say(E[i].a.textContent);
+  }
+
+  /* one frame */
+  function frame(dt) {
+    let busy = false;
+    if (G) {
+      if (Math.abs(art.scrollTop - G.set) > 1.6) G = null;            // something else moved it: the glide gives it back
+      else {
+        const m = maxScroll(), run = step(G, dt, 0.2, 2);
+        art.scrollTop = clamp(run ? G.x : G.T, 0, m); G.set = clamp(run ? G.x : G.T, 0, m);
+        if (!run) G = null; else busy = true;
+      }
+    }
+    const st = art.scrollTop, t = now(), m = maxScroll();
+    hist.push({ t, y: st }); while (hist.length > 2 && t - hist[0].t > 200) hist.shift();
+    const r = view(st);
+    if (r) { lo = r[0]; hi = r[1]; ranged = true; }
+    if (!ranged) { lo = hi = 0; }
+    E.forEach((e, i) => { const on = i >= lo && i <= hi; if (on !== e.on) { e.on = on; e.a.classList.toggle('is-on', on); if (on) e.a.setAttribute('aria-current', 'location'); else e.a.removeAttribute('aria-current'); } });
+    SP.A.T = Math.min(E[lo].s0, TOTAL); SP.B.T = Math.min(E[hi].s1, TOTAL);
+    const pct = m > 0 ? (st >= m - 0.5 ? 100 : Math.min(99, Math.max(0, Math.round((st / m) * 100)))) : 0;
+    SP.P.T = pct;
+    if (REDUCED) { SP.A.x = SP.A.T; SP.B.x = SP.B.T; SP.P.x = SP.P.T; SP.A.v = SP.B.v = SP.P.v = 0; }
+    else {
+      busy = step(SP.A, dt, 0.02, 0.2) || busy;
+      busy = step(SP.B, dt, 0.02, 0.2) || busy;
+      busy = step(SP.P, dt, 0.002, 0.02) || busy;
+    }
+    render();
+    if (st !== lastSt) { busy = true; lastSt = st; }
+    return busy;
+  }
+  function render() {
+    const A = clamp(SP.A.x, 0, TOTAL), B = clamp(SP.B.x, A, TOTAL);
+    pathL.setAttribute('stroke-dasharray', Math.max(0.001, B - A).toFixed(3) + ' ' + (TOTAL + 20).toFixed(1));
+    pathL.setAttribute('stroke-dashoffset', (-A).toFixed(3));
+    const p = pathG.getPointAtLength(B);
+    dot.setAttribute('cx', p.x.toFixed(3)); dot.setAttribute('cy', p.y.toFixed(3));
+    const v = clamp(SP.P.x, 0, 100), c = Math.floor(v / 10);                // the wheels carry like an odometer: a place turns only while the place below it goes 9 to 0
+    const y0 = v - c * 10, y1 = c + clamp(y0 - 9, 0, 1), y2 = clamp(v - 99, 0, 1);
+    W0.style.transform = `translate3d(0, ${(-y0 * LH).toFixed(2)}px, 0)`;
+    W1.style.transform = `translate3d(0, ${(-y1 * LH).toFixed(2)}px, 0)`;
+    W2.style.transform = `translate3d(0, ${(-y2 * LH).toFixed(2)}px, 0)`;
+  }
+
+  /* the loop */
+  function wake() { if (!raf && !S.man) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop() { raf = 0; const t = performance.now(), dt = clamp((t - last) / 1000, 0.001, 0.1); last = t; if (TT.tick) TT.tick(t); if (frame(dt) || (TT.alive && TT.alive())) wake(); }
+  function manual(on) {
+    if (on) { if (S.man) return; S.t = performance.now() + S.off; S.man = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    else { if (!S.man) return; S.off = S.t - performance.now(); S.man = false; wake(); }
+  }
+  function advance(ms) { if (!S.man) return; for (let n = Math.round(ms / FRAME); n > 0; n--) { S.t += FRAME; frame(FRAME / 1000); } }
+
+  /* input: the reader's own scroll is never fought */
+  const real = (fn) => (e) => { if (e.isTrusted) fn(e); };
+  art.addEventListener('wheel', real(cancelGlide), { passive: true });
+  art.addEventListener('keydown', real(cancelGlide));
+  art.addEventListener('pointerdown', real(cancelGlide), { passive: true });
+  art.addEventListener('touchstart', real(cancelGlide), { passive: true });
+  art.addEventListener('scroll', () => wake(), { passive: true });
+  links.forEach((a, i) => a.addEventListener('click', (e) => { e.preventDefault(); goTo(i, e.isTrusted); }));
+  for (const a of card.querySelectorAll('.tt-head a[href="#"]')) a.addEventListener('click', (e) => e.preventDefault());
+  window.addEventListener('keydown', (e) => {
+    if (!e.isTrusted || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+    card.classList.add('is-kb');
+  }, true);
+  document.addEventListener('pointerdown', (e) => { if (e.isTrusted) card.classList.remove('is-kb'); }, true);
+  heads.forEach((h) => { h.tabIndex = -1; });
+
+  measure();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(measure);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measure);
+  if (window.ResizeObserver) new ResizeObserver(measure).observe(doc);
+  addEventListener('resize', measure);
+  return { S, SP, E, art, card, ol, svg, pathG, pathL, dot, W0, W1, W2, constants: { R_TRACE, R_GLIDE, R_PROG, TOPS, BOTS, LAND, XA, XB, PAD, BEND }, measure, manual, advance, frame, render, wake, view, now, goTo, glideTo, cancelGlide,
+    get G() { return G; }, get total() { return TOTAL; }, get pts() { return PTS; }, get range() { return [lo, hi]; }, get maxScroll() { return maxScroll(); }, get scale() { return scale(); },
+    nt(on) { ol.classList.toggle('tt-nt', on); }, flush() { E.forEach((e) => getComputedStyle(e.a).color); } };
+})();
+</script>
+<script>
+(() => {
+  const reduced = QM.reduced, fit = document.getElementById('tt-fit'), card = TT.card, art = TT.art, NOG = /[?&]nog\b/.test(location.search);   // ?nog: no ghost (a test switch)
+  // the window is drawn 720 × 462 and scaled to the room it is given
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    const s = Math.max(0.4, Math.min(aw / 720, ah / 462, 1.7));
+    card.style.setProperty('--s', s.toFixed(5)); fit.style.setProperty('--s', s.toFixed(5));
+    TT.measure();
+  }
+  size();
+  new ResizeObserver(() => { size(); if (holdPose) pose(); }).observe(fit.parentElement);
+
+  /* ---- the ghost: an arrow cursor that scrolls the article by wheel and clicks entries, firing real events ---- */
+  const PID = 77, ease = QM.bezier(0.65, 0, 0.35, 1), soft = QM.bezier(0.45, 0, 0.55, 1), trackpad = QM.bezier(0.4, 0, 0.2, 1);
+  let PP = { x: 0, y: 0 }, live = false, holdPose = false, ghostOn = false, resumeT = 0, gStart = 0, raf0 = 0, loops = 0, I = 0, T0 = 0, began = false, STEPS = [];
+  const E = TT.E, hs = (i) => E[i].top;
+  const rest = () => { const r = art.getBoundingClientRect(), s = TT.scale; return { x: r.left + (art.clientWidth - 30) * s, y: r.top + r.height * 0.6 }; };   // in the gutter right of the text: the arrow covers no word
+  const entryAt = (i) => { const r = E[i].a.getBoundingClientRect(); return { x: r.left + Math.min(r.width * 0.5, 54 * TT.scale), y: r.top + r.height * 0.5 }; };
+  function fire(type, x, y, extra) {
+    const el = document.elementFromPoint(x, y) || document.body;
+    el.dispatchEvent(new PointerEvent(type, Object.assign({ bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: PID, isPrimary: true, button: -1, buttons: 0, view: window }, extra)));
+    return el;
+  }
+  function put(p) { PP = { x: p.x, y: p.y }; QM.ghostAt(p.x, p.y); fire('pointermove', p.x, p.y); }
+
+  /* the script: each step has a length in ms and reads what it needs when it begins, so it works from wherever the page is */
+  const hold = (d) => ({ d });
+  const cursor = (to, d, e = ease) => { let f; return { d, begin() { f = { x: PP.x, y: PP.y }; }, at(k) { const t = to(), q = e(k); put({ x: f.x + (t.x - f.x) * q, y: f.y + (t.y - f.y) * q }); } }; };
+  /* a trackpad scroll: scrollTop moves along an accelerate, glide, decelerate curve and each frame's matching wheel event is sent; the piece reads the real scrollTop as it does for any wheel */
+  const wheel = (to, d) => { let f = 0, g = 0, prev = 0; return { d, begin() { f = art.scrollTop; g = Math.min(TT.maxScroll, Math.max(0, to())); prev = f; },
+    at(k) { const y = k >= 1 ? g : f + (g - f) * trackpad(k), dy = y - prev; prev = y; art.scrollTop = y; if (dy) art.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, composed: true, deltaY: dy, deltaMode: 0, clientX: PP.x, clientY: PP.y, view: window })); } }; };
+  const click = (i, d) => { let dn = false, up = false; return { d, begin() { dn = up = false; },
+    at(k) { const c = entryAt(i), a = E[i].a;
+      if (!dn) { dn = true; fire('pointerdown', c.x, c.y, { button: 0, buttons: 1 }); }
+      if (!up && k >= 0.06) { up = true; fire('pointerup', c.x, c.y, { button: 0, buttons: 0 }); a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, clientX: c.x, clientY: c.y, button: 0, detail: 1, view: window })); } } }; };
+  const poseSt = () => hs(1) - 34;
+  function build() {
+    STEPS = [
+      hold(600),
+      wheel(() => hs(4) + 30, 2000), hold(450),                                   // through Write a script: the stretch's ends glide round the bends
+      cursor(() => entryAt(7), 850), hold(250),
+      click(7, 1700),                                                            // Insert a pause: the article glides there
+      hold(300), cursor(rest, 800),
+      wheel(() => art.scrollTop - 300, 1500), hold(450),                          // back up a little
+      cursor(() => entryAt(0), 850), hold(250),
+      click(0, 1700),                                                            // Get started
+      hold(200), cursor(rest, 800),
+      wheel(() => 0, 1000), hold(400),                                           // the top
+      wheel(poseSt, 1700), hold(500)
+    ];
+  }
+  function startGhost() { ghostOn = true; holdPose = false; build(); I = 0; T0 = 0; began = false; QM.ghostShow(); }
+  function tickAt(g) {                                                            // g: ms since the ghost started
+    if (!ghostOn) { if (g < 0) return; startGhost(); }
+    for (let n = 0; n < 64; n++) {
+      const s = STEPS[I];
+      if (!began) { began = true; if (s.begin) s.begin(); }
+      if (g < T0 + s.d) { if (s.at) s.at(Math.max(0, (g - T0) / s.d)); return; }
+      if (s.at) s.at(1);
+      T0 += s.d; began = false;
+      if (++I >= STEPS.length) { I = 0; loops++; }
+    }
+  }
+  TT.tick = (t) => { if (live) tickAt(t - gStart); };
+  TT.alive = () => live;
+  function begin(startAt) { live = true; ghostOn = false; gStart = startAt; TT.wake(); }
+
+  /* the pose the page loads in, built at once through the real handlers on the stepped clock and held: Choose a voice and its two sub-headings in view, the stretch settled
+     across the bend with its dot, the arrow resting in the gutter */
+  function pose() {
+    const pending = live && !ghostOn ? gStart : 0;
+    stopScript();
+    TT.cancelGlide(); TT.manual(true); TT.nt(true);
+    TT.SP.A.x = TT.SP.A.T = TT.SP.B.x = TT.SP.B.T = 0; TT.SP.A.v = TT.SP.B.v = 0; TT.SP.P.x = TT.SP.P.T = 0; TT.SP.P.v = 0;
+    TT.measure();
+    art.scrollTop = poseSt();
+    TT.advance(1800);
+    TT.flush(); TT.nt(false);
+    TT.manual(false);
+    PP = rest();
+    QM.ghostAt(PP.x, PP.y);
+    if (!reduced) QM.ghostShow();
+    holdPose = true;
+    if (pending) begin(pending);
+  }
+  function script(first) {
+    if (reduced || NOG) return;
+    begin(performance.now() + (first ? (QM.tile ? 5000 : 3600) : 900));
+  }
+  function stopScript() { live = false; ghostOn = false; holdPose = false; I = 0; began = false; QM.ghostHide(); }
+
+  // a real wheel, trackpad, pointer, finger or key takes over; the ghost comes back after 4.5 s of quiet, from wherever the reader left the page
+  if (!QM.tile && !reduced && !NOG) {
+    const busyHand = () => card.matches(':hover') || (card.contains(document.activeElement) && document.activeElement !== document.body && card.classList.contains('is-kb'));
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;                                  // the ghost's own events do not count
+      if (live || holdPose) stopScript();
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again() {
+        if (busyHand()) { resumeT = setTimeout(again, 1500); return; }
+        TT.glideTo(poseSt()); PP = rest(); QM.ghostAt(PP.x, PP.y); QM.ghostShow(); holdPose = true; begin(performance.now() + 1300);
+      }, 4500);
+    };
+    for (const ev of ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart']) addEventListener(ev, touch, { passive: true, capture: true });
+  }
+  // the harness hides the ghost when it starts, which can come after the pose on a slow machine: while the pose is held the cursor stays where it is
+  const hideGhost = QM.ghostHide;
+  QM.ghostHide = () => { if (!holdPose) hideGhost(); };
+  // for tests: the script on a virtual clock (the page's own clock steps with it)
+  window.__tt = { TT, put, fire, pose, build, begin, stopScript, size, rest, entryAt, poseSt, tickAt, get STEPS() { return STEPS; }, get holdPose() { return holdPose; }, get loops() { return loops; }, get PP() { return PP; },
+    hold() { clearTimeout(resumeT); stopScript(); },
+    virtual(from, to, dt = 1000 / 60) { TT.manual(true); live = false; for (let g = from; g < to; g += dt) { tickAt(g); TT.advance(dt); } } };
+  QM.demo({ kind: 'loop', restart() { stopScript(); pose(); script(true); } });
+  pose();
+  script(true);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); if (holdPose || reduced) pose(); });
+})();
+</script>
+</body>
+</html>
