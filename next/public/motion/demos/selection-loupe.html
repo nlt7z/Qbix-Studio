@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Selection loupe · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "selection-loupe", "title": "Selection loupe", "group": "studio", "added": "2026-11-30", "cat": "text", "order": 40,
+  "kind": "loop", "tone": "paper", "shot": 1400, "preview": { "secs": 9, "skip": 4600 },
+  "line": "two boundaries · ends 0.09 s · loupe 132 × 46 at 1.5× · 0.22 s rise · characters under 300 px/s, words over",
+  "summary": "A paragraph of Forma's journal set large in a white card. Press and hold a word for 350 ms, or double click: the word is selected with the wash growing from its centre, and a handle at each end. Drag a handle: it follows the hand and lands between characters when the hand is slow, between words when it is fast. While a handle is held a loupe rises out of its knob and shows the line under it at 1.5× with the caret in its centre. Handles cross without a jump, the loupe turns to sit below when there is no room, and on release a small translucent bar with Copy, Look up and Share is uncovered beside the selection. A press outside covers the wash from both ends towards its middle.",
+  "spec": [
+    ["Two boundaries", "the selection is two indices between characters, 0 to n, one per handle. A handle keeps its own index while it is dragged; which one is the start is simply the smaller index, so crossing is not a mode, only a change of the knobs' sides. The piece owns the selection: the visible lines have user-select off and a visually hidden copy of the same text carries a real DOM Range kept in step, so Cmd or Ctrl+C and screen readers get the real selected text"],
+    ["Measuring", "every character's box is read from the page (Range.getBoundingClientRect per character, no ligatures) at load, on resize and when fonts finish loading; the lines are broken by hand so a layout holds in any face. A boundary is the left edge of the character after it, the last one of a line the right edge of its last glyph; the line's hanging space belongs to the next line's start"],
+    ["The wash", "rebuilt every frame from the two handles' drawn positions: one shape per line box, from the start to the line's end, whole lines between, from the line's start to the end; the line boxes are 36 px and abut exactly (the card is scaled in 36ths so every line edge is a whole device pixel). 4 px radius on the outer ends only, and only on a corner no neighbouring line covers. Solid lime #B8FF00 behind #1d1d1f text: the one lime"],
+    ["Ends glide", "each handle's drawn x is a critically damped spring (response 0.09 s) towards its index's x, kept across lines: when the index moves to another line the drawn end jumps to that line at once (no diagonal flight) and glides along it. The first word's wash grows from the word's centre on response 0.18 s"],
+    ["Handles", "a 2 px #1d1d1f bar the line's height and a 10 px knob, above the line at the start and below it at the end, with a 44 px hit circle round the knob. Press: pointer capture, the handle is carried 1:1 from the grab offset (the index is found from the hand's point minus the offset). The line is the one the hand is over with a hysteresis of a third of a line, then the nearest boundary in it"],
+    ["Granularity", "characters while the hand's speed over the last 80 ms is under 300 px/s (card px), words over it (the nearest word boundary); words are entered at 300 and left under 180, and after 0.1 s without a move the hand settles to characters"],
+    ["Crossing", "when the dragged index passes the other, the two swap roles: each knob's side runs on a critically damped spring (response 0.12 s) from above to below or back, positions never change, so there is no jump"],
+    ["The loupe", "a 132 × 46 capsule (white, 1 px rgba(0,0,0,.1) edge, 0 10px 30px rgba(0,0,0,.12)) holding a real clone of the line under the handle scaled 1.5×, its wash included, with a 2 px #1d1d1f caret at its centre; never a bitmap. A rise value on a spring (response 0.22 s) takes scale from 0.2 to 1 and the centre from the knob to the rest place, 14 px clear above the line; its x follows the handle's drawn x 1:1, its line changes on a spring (0.14 s), and on release the same value returns it into the knob. With no room above (under 8 px from the card's top) it sits 14 px below the line"],
+    ["Start", "press and hold 350 ms without moving 8 px (mouse and touch), or double click: the word under the point is selected and the loupe is raised at once on the end handle, so dragging on after the hold moves the end boundary as on a phone; releasing without a move leaves the word selected"],
+    ["The bar", "once the hand is up and the ends are at rest, a 36 px bar (96% white, 20 px blur and saturate, 1 px edge, soft shadow, so the text under it cannot be read) is uncovered from its centre, centred on the selection, 14 px above its first line or below its last when there is no room; it follows on springs (0.2 s) and is covered again in 0.09 s when a handle is taken, so it never meets the rising loupe. Copy writes the real text (navigator.clipboard, a hidden textarea as fallback), its label rolls to Copied with a tick drawn in one stroke and rolls back after 1.4 s; Look up and Share only announce themselves"],
+    ["Clear", "a press outside the selection covers the wash from both ends towards its middle along its path (response 0.18 s), the handles and the bar are covered with it"],
+    ["Keys", "the paragraph is a focusable read-only textbox: Shift+Left or Right a character, with Alt (or Ctrl) a word, Shift+Up or Down a line, Cmd or Ctrl+A everything, Escape clears; Tab reaches the bar's buttons; the ring shows on focus-visible"],
+    ["Loop", "the thumbnail's pose is built at load through the real handlers and held: a word held and the end handle taken over two lines, the finger a little below its knob, the loupe above it. After about 5 s the ghost drags the end slowly through three words, goes up a line and fast across it by words, crosses the start handle, lets go, presses Copy, clears, and holds another word; it yields to any mouse, touch or key and resumes after 4.5 s"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-11-30"],
+  "where": "A Qbix client's journal or case study, and the copy fields of its editors: anywhere people take a phrase out of long text and need to place the ends of the selection exactly.",
+  "rules": [
+    "The selection is two boundaries between characters. Each handle keeps its own index; the start is the smaller one, so crossing only swaps the knobs' sides.",
+    "Everything is measured from the page: every character's box at load, on resize and when fonts are in. Never assume widths or where a line breaks.",
+    "The wash is rebuilt every frame from the handles' drawn positions: one shape per line box, joined with no gap or overlap, 4 px radius on the outer ends only.",
+    "The drawn end is a critically damped spring on its line; changing line moves it there at once and it glides along the new line, never diagonally.",
+    "Characters when the hand is slow, words when it is fast, with a hysteresis (300 up, 180 down). The handle is carried 1:1 from where it was grabbed.",
+    "The loupe is a clone of the real line at 1.5×, never a bitmap. It rises out of the knob on a spring and returns into it by the same path.",
+    "Real text for Copy and screen readers: a hidden copy with a real Range in step. The piece draws its own selection.",
+    "One lime: the wash. Everything else is #1d1d1f and neutrals."
+  ],
+  "tags": ["selection", "text", "loupe", "magnifier", "handles", "caret", "wash", "spring", "granularity", "word", "copy", "long press", "keyboard", "touch", "Forma journal"]
+}
+</script>
+<style data-code>
+/* Selection loupe. A Forma journal paragraph in the system face with Apple's neutrals, drawn 660 × 288 and scaled to the room it is given in 36ths, so the
+   36 px line boxes are whole device pixels and the wash pieces of neighbouring lines meet exactly. Lime is only the wash (and its copy in the loupe). */
+.sl-fit { position: relative; }
+.sl-card { --sl-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: absolute; left: 0; top: 0; width: 660px; height: 288px; border-radius: 24px; background: #fff; isolation: isolate;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .08);
+  font: 400 21px/36px var(--sl-f); letter-spacing: -.012em; color: #1d1d1f; font-variant-ligatures: none; font-kerning: normal; -webkit-font-smoothing: antialiased;
+  transform-origin: 0 0; transform: scale(var(--s, 1)); -webkit-tap-highlight-color: transparent; }
+.sl-card :where(p, button) { margin: 0; }
+
+/* the paragraph: five hand-broken lines of real text; its own selection is drawn, so the visible text cannot be selected */
+.sl-p { position: absolute; left: 66px; top: 36px; width: 528px; height: 180px; cursor: text; touch-action: none; outline: none;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.sl-p:focus { outline: none; }
+.sl-card.is-kbd .sl-p:focus { outline: 2px solid #1d1d1f; outline-offset: 10px; border-radius: 6px; }   /* the ring follows real key input only (script sets .is-kbd), never a press or a synthetic event */
+.sl-ln { position: relative; display: block; height: 36px; white-space: pre; user-select: none; -webkit-user-select: none; }
+.sl-w { position: absolute; left: 0; top: 0; width: 0; height: 36px; display: none; background: #B8FF00; z-index: -1; }
+/* the hidden copy that carries the real DOM selection */
+.sl-sr { position: absolute; left: 0; top: 0; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: pre; user-select: text; -webkit-user-select: text; }
+.sl-foot { position: absolute; left: 66px; right: 66px; top: 240px; display: flex; justify-content: space-between; font: 400 13px/18px var(--sl-f); letter-spacing: -.006em; color: #86868b; pointer-events: none; }
+
+/* the handles: a 2 px bar, a 10 px knob above (start) or below (end), a 44 px hit circle round the knob; they sit at (x, line top) */
+.sl-h { position: absolute; left: 0; top: 0; width: 0; height: 0; z-index: 3; pointer-events: none; visibility: hidden; will-change: transform; }
+.sl-hb { position: absolute; left: -1px; top: 0; width: 2px; height: 36px; background: #1d1d1f; border-radius: 1px; }
+.sl-hg { position: absolute; left: 0; top: 0; width: 0; height: 0; }
+.sl-hk { position: absolute; left: -5px; top: -10px; width: 10px; height: 10px; border-radius: 50%; background: #1d1d1f; }
+.sl-hit { position: absolute; left: -22px; top: -27px; width: 44px; height: 44px; border-radius: 50%; pointer-events: none; touch-action: none; cursor: grab; }
+.sl-h.is-live .sl-hit { pointer-events: auto; }
+.sl-h.is-held .sl-hit { cursor: grabbing; }
+
+/* the loupe: a capsule holding a clone of the line, scaled 1.5 inside a clip */
+.sl-lp { position: absolute; left: 0; top: 0; width: 132px; height: 46px; border-radius: 23px; background: #fff; overflow: hidden; isolation: isolate; z-index: 5; pointer-events: none;
+  visibility: hidden; transform-origin: 66px 23px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 10px 30px rgba(0, 0, 0, .12); }
+.sl-lt { position: absolute; left: 0; top: 0; width: 528px; height: 36px; transform-origin: 0 0; }
+.sl-caret { position: absolute; left: 65px; top: 8px; width: 2px; height: 30px; border-radius: 1px; background: #1d1d1f; }
+
+/* the bar: translucent, uncovered from its centre */
+.sl-bar { position: absolute; left: 0; top: 0; z-index: 4; display: flex; align-items: stretch; gap: 2px; height: 36px; padding: 3px; border-radius: 12px;
+  background: rgba(255, 255, 255, .96); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 10px 30px rgba(0, 0, 0, .12); clip-path: inset(-20px 50% -44px 50%); visibility: hidden; white-space: nowrap; }   /* uncovered from its centre; the clip leaves room for the edge and shadow */
+.sl-bar button { position: relative; appearance: none; border: 0; background: transparent; margin: 0; padding: 0 12px; height: 30px; border-radius: 9px; cursor: pointer;
+  font: 500 14px/30px var(--sl-f); letter-spacing: -.01em; color: #1d1d1f; transition: background-color 120ms cubic-bezier(.4, 0, .2, 1), transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.sl-bar button + button::before { content: ''; position: absolute; left: -2px; top: 7px; width: 1px; height: 16px; background: rgba(0, 0, 0, .1); }
+.sl-bar button:hover { background: rgba(0, 0, 0, .05); }
+.sl-bar button:active { background: rgba(0, 0, 0, .08); transform: scale(.97); }
+.sl-bar button:focus-visible { outline: 2px solid #1d1d1f; outline-offset: -2px; }
+.sl-rl { display: block; height: 30px; overflow: hidden; }
+.sl-rs { display: block; will-change: transform; }
+.sl-rr { display: flex; align-items: center; justify-content: center; gap: 5px; height: 30px; }
+.sl-tk { width: 14px; height: 14px; fill: none; stroke: #1d1d1f; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+@media (prefers-reduced-motion: reduce) { .sl-card *, .sl-card *::before, .sl-card *::after { transition: none !important; } }
+</style>
+<style>
+  html[data-tone='paper'], body { background: #f5f5f7; }
+  html.qm-tile .qm-stage { padding: 20px; }
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; color: #6e6e73; letter-spacing: -.006em; }
+  /* the ghost's finger: a soft disc */
+  .sl-finger { position: fixed; left: 0; top: 0; z-index: 9999; width: var(--d, 24px); height: var(--d, 24px); border-radius: 50%; pointer-events: none; will-change: transform;
+    background: rgba(255, 255, 255, .6); box-shadow: 0 0 0 1px rgba(0, 0, 0, .22), 0 6px 18px rgba(0, 0, 0, .3); transition: opacity 240ms cubic-bezier(.4, 0, .2, 1); }
+  .sl-finger i { position: absolute; inset: 0; border-radius: 50%; background: rgba(255, 255, 255, .5); transform: scale(1); transition: transform 100ms cubic-bezier(.4, 0, .2, 1); }
+  .sl-finger.is-down i { transform: scale(.82); }
+  .sl-finger.is-off { opacity: 0; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+  <div class="sl-fit" id="sl-fit">
+<!-- code -->
+<section class="sl-card" id="sl-card" aria-label="Forma journal">
+  <div class="sl-p" id="sl-p" role="textbox" aria-readonly="true" aria-multiline="true" tabindex="0" aria-label="Forma journal, one paragraph" aria-describedby="sl-help">
+    <span class="sl-ln" aria-hidden="true"><i class="sl-w"></i>Every Ash vase starts as a lump of wet river clay, then </span>
+    <span class="sl-ln" aria-hidden="true"><i class="sl-w"></i>thrown by hand and left to dry in the shade for a week. </span>
+    <span class="sl-ln" aria-hidden="true"><i class="sl-w"></i>The first firing makes the clay hard. The second, in </span>
+    <span class="sl-ln" aria-hidden="true"><i class="sl-w"></i>a glaze of our own kiln ash, makes each one ours. No two </span>
+    <span class="sl-ln" aria-hidden="true"><i class="sl-w"></i>come out alike, and that is exactly the point.</span>
+    <span class="sl-sr" id="sl-sr">Every Ash vase starts as a lump of wet river clay, then thrown by hand and left to dry in the shade for a week. The first firing makes the clay hard. The second, in a glaze of our own kiln ash, makes each one ours. No two come out alike, and that is exactly the point.</span>
+  </div>
+  <p class="sl-foot" aria-hidden="true"><span>Forma journal</span><span>Notes from the kiln</span></p>
+  <div class="sl-h" id="sl-h0"><i class="sl-hb"></i><div class="sl-hg"><i class="sl-hk"></i><i class="sl-hit" data-n="0"></i></div></div>
+  <div class="sl-h" id="sl-h1"><i class="sl-hb"></i><div class="sl-hg"><i class="sl-hk"></i><i class="sl-hit" data-n="1"></i></div></div>
+  <div class="sl-bar" id="sl-bar" role="toolbar" aria-label="Selection actions">
+    <button type="button" data-a="copy"><span class="sl-rl"><span class="sl-rs" id="sl-rs"><span class="sl-rr">Copy</span><span class="sl-rr" aria-hidden="true">Copied<svg class="sl-tk" viewBox="0 0 14 14"><path id="sl-tkp" pathLength="1" d="M2.6 7.6L5.7 10.7L11.4 3.6"/></svg></span></span></span></button>
+    <button type="button" data-a="look">Look up</button>
+    <button type="button" data-a="share">Share</button>
+  </div>
+  <div class="sl-lp" id="sl-lp" aria-hidden="true"><div class="sl-lt" id="sl-lt"></div><i class="sl-caret"></i></div>
+  <p class="sr-only" id="sl-help">Press and hold a word, or double click, to select it. Drag the handles to change the ends. Shift and the arrow keys extend the selection, Escape clears it.</p>
+  <p class="sr-only" id="sl-msg" role="status" aria-live="polite"></p>
+</section>
+<!-- /code -->
+  </div>
+  <div class="qm-ui"><span>Press and hold a word, or double click it. Drag a handle: slow lands between letters, fast between words. Drag past the other handle to cross. Shift and arrows select, Escape clears</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Selection loupe. The selection is two boundaries (indices between characters, 0 to n), one per handle. Each handle keeps its own index while it is dragged; the one with
+   the smaller index is the start, so crossing needs no mode: the knobs swap sides on a spring and nothing else moves. Every character's box is measured from the page
+   (load, resize, fonts), the hand's point is turned into a boundary (line by y with a third-of-a-line hysteresis, then the nearest boundary of the line, or of the word
+   boundaries when the hand is fast), the wash is rebuilt every frame from the handles' drawn positions, and the loupe is a real clone of the line at 1.5x.
+   frame(dt) is stepped by tests on a virtual clock (S.manual); the loop reads performance.now(). */
+const SL = (() => {
+  const $ = (id) => document.getElementById(id);
+  const card = $('sl-card'), fit = card.parentNode, para = $('sl-p'), sr = $('sl-sr'), bar = $('sl-bar'), lpEl = $('sl-lp'), lt = $('sl-lt'), msg = $('sl-msg'), rs = $('sl-rs'), tkp = $('sl-tkp');
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CW = 660, LH = 36, PT = 36, PL = 66, NL = 5, RAD = 4, HOLD = 0.35, SLOP = 8, GAP = 14, LPW = 132, LPH = 46, ZOOM = 1.5, BH = 36, ROLL = 30, EDGE = 8;
+  const RESP = { x: 0.09, intro: 0.18, side: 0.12, show: 0.18, hide: 0.12, loupe: 0.22, loupeY: 0.14, bar: 0.22, barOut: 0.09, barXY: 0.2, roll: 0.22, tick: 0.28, clear: 0.18 };
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  /* a critically damped spring, exact for any dt: x(t) = target + (d + (v + w d) t) e^(-w t) */
+  function spring(o, k, kv, target, resp, dt) {
+    const w = 6.283185307 / resp, x = o[k] - target, v = o[kv], e = Math.exp(-w * dt), c = v + w * x;
+    o[k] = target + (x + c * dt) * e; o[kv] = (v - w * c * dt) * e;
+    if (Math.abs(o[k] - target) < 4e-4 && Math.abs(o[kv]) < 4e-3) { o[k] = target; o[kv] = 0; }
+  }
+  const sp = (o, k, kv, target, resp, dt) => { if (REDUCED) { o[k] = target; o[kv] = 0; } else spring(o, k, kv, target, resp, dt); };
+  const moving = (o, k, kv, t) => o[k] !== t || o[kv] !== 0;
+
+  const S = { s: 1, d: 1, ox: 0, oy: 0, t: 0, manual: false, on: false, snap: null, restAt: 0, copyUntil: 0, tap: null, caret: 0, goalX: null, kf: 1, dirty: false, lastCopy: '', say: '' };
+  const G = { lines: [], words: [], pos: [], n: 0, text: '' };
+  const lns = Array.from(para.querySelectorAll('.sl-ln'));
+  lns.forEach((ln) => { ln._w = { el: ln.querySelector('.sl-w'), css: '', on: false }; });
+  const mkEl = (n) => { const root = $('sl-h' + n); return { n, idx: 0, l: 0, tx: 0, x: 0, vx: 0, dl: 0, k: n ? 1 : 0, vk: 0, v: 0, vv: 0, resp: RESP.x, role: n ? 'e' : 's', root, hg: root.querySelector('.sl-hg'), bar: root.querySelector('.sl-hb'), css: '' }; };
+  const E = [mkEl(0), mkEl(1)];
+  const lp = { el: null, v: 0, vv: 0, y: 0, vy: 0, ty: 0, line: -1, cw: null, fresh: false, below: false };
+  const br = { v: 0, vv: 0, x: 0, vx: 0, y: 0, vy: 0, tx: 0, ty: 0, w: 140, want: false };
+  const cp = { r: 0, vr: 0, d: 0, vd: 0, rt: 0, dt: 0 };
+  let held = null, Pg = null;
+  const clock = () => (S.manual ? S.t : performance.now() / 1000);
+  const evT = (e) => (S.manual ? S.t : e.timeStamp / 1000);
+  const lineTop = (l) => PT + l * LH, lineMid = (l) => PT + l * LH + LH / 2;
+  const rx = (x) => { const k = S.s * S.d; return Math.round(x * k) / k; };
+
+  /* --- measuring: every character's box, from the page --- */
+  const range = document.createRange();
+  function measure() {
+    const r0 = card.getBoundingClientRect();
+    S.s = r0.width / card.offsetWidth || 1; S.ox = r0.left; S.oy = r0.top; S.d = window.devicePixelRatio || 1;
+    const lines = [], pos = [], words = [];
+    let off = 0, text = '';
+    lns.forEach((ln, i) => {
+      const tn = ln.lastChild, data = tn.data, vis = data.replace(/\s+$/, '').length, bx = new Array(vis + 1);
+      for (let j = 0; j < vis; j++) {
+        range.setStart(tn, j); range.setEnd(tn, j + 1);
+        const r = range.getBoundingClientRect();
+        bx[j] = (r.left - r0.left) / S.s;
+        if (j === vis - 1) bx[vis] = (r.right - r0.left) / S.s;
+      }
+      lines.push({ i, start: off, vis, end: off + vis, bx, left: bx[0], right: bx[vis], wb: [] });
+      for (let j = 0; j <= vis; j++) pos[off + j] = { l: i, x: bx[j] };
+      off += data.length; text += data;
+    });
+    const re = /[A-Za-z0-9’']+/g; let m;
+    while ((m = re.exec(text))) { const s = m.index, e = s + m[0].length, l = pos[s].l; words.push({ s, e, l, w: m[0] }); }
+    lines.forEach((L) => {
+      const set = new Set([L.start, L.end]);
+      words.forEach((w) => { if (w.l === L.i) { set.add(w.s); set.add(w.e); } });
+      L.wb = Array.from(set).sort((a, b) => a - b);
+    });
+    G.lines = lines; G.words = words; G.pos = pos; G.n = off; G.text = text;
+    if (sr.textContent !== text) sr.textContent = text;
+    E.forEach((el) => { el.idx = Math.min(el.idx, G.n); retarget(el, true); });
+    br.w = bar.offsetWidth || br.w;
+  }
+  function retarget(el, snap) { const p = G.pos[el.idx]; if (!p) return; el.l = p.l; el.tx = p.x; if (snap) { el.dl = p.l; el.x = p.x; el.vx = 0; } }
+
+  /* --- from a point to a boundary --- */
+  function pickLine(y, cur) {
+    const k = clamp(Math.floor((y - PT) / LH), 0, NL - 1);
+    if (k === cur) return cur;
+    return Math.abs(y - lineMid(cur)) > LH / 2 + LH / 3 ? k : cur;           // leave a line only a third of a line past its edge
+  }
+  function nearest(l, x, words) {
+    const L = G.lines[l]; let best = L.start, bd = 1e9;
+    if (words) { for (const idx of L.wb) { const d = Math.abs(L.bx[idx - L.start] - x); if (d < bd) { bd = d; best = idx; } } }
+    else for (let j = 0; j <= L.vis; j++) { const d = Math.abs(L.bx[j] - x); if (d < bd) { bd = d; best = L.start + j; } }
+    return best;
+  }
+  function wordAt(x, y) {                                                    // the word nearest a point of the paragraph, or null
+    const l = Math.floor((y - PT) / LH);
+    if (l < 0 || l >= NL) return null;
+    const L = G.lines[l]; if (x < L.left - 14 || x > L.right + 14) return null;
+    let best = null, bd = 1e9;
+    for (const w of G.words) if (w.l === l) { const a = G.pos[w.s].x, b = G.pos[w.e].x, d = x < a ? a - x : x > b ? x - b : 0; if (d < bd) { bd = d; best = w; } }
+    return bd <= 14 ? best : null;
+  }
+
+  /* --- the wash: pieces of line boxes from two points in reading order --- */
+  const ordered = (a, b) => (a.l < b.l || (a.l === b.l && a.x <= b.x) ? [a, b] : [b, a]);
+  function pieceList(a, b) {
+    const out = [];
+    for (let l = a.l; l <= b.l; l++) { const L = G.lines[l], x0 = l === a.l ? a.x : L.left, x1 = l === b.l ? b.x : L.right; if (x1 - x0 > 0.01) out.push({ l, x0, x1 }); }
+    return out;
+  }
+  const livePieces = () => { const [a, b] = ordered({ l: E[0].dl, x: rx(E[0].x) }, { l: E[1].dl, x: rx(E[1].x) }); return pieceList(a, b); };
+  const targetPieces = () => { const [a, b] = ordered({ l: E[0].l, x: E[0].tx }, { l: E[1].l, x: E[1].tx }); return pieceList(a, b); };
+  /* 4 px radius on the outer ends only (the start's left, the end's right), and only on a corner no neighbouring line covers */
+  function radii(pcs) {
+    const m = pcs.length;
+    return pcs.map((p, q) => {
+      const first = q === 0, last = q === m - 1, nx = pcs[q + 1], pv = pcs[q - 1];
+      const covers = (n, x, dl) => n && n.l === p.l + dl && n.x0 <= x + 0.01 && n.x1 >= x - 0.01;
+      const tl = first ? RAD : 0, br2 = last ? RAD : 0;
+      const bl = first && !covers(nx, p.x0, 1) ? RAD : 0, tr = last && !covers(pv, p.x1, -1) ? RAD : 0;
+      return `${tl}px ${tr}px ${br2}px ${bl}px`;
+    });
+  }
+  function clearPieces() {                                                    // the wash being covered from both ends towards its middle along its path
+    const sn = S.snap, L = sn.len, lo = sn.c * L / 2, hi = L - sn.c * L / 2, out = []; let a = 0;
+    for (const p of sn.pcs) { const w = p.x1 - p.x0, b = a + w, x0 = p.x0 + Math.max(0, lo - a), x1 = p.x1 - Math.max(0, b - hi); if (x1 - x0 > 0.01) out.push({ l: p.l, x0, x1 }); a = b; }
+    return out;
+  }
+
+  /* --- the selection --- */
+  const lo = () => Math.min(E[0].idx, E[1].idx), hi = () => Math.max(E[0].idx, E[1].idx);
+  const selText = () => G.text.slice(lo(), hi());
+  function roles() { const a = E[0], b = E[1]; if (a.idx < b.idx) { a.role = 's'; b.role = 'e'; } else if (a.idx > b.idx) { a.role = 'e'; b.role = 's'; } }
+  function setIdx(el, idx) {
+    if (idx === el.idx) return false;
+    el.idx = idx; const p = G.pos[idx]; el.l = p.l; el.tx = p.x; el.dl = p.l;      // the line changes at once, x glides on along it
+    roles(); S.dirty = true; kick(); return true;
+  }
+  function beginSel(a, b, how) {
+    const was = S.on && E[0].v > 0.5;
+    S.on = true; S.snap = null;
+    E[0].idx = a; E[1].idx = b;
+    E.forEach((el) => { const p = G.pos[el.idx]; el.l = p.l; el.tx = p.x; });
+    E[0].role = 's'; E[1].role = 'e'; roles();
+    if (how === 'snap') E.forEach((el) => { el.dl = el.l; el.x = el.tx; el.vx = 0; el.v = 1; el.vv = 0; el.k = el.role === 'e' ? 1 : 0; el.vk = 0; });
+    else {
+      const p0 = G.pos[a], cx = how === 'word' ? (E[0].tx + E[1].tx) / 2 : p0.x;
+      E.forEach((el) => {
+        el.dl = how === 'word' ? el.l : (was ? el.l : p0.l);
+        if (how === 'word' || !was) { el.x = cx; el.vx = 0; }
+        if (how === 'word') el.resp = RESP.intro;
+        if (!was) { el.v = 0; el.vv = 0; el.k = el.role === 'e' ? 1 : 0; el.vk = 0; }
+      });
+    }
+    S.kf = 1; S.goalX = null; S.dirty = true; S.restAt = clock(); kick();
+  }
+  function clearSel() {
+    if (!S.on) return;
+    const pcs = livePieces(); let len = 0; pcs.forEach((p) => { len += p.x1 - p.x0; });
+    S.snap = pcs.length ? { pcs, len, c: 0, vc: 0 } : null;
+    S.caret = E[S.kf].idx; S.on = false; held = null; S.dirty = true; S.goalX = null;
+    kick();
+  }
+  function domSel() {
+    S.dirty = false;
+    const g = window.getSelection && window.getSelection(), t = sr.firstChild; if (!g || !t) return;
+    if (!S.on || lo() === hi()) { if (g.rangeCount && sr.contains(g.anchorNode)) g.removeAllRanges(); return; }
+    const r = document.createRange(); r.setStart(t, lo()); r.setEnd(t, hi()); g.removeAllRanges(); g.addRange(r);
+  }
+  const say = (m) => { S.say = m; msg.textContent = m; };
+
+  /* --- pointer: a press, a hold, a drag; the same code for a mouse, a finger and the ghost --- */
+  const cpt = (e) => { const r = card.getBoundingClientRect(), s = r.width / card.offsetWidth || 1; return { x: (e.clientX - r.left) / s, y: (e.clientY - r.top) / s }; };
+  const inSel = (pt) => targetPieces().some((p) => pt.y >= lineTop(p.l) && pt.y < lineTop(p.l) + LH && pt.x >= p.x0 - 4 && pt.x <= p.x1 + 4);
+  function sample(g, e, pt) { const t = evT(e); g.ring.push({ t, x: pt.x, y: pt.y }); while (g.ring.length > 2 && t - g.ring[0].t > 0.25) g.ring.shift(); g.lastT = clock(); }
+  function speed(g) {
+    const r = g.ring, n = r.length; if (n < 2) return 0;
+    const c = r[n - 1]; let o = r[n - 2];
+    for (let i = n - 2; i >= 0; i--) { if (c.t - r[i].t <= 0.08) o = r[i]; else break; }
+    return Math.hypot(c.x - o.x, c.y - o.y) / Math.max(c.t - o.t, 0.008);
+  }
+  function drag(g, pt) {
+    const el = g.el, sp0 = speed(g);
+    if (g.mode === 'chars' && sp0 >= 300) g.mode = 'words'; else if (g.mode === 'words' && sp0 < 180) g.mode = 'chars';
+    el.resp = RESP.x;
+    const l = pickLine(pt.y - g.gy, el.l);
+    setIdx(el, nearest(l, pt.x - g.gx, g.mode === 'words'));
+    g.last = pt;
+  }
+  function fireHold(g) {
+    g.fired = true;
+    const w = wordAt(g.x0, g.y0);
+    if (!w) { g.dead = true; return; }
+    beginSel(w.s, w.e, 'word');
+    const el = E[1]; g.el = el; g.gx = g.x0 - el.tx; g.gy = g.y0 - lineMid(el.l); g.last = { x: g.x0, y: g.y0 };
+    held = el; S.kf = 1;                                                      // dragging on after a hold moves the end boundary
+  }
+  function onDown(e) {
+    if (e.button > 0 || Pg) return;
+    const tg = e.target;
+    if (tg.closest && tg.closest('.sl-bar')) return;
+    const hit = tg.closest && tg.closest('.sl-hit'), pt = cpt(e);
+    if (hit && S.on) {
+      const el = E[+hit.dataset.n];
+      Pg = { type: 'handle', id: e.pointerId, el, gx: pt.x - el.tx, gy: pt.y - lineMid(el.l), mode: 'chars', ring: [], fired: true, dead: false, last: pt };
+      sample(Pg, e, pt); held = el; S.kf = el.n; el.resp = RESP.x;
+      try { hit.setPointerCapture(e.pointerId); } catch (x) { /* a synthetic pointer */ }
+      e.preventDefault(); kick(); return;
+    }
+    if (tg.closest && tg.closest('.sl-p')) {
+      if (e.pointerType === 'mouse') e.preventDefault();
+      if (e.isTrusted) para.focus({ preventScroll: true });                      // a script's pointer never moves focus
+      const tap = S.tap; S.tap = null;
+      if (tap && clock() - tap.t < 0.4 && Math.hypot(pt.x - tap.x, pt.y - tap.y) < 14) {   // a double click: the word at once
+        const w = wordAt(pt.x, pt.y);
+        Pg = { type: 'dbl', id: e.pointerId, ring: [], fired: true, dead: true, last: pt };
+        if (w) beginSel(w.s, w.e, 'word');
+        kick(); return;
+      }
+      if (S.on && !inSel(pt)) clearSel();
+      Pg = { type: 'text', id: e.pointerId, x0: pt.x, y0: pt.y, t0: clock(), fired: false, dead: false, ring: [], mode: 'chars', el: null, gx: 0, gy: 0, last: pt };
+      sample(Pg, e, pt);
+      try { para.setPointerCapture(e.pointerId); } catch (x) { /* a synthetic pointer */ }
+      kick(); return;
+    }
+    if (S.on) clearSel();                                                      // a press outside the selection clears
+  }
+  function onMove(e) {
+    if (!Pg || e.pointerId !== Pg.id) return;
+    const pt = cpt(e); sample(Pg, e, pt);
+    if (Pg.type === 'text' && !Pg.fired) { if (Math.hypot(pt.x - Pg.x0, pt.y - Pg.y0) > SLOP) Pg.dead = true; return; }
+    if (Pg.el && Pg.fired) { drag(Pg, pt); kick(); }
+  }
+  function onUp(e) {
+    if (!Pg || e.pointerId !== Pg.id) return;
+    const g = Pg; Pg = null;
+    if (g.el) { held = null; if (E[0].idx === E[1].idx) clearSel(); else { S.restAt = clock(); S.dirty = true; } }
+    else if (g.type === 'text' && !g.dead && e.type === 'pointerup') S.tap = { t: clock(), x: g.x0, y: g.y0 };
+    else if (g.type === 'dbl') { S.restAt = clock(); }
+    kick();
+  }
+  document.addEventListener('pointerdown', onDown, true);
+  window.addEventListener('pointermove', onMove, true);
+  window.addEventListener('pointerup', onUp, true);
+  window.addEventListener('pointercancel', onUp, true);
+  card.addEventListener('mousedown', (e) => { if (!(e.target.closest && e.target.closest('.sl-bar'))) e.preventDefault(); });   // no native selection or drag
+  card.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  /* --- keys: Shift+arrows extend the moving end, Escape clears --- */
+  const wordEndAfter = (i) => { for (const w of G.words) if (w.e > i) return w.e; return G.n; };
+  const wordStartBefore = (i) => { for (let q = G.words.length - 1; q >= 0; q--) if (G.words[q].s < i) return G.words[q].s; return 0; };
+  function stepIdx(idx, key, word, edge) {
+    const p = G.pos[idx];
+    if (key === 'ArrowUp' || key === 'ArrowDown') {
+      if (S.goalX == null) S.goalX = p.x;
+      const l = p.l + (key === 'ArrowUp' ? -1 : 1);
+      return l < 0 ? 0 : l >= NL ? G.n : nearest(l, S.goalX, false);
+    }
+    S.goalX = null;
+    const dir = key === 'ArrowLeft' ? -1 : 1;
+    if (edge) return dir < 0 ? G.lines[p.l].start : G.lines[p.l].end;
+    if (word) return dir < 0 ? wordStartBefore(idx) : wordEndAfter(idx);
+    return clamp(idx + dir, 0, G.n);
+  }
+  function onKey(e) {
+    const meta = e.metaKey || e.ctrlKey;
+    if (e.key === 'Escape') { if (S.on) { e.preventDefault(); clearSel(); } return; }
+    if (meta && !e.altKey && !e.shiftKey && (e.key === 'a' || e.key === 'A')) { e.preventDefault(); beginSel(0, G.n, 'anchor'); S.restAt = clock() + 0.5; return; }
+    if (!/^Arrow(Left|Right|Up|Down)$/.test(e.key)) return;
+    e.preventDefault();
+    const word = e.altKey || (e.ctrlKey && !e.metaKey), edge = e.metaKey;
+    if (!e.shiftKey) {                                                         // no shift: the selection collapses to the edge in that direction
+      const c = S.on ? (e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? lo() : hi()) : stepIdx(S.caret, e.key, word, edge);
+      clearSel(); S.caret = c; return;
+    }
+    if (!S.on) { const a = S.caret; beginSel(a, stepIdx(a, e.key, word, edge), 'anchor'); S.kf = 1; S.restAt = clock() + 0.6; return; }
+    const el = E[S.kf]; setIdx(el, stepIdx(el.idx, e.key, word, edge)); el.resp = RESP.x; S.restAt = clock() + 0.6;
+  }
+  para.addEventListener('keydown', onKey);
+  /* input modality: a real key press turns the ring on, a real pointer press turns it off; synthetic events do neither */
+  window.addEventListener('keydown', (e) => { if (e.isTrusted && e.key !== 'Shift' && e.key !== 'Control' && e.key !== 'Alt' && e.key !== 'Meta') card.classList.add('is-kbd'); }, true);
+  window.addEventListener('pointerdown', (e) => { if (e.isTrusted) card.classList.remove('is-kbd'); }, true);
+
+  /* --- the bar's buttons --- */
+  const fb = document.createElement('textarea');
+  fb.setAttribute('aria-hidden', 'true'); fb.tabIndex = -1; fb.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0';
+  function fallbackCopy(t) {
+    const prev = document.activeElement; document.body.appendChild(fb); fb.value = t; fb.select();
+    try { document.execCommand('copy'); } catch (x) { /* nothing to do */ }
+    fb.remove(); if (prev && prev.focus) prev.focus({ preventScroll: true }); domSel();
+  }
+  function doCopy() {
+    const t = selText(); S.lastCopy = t;
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).catch(() => fallbackCopy(t)); else fallbackCopy(t);
+    S.copyUntil = clock() + 1.4; say('Copied'); kick();
+  }
+  const short = (t) => (t.length > 60 ? t.slice(0, 57) + '...' : t);
+  bar.addEventListener('click', (e) => {
+    const b = e.target.closest('button'); if (!b || !S.on) return;
+    if (b.dataset.a === 'copy') doCopy();
+    else say((b.dataset.a === 'look' ? 'Look up “' : 'Share “') + short(selText()) + '”');
+  });
+  bar.addEventListener('keydown', (e) => { if (e.key === 'Escape' && S.on) { e.preventDefault(); clearSel(); para.focus({ preventScroll: true }); } });
+  document.addEventListener('copy', (e) => {
+    if (!S.on || !card.contains(document.activeElement)) return;
+    S.lastCopy = selText(); e.clipboardData.setData('text/plain', S.lastCopy); e.preventDefault();
+  });
+
+  /* --- the springs --- */
+  function frame(dt) {
+    const t = clock();
+    if (Pg && Pg.type === 'text' && !Pg.fired && !Pg.dead && t - Pg.t0 >= HOLD) fireHold(Pg);
+    if (Pg && Pg.el && Pg.fired && Pg.mode === 'words' && Pg.last && t - Pg.lastT > 0.1) { Pg.mode = 'chars'; drag(Pg, Pg.last); }   // the hand has slowed: settle to characters
+    if (S.copyUntil && t >= S.copyUntil) S.copyUntil = 0;
+    for (const el of E) {
+      sp(el, 'x', 'vx', el.tx, el.resp, dt);
+      if (el.resp !== RESP.x && !el.vx && Math.abs(el.x - el.tx) < 0.05) el.resp = RESP.x;
+      sp(el, 'k', 'vk', el.role === 'e' ? 1 : 0, RESP.side, dt);
+      sp(el, 'v', 'vv', S.on ? 1 : 0, S.on ? RESP.show : RESP.hide, dt);
+      el.v = clamp(el.v, 0, 1); el.k = clamp(el.k, 0, 1);
+    }
+    if (S.snap) { sp(S.snap, 'c', 'vc', 1, RESP.clear, dt); if (S.snap.c >= 0.9995) S.snap = null; }
+    // the loupe: rises out of the knob of the held handle
+    if (held && lp.el !== held) { lp.el = held; lp.line = -1; if (lp.v < 0.02) lp.fresh = true; }
+    sp(lp, 'v', 'vv', held ? 1 : 0, RESP.loupe, dt); lp.v = clamp(lp.v, 0, 1);
+    if (lp.el) {
+      const top = lineTop(lp.el.dl); lp.below = top - GAP - LPH < EDGE;
+      lp.ty = lp.below ? top + LH + GAP + LPH / 2 : top - GAP - LPH / 2;
+      if (lp.fresh || (!held && lp.v < 0.003)) { lp.y = lp.ty; lp.vy = 0; lp.fresh = false; } else sp(lp, 'y', 'vy', lp.ty, RESP.loupeY, dt);
+    }
+    // the bar: uncovered once the hand is up and the ends are at rest
+    const settled = E.every((el) => Math.abs(el.x - el.tx) < 0.3 && Math.abs(el.vx) < 3 && el.v > 0.9);
+    br.want = S.on && !held && !Pg && t >= S.restAt && settled && lo() !== hi();
+    if (S.on) {
+      const pcs = targetPieces();
+      if (pcs.length) {
+        let a = 1e9, b = -1e9; pcs.forEach((p) => { a = Math.min(a, p.x0); b = Math.max(b, p.x1); });
+        const f = pcs[0], l = pcs[pcs.length - 1], aboveY = lineTop(f.l) - GAP - BH;
+        br.tx = clamp((a + b) / 2 - br.w / 2, 8, CW - 8 - br.w);
+        br.ty = aboveY >= EDGE ? aboveY : lineTop(l.l) + LH + GAP;
+      }
+    }
+    if (br.v < 0.005 && !br.want) { br.x = br.tx; br.y = br.ty; br.vx = br.vy = 0; } else { sp(br, 'x', 'vx', br.tx, RESP.barXY, dt); sp(br, 'y', 'vy', br.ty, RESP.barXY, dt); }
+    sp(br, 'v', 'vv', br.want ? 1 : 0, br.want ? RESP.bar : RESP.barOut, dt); br.v = clamp(br.v, 0, 1);
+    // Copy rolls to Copied, the tick is drawn once the roll is most of the way
+    cp.rt = S.copyUntil ? 1 : 0; cp.dt = S.copyUntil && cp.r > 0.6 ? 1 : 0;
+    sp(cp, 'r', 'vr', cp.rt, RESP.roll, dt); cp.r = clamp(cp.r, 0, 1);
+    if (cp.r < 0.02 && !S.copyUntil) { cp.d = 0; cp.vd = 0; } else sp(cp, 'd', 'vd', cp.dt, RESP.tick, dt);
+    cp.d = clamp(cp.d, 0, 1);
+    if (S.dirty && !held && !Pg) domSel();
+  }
+  function busy() {
+    if (S.copyUntil || Pg || S.snap) return true;
+    if (S.on && (S.restAt > clock() || E.some((el) => el.v < 1) || (!br.want && lo() !== hi()))) return true;
+    for (const el of E) if (moving(el, 'x', 'vx', el.tx) || moving(el, 'k', 'vk', el.role === 'e' ? 1 : 0) || moving(el, 'v', 'vv', S.on ? 1 : 0)) return true;
+    if (moving(lp, 'v', 'vv', held ? 1 : 0) || (lp.el && moving(lp, 'y', 'vy', lp.ty))) return true;
+    if (moving(br, 'v', 'vv', br.want ? 1 : 0) || (br.v > 0 && (moving(br, 'x', 'vx', br.tx) || moving(br, 'y', 'vy', br.ty)))) return true;
+    return moving(cp, 'r', 'vr', cp.rt) || moving(cp, 'd', 'vd', cp.dt) || S.dirty;
+  }
+
+  /* --- drawing --- */
+  function paintWash(pcs) {
+    const rad = radii(pcs), by = {};
+    pcs.forEach((p, q) => { by[p.l] = { p, r: rad[q] }; });
+    lns.forEach((ln, i) => {
+      const o = by[i], w = ln._w;
+      if (!o) { if (w.on) { w.on = false; w.css = ''; w.el.style.cssText = ''; } return; }
+      const x0 = rx(o.p.x0), x1 = rx(o.p.x1), css = `display:block;left:${(x0 - PL).toFixed(3)}px;width:${(x1 - x0).toFixed(3)}px;border-radius:${o.r}`;
+      if (w.css !== css) { w.css = css; w.el.style.cssText = css; } w.on = true;
+    });
+  }
+  function render() {
+    paintWash(S.on ? livePieces() : S.snap ? clearPieces() : []);
+    for (const el of E) {
+      const on = el.v > 0.003, live = S.on && el.v > 0.3, x = rx(el.x), top = lineTop(el.dl);
+      el.root.style.visibility = on ? 'visible' : 'hidden';
+      el.root.classList.toggle('is-live', live); el.root.classList.toggle('is-held', held === el);
+      const css = `${x}|${top}|${el.k.toFixed(3)}|${el.v.toFixed(3)}`;
+      if (el.css !== css) {
+        el.css = css;
+        el.root.style.transform = `translate3d(${x}px, ${top}px, 0)`;
+        el.hg.style.transformOrigin = `0 ${(-10 * el.k).toFixed(2)}px`;
+        el.hg.style.transform = `translateY(${(el.k * (LH + 10)).toFixed(2)}px) scale(${el.v.toFixed(3)})`;
+        const cut = (1 - el.v) * LH;                                              // the bar is uncovered from the knob's end
+        el.bar.style.clipPath = `inset(${(el.k * cut).toFixed(2)}px 0 ${((1 - el.k) * cut).toFixed(2)}px 0)`;
+      }
+    }
+    // loupe
+    if (lp.el && lp.v > 0.003) {
+      const el = lp.el, x = rx(el.x), top = lineTop(el.dl);
+      if (lp.line !== el.dl) { lp.line = el.dl; const c = lns[el.dl].cloneNode(true); lt.replaceChildren(c); lp.cw = c.querySelector('.sl-w'); }
+      lp.cw.style.cssText = lns[el.dl]._w.el.style.cssText;
+      const ky = top - 5 + el.k * (LH + 10), cy = ky + (lp.y - ky) * lp.v, sc = 0.2 + 0.8 * lp.v;
+      lpEl.style.visibility = 'visible';
+      lpEl.style.transform = `translate3d(${(x - LPW / 2).toFixed(2)}px, ${(cy - LPH / 2).toFixed(2)}px, 0) scale(${sc.toFixed(4)})`;
+      lt.style.transform = `translate(${(LPW / 2 - ZOOM * (x - PL)).toFixed(3)}px, ${(LPH / 2 - ZOOM * LH / 2).toFixed(3)}px) scale(${ZOOM})`;
+    } else lpEl.style.visibility = 'hidden';
+    // bar
+    const bv = br.v > 0.004;
+    bar.style.visibility = bv ? 'visible' : 'hidden'; bar.inert = !bv;
+    if (bv) { bar.style.transform = `translate3d(${rx(br.x)}px, ${Math.round(br.y * S.s * S.d) / (S.s * S.d)}px, 0)`; { const hx = (1 - br.v) * (br.w / 2 + 20) - 20; bar.style.clipPath = `inset(-20px ${hx.toFixed(2)}px -44px ${hx.toFixed(2)}px)`; } }
+    rs.style.transform = `translateY(${(-cp.r * ROLL).toFixed(2)}px)`;
+    tkp.style.strokeDasharray = '1'; tkp.style.strokeDashoffset = (1 - cp.d).toFixed(3);
+  }
+  let raf = 0, last = 0;
+  function tick() { raf = 0; const t = performance.now(); frame(clamp((t - last) / 1000, 0.001, 0.1)); last = t; render(); if (busy()) kick(); }
+  function kick() { if (!raf && !S.manual) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  const step = (dt = 1 / 60) => { S.t += dt; frame(dt); render(); };
+
+  /* --- the whole state back to rest, instantly (the loop's reset) --- */
+  function reset() {
+    held = null; Pg = null; S.on = false; S.snap = null; S.restAt = 0; S.copyUntil = 0; S.tap = null; S.caret = 0; S.goalX = null; S.kf = 1; S.dirty = true;
+    E.forEach((el, n) => { Object.assign(el, { idx: 0, v: 0, vv: 0, x: 0, vx: 0, k: n ? 1 : 0, vk: 0, resp: RESP.x, role: n ? 'e' : 's' }); retarget(el, true); });
+    Object.assign(lp, { el: null, v: 0, vv: 0, line: -1, fresh: false }); Object.assign(br, { v: 0, vv: 0, want: false }); Object.assign(cp, { r: 0, vr: 0, d: 0, vd: 0, rt: 0, dt: 0 });
+    domSel(); render();
+  }
+  function manual(on) {
+    S.manual = on;
+    if (on && raf) { cancelAnimationFrame(raf); raf = 0; }
+    if (!on) { S.restAt = 0; S.copyUntil = 0; if (Pg) Pg.t0 = clock(); kick(); }
+  }
+  measure(); reset();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { measure(); render(); });
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { measure(); render(); });
+  return { S, G, E, lp, br, cp, card, fit, para, bar, lns, measure, render, step, manual, reset, kick, frame, busy, beginSel, clearSel, setIdx, selText, domSel, onKey, nearest, wordAt, lineTop, lineMid, rx,
+    get held() { return held; }, get Pg() { return Pg; }, constants: { LH, PT, PL, NL, GAP, LPW, LPH, ZOOM, BH },
+    cl: (x, y) => { const r = card.getBoundingClientRect(), s = r.width / card.offsetWidth || 1; return { x: r.left + x * s, y: r.top + y * s }; } };
+})();
+</script>
+<script>
+(() => {
+  const reduced = QM.reduced, fit = SL.fit, card = SL.card, S = SL.S, E = SL.E, G = SL.G, LH = 36;
+  const NOG = /[?&]nog\b/.test(location.search);                             // test switch: no ghost
+  const mkFinger = () => { const f = document.createElement('div'); f.className = 'sl-finger is-off'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = '<i></i>'; document.body.appendChild(f); return f; };
+  const fingerEl = mkFinger();
+  // the card is drawn 660 × 288 and scaled to the room it is given in 36ths (the 36 px lines are whole device pixels); the box is put on a device pixel too
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    let s = Math.max(0.4, Math.min(aw / 660, ah / 288, 1.8));
+    s = Math.floor(36 * s) / 36;
+    card.style.setProperty('--s', s.toFixed(5));
+    fit.style.width = Math.round(660 * s) + 'px'; fit.style.height = Math.round(288 * s) + 'px'; fit.style.left = fit.style.top = '';
+    const r = fit.getBoundingClientRect(), d = devicePixelRatio || 1, dx = Math.round(r.left * d) / d - r.left, dy = Math.round(r.top * d) / d - r.top;
+    if (dx || dy) { fit.style.left = dx + 'px'; fit.style.top = dy + 'px'; }
+    fingerEl.style.setProperty('--d', (24 * s).toFixed(2) + 'px');
+    SL.measure(); SL.render();
+  }
+  size();
+  addEventListener('resize', () => { size(); if (holdPose) pose(); });
+
+  /* ---- the hand: a finger disc and a pointer that fires real pointer events at whatever is under it ---- */
+  const PID = 91, mv = QM.bezier(0.65, 0, 0.35, 1), soft = QM.bezier(0.45, 0, 0.55, 1);
+  const raf = () => new Promise((r) => requestAnimationFrame(r));
+  const w = (ms) => new Promise((r) => setTimeout(r, ms));
+  let epoch = 0, resumeT = 0, holdPose = false, loops = 0;
+  const hand = { x: 0, y: 0, down: false };
+  const gap = async (my, ms) => { await w(ms); if (my !== epoch) throw 0; };
+  function fire(type, x, y) {
+    const el = document.elementFromPoint(x, y) || document.body;
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: PID, pointerType: 'touch', isPrimary: true,
+      button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' || type === 'pointercancel' ? 0 : 1, width: 1, height: 1, pressure: type === 'pointerup' ? 0 : 0.5, view: window }));
+    return el;
+  }
+  function place(x, y) {
+    hand.x = x; hand.y = y;
+    const d = parseFloat(fingerEl.style.getPropertyValue('--d')) || 24;
+    fingerEl.style.transform = `translate3d(${(x - d / 2).toFixed(1)}px, ${(y - d / 2).toFixed(1)}px, 0)`;
+  }
+  const press = () => { fingerEl.classList.add('is-down'); hand.down = true; return fire('pointerdown', hand.x, hand.y); };
+  const lift = () => { fire('pointerup', hand.x, hand.y); hand.down = false; fingerEl.classList.remove('is-down'); };
+  const C = (x, y) => SL.cl(x, y);                                           // card px to client px
+  /* the finger goes to (x, y) in card px over ms, eased; held down, every frame is a pointermove at the real time */
+  async function glide(my, x, y, ms, ease = mv) {
+    const f = { x: hand.x, y: hand.y }, p1 = C(x, y), t0 = performance.now();
+    for (;;) {
+      await raf();
+      if (my !== epoch) throw 0;
+      const p = Math.min(1, (performance.now() - t0) / ms), e = ease(p), q = C(x, y);
+      place(f.x + (q.x - f.x) * e, f.y + (q.y - f.y) * e);
+      if (hand.down) fire('pointermove', hand.x, hand.y);
+      if (p >= 1) break;
+    }
+  }
+  const dist = (x, y) => { const a = SL.cl(0, 0), b = { x: (hand.x - a.x) / S.s, y: (hand.y - a.y) / S.s }; return Math.hypot(x - b.x, y - b.y); };
+  const goAt = (my, x, y, pxs, ease = (k) => k) => glide(my, x, y, 1000 * dist(x, y) / pxs, ease);   // at a constant speed in card px per second
+  const lin = (k) => k;
+  /* the finger leaves after a tap (fades and drifts off over 0.24 s) and comes back in from the same side at the next target */
+  async function away(my) { fingerEl.classList.add('is-off'); const a = SL.cl(0, 0); await glide(my, (hand.x - a.x) / S.s + 26, (hand.y - a.y) / S.s + 22, 240); }
+  async function back(my, x, y, ms) { const t = C(x + 56, y + 28); place(t.x, t.y); fingerEl.classList.remove('is-off'); await glide(my, x, y, ms); }
+
+  /* the places the film uses, all from the page's own measures */
+  const word = (t, nth = 0) => G.words.filter((q) => q.w === t)[nth];
+  const xAt = (idx) => G.pos[idx].x, yMid = (l) => SL.lineMid(l), yKnobBelow = (l) => SL.lineTop(l) + LH + 5 + 16;
+  const wc = (q) => ({ x: (xAt(q.s) + xAt(q.e)) / 2, y: yMid(q.l) });
+
+  function clearAll() { epoch++; if (hand.down) { fire('pointercancel', hand.x, hand.y); hand.down = false; fingerEl.classList.remove('is-down'); } fingerEl.classList.add('is-off'); }
+  /* the pose the page loads in, built through the real handlers on the page's own clock and held: the word "let" held, then its end handle taken and carried down
+     to the third line; the finger a little below the knob, the loupe above it */
+  function pose() {
+    clearAll(); SL.reset(); SL.manual(true); holdPose = false;
+    const tk = (n) => { for (let i = 0; i < n; i++) SL.step(1 / 60); };
+    const q = word('shade'), p0 = C(wc(q).x, wc(q).y);
+    if (reduced) {                                                           // a still: the selection, its handles and the bar
+      const a = word('hand'), b = word('makes');
+      SL.beginSel(a.s, b.s + 3, 'snap'); tk(90); SL.manual(false); SL.kick(); return;
+    }
+    fingerEl.classList.remove('is-off');
+    place(p0.x, p0.y); press(); tk(26);                                      // the hold fires at 0.35 s: the word, the loupe on its end handle
+    lift(); tk(2);
+    const e1 = E[1], k0 = C(e1.tx, SL.lineTop(e1.l) + LH + 5 + 16);          // press the end handle's knob from below
+    place(k0.x, k0.y); press(); tk(2);
+    const f = word('makes'), tgt = f.s + 3;
+    const down = C(e1.tx, yKnobBelow(2)), dest = C(xAt(tgt), yKnobBelow(2));
+    for (let i = 1; i <= 36; i++) { const k = mv(i / 36); place(k0.x, k0.y + (down.y - k0.y) * k); fire('pointermove', hand.x, hand.y); tk(1); }
+    for (let i = 1; i <= 96; i++) { const k = soft(i / 96), cx = down.x + (dest.x - down.x) * k; place(cx, down.y); fire('pointermove', hand.x, hand.y); tk(1); }
+    tk(90);
+    SL.manual(false); SL.kick();
+    holdPose = true;
+  }
+
+  /* the ghost's film: drags the end slowly through three words, fast across a line by words and over the start handle, lets go, Copy, clears, holds another word */
+  async function script(first) {
+    if (NOG || reduced) return;
+    const my = ++epoch;
+    try {
+      const start = first ? (QM.tile ? 5000 : 1800) : 1800;
+      while (first && performance.now() < start) await gap(my, 60);
+      if (!first) await gap(my, start);
+      holdPose = false;
+      fingerEl.classList.remove('is-off');
+      const l3 = 2, l2 = 1, hard = word('hard'), by = word('by');
+      const yb = (l) => yKnobBelow(l), L2 = G.lines[l2];
+      // A: slowly through three words of the third line: characters
+      await goAt(my, xAt(hard.e), yb(l3), 105); await gap(my, 450);
+      // B: up to the second line, to its right end, then fast left across it by words, over the start handle, to "by"
+      await goAt(my, L2.right - 24, yb(l2), 380, soft); await gap(my, 300);
+      await goAt(my, xAt(by.s) + 2, yb(l2), 1000);
+      await gap(my, 650);
+      lift(); await gap(my, 1000);
+      // C: Copy
+      const b = SL.bar.querySelector('button').getBoundingClientRect(), cp = { x: b.left + b.width / 2, y: b.top + b.height / 2 };
+      await glide(my, (cp.x - SL.cl(0, 0).x) / S.s, (cp.y - SL.cl(0, 0).y) / S.s, 520);
+      press(); await gap(my, 90); lift(); SL.bar.querySelector('button').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+      await gap(my, 120);
+      await away(my);                                                          // the finger leaves so Copied is read whole
+      await gap(my, 1700);
+      // D: a press on the blank card above the footer clears
+      await back(my, 330, 228, 420); press(); await gap(my, 70); lift(); await away(my);
+      await gap(my, 700);
+      // E: hold another word, and drag on a little by characters
+      const kn = word('kiln'), kc = wc(kn);
+      await back(my, kc.x, kc.y, 600);
+      press(); await gap(my, 1300);
+      await goAt(my, xAt(word('ash').e), yMid(3) + 4, 90); await gap(my, 500);
+      lift(); await gap(my, 1700);
+      await glide(my, 330, 228, 420); press(); await gap(my, 70); lift(); await away(my);
+      await gap(my, 900);
+    } catch (e) { if (e !== 0) console.error(e); return; }
+    if (my === epoch) { loops++; pose(); script(false); }
+  }
+  // a real mouse, finger or key takes over; the ghost comes back after 4.5 s of quiet
+  if (!QM.tile && !reduced && !NOG) {
+    const busyHand = () => { const a = document.activeElement; return card.matches(':hover') || !!SL.Pg || (a && a !== document.body && card.contains(a) && card.classList.contains('is-kbd')); };
+    const touch = (e) => {
+      if (!e.isTrusted) return;
+      holdPose = false; clearAll();
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again() { if (!busyHand()) { pose(); script(true); } else resumeT = setTimeout(again, 1500); }, 4500);
+    };
+    window.addEventListener('pointerdown', touch, { capture: true, passive: true });
+    window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') touch(e); }, { capture: true, passive: true });
+    window.addEventListener('keydown', touch, { capture: true });
+  }
+  // for tests: nothing runs by itself with ?nog
+  window.__sl = { hand, fire, place, press, lift, pose, script, clearAll, word, xAt, get holdPose() { return holdPose; }, tile: QM.tile };
+  QM.demo({ kind: 'loop', restart() { clearAll(); pose(); script(true); } });
+  pose();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); if (holdPose || reduced) pose(); script(true); });
+})();
+</script>
+</body>
+</html>

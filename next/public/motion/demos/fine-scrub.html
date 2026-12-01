@@ -1,0 +1,599 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fine scrub · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "fine-scrub", "title": "Fine scrub", "group": "studio", "added": "2026-11-30", "cat": "inputs", "order": 50,
+  "kind": "loop", "tone": "paper", "shot": 1400, "preview": { "secs": 9, "skip": 4600 },
+  "line": "time += dx × rate × 130 / 496 · 1, ½, ¼, 0.1 by distance from the track · lens 0.24 s · marker 0.22 s",
+  "summary": "The TTS Editor's preview player: a 2:10 voice-over as a waveform of thin bars, the transcript line under it, a time readout and play. Press the track and drag to scrub at full speed. Pull the hand down, away from the track, and the same sideways travel moves the clip less: Half speed, Quarter speed, Fine. The rate scales the hand's movement, never the position, so a band change cannot move the playhead; the hand and the playhead part company and a thin tether is drawn between them. A ladder beside the card names the rate, and below Hi-speed a lens is uncovered above the track with the words round the playhead sliding under a fixed line. The ends rubber-band, and a scrubber stops where the hand stops.",
+  "spec": [
+    ["One value", "time. While the track is held, time += dx × rate × 130 / 496, where dx is the hand's sideways move since the last pointer event (design px), rate is the band's rate at that event and 130 / 496 is the seconds one pixel is worth at Hi-speed (the whole track is the whole clip). The playhead is drawn exactly at that time, with no spring while held. The rate scales movement, not position, so a change of band moves nothing; a purely vertical move changes time by exactly 0. A press anywhere on the track first puts the playhead under the hand (within 16 px of the playhead it keeps its place), then the same drag"],
+    ["Bands", "the hand's vertical distance below the track's centre line (above the track is Hi-speed too): under 44 px Hi-speed 1, under 104 Half speed 0.5, under 164 Quarter speed 0.25, then Fine 0.1. Each boundary has a 6 px hysteresis (the finer band is entered 3 px past the boundary and left 3 px short of it) so a hand resting on a boundary does not flicker. Distances are in design px, so the picture scales with its bands"],
+    ["The ends", "the raw time runs on past 0:00 and 2:10 while held; the drawn playhead goes past the end by (x · 40 · 0.55) / (40 + 0.55 |x|) of the overshoot in px, the readout holds at 0:00 or 2:10. On release the playhead springs back from where it is on screen, critically damped, response 0.3 s. Nothing else coasts: release leaves the playhead exactly where it is"],
+    ["The tether", "a 1 px #86868b line with round caps from the hand's point to the playhead's knob, drawn every frame from both points. It is uncovered from the knob once the two are more than 6 px apart (a cover value on a 0.12 s spring) and taken back into the knob on release by the same path. Where it would cross the time readout, the title, the play button, the rate label or the transcript line it is interrupted (a 6 px margin), so it never crosses text"],
+    ["The ladder", "four notches beside the card, 1×, ½×, ¼×, 0.1×, with an ink marker gliding between them on a critically damped spring (response 0.22 s). Crossing a boundary gives the marker one small step: scale 1 → 1.14 → 1 as an impulse on a 0.22 s spring, once per crossing. The label above it rolls under a clip from one name to the next (Hi-speed, Half speed, Quarter speed, Fine) on the same spring, the same path down as up, parked whole at rest"],
+    ["The lens", "while the rate is under 1 a strip is uncovered above the track (a clip from the track upward, response 0.24 s; covered by the same path on release or back at Hi-speed). It shows the waveform as bars at the lens scale and the words of the clip under it at their times, the word under the playhead in ink and the rest #86868b, sliding under a fixed centre line. The word changes colour in 120 ms and does not move. Chosen from the plan: the strip's width is fixed (496 px, the track's) and the window it shows narrows as the band gets finer: 100, 125 and 160 px per second (4.96, 3.97 and 3.1 s across), which is 26×, 33× and 42× the track's 3.8 px per second. A true 1 / rate magnification of the track would be 7.6, 15 and 38 px per second, which cannot hold a 15 px word without words crossing words; the scale is raised to at least what the measured word boxes need (so words never cross) and finer is always bigger"],
+    ["The clip", "130 s of seeded narration (the same bars on every load): 25 phrases, 143 words timed from their length, real pauses of about 1.6 s between phrases where the bars fall to dots, the TTS Editor in plain Apple-rhythm copy. Track bars 2 px on a 3.2 px pitch; played ink #1d1d1f, the rest #c7c7cc, split exactly at the playhead. Play advances time in real elapsed time and continues from wherever the scrub left it; pressing the track while it plays pauses it while held and resumes on release"],
+    ["The readout", "m:ss.t on digit wheels, each wheel a spring (response 0.16 s) on an unwrapped count so 9 → 0 rolls on; the tenths are uncovered under a clip only while the rate is Fine (and for a moment after an Alt step), otherwise whole seconds. At rest every digit is whole. Each cell is as wide as the measured advance of the widest digit in the face in use and holds its glyph centred, so a 1 sits like any other digit. A wheel rolls only for a slow change: when the time runs faster than about one step per roll (3 s per s; 0.3 s per s for the tenths), or the wheel has not settled from its last roll, the digit is set in place, so a fast scrub reads as clean digits while Fine and the keys still roll"],
+    ["Keys", "the track is a slider (aria-valuetext 0 minutes 42 seconds): Left and Right 1 s, Shift 5 s, Alt 0.1 s, Home and End, Space plays and pauses (the playhead eases to the new time on a 0.18 s spring). The focus ring is drawn only after a real key press"],
+    ["Loop", "the thumbnail's pose is built at load through the real handlers on the page's own clock and held: the hand 150 px below the track at Quarter speed, 73 px behind the playhead, the tether between them, the lens open with a word in ink. After about 5 s the ghost pulls down to Fine and lands on a word, comes back up to Hi-speed, scrubs fast to the end and a little past it (the band), back to a word near 1:28, lets go, plays for two seconds and pauses; it yields to any mouse, touch or key and resumes after 4.5 s"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-11-30"],
+  "where": "Qbix Labs' TTS Editor, in a product page's walkthrough: the step where a founder lands a pause or a word exactly in a 2-minute voice-over. Any long timeline on a Qbix client's site (a video, a podcast, a tour) can take the same scrubber.",
+  "rules": [
+    "One value: time. While held, time += dx × rate × (clip seconds / track px). The rate scales movement, never position, so changing band never moves the playhead.",
+    "The playhead is drawn at its time exactly while held. No coasting: release leaves it where it is; only the rubber band at the ends springs back.",
+    "Bands by distance from the track's centre line with a hysteresis (6 px): 44, 104, 164 px give 1, 0.5, 0.25, 0.1. The ladder marker steps once per crossing.",
+    "The tether is drawn from the hand's point and the knob every frame, uncovered from the knob and taken back into it, and never crosses text.",
+    "The lens shows the words at their times; no word may cross another, so its scale comes from the measured word boxes. Measure at load, on resize and when fonts load.",
+    "Everything rolling is parked whole at rest: the digits, the label. One lime: the playhead (its line and knob); everything else is ink and neutrals."
+  ],
+  "tags": ["scrubber", "timeline", "waveform", "playhead", "fine scrub", "rate", "tether", "lens", "transcript", "rubber band", "spring", "ladder", "keyboard", "touch", "TTS Editor"]
+}
+</script>
+<style data-code>
+/* Fine scrub. The TTS Editor's preview player in the system face with Apple's neutrals, drawn 720 × 452 and scaled to the room it is given. One lime: the playhead
+   (its line and knob, drawn in the overlay with the tether). The hand may be anywhere on the page: the tether and the playhead live in a fixed overlay in client px. */
+.fs-fit { position: relative; }
+.fs-scene { --fs-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: absolute; left: 0; top: 0; width: 720px; height: 452px; transform-origin: 0 0; transform: scale(var(--s, 1));
+  font: 400 15px/22px var(--fs-f); letter-spacing: -.01em; color: #1d1d1f; font-variant-numeric: tabular-nums; -webkit-font-smoothing: antialiased;
+  user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent; }
+.fs-scene :where(p, ol, button) { margin: 0; padding: 0; }
+.fs-card { position: absolute; left: 0; top: 0; width: 560px; height: 352px; border-radius: 24px; background: #fff; box-shadow: 0 4px 24px rgba(0, 0, 0, .08); }
+
+.fs-kick { position: absolute; left: 32px; top: 22px; font: 500 13px/18px var(--fs-f); letter-spacing: -.006em; color: #6e6e73; white-space: nowrap; }
+/* the readout: digit wheels, each cell 52 px tall; the tenths are uncovered under a clip */
+.fs-time { position: absolute; left: 32px; top: 40px; height: 52px; display: flex; font: 600 44px/52px var(--fs-f); letter-spacing: -.022em; }
+.fs-wh { display: block; width: var(--fs-dw, 27px); height: 52px; overflow: hidden; }
+.fs-ws { display: block; will-change: transform; }
+.fs-ws b { display: block; width: var(--fs-dw, 27px); height: 52px; font-weight: 600; text-align: center; }
+.fs-co { display: block; height: 52px; transform: translateY(-3px); }
+.fs-co.fs-pt { transform: none; } /* the colon is lifted to sit centred on the digits; the point stays on the baseline */
+.fs-tn { display: flex; }
+.fs-play { position: absolute; right: 32px; top: 34px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: #f5f5f7; color: #1d1d1f; cursor: pointer;
+  display: grid; place-items: center; transition: background-color 150ms cubic-bezier(.4, 0, .2, 1), transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.fs-play:hover { background: #e8e8ed; }
+.fs-play:active { transform: scale(.97); background: #e8e8ed; }
+.fs-scene.is-kbd .fs-play:focus-visible { outline: 2px solid #1d1d1f; outline-offset: 2px; }
+.fs-play:focus:not(:focus-visible) { outline: none; }
+.fs-pi { grid-area: 1 / 1; width: 20px; height: 20px; fill: #1d1d1f; transition: transform 140ms cubic-bezier(.4, 0, .2, 1), opacity 140ms cubic-bezier(.4, 0, .2, 1); }
+.fs-pi.is-pause { transform: scale(.6); opacity: 0; }
+.fs-play.is-on .fs-pi.is-play { transform: scale(.6); opacity: 0; }
+.fs-play.is-on .fs-pi.is-pause { transform: none; opacity: 1; }
+
+/* the lens: uncovered from the track upward; the bars fade into its sides with a mask and a word fades out before its box reaches an edge, so no word is ever seen cut */
+.fs-lens { position: absolute; left: 32px; top: 104px; width: 496px; height: 88px; visibility: hidden; pointer-events: none; clip-path: inset(88px 0 0 0 round 14px); }
+.fs-lbg { position: absolute; inset: 0; border-radius: 14px; background: #f5f5f7; }
+.fs-lin { position: absolute; inset: 0; }
+.fs-lin svg { position: absolute; left: 0; top: 6px; -webkit-mask-image: linear-gradient(90deg, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%); mask-image: linear-gradient(90deg, transparent 0, #000 44px, #000 calc(100% - 44px), transparent 100%); }
+.fs-lc { position: absolute; left: 247px; top: 6px; width: 2px; height: 56px; border-radius: 1px; background: #1d1d1f; }
+.fs-lw { position: absolute; left: 0; top: 63px; height: 22px; font: 500 15px/22px var(--fs-f); letter-spacing: -.01em; color: #86868b; white-space: nowrap; visibility: hidden; transition: color 120ms cubic-bezier(.4, 0, .2, 1); }
+.fs-lw.on, .fs-cw.on { color: #1d1d1f; }
+
+/* the hint holds the lens's place at rest and in Hi-speed drags: covered upward (the lens is uncovered upward from the track) when the lens opens, uncovered again once it has gone */
+.fs-hint { position: absolute; left: 32px; top: 104px; width: 496px; height: 88px; display: grid; place-items: center; font: 400 15px/22px var(--fs-f); letter-spacing: -.01em; color: #86868b; pointer-events: none; clip-path: inset(100% 0 0 0); visibility: hidden; }
+
+/* the track: a slider; touch-action none so a finger pulling down never scrolls the page */
+.fs-wave { position: absolute; left: 32px; top: 208px; pointer-events: none; }
+.fs-track { position: absolute; left: 8px; top: 196px; width: 548px; height: 104px; border-radius: 14px; cursor: grab; touch-action: none; outline: none; }
+.fs-scene.is-kbd .fs-track:focus { outline: 2px solid #1d1d1f; outline-offset: -2px; }
+html.fs-held, html.fs-held * { cursor: grabbing !important; }
+.fs-cap { position: absolute; left: 0; top: 306px; width: 560px; text-align: center; font: 500 15px/22px var(--fs-f); letter-spacing: -.01em; color: #86868b; white-space: nowrap; pointer-events: none; }
+.fs-cw { transition: color 120ms cubic-bezier(.4, 0, .2, 1); }
+
+/* the ladder beside the card: four notches, a marker, the rate's name rolling above */
+.fs-lad { position: absolute; left: 596px; top: 0; width: 124px; height: 452px; pointer-events: none; }
+.fs-lab { position: absolute; left: 6px; top: 227px; width: 118px; height: 22px; overflow: hidden; }
+.fs-lr { display: block; will-change: transform; }
+.fs-lr b { display: block; height: 22px; font: 600 15px/22px var(--fs-f); letter-spacing: -.01em; white-space: nowrap; }
+.fs-rail { position: absolute; left: 11px; top: 268px; width: 2px; height: 162px; margin-left: -1px; border-radius: 1px; background: #e8e8ed; }
+.fs-row { position: absolute; left: 0; width: 124px; height: 20px; font: 500 15px/20px var(--fs-f); letter-spacing: -.01em; color: #86868b; transition: color 120ms cubic-bezier(.4, 0, .2, 1); }
+.fs-row.on { color: #1d1d1f; }
+.fs-row i { position: absolute; left: 7px; top: 6px; width: 8px; height: 8px; border-radius: 50%; background: #d2d2d7; }
+.fs-row span { position: absolute; left: 30px; top: 0; }
+.fs-mk { position: absolute; left: 4px; top: -7px; width: 14px; height: 14px; border-radius: 50%; background: #1d1d1f; will-change: transform; }
+
+/* the overlay: the tether and the playhead, in client px above everything but the finger */
+.fs-over { position: fixed; left: 0; top: 0; width: 100%; height: 100%; z-index: 30; pointer-events: none; overflow: visible; }
+.fs-ph { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .26)); }
+.fs-pl { fill: #B8FF00; }
+.fs-pr { fill: #fff; }
+.fs-kn { fill: #B8FF00; transform-box: fill-box; transform-origin: center; transition: transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.fs-ph.is-held .fs-kn { transform: scale(1.18); }
+@media (prefers-reduced-motion: reduce) { .fs-scene *, .fs-scene *::before, .fs-scene *::after { transition: none !important; } .fs-kn { transition: none; } }
+</style>
+<style>
+  html[data-tone='paper'], body { background: #f5f5f7; }
+  html.qm-tile .qm-stage { padding: 20px; }
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; color: #6e6e73; letter-spacing: -.006em; }
+  /* the ghost's finger: a soft disc */
+  .fs-finger { position: fixed; left: 0; top: 0; z-index: 9999; width: var(--d, 24px); height: var(--d, 24px); border-radius: 50%; pointer-events: none; will-change: transform;
+    background: rgba(255, 255, 255, .6); box-shadow: 0 0 0 1px rgba(0, 0, 0, .22), 0 6px 18px rgba(0, 0, 0, .3); transition: opacity 240ms cubic-bezier(.4, 0, .2, 1); }
+  .fs-finger i { position: absolute; inset: 0; border-radius: 50%; background: rgba(255, 255, 255, .5); transform: scale(1); transition: transform 100ms cubic-bezier(.4, 0, .2, 1); }
+  .fs-finger.is-down i { transform: scale(.82); }
+  .fs-finger.is-off { opacity: 0; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+  <div class="fs-fit" id="fs-fit">
+<!-- code -->
+<section class="fs-scene" id="fs-scene" aria-label="Voice-over player">
+  <div class="fs-card">
+    <p class="fs-kick" id="fs-kick">TTS Editor · Welcome film</p>
+    <div class="fs-time" id="fs-time" aria-hidden="true"><div class="fs-wh"><div class="fs-ws" id="fs-wm"></div></div><span class="fs-co">:</span><div class="fs-wh"><div class="fs-ws" id="fs-wt"></div></div><div class="fs-wh"><div class="fs-ws" id="fs-wu"></div></div><div class="fs-tn" id="fs-tn"><span class="fs-co fs-pt">.</span><div class="fs-wh"><div class="fs-ws" id="fs-wq"></div></div></div></div>
+    <button class="fs-play" id="fs-play" type="button" aria-label="Play"><svg class="fs-pi is-play" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.2 4.6 15 10 7.2 15.4Z" stroke="#1d1d1f" stroke-width="2.6" stroke-linejoin="round"/></svg><svg class="fs-pi is-pause" viewBox="0 0 20 20" aria-hidden="true"><rect x="4" y="3" width="4.2" height="14" rx="1.6"/><rect x="11.8" y="3" width="4.2" height="14" rx="1.6"/></svg></button>
+    <p class="fs-hint" id="fs-hint" aria-hidden="true"><span>Drag the playhead. Pull down for finer control.</span></p>
+    <div class="fs-lens" id="fs-lens" aria-hidden="true"><div class="fs-lbg"></div><div class="fs-lin">
+      <svg width="496" height="56" viewBox="0 0 496 56"><defs><clipPath id="fs-lci"><rect x="0" y="0" width="248" height="56"/></clipPath><clipPath id="fs-lcr"><rect x="248" y="0" width="248" height="56"/></clipPath></defs>
+        <path id="fs-lpi" clip-path="url(#fs-lci)" fill="none" stroke="#1d1d1f" stroke-linecap="round"/><path id="fs-lpr" clip-path="url(#fs-lcr)" fill="none" stroke="#c7c7cc" stroke-linecap="round"/></svg>
+      <i class="fs-lc"></i><div id="fs-lwords"></div></div></div>
+    <svg class="fs-wave" id="fs-wave" width="496" height="60" viewBox="0 0 496 60" aria-hidden="true"><defs><clipPath id="fs-wci"><rect id="fs-wcir" x="0" y="0" width="0" height="60"/></clipPath><clipPath id="fs-wcr"><rect id="fs-wcrr" x="0" y="0" width="496" height="60"/></clipPath></defs>
+      <path id="fs-wpi" clip-path="url(#fs-wci)" fill="none" stroke="#1d1d1f" stroke-width="2" stroke-linecap="round"/><path id="fs-wpr" clip-path="url(#fs-wcr)" fill="none" stroke="#c7c7cc" stroke-width="2" stroke-linecap="round"/></svg>
+    <div class="fs-track" id="fs-track" role="slider" tabindex="0" aria-label="Playhead" aria-orientation="horizontal" aria-valuemin="0" aria-valuemax="130" aria-valuenow="0" aria-valuetext="0 minutes 0 seconds" aria-describedby="fs-help"></div>
+    <p class="fs-cap" id="fs-cap"></p>
+  </div>
+  <aside class="fs-lad" id="fs-lad" aria-hidden="true">
+    <div class="fs-lab"><div class="fs-lr" id="fs-lr"><b>Hi-speed</b><b>Half speed</b><b>Quarter speed</b><b>Fine</b></div></div>
+    <i class="fs-rail"></i>
+    <div class="fs-row on" style="top:258px"><i></i><span>1×</span></div>
+    <div class="fs-row" style="top:312px"><i></i><span>½×</span></div>
+    <div class="fs-row" style="top:366px"><i></i><span>¼×</span></div>
+    <div class="fs-row" style="top:420px"><i></i><span>0.1×</span></div>
+    <i class="fs-mk" id="fs-mk"></i>
+  </aside>
+  <p class="sr-only" id="fs-help">Left and Right move one second, with Shift five seconds, with Alt a tenth. Home and End jump to the ends. Space plays and pauses. With a pointer, pull away from the track to scrub finer.</p>
+  <p class="sr-only" id="fs-msg" role="status" aria-live="polite"></p>
+</section>
+<svg class="fs-over" id="fs-over" aria-hidden="true" focusable="false">
+  <path id="fs-tether" fill="none" stroke="#86868b" stroke-width="1" stroke-linecap="round"/>
+  <g class="fs-ph" id="fs-ph"><rect class="fs-pl" x="-1" y="-38" width="2" height="86" rx="1"/><circle class="fs-pr" cx="0" cy="48" r="8.6"/><circle class="fs-kn" cx="0" cy="48" r="6.6"/></g>
+</svg>
+<!-- /code -->
+  </div>
+  <div class="qm-ui"><span>Press the track and drag. Pull the hand down, away from the track, to scrub finer: Half, Quarter, Fine. Arrows 1 s, Shift 5 s, Alt 0.1 s, Space plays</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Fine scrub. One value: time. While the track is held, time += dx × rate × (130 / track px), dx the hand's sideways move since the last pointer event and rate the band's
+   rate at that event; the playhead is drawn exactly at that time (no spring while held), and the rate scales movement, never position, so a band change cannot move it.
+   The band is the hand's distance below the track's centre line, with a 6 px hysteresis. Past either end the raw time runs on and the drawn playhead is rubber-banded.
+   Everything else is a function of that time and of the band: the tether (from the hand to the knob), the ladder, the lens, the readout. frame(dt) is stepped by tests on a
+   virtual clock (S.manual); the loop reads performance.now(). */
+const FS = (() => {
+  const $ = (id) => document.getElementById(id);
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const DUR = 130, TX = 32, TW = 496, CY = 238, SPP = DUR / TW, PXS = TW / DUR;               // clip seconds, track left, track width, centre line, seconds and px per px and second
+  const RATES = [1, 0.5, 0.25, 0.1], NAMES = ['Hi-speed', 'Half speed', 'Quarter speed', 'Fine'];
+  const EDGES = [44, 104, 164], HYS = 3, SLOP_GRAB = 16, ROW = 54, ROW0 = CY + 30, LABH = 22, CELL = 52;
+  const BD = 40, LCX = 248, LWID = 496, LHT = 88, GAPW = 10, DT = 0.05, NS = Math.round(DUR / DT), NB = 155;
+  const LAM0 = [0, 100, 125, 160];                                                           // lens px per second by band (raised if the measured words need more)
+  const RESP = { hint: 0.12, off: 0.18, over: 0.3, mark: 0.22, step: 0.22, lens: 0.24, lam: 0.22, tn: 0.2, teth: 0.12, wheel: 0.16 };
+  const IMPULSE = 0.14 * (6.283185307 / RESP.step) * Math.E;                                  // an impulse whose critically damped peak is 0.14
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const bandRB = (x) => (x * BD * 0.55) / (BD + 0.55 * Math.abs(x));                          // the rubber band; odd, so it keeps the side
+  const bandInv = (y) => (y * BD) / (0.55 * (BD - y));
+  /* a critically damped spring, exact for any dt: x(t) = target + (d + (v + w d) t) e^(-w t) */
+  function spring(o, k, kv, target, resp, dt) {
+    const w = 6.283185307 / resp, x = o[k] - target, v = o[kv], e = Math.exp(-w * dt), c = v + w * x;
+    o[k] = target + (x + c * dt) * e; o[kv] = (v - w * c * dt) * e;
+    if (Math.abs(o[k] - target) < 4e-4 && Math.abs(o[kv]) < 4e-3) { o[k] = target; o[kv] = 0; }
+  }
+  const sp = (o, k, kv, target, resp, dt) => { if (REDUCED) { o[k] = target; o[kv] = 0; return false; } spring(o, k, kv, target, resp, dt); return o[k] !== target || o[kv] !== 0; };
+
+  /* --- the clip: 25 phrases of plain narration, timed from the length of each word, seeded so every load is the same --- */
+  const PHRASES = ['Write it. Hear it.', 'This is TTS Editor.', 'Paste a script. Pick a voice.', 'Every sentence becomes a phrase you can move.', 'Each one keeps its own pace.', 'Slow down where it matters.',
+    'Add a pause where a breath belongs.', 'A quarter of a second changes everything.', 'So the clip has to be easy to scrub.', 'Drag the playhead and you move fast.', 'Pull away from the line, and you move slowly.',
+    'Half speed. Quarter speed.', 'Down to a tenth of a second.', 'The words slide under your finger.', 'Land right on the one you want.', 'Then fix it on the spot.', 'Change a word. Hear it again.',
+    'No export. No waiting.', 'Voices stay in tune across every page.', 'Forma’s welcome.', 'Kova’s first deposit.', 'Willow’s gentle reminders.', 'One script. Many voices.', 'Ship it when it sounds like you.',
+    'TTS Editor, from Qbix Labs.'];
+  const rng = (a) => () => { a |= 0; a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const R = rng(20261130);
+  const WORDS = [], PH = [];
+  (() => {
+    const rel = PHRASES.map((txt) => {
+      const ws = txt.split(' '); let t = 0; const out = [];
+      ws.forEach((w, i) => { const c = w.replace(/[^A-Za-z0-9’']/g, '').length, d = (0.16 + 0.085 * c) * (0.94 + 0.12 * R()); out.push({ txt: w, c, s: t, e: t + d }); t += d + 0.07 + 0.04 * R() + (/[.,]$/.test(w) && i < ws.length - 1 ? 0.22 : 0); });
+      return out;
+    });
+    const speech = rel.reduce((a, p) => a + p[p.length - 1].e, 0), LEAD = 1.1, TAIL = 2.6, n = rel.length;
+    const wts = rel.map((_, i) => (i < n - 1 ? 0.7 + 0.6 * R() : 0)), wsum = wts.reduce((a, b) => a + b, 0), free = DUR - LEAD - TAIL - speech;
+    let at = LEAD;
+    rel.forEach((p, pi) => {
+      const first = WORDS.length;
+      p.forEach((w) => WORDS.push({ txt: w.txt, c: w.c, s: at + w.s, e: at + w.e, mid: at + (w.s + w.e) / 2, ph: pi, el: null, cap: null, w: 40, vis: false, tf: '', op: '1' }));
+      PH.push({ a: first, b: WORDS.length - 1, s: WORDS[first].s, e: WORDS[WORDS.length - 1].e });
+      at += p[p.length - 1].e + (pi < n - 1 ? free * wts[pi] / wsum : 0);
+    });
+  })();
+  /* the waveform: 0.05 s samples, silence where nobody speaks, a few syllables inside each word */
+  const A = new Float32Array(NS);
+  for (let j = 0; j < NS; j++) A[j] = 0.03 + 0.03 * R();
+  WORDS.forEach((w) => {
+    const base = Math.min(1, 0.5 + 0.35 * R() + (w.c >= 6 ? 0.12 : 0)), nsyl = Math.max(1, Math.round(w.c / 3)), ph = R() * 6.283;
+    for (let j = Math.floor((w.s - 0.03) / DT); j <= Math.ceil((w.e + 0.03) / DT); j++) {
+      if (j < 0 || j >= NS) continue;
+      const u = ((j + 0.5) * DT - w.s) / (w.e - w.s); if (u <= 0 || u >= 1) continue;
+      const env = Math.pow(Math.sin(Math.PI * u), 0.6), syl = 0.55 + 0.45 * Math.abs(Math.sin(Math.PI * nsyl * u + ph));
+      A[j] = Math.max(A[j], base * env * syl * (0.85 + 0.3 * R()));
+    }
+  });
+  const LB = new Float32Array(NS); for (let j = 0; j < NS; j++) LB[j] = 1.5 + Math.pow(A[j], 0.85) * 22.5;
+  const wordAt = (t) => { let lo = 0, hi = WORDS.length - 1, r = -1; while (lo <= hi) { const m = (lo + hi) >> 1; if (WORDS[m].s <= t) { r = m; lo = m + 1; } else hi = m - 1; } return r >= 0 && t < WORDS[r].e ? r : -1; };
+  const phraseAt = (t) => { let r = 0; for (let i = 0; i < PH.length; i++) if (PH[i].s <= t) r = i; return r; };
+
+  /* --- elements --- */
+  const scene = $('fs-scene'), fit = scene.parentNode, track = $('fs-track'), playBtn = $('fs-play'), capEl = $('fs-cap'), lens = $('fs-lens'), lwords = $('fs-lwords'), msg = $('fs-msg');
+  const hint = $('fs-hint'), hintIn = hint.firstElementChild, tnEl = $('fs-tn'), mk = $('fs-mk'), lr = $('fs-lr'), rows = Array.from(scene.querySelectorAll('.fs-row')), phG = $('fs-ph'), tether = $('fs-tether');
+  const wpi = $('fs-wpi'), wpr = $('fs-wpr'), wcir = $('fs-wcir'), wcrr = $('fs-wcrr'), lpi = $('fs-lpi'), lpr = $('fs-lpr');
+  const WH = [{ el: $('fs-wm'), M: 3, n: 3 }, { el: $('fs-wt'), M: 6, n: 6 }, { el: $('fs-wu'), M: 10, n: 10 }, { el: $('fs-wq'), M: 10, n: 10 }].map((w) => {
+    let h = ''; for (let i = 0; i <= w.n; i++) h += `<b>${i % w.M}</b>`; w.el.innerHTML = h; return Object.assign(w, { p: 0, v: 0, css: '' });
+  });
+  { const f = document.createDocumentFragment(); WORDS.forEach((w) => { const s = document.createElement('span'); s.className = 'fs-lw'; s.textContent = w.txt; w.el = s; f.appendChild(s); }); lwords.appendChild(f); }
+  // the waveform of the track: 155 bars on a 3.2 px pitch, the mean of the clip's samples under each
+  { let d = ''; const bt = DUR / NB;
+    for (let i = 0; i < NB; i++) { let m = 0, c = 0; for (let j = Math.floor(i * bt / DT); j < Math.floor((i + 1) * bt / DT) && j < NS; j++) { m += A[j]; c++; } const h = 2 + Math.min(1, (m / c) * 1.9) * 25, x = 1.6 + i * 3.2; d += `M${x.toFixed(1)} ${(30 - h).toFixed(1)}V${(30 + h).toFixed(1)}`; }
+    wpi.setAttribute('d', d); wpr.setAttribute('d', d); }
+
+  /* --- state --- */
+  const S = { vT: 0, lastT: 0, jumped: false, T: 0, raw: 0, off: 0, vo: 0, o: 0, vov: 0, playing: false, resume: false, tenthsUntil: 0, t: 0, manual: false, s: 1, d: 1, ox: 0, oy: 0, mv: false, crossings: 0, aria: '', bandSay: 0, last: '' };
+  const P = { hn: 0, vhn: 0, m: 0, vm: 0, l: 0, vl: 0, pu: 0, vpu: 0, u: 0, vu: 0, lam: 100, vlam: 0, tn: 0, vtn: 0, c: 0, vc: 0, hx: 0, hy: 0, tOn: false, cur: -2, ph: -1, rects: [], lensKey: '' };
+  let LAM = LAM0.slice(), Pg = null, raf = 0, last = 0, smin = 0;
+  const clock = () => (S.manual ? S.t : performance.now() / 1000);
+  const dq = (x) => { const k = S.s * S.d; return Math.round(x * k) / k; };
+
+  /* --- measuring: word boxes from the page, at load, on resize and when fonts are in --- */
+  const KEEP = ['fs-kick', 'fs-time', 'fs-play', 'fs-lab'];
+  function measure() {
+    const r = scene.getBoundingClientRect();
+    S.s = r.width / scene.offsetWidth || 1; S.ox = r.left; S.oy = r.top; S.d = window.devicePixelRatio || 1;
+    WORDS.forEach((w) => { w.w = w.el.offsetWidth || w.w; });
+    smin = 0;
+    for (let i = 0; i < WORDS.length - 1; i++) { const a = WORDS[i], b = WORDS[i + 1], need = ((a.w + b.w) / 2 + GAPW) / (b.mid - a.mid); if (need > smin) smin = need; }
+    const f = Math.max(1, (smin * 1.02) / LAM0[1]); LAM = LAM0.map((v) => v * f);
+    { const probe = document.createElement('span'); probe.style.cssText = 'position:absolute;left:0;top:0;visibility:hidden;white-space:nowrap';
+      $('fs-time').appendChild(probe); let dw = 0;
+      for (let d = 0; d < 10; d++) { probe.textContent = d; dw = Math.max(dw, probe.getBoundingClientRect().width / S.s); }
+      probe.remove(); $('fs-time').style.setProperty('--fs-dw', dw.toFixed(3) + 'px'); }
+    P.rects = [];
+    KEEP.forEach((id) => { const el = id === 'fs-lab' ? scene.querySelector('.fs-lab') : $(id); P.rects.push(el.getBoundingClientRect()); });
+    P.hintR = hintIn.getBoundingClientRect();
+    capRect();
+  }
+  function capRect() { const i = capEl.firstElementChild; P.capR = i ? i.getBoundingClientRect() : null; }
+
+  /* --- the pointer: a press, a drag, a release; the same code for a mouse, a finger and the ghost --- */
+  const band0 = (d) => (d < EDGES[0] ? 0 : d < EDGES[1] ? 1 : d < EDGES[2] ? 2 : 3);
+  function bandHys(d, k) { while (k < 3 && d > EDGES[k] + HYS) k++; while (k > 0 && d < EDGES[k - 1] - HYS) k--; return k; }
+  const phX = () => TX + (S.T + S.off) * PXS + S.o;                                          // the playhead's drawn x, design px
+  const say = (m) => { if (S.last !== m) { S.last = m; msg.textContent = m; } };
+  function applyRaw() {
+    if (REDUCED) S.raw = clamp(S.raw, 0, DUR);                                               // reduced motion: no rubber band, the ends are ends
+    S.T = clamp(S.raw, 0, DUR);
+    const over = S.raw < 0 ? S.raw / SPP : S.raw > DUR ? (S.raw - DUR) / SPP : 0;
+    S.o = bandRB(over); S.vov = 0;
+  }
+  function onDown(e) {
+    if (e.button > 0) return;
+    if (Pg) { if (Pg.ghost && e.isTrusted) release(true); else return; }
+    const tg = e.target; if (!tg.closest || !tg.closest('.fs-track')) return;
+    measure0();
+    const xd = (e.clientX - S.ox) / S.s, yd = (e.clientY - S.oy) / S.s - CY;
+    if (Math.abs(xd - phX()) > SLOP_GRAB) { S.T = clamp((xd - TX) / PXS, 0, DUR); S.raw = S.T; S.o = 0; S.vov = 0; }   // a press elsewhere puts the playhead under the hand
+    else if (S.o !== 0) { const y = Math.abs(S.o), x = bandInv(Math.min(y, BD - 0.01)) * SPP; S.raw = S.o > 0 ? DUR + x : -x; }
+    else S.raw = S.T;
+    S.off = 0; S.vo = 0;
+    Pg = { id: e.pointerId, ghost: !e.isTrusted, x: e.clientX, band: band0(yd) };
+    S.resume = S.playing; S.playing = false; syncPlay();
+    P.hx = e.clientX; P.hy = e.clientY; P.cur = -2; P.tOn = false;
+    if (Pg.band) { P.vpu = 0; }
+    say(NAMES[Pg.band]);
+    try { track.setPointerCapture(e.pointerId); } catch (x) { /* a synthetic pointer */ }
+    if (e.isTrusted) { try { track.focus({ preventScroll: true }); } catch (x) { /* nothing to do */ } document.documentElement.classList.add('fs-held'); }
+    e.preventDefault(); kick();
+  }
+  function onMove(e) {
+    if (!Pg || e.pointerId !== Pg.id) return;
+    const yd = (e.clientY - S.oy) / S.s - CY, k = bandHys(yd, Pg.band);
+    if (k !== Pg.band) { Pg.band = k; P.vpu += IMPULSE; S.crossings++; say(NAMES[k]); }
+    const dx = (e.clientX - Pg.x) / S.s; Pg.x = e.clientX;
+    S.raw += dx * RATES[Pg.band] * SPP;
+    applyRaw(); P.hx = e.clientX; P.hy = e.clientY; kick();
+  }
+  function release(cancelOnly) {
+    if (!Pg) return;
+    Pg = null; document.documentElement.classList.remove('fs-held');
+    if (!cancelOnly && S.resume && S.T < DUR) S.playing = true;
+    S.resume = false; syncPlay(); kick();
+  }
+  function onUp(e) { if (Pg && e.pointerId === Pg.id) release(false); }
+  function measure0() { const r = scene.getBoundingClientRect(); S.s = r.width / scene.offsetWidth || 1; S.ox = r.left; S.oy = r.top; }
+  document.addEventListener('pointerdown', onDown, true);
+  window.addEventListener('pointermove', onMove, true);
+  window.addEventListener('pointerup', onUp, true);
+  window.addEventListener('pointercancel', onUp, true);
+  scene.addEventListener('contextmenu', (e) => e.preventDefault());
+
+  /* --- play and keys --- */
+  function syncPlay() { playBtn.classList.toggle('is-on', S.playing); playBtn.setAttribute('aria-label', S.playing ? 'Pause' : 'Play'); }
+  function jump(v, quiet) { S.jumped = true; const old = S.T; S.T = clamp(v, 0, DUR); S.raw = S.T; S.off += old - S.T; kick(); return quiet; }
+  function setPlay(on) { if (on && S.T >= DUR - 1e-6) jump(0); S.playing = on; S.resume = false; syncPlay(); say(on ? 'Playing' : 'Paused'); kick(); }
+  playBtn.addEventListener('click', () => setPlay(!S.playing));
+  track.addEventListener('keydown', (e) => {
+    if (Pg) return;
+    const dir = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0;
+    if (dir) { e.preventDefault(); const st = e.altKey ? 0.1 : e.shiftKey ? 5 : 1; jump(Math.round((S.T + dir * st) * 10) / 10); if (e.altKey) S.tenthsUntil = clock() + 1.4; }
+    else if (e.key === 'Home') { e.preventDefault(); jump(0); } else if (e.key === 'End') { e.preventDefault(); jump(DUR); }
+  });
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== ' ' || e.target.closest('button') || e.repeat) return;
+    e.preventDefault(); setPlay(!S.playing);
+  });
+  /* input modality: a real key press turns the focus ring on, a real pointer press turns it off; synthetic events do neither */
+  window.addEventListener('keydown', (e) => { if (e.isTrusted && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) scene.classList.add('is-kbd'); }, true);
+  window.addEventListener('pointerdown', (e) => { if (e.isTrusted) scene.classList.remove('is-kbd'); }, true);
+
+  /* --- the springs --- */
+  function frame(dt) {
+    const t = clock(); let mv = false;
+    if (S.playing && !Pg) { S.T += dt; if (S.T >= DUR) { S.T = DUR; S.playing = false; syncPlay(); } S.raw = S.T; }
+    mv = sp(S, 'off', 'vo', 0, RESP.off, dt) || mv;
+    if (!Pg) mv = sp(S, 'o', 'vov', 0, RESP.over, dt) || mv;
+    const bv = Pg ? Pg.band : 0;
+    mv = sp(P, 'm', 'vm', bv, RESP.mark, dt) || mv;
+    mv = sp(P, 'l', 'vl', bv, RESP.mark, dt) || mv;
+    mv = sp(P, 'pu', 'vpu', 0, RESP.step, dt) || mv;
+    const lensOn = !!Pg && bv > 0;
+    mv = sp(P, 'u', 'vu', lensOn ? 1 : 0, RESP.lens, dt) || mv; P.u = clamp(P.u, 0, 1);
+    if (lensOn) { if (P.u < 0.003) { P.lam = LAM[bv]; P.vlam = 0; } else mv = sp(P, 'lam', 'vlam', LAM[bv], RESP.lam, dt) || mv; }
+    mv = sp(P, 'hn', 'vhn', !lensOn && P.u < 0.003 ? 1 : 0, RESP.hint, dt) || mv; P.hn = clamp(P.hn, 0, 1);
+    mv = sp(P, 'tn', 'vtn', ((Pg && bv === 3) || t < S.tenthsUntil) ? 1 : 0, RESP.tn, dt) || mv; P.tn = clamp(P.tn, 0, 1);
+    // the tether's cover: on once the hand and the knob are 6 px apart, off under 4
+    const kx = S.ox + S.s * phX(), ky = S.oy + S.s * (CY + 48), dist = Math.hypot(P.hx - kx, P.hy - ky) / S.s;
+    if (Pg) { if (!P.tOn && dist > 6) P.tOn = true; else if (P.tOn && dist < 4) P.tOn = false; } else P.tOn = false;
+    mv = sp(P, 'c', 'vc', P.tOn ? 1 : 0, RESP.teth, dt) || mv; P.c = clamp(P.c, 0, 1);
+    // the digit wheels follow unwrapped counts
+    // a digit rolls only for a slow change: when the time is running faster than about one step per roll (3 s per s; 0.3 s per s for the tenths), or the wheel has not
+    // settled from its last roll, it is set in place, so a fast scrub reads as clean changing digits. A key jump is not a speed, so keys still roll
+    if (S.jumped) S.jumped = false; else { const inst = Math.abs(S.T - S.lastT) / Math.max(dt, 1e-3); S.vT += (inst - S.vT) * (1 - Math.exp(-dt / 0.08)); }
+    S.lastT = S.T;
+    const ws = Math.floor(S.T + 1e-9), tg = [Math.floor(ws / 60), Math.floor(ws / 10), ws, Math.floor(S.T * 10 + 1e-6)];
+    WH.forEach((w, i) => {
+      if (w.tg !== tg[i]) { if (REDUCED || Math.abs(w.p - w.tg) > 0.02 || S.vT > (i === 3 ? 0.3 : 3)) { w.p = tg[i]; w.v = 0; } w.tg = tg[i]; }
+      if (!REDUCED) w.p = clamp(w.p, tg[i] - 2, tg[i] + 2); mv = sp(w, 'p', 'v', tg[i], RESP.wheel, dt) || mv;
+    });
+    S.mv = mv;
+  }
+  const busy = () => S.mv || S.playing || !!Pg || S.tenthsUntil > clock();
+
+  /* --- drawing --- */
+  function tetherD(kx, ky, ex, ey) {
+    const dx = ex - kx, dy = ey - ky, len = Math.hypot(dx, dy); if (len < 0.5) return '';
+    const cuts = [], pad = 6 * S.s, rs = P.rects.concat(P.capR ? [P.capR] : [], P.hn > 0.003 && P.hintR ? [P.hintR] : []);
+    for (const r of rs) {                                                                    // Liang-Barsky: the part of the segment inside each padded rect
+      let a = 0, b = 1; const p = [-dx, dx, -dy, dy], q = [kx - (r.left - pad), r.right + pad - kx, ky - (r.top - pad), r.bottom + pad - ky]; let ok = true;
+      for (let i = 0; i < 4; i++) { if (p[i] === 0) { if (q[i] < 0) ok = false; } else { const u = q[i] / p[i]; if (p[i] < 0) { if (u > b) ok = false; else if (u > a) a = u; } else { if (u < a) ok = false; else if (u < b) b = u; } } }
+      if (ok && b > a) cuts.push([a, b]);
+    }
+    cuts.sort((m, n) => m[0] - n[0]);
+    let d = '', pos = 0; const seg = (a, b) => { if ((b - a) * len > 0.4) d += `M${(kx + dx * a).toFixed(2)} ${(ky + dy * a).toFixed(2)}L${(kx + dx * b).toFixed(2)} ${(ky + dy * b).toFixed(2)}`; };
+    for (const [a, b] of cuts) { if (a > pos) seg(pos, a); pos = Math.max(pos, b); }
+    if (pos < 1) seg(pos, 1);
+    return d;
+  }
+  function render() {
+    const td = S.T + S.off, s = S.s, bv = Pg ? Pg.band : 0, xph = TX + td * PXS + S.o;
+    // the playhead and the tether, in client px
+    const kx = S.ox + s * xph, ky = S.oy + s * (CY + 48);
+    phG.setAttribute('transform', `translate(${kx.toFixed(3)} ${(S.oy + s * CY).toFixed(3)}) scale(${s.toFixed(5)})`);
+    phG.classList.toggle('is-held', !!Pg);
+    const ex = kx + (P.hx - kx) * P.c, ey = ky + (P.hy - ky) * P.c, d = P.c > 0.0005 ? tetherD(kx, ky, ex, ey) : '';
+    if (tether.getAttribute('d') !== d) tether.setAttribute('d', d);
+    // the waveform of the track: ink up to the playhead, #c7c7cc after it
+    const lw = clamp(xph - TX, 0, TW); wcir.setAttribute('width', lw.toFixed(2)); wcrr.setAttribute('x', lw.toFixed(2)); wcrr.setAttribute('width', (TW - lw).toFixed(2));
+    // the readout
+    WH.forEach((w) => { const css = (-(w.p % w.M) * CELL).toFixed(2); if (w.css !== css) { w.css = css; w.el.style.transform = `translateY(${css}px)`; } });
+    hint.style.clipPath = `inset(0 0 ${((1 - P.hn) * 100).toFixed(2)}% 0)`; hint.style.visibility = P.hn > 0.003 ? 'visible' : 'hidden';
+    tnEl.style.clipPath = `inset(0 ${((1 - P.tn) * 100).toFixed(2)}% 0 0)`; tnEl.style.visibility = P.tn > 0.003 ? 'visible' : 'hidden';
+    const ws = Math.floor(S.T + 1e-9), av = `${Math.floor(ws / 60)} minute${Math.floor(ws / 60) === 1 ? '' : 's'} ${ws % 60} second${ws % 60 === 1 ? '' : 's'}`;
+    if (S.aria !== av) { S.aria = av; track.setAttribute('aria-valuenow', ws); track.setAttribute('aria-valuetext', av); }
+    // the ladder: the marker glides and steps, the label rolls
+    mk.style.transform = `translate3d(0, ${(ROW0 + P.m * ROW).toFixed(2)}px, 0) scale(${(1 + P.pu).toFixed(4)})`;
+    lr.style.transform = `translateY(${(-P.l * LABH).toFixed(2)}px)`;
+    rows.forEach((r, i) => r.classList.toggle('on', i === bv));
+    // the transcript line under the track, and the lens
+    const cw = wordAt(td), ph = phraseAt(td);
+    if (ph !== P.ph) {
+      P.ph = ph; const p = PH[ph]; capEl.textContent = ''; const wrap = document.createElement('span');
+      for (let i = p.a; i <= p.b; i++) { const sp2 = document.createElement('span'); sp2.className = 'fs-cw'; sp2.textContent = WORDS[i].txt; WORDS[i].cap = sp2; wrap.appendChild(sp2); if (i < p.b) wrap.appendChild(document.createTextNode(' ')); }
+      capEl.appendChild(wrap); P.cur = -2; capRect();
+    }
+    if (cw !== P.cur) { if (P.cur >= 0) { const o = WORDS[P.cur]; o.el.classList.remove('on'); if (o.cap) o.cap.classList.remove('on'); } if (cw >= 0) { const n = WORDS[cw]; n.el.classList.add('on'); if (n.cap) n.cap.classList.add('on'); } P.cur = cw; }
+    if (P.u > 0.003) {
+      const lam = P.lam, span = (LCX + 70) / lam;
+      lens.style.visibility = 'visible'; lens.style.clipPath = `inset(${((1 - P.u) * LHT).toFixed(2)}px 0 0 0 round 14px)`;
+      const i0 = Math.floor((td - (LCX + 12) / lam) / DT), i1 = Math.ceil((td + (LCX + 12) / lam) / DT); let dd = '';
+      for (let i = i0; i <= i1; i++) { if (i < 0 || i >= NS) continue; const x = dq(LCX + ((i + 0.5) * DT - td) * lam), h = LB[i]; dd += `M${x.toFixed(2)} ${(28 - h).toFixed(1)}V${(28 + h).toFixed(1)}`; }
+      const sw = (DT * lam * 0.6).toFixed(2), key = dd + sw;
+      if (P.lensKey !== key) { P.lensKey = key; lpi.setAttribute('d', dd); lpr.setAttribute('d', dd); lpi.setAttribute('stroke-width', sw); lpr.setAttribute('stroke-width', sw); }
+      for (let i = 0; i < WORDS.length; i++) {
+        const w = WORDS[i], vis = Math.abs(w.mid - td) <= span;
+        if (vis) { const x = dq(LCX + (w.mid - td) * lam - w.w / 2), tf = `translate3d(${x.toFixed(2)}px,0,0)`, op = clamp((Math.min(x, LWID - x - w.w) - 6) / 30, 0, 1).toFixed(3); if (w.tf !== tf) { w.tf = tf; w.el.style.transform = tf; } if (w.op !== op) { w.op = op; w.el.style.opacity = op; } if (!w.vis) { w.vis = true; w.el.style.visibility = 'visible'; } }
+        else if (w.vis) { w.vis = false; w.el.style.visibility = 'hidden'; }
+      }
+    } else if (lens.style.visibility !== 'hidden') {
+      lens.style.visibility = 'hidden'; lens.style.clipPath = `inset(${LHT}px 0 0 0 round 14px)`; P.lensKey = '';
+      WORDS.forEach((w) => { if (w.vis) { w.vis = false; w.el.style.visibility = 'hidden'; } });
+    }
+  }
+  function tick() { raf = 0; const t = performance.now(); frame(clamp((t - last) / 1000, 0.001, 0.25)); last = t; render(); if (busy()) kick(); }
+  function kick() { if (!raf && !S.manual) { last = performance.now(); raf = requestAnimationFrame(tick); } }
+  const step = (dt = 1 / 60) => { S.t += dt; frame(dt); render(); };
+  function reset() {
+    Pg = null; document.documentElement.classList.remove('fs-held');
+    Object.assign(S, { vT: 0, lastT: 0, jumped: false, T: 0, raw: 0, off: 0, vo: 0, o: 0, vov: 0, playing: false, resume: false, tenthsUntil: 0 });
+    Object.assign(P, { hn: 1, vhn: 0, m: 0, vm: 0, l: 0, vl: 0, pu: 0, vpu: 0, u: 0, vu: 0, tn: 0, vtn: 0, c: 0, vc: 0, tOn: false, cur: -2, ph: -1 });
+    WH.forEach((w) => { w.p = 0; w.v = 0; w.tg = 0; }); syncPlay(); measure0(); render();
+  }
+  function manual(on) { S.manual = on; if (on && raf) { cancelAnimationFrame(raf); raf = 0; } if (!on) { S.tenthsUntil = Math.min(S.tenthsUntil, performance.now() / 1000); kick(); } }
+  measure(); reset();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { measure(); render(); });
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { measure(); render(); });
+  return { S, P, WORDS, PH, A, WH, scene, fit, track, playBtn, tether, phG, lens, mk, lr, measure, render, step, manual, reset, kick, frame, busy, setPlay, release,
+    get Pg() { return Pg; }, get LAM() { return LAM; }, get smin() { return smin; }, constants: { DUR, TX, TW, CY, SPP, PXS, RATES, EDGES, HYS, ROW, ROW0, CELL, LCX, LWID, LHT, BD, NB },
+    cl: (x, y) => { const r = scene.getBoundingClientRect(), s = r.width / scene.offsetWidth || 1; return { x: r.left + x * s, y: r.top + y * s }; }, wordAt, phraseAt };
+})();
+</script>
+<script>
+(() => {
+  const reduced = QM.reduced, fit = FS.fit, scene = FS.scene, S = FS.S, K = FS.constants, WORDS = FS.WORDS;
+  const NOG = /[?&]nog\b/.test(location.search);                             // test switch: no ghost
+  const mkFinger = () => { const f = document.createElement('div'); f.className = 'fs-finger is-off'; f.setAttribute('aria-hidden', 'true'); f.innerHTML = '<i></i>'; document.body.appendChild(f); return f; };
+  const fingerEl = mkFinger();
+  // the scene is drawn 720 × 452 and scaled to the room it is given
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    const s = Math.max(0.4, Math.min(aw / 720, ah / 452, 2.2));
+    scene.style.setProperty('--s', s.toFixed(5));
+    fit.style.width = Math.round(720 * s) + 'px'; fit.style.height = Math.round(452 * s) + 'px';
+    fingerEl.style.setProperty('--d', (24 * s).toFixed(2) + 'px');
+    FS.measure(); FS.render();
+  }
+  size();
+  addEventListener('resize', () => { size(); if (holdPose) pose(); });
+
+  /* ---- the hand: a finger disc and a pointer that fires real pointer events at whatever is under it ---- */
+  const PID = 91, mv = QM.bezier(0.65, 0, 0.35, 1), soft = QM.bezier(0.45, 0, 0.55, 1), lin = (k) => k;
+  const raf = () => new Promise((r) => requestAnimationFrame(r));
+  const w = (ms) => new Promise((r) => setTimeout(r, ms));
+  let epoch = 0, resumeT = 0, holdPose = false, loops = 0;
+  const hand = { x: 0, y: 0, down: false };
+  const gap = async (my, ms) => { await w(ms); if (my !== epoch) throw 0; };
+  function fire(type, x, y) {
+    const el = document.elementFromPoint(x, y) || document.body;
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: PID, pointerType: 'touch', isPrimary: true,
+      button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' || type === 'pointercancel' ? 0 : 1, width: 1, height: 1, pressure: type === 'pointerup' ? 0 : 0.5, view: window }));
+    return el;
+  }
+  function place(x, y) {
+    hand.x = x; hand.y = y;
+    const d = parseFloat(fingerEl.style.getPropertyValue('--d')) || 24;
+    fingerEl.style.transform = `translate3d(${(x - d / 2).toFixed(1)}px, ${(y - d / 2).toFixed(1)}px, 0)`;
+  }
+  const press = () => { fingerEl.classList.add('is-down'); hand.down = true; return fire('pointerdown', hand.x, hand.y); };
+  const lift = () => { fire('pointerup', hand.x, hand.y); hand.down = false; fingerEl.classList.remove('is-down'); };
+  const C = (x, y) => FS.cl(x, y);                                           // scene px to client px
+  const D = () => { const a = FS.cl(0, 0), s = S.s; return { x: (hand.x - a.x) / s, y: (hand.y - a.y) / s }; };   // the hand in scene px
+  /* the finger goes to (x, y) in scene px over ms, eased; held down, every frame is a pointermove at the real time */
+  async function glide(my, x, y, ms, ease = mv) {
+    const f = { x: hand.x, y: hand.y }, t0 = performance.now();
+    for (;;) {
+      await raf();
+      if (my !== epoch) throw 0;
+      const p = Math.min(1, (performance.now() - t0) / ms), e = ease(p), q = C(x, y);
+      place(f.x + (q.x - f.x) * e, f.y + (q.y - f.y) * e);
+      if (hand.down) fire('pointermove', hand.x, hand.y);
+      if (p >= 1) break;
+    }
+  }
+  const goAt = (my, x, y, pxs, ease = lin) => { const h = D(); return glide(my, x, y, Math.max(80, 1000 * Math.hypot(x - h.x, y - h.y) / pxs), ease); };   // at a constant speed in scene px per second
+  /* the finger leaves after a tap (fades and drifts off over 0.24 s) and comes back in from the same side at the next target */
+  async function away(my) { fingerEl.classList.add('is-off'); const h = D(); await glide(my, h.x + 26, h.y + 22, 240); }
+  async function back(my, x, y, ms) { const t = C(x + 56, y + 28); place(t.x, t.y); fingerEl.classList.remove('is-off'); await glide(my, x, y, ms); }
+
+  /* the places the film uses, all from the page's own measures */
+  const xOf = (t) => K.TX + t * K.PXS, CYM = K.CY;
+  // the word the thumbnail holds the playhead in: near 42 s, of 5 or more letters, with two words either side in its phrase, so the lens is full of words
+  let pw = 2;
+  WORDS.forEach((q, i) => { if (i > 1 && i < WORDS.length - 2 && q.c >= 5 && WORDS[i - 2].ph === q.ph && WORDS[i + 2].ph === q.ph && Math.abs(q.mid - 42) < Math.abs(WORDS[pw].mid - 42)) pw = i; });
+  const lw = pw + 2;                                                                          // the word it lands on at Fine
+  const TPOSE = WORDS[pw].mid, TLAND = WORDS[lw].mid;
+  // the word the fast scrub lands on: near 1:28, of 5 or more letters, in the middle of its phrase
+  let rw = 0; WORDS.forEach((q, i) => { if (i > 1 && i < WORDS.length - 2 && q.c >= 5 && WORDS[i - 1].ph === q.ph && WORDS[i + 1].ph === q.ph && Math.abs(q.mid - 88) < Math.abs(WORDS[rw].mid - 88)) rw = i; });
+  const TREL = WORDS[rw].mid;
+  const PLAYBTN = { x: 506, y: 56 };
+
+  function clearAll() { epoch++; if (hand.down) { fire('pointercancel', hand.x, hand.y); hand.down = false; fingerEl.classList.remove('is-down'); } fingerEl.classList.add('is-off'); }
+  /* the pose the page loads in, built through the real handlers on the page's own clock and held: a press on the track away from the playhead, pulled down 150 px to Quarter
+     speed, then moved sideways at that rate so the hand ends 73 px behind the playhead, which sits in a word; the tether between them, the lens open */
+  function pose() {
+    clearAll(); FS.reset(); FS.manual(true); holdPose = false;
+    const tk = (n) => { for (let i = 0; i < n; i++) FS.step(1 / 60); };
+    const tA = TPOSE + 6.4, x0 = xOf(tA), y0 = CYM + 4;                      // press at tA; at Quarter speed 97.7 px to the left is 6.4 s back
+    fingerEl.classList.remove('is-off');
+    let p = C(x0, y0); place(p.x, p.y); press(); tk(8);
+    for (let i = 1; i <= 36; i++) { const k = mv(i / 36); p = C(x0, y0 + (150 - 4) * k); place(p.x, p.y); fire('pointermove', hand.x, hand.y); tk(1); }
+    tk(6);
+    const dx = (TPOSE - S.T) / (0.25 * K.SPP);
+    for (let i = 1; i <= 60; i++) { const k = soft(i / 60); p = C(x0 + dx * k, CYM + 150); place(p.x, p.y); fire('pointermove', hand.x, hand.y); tk(1); }
+    tk(80);
+    FS.manual(false); FS.kick();
+    if (reduced) { /* a still: the same pose, held, with no film */ }
+    holdPose = true;
+  }
+
+  /* the ghost's film: pulls down to Fine and lands on a word, comes back up to Hi-speed, scrubs fast to the end and a little past it, back to a word near 1:28, lets go, plays two seconds, pauses */
+  async function script(first) {
+    if (NOG || reduced) return;
+    const my = ++epoch;
+    try {
+      const start = first ? (QM.tile ? 5000 : 1800) : 1800;
+      while (first && performance.now() < start) await gap(my, 60);
+      if (!first) await gap(my, start);
+      holdPose = false;
+      fingerEl.classList.remove('is-off');
+      const h0 = D();
+      // A: further down to Fine, the hand 190 px below the line
+      await glide(my, h0.x, CYM + 190, 800); await gap(my, 300);
+      // B: sideways at Fine (0.1): the sideways travel for TLAND, slowly; the word lands under the centre line
+      const dxL = (TLAND - S.T) / (0.1 * K.SPP);
+      await goAt(my, h0.x + dxL, CYM + 190, 60, soft); await gap(my, 1000);
+      // C: back up to Hi-speed, through every band; the hand stays where it is sideways
+      const h1 = D();
+      await glide(my, h1.x, CYM + 6, 900); await gap(my, 250);
+      // D: fast along the track to the end and a little past it (the band), then fast back to land on a word near 1:28, and let go
+      const toEnd = (K.DUR - S.raw) / K.SPP + 14;
+      await goAt(my, D().x + toEnd, CYM + 6, 600, soft); await gap(my, 200);
+      const toWord = (TREL - S.raw) / K.SPP;
+      await goAt(my, D().x + toWord, CYM + 6, 650, soft); await gap(my, 300);
+      lift(); await gap(my, 350);
+      // E: play for two seconds from there (the digits count, the played part grows), pause
+      await glide(my, PLAYBTN.x, PLAYBTN.y, 600); press(); await gap(my, 90); lift();
+      document.getElementById('fs-play').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+      await gap(my, 120); await away(my);
+      await gap(my, 1900);
+      await back(my, PLAYBTN.x, PLAYBTN.y, 380); press(); await gap(my, 90); lift();
+      document.getElementById('fs-play').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+      await gap(my, 120); await away(my);
+      await gap(my, 1100);
+    } catch (e) { if (e !== 0) console.error(e); return; }
+    if (my === epoch) { loops++; pose(); script(false); }
+  }
+  // a real mouse, finger or key takes over; the ghost comes back after 4.5 s of quiet
+  if (!QM.tile && !reduced && !NOG) {
+    const busyHand = () => { const a = document.activeElement; return scene.matches(':hover') || !!FS.Pg || (a && a !== document.body && scene.contains(a) && scene.classList.contains('is-kbd')); };
+    const touch = (e) => {
+      if (!e.isTrusted) return;
+      holdPose = false; clearAll();
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again() { if (!busyHand()) { pose(); script(true); } else resumeT = setTimeout(again, 1500); }, 4500);
+    };
+    window.addEventListener('pointerdown', touch, { capture: true, passive: true });
+    window.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') touch(e); }, { capture: true, passive: true });
+    window.addEventListener('keydown', touch, { capture: true });
+  }
+  // for tests: nothing runs by itself with ?nog
+  window.__fs = { rw, TREL, hand, fire, place, press, lift, pose, script, clearAll, size, C, D, TPOSE, TLAND, pw, lw, fingerEl, get holdPose() { return holdPose; }, tile: QM.tile, FS };
+  QM.demo({ kind: 'loop', restart() { clearAll(); pose(); script(true); } });
+  pose();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); if (holdPose || reduced) pose(); script(true); });
+})();
+</script>
+</body>
+</html>
