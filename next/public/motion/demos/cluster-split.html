@@ -1,0 +1,1196 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cluster split · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "cluster-split",
+  "title": "Cluster split",
+  "group": "studio",
+  "added": "2026-12-03",
+  "cat": "data",
+  "order": 50,
+  "kind": "loop",
+  "preview": {
+    "secs": 9,
+    "skip": 4700
+  },
+  "tone": "paper",
+  "shot": 1400,
+  "line": "log-zoom spring 0.3 s about the cursor · children leave the parent's centre on springs of 0.34 s · counts conserved · drag 1:1 after 4 px · throw d = 0.998",
+  "summary": "Forma's Stockists page in a browser window: a light map of an invented city with 24 shops on it, under a translucent strip that says \"24 stockists\". Zoomed out the shops are three white discs with their counts, 9, 8 and 7. The wheel zooms about the cursor, the point of the map under it staying under it in every frame; as the zoom passes a level each disc splits. Its children leave from its exact centre and glide to their own places on springs, the disc shrinking into the child nearest its centre, and every number is covered before it changes and uncovered only when its disc is clear of the others, so the count on the map is 24 in every frame and no disc ever passes over a number. A single shop is a white drop; click one and it fills lime and a caption at the foot names it, the old name covered before the new is uncovered. Zooming out merges them by the same path, and everything can be turned round half way. A drag pans the map 1:1 and a release throws it, with a rubber band at the edge of the city.",
+  "spec": [
+    [
+      "The hierarchy",
+      "24 shops at fixed places on a city 1200 by 623 world units. At load a radius clustering (48 units, then 250) gives three clusters of 9, 8 and 7, thirteen nodes below them (six clusters and seven single shops) and the 24 shops; every node has one parent and nothing is random, so a cluster always splits the same way. Level 0 is shown below zoom 0.95, level 1 from 0.95 (6 clusters, 7 drops), level 2 from 1.9 (24 drops); a merge waits for 4 % less (0.912 and 1.824) so a zoom resting on a level never flickers"
+    ],
+    [
+      "The camera",
+      "one centre and a zoom whose logarithm is a critically damped spring (response 0.3 s, exact for any dt) between 0.6 (the whole city fits) and 3.4. A wheel event adds -deltaY x 0.002 to the spring's target (ctrl + wheel, which is a trackpad pinch, x 0.01), so a second event retargets from the value and velocity on screen. The world point under the cursor is held under it by solving the centre from it every frame, so it moves 0 px during a zoom. The city always fills the window under the strip: the centre is held inside bounds, and a zoom out at an edge slides the point rather than show past the city"
+    ],
+    [
+      "Drag and throw",
+      "a press is captured; after 4 px (6 for a finger) the grabbed world point stays under the pointer in every frame, even while the zoom is still settling, from where the drag began (no jump by the slop). Past the edge the map follows (x D 0.55) / (D + 0.55 x). On release the speed is taken over the last 80 ms and the map coasts with d = 0.998, v e^(-2.002 t); a coast that carries past the edge is returned by a critically damped spring of 0.38 s. A press on a moving map catches it where it is and is not a click"
+    ],
+    [
+      "Split",
+      "when the zoom passes a level, each replaced node's sprite becomes the child nearest its centre (its place, size and shape springs carry on from where they are), and the other children are made at the parent's exact centre, under it, and glide out. A sprite has springs of 0.34 s for its place in world units (so it stays true while the camera moves), its size (34 px for a 2 to 52 px for a 9, 22 px for a drop) and its shape (a round corner that closes to a drop). The new children of a 9 are 4, 3 and 2; of an 8, 3, 2 and three drops"
+    ],
+    [
+      "Merge",
+      "the same rule backwards: the child nearest the parent's centre becomes the parent, the others glide to its centre, round off and are taken away once they are wholly under it. A split that is turned round half way finds its children where they are and turns them back; nothing restarts. Every node is on the cut, so the counts on the map add up to 24 in every frame, mid-flight included"
+    ],
+    [
+      "Numbers",
+      "a number is covered by a clip closing from its right edge (110 ms, ease in), changed only when nothing of it shows, and uncovered from the left (160 ms, ease out) when its disc is clear: no other disc within its radius + 9 px + 4 px of the numeral's centre, judged 0.12 s ahead from the two sprites' speeds, with 6 px of hysteresis. A new child's number is uncovered once it has left the others; a parent's is covered as the children leave. No disc passes over a number"
+    ],
+    [
+      "Drops and the lime",
+      "a drop is a 22 px white drop with an ink dot; a cluster is a white disc with its count in ink, 16 px weight 600. A click on a drop picks it: its lime is uncovered from the middle of the drop under a circular clip (180 ms, ink ring of 1.5 px inside) and it grows to 1.15 x on a spring of 0.3 s. The old pick is covered first (110 ms), so there is at most one lime in any frame, and none until a drop is picked or after the pick has merged away. A click on a cluster flies the camera to fit its children (0.45 s), no further than the next level"
+    ],
+    [
+      "Caption",
+      "a translucent pill at the foot (name in weight 600, street and \"Open until 6\") rises from under the window's edge. When the pick changes the old name is covered upward in 90 ms and the new one uncovered from below in 180 ms, in one clip box, never both in view; the pill's width follows the text on a spring of 0.22 s. A polite live region says the same"
+    ],
+    [
+      "The map",
+      "drawn in script on a canvas from vectors in world coordinates, redrawn at every zoom with widths chosen for that zoom (never scaled): land, two parks, a river and a harbour with a soft shore, three widths of street (arterials always, secondary from zoom 0.72, minor from 1.35), a grid laid along the river so it bends with it, and building plots from zoom 1.7. Names are laid out per level (five districts, then parks and the river, then six small places), set in a fixed size and shown only where they clear every disc, the strip and the caption"
+    ],
+    [
+      "Keyboard and touch",
+      "the map is a focusable region: + and - zoom about the centre by 1.41 x, 0 shows the whole city, arrows pan 140 or 100 px on a spring, Tab walks the clusters and drops on screen in reading order, Enter opens a cluster or picks a drop; rings come from a class set only by real key input. One finger pans, two pinch with the point between them held under them"
+    ],
+    [
+      "Loop",
+      "the thumbnail is built at load through the real handlers on a stepped clock: the wheel takes the whole city to the middle level, one drop is picked, the arrow comes to rest beside it. After about 5 s the hand zooms out (a merge), in over the harbour side (8 becomes 3, 2 and three drops), picks a drop, zooms in (two clusters split), picks another, drags and throws the map, catches it, zooms out twice and starts again; it yields to a real mouse, wheel, finger or key and resumes after 4.5 s. Reduced motion: the thumbnail as a still, zoom and picks change in place"
+    ]
+  ],
+  "source": [
+    "Qbix Motion · Studio · 2026-12-03"
+  ],
+  "where": "A client's stockists or store-finder page (Forma's, a Qbix launch site), where there are enough places to cluster and the map is the page: the zoom is the way in, and every cluster tells the truth about how many shops it holds.",
+  "rules": [
+    "The hierarchy is fixed at load and every node has one parent. A cluster always splits the same way, and the counts of the nodes on show add up to the total in every frame, mid-flight included.",
+    "Zoom about the cursor means the world point under it is solved from it every frame. The zoom is a spring on its logarithm, retargeted from the value and velocity on screen by every wheel event.",
+    "Sprites live in world units and screen sizes: a disc and a drop keep their size while the map scales. Children leave from the parent's exact centre on critically damped springs; the parent's sprite becomes the child nearest its centre; a merge is the same path back.",
+    "A number is covered before it changes and uncovered only when its disc is clear of every other, judged a moment ahead. No disc passes over a number, and no number is seen half changed.",
+    "The map is drawn from vectors at every zoom with widths and names chosen for that zoom: nothing is scaled up into a fat band or a big word, and no name is shown where it would touch a disc.",
+    "The one lime is the picked drop, uncovered after the old pick has been covered. Everything else is white, ink and Apple's neutrals; there is no ink slab.",
+    "A drag follows the pointer 1:1 from where it began, a throw coasts at d = 0.998, the edge is a rubber band, and a press catches a moving map. Real keys, wheel, pinch and touch; rings only from real key input; reduced motion keeps a complete still."
+  ],
+  "tags": [
+    "map",
+    "clusters",
+    "zoom about the cursor",
+    "hierarchy",
+    "spring",
+    "drag",
+    "throw",
+    "rubber band",
+    "pinch",
+    "wheel",
+    "caption",
+    "keyboard",
+    "web",
+    "Forma",
+    "stockists"
+  ]
+}
+</script>
+<style data-code>
+/* Cluster split. Forma's stockists page in a white browser window: a light vector map drawn in script (a canvas, in world coordinates, redrawn at every zoom with
+   widths chosen for that zoom) under a translucent top strip, with the stockists on top as one pool of buttons: a white disc with a count, or a white drop. Their places
+   are set from script (render()), because they are springs. The one lime is the selected pin. Apple neutrals throughout; the system face. */
+.cs-fit { position: relative; width: calc(720px * var(--s, 1)); height: calc(462px * var(--s, 1)); }
+.cs { --cs-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: absolute; left: 0; top: 0; width: 720px; height: 462px; transform: scale(var(--s, 1)); transform-origin: 0 0; background: #fff; border-radius: 24px; overflow: hidden;
+  font: 400 13px/18px var(--cs-f); letter-spacing: -.006em; color: #1d1d1f; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .08); }
+.cs :where(p, b, i) { margin: 0; }
+
+/* the browser: a bar with the address, then the page */
+.cs-bar { height: 36px; display: flex; align-items: center; justify-content: center; }
+.cs-url { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 14px 0 11px; border-radius: 999px; background: #f5f5f7; font: 400 12px/18px var(--cs-f); letter-spacing: -.006em; color: #6e6e73; }
+.cs-url svg { display: block; width: 11px; height: 11px; fill: none; stroke: #86868b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the map: a region you drag, zoom and read. The canvas is the whole map; the buttons float above it */
+.cs-view { position: relative; height: 426px; overflow: hidden; cursor: grab; touch-action: none; overscroll-behavior: contain; outline: none; background: #f5f5f7; -webkit-tap-highlight-color: transparent; }
+.cs-view.is-drag, .cs-view.is-drag * { cursor: grabbing; }
+.cs-map { position: absolute; left: 0; top: 0; width: 720px; height: 426px; display: block; pointer-events: none; }
+.cs-layer { position: absolute; left: 0; top: 0; z-index: 1; width: 720px; height: 426px; pointer-events: none; }
+
+/* one stockist: a zero-size button at its place; the body is a square turned 45 degrees whose corners are rounded to a disc (count) or all but the lower one (a drop) */
+.cs-n { position: absolute; left: 0; top: 0; width: 0; height: 0; padding: 0; margin: 0; border: 0; background: none; color: inherit; font: inherit; overflow: visible; visibility: hidden; transform-origin: 0 0; will-change: transform; outline: none; -webkit-tap-highlight-color: transparent; }
+.cs-b { position: absolute; left: 0; top: 0; display: block; background: #fff; overflow: hidden; pointer-events: auto; cursor: pointer;
+  box-shadow: 0 0 0 .5px rgba(0, 0, 0, .05), 0 2px 8px rgba(0, 0, 0, .14), 0 1px 2px rgba(0, 0, 0, .12); transition: box-shadow 160ms cubic-bezier(.4, 0, .2, 1); }
+.cs-n:hover .cs-b { box-shadow: 0 0 0 .5px rgba(0, 0, 0, .06), 0 4px 14px rgba(0, 0, 0, .2), 0 1px 3px rgba(0, 0, 0, .14); }
+.cs-l { position: absolute; inset: 0; border-radius: inherit; background: #B8FF00; box-shadow: inset 0 0 0 1.5px #1d1d1f; clip-path: circle(0% at 50% 50%); }
+.cs-d { position: absolute; left: 0; top: 0; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: #1d1d1f; transform: scale(0); pointer-events: none; }
+.cs-t { position: absolute; left: 0; top: 0; display: block; font: 600 16px/16px var(--cs-f); letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: #1d1d1f; white-space: nowrap; clip-path: inset(0 100% 0 0); pointer-events: none; }
+
+/* the top strip: translucent, the count and a search pill (no ink anywhere) */
+.cs-top { position: absolute; left: 0; right: 0; top: 0; height: 52px; z-index: 4; display: flex; align-items: center; justify-content: space-between; padding: 0 14px 0 20px; pointer-events: none;
+  background: rgba(255, 255, 255, .74); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 1px 0 rgba(0, 0, 0, .06), 0 8px 24px rgba(0, 0, 0, .05); }
+.cs-h { font: 600 19px/24px var(--cs-f); letter-spacing: -.022em; font-variant-numeric: tabular-nums; }
+.cs-s { display: flex; align-items: center; gap: 7px; height: 32px; padding: 0 16px 0 11px; border-radius: 999px; background: rgba(0, 0, 0, .05); font: 400 14px/18px var(--cs-f); letter-spacing: -.01em; color: #86868b; }
+.cs-s svg { display: block; width: 15px; height: 15px; fill: none; stroke: #86868b; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the caption: a translucent pill at the foot; one clip box shows one name at a time, and the pill rises from under the window's edge */
+.cs-cap { position: absolute; left: 50%; bottom: 14px; z-index: 5; height: 36px; padding: 0 16px; display: flex; align-items: center; border-radius: 999px; pointer-events: none; transform: translate(-50%, 70px); visibility: hidden;
+  background: rgba(255, 255, 255, .8); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px); box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 10px 30px rgba(0, 0, 0, .12); }
+.cs-ct { display: block; height: 20px; overflow: hidden; white-space: nowrap; }
+.cs-cl { display: block; font: 400 13px/20px var(--cs-f); letter-spacing: -.01em; color: #6e6e73; will-change: transform; }
+.cs-cl b { font-weight: 600; color: #1d1d1f; margin-right: 6px; }
+.cs-ms { position: absolute; left: 0; top: 0; visibility: hidden; white-space: nowrap; font: 400 13px/20px var(--cs-f); letter-spacing: -.01em; pointer-events: none; }
+.cs-ms b { font-weight: 600; margin-right: 6px; }
+
+/* focus rings come only from real key input (the class), never from :focus-visible, which a synthetic hand can trigger */
+.cs-view::after { content: ''; position: absolute; inset: 0; z-index: 6; border-radius: 0 0 24px 24px; pointer-events: none; }
+.cs.is-kb .cs-view:focus::after { box-shadow: inset 0 0 0 2px #1d1d1f; }
+.cs.is-kb .cs-n:focus .cs-b { outline: 2px solid #1d1d1f; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { .cs * { transition: none !important; } }
+</style>
+<style>
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  html.qm-tile .qm-stage { padding: 14px; }
+  /* the ghost's cursor: a drawn arrow, and a closed hand while it drags */
+  .cs-cur { position: fixed; left: 0; top: 0; z-index: 9999; width: 28px; height: 28px; pointer-events: none; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .25)); transition: opacity 240ms cubic-bezier(.4, 0, .2, 1); }
+  .cs-cur.is-off { opacity: 0; }
+  .cs-cur svg { display: block; position: absolute; left: 0; top: 0; }
+  .cs-cur .cs-hd { display: none; width: 28px; height: 28px; }
+  .cs-cur.is-grab .cs-hd { display: block; }
+  .cs-cur.is-grab .cs-ar { display: none; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="cs-fit" id="cs-fit">
+ <section class="cs" id="cs-card" aria-label="Forma stockists, a map of 24 shops">
+  <div class="cs-bar" aria-hidden="true"><span class="cs-url"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.200" y="5.200" width="7.600" height="5" rx="1.500"/><path d="M4 5.200V3.800a2 2 0 0 1 4 0v1.400"/></svg>forma.studio/stockists</span></div>
+  <div class="cs-view" id="cs-view" role="region" aria-label="Stockists map. Scroll or press plus and minus to zoom, drag or use the arrow keys to move, Tab moves between clusters and shops, Enter opens a cluster or picks a shop." tabindex="0">
+   <canvas class="cs-map" id="cs-map" aria-hidden="true"></canvas>
+   <div class="cs-layer" id="cs-layer"></div>
+   <div class="cs-top" aria-hidden="true"><b class="cs-h">24 stockists</b><span class="cs-s"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.800"/><path d="M10.600 10.600L14 14"/></svg>Find a shop</span></div>
+   <div class="cs-cap" id="cs-cap" aria-hidden="true"><span class="cs-ct" id="cs-ct"><span class="cs-cl" id="cs-cl"></span></span></div>
+   <span class="cs-ms" id="cs-ms" aria-hidden="true"></span>
+  </div>
+  <p class="sr-only" id="cs-msg" role="status" aria-live="polite"></p>
+ </section>
+</div>
+<!-- /code -->
+  <div class="qm-ui"><span>Scroll to zoom about the pointer, drag to move and let go to throw, click a cluster to open it, click a shop to pick it. Keys: plus and minus zoom, arrows move, Tab walks the clusters and shops, Enter opens or picks</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Cluster split, the city (pure: no DOM, so a test can run it alone). World units: the city is 1200 by 623 and the map is drawn at any zoom from the same numbers.
+   The grid of streets is laid along the river (s along it, v across it), so it bends with it; arterials are splines; the harbour and the parks are closed splines. */
+const CSM = (() => {
+  const W = 1200, H = (426 - 52) / 0.6, EXT = { x0: -240, y0: -160, x1: W + 240, y1: H + 160 };   // 1200 by 623.3: at the lowest zoom (0.6) the city fills the 720 by 374 px of map below the top strip
+  const rnd = (seed) => () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; };
+  const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  function spline(P, per, closed) {                                                        // Catmull-Rom through control points
+    const n = P.length, out = [], m = closed ? n : n - 1;
+    for (let i = 0; i < m; i++) {
+      const p0 = P[closed ? (i + n - 1) % n : Math.max(i - 1, 0)], p1 = P[i], p2 = P[(i + 1) % n], p3 = P[closed ? (i + 2) % n : Math.min(i + 2, n - 1)];
+      for (let k = 0; k < per; k++) {
+        const t = k / per, t2 = t * t, t3 = t2 * t, f = (a, b, c, d) => 0.5 * (2 * b + (-a + c) * t + (2 * a - 5 * b + 4 * c - d) * t2 + (-a + 3 * b - 3 * c + d) * t3);
+        out.push([f(p0[0], p1[0], p2[0], p3[0]), f(p0[1], p1[1], p2[1], p3[1])]);
+      }
+    }
+    if (!closed) out.push(P[n - 1].slice());
+    return out;
+  }
+  const inPoly = (poly, x, y) => { let c = false; for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const a = poly[i], b = poly[j]; if ((a[1] > y) !== (b[1] > y) && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) c = !c; } return c; };
+
+  /* the river: a gentle S from the north west to the harbour, resampled every 10 units and carried on in a straight line past both ends */
+  const RC = spline([[-340, 118], [-80, 146], [170, 192], [420, 236], [660, 326], [880, 416], [1050, 472]], 12, false);
+  const RV = [];
+  {
+    const raw = [RC[0].slice()]; let acc = 0, nx = 10;
+    for (let i = 1; i < RC.length; i++) {
+      const a = RC[i - 1], b = RC[i], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
+      while (acc + L >= nx) { const t = (nx - acc) / L; raw.push([a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t]); nx += 10; }
+      acc += L;
+    }
+    const d0 = [raw[0][0] - raw[1][0], raw[0][1] - raw[1][1]], dl = Math.hypot(d0[0], d0[1]), n = raw.length;
+    const d1 = [raw[n - 1][0] - raw[n - 2][0], raw[n - 1][1] - raw[n - 2][1]], dm = Math.hypot(d1[0], d1[1]), all = [];
+    for (let k = 90; k >= 1; k--) all.push([raw[0][0] + (d0[0] / dl) * 10 * k, raw[0][1] + (d0[1] / dl) * 10 * k]);
+    for (const q of raw) all.push(q);
+    for (let k = 1; k <= 90; k++) all.push([raw[n - 1][0] + (d1[0] / dm) * 10 * k, raw[n - 1][1] + (d1[1] / dm) * 10 * k]);
+    for (let i = 0; i < all.length; i++) {
+      const a = all[Math.max(i - 1, 0)], b = all[Math.min(i + 1, all.length - 1)], tl = Math.hypot(b[0] - a[0], b[1] - a[1]), tx = (b[0] - a[0]) / tl, ty = (b[1] - a[1]) / tl;
+      RV.push({ s: -900 + i * 10, x: all[i][0], y: all[i][1], tx, ty, nx: -ty, ny: tx });
+    }
+  }
+  const RL = RV[RV.length - 91].s, S0 = RV[0].s;                                           // the river's own length; where the grid begins
+  const widthAt = (s) => 17 + 25 * sstep(100, RL, s);                                       // 17 units at the source, 42 at the mouth
+  RV.forEach((p) => { p.w = widthAt(p.s); });
+  function pointAt(s, v) {                                                                  // the world point at s along the river and v across it (v > 0 is the south bank)
+    const f = (s - S0) / 10, i = Math.max(0, Math.min(RV.length - 2, Math.floor(f))), t = Math.max(0, Math.min(1, f - i)), a = RV[i], b = RV[i + 1];
+    let nx = a.nx + (b.nx - a.nx) * t, ny = a.ny + (b.ny - a.ny) * t; const nl = Math.hypot(nx, ny); nx /= nl; ny /= nl;
+    return [a.x + (b.x - a.x) * t + nx * v, a.y + (b.y - a.y) * t + ny * v];
+  }
+  function proj(x, y) {                                                                     // s and v of a world point
+    let bd = 1e18, bi = 0, bt = 0;
+    for (let i = 0; i < RV.length - 1; i++) {
+      const a = RV[i], b = RV[i + 1], dx = b.x - a.x, dy = b.y - a.y, t = Math.max(0, Math.min(1, ((x - a.x) * dx + (y - a.y) * dy) / (dx * dx + dy * dy))), px = a.x + dx * t, py = a.y + dy * t, d = (x - px) * (x - px) + (y - py) * (y - py);
+      if (d < bd) { bd = d; bi = i; bt = t; }
+    }
+    const a = RV[bi], b = RV[bi + 1], px = a.x + (b.x - a.x) * bt, py = a.y + (b.y - a.y) * bt, nx = a.nx + (b.nx - a.nx) * bt, ny = a.ny + (b.ny - a.ny) * bt;
+    return { s: a.s + 10 * bt, v: (x - px) * nx + (y - py) * ny };
+  }
+
+  /* the harbour and two parks */
+  const BAY = spline([[1560, 150], [1260, 252], [1150, 330], [1090, 412], [1022, 468], [978, 536], [996, 612], [1060, 690], [1180, 800], [1560, 820]], 10, true);
+  const PARKS = [
+    { name: 'Cinder Park', poly: spline([[470, 168], [520, 146], [598, 150], [640, 182], [628, 228], [560, 250], [492, 232]], 8, true) },
+    { name: 'Orchard Green', poly: spline([[196, 352], [250, 330], [312, 346], [330, 392], [292, 428], [226, 424]], 8, true) },
+  ];
+  const ring = (m) => [[m, 0], [-m, 0], [0, m], [0, -m]];
+  const inPark = (x, y, m = 0) => PARKS.some((p) => inPoly(p.poly, x, y) || (m > 0 && ring(m).some((o) => inPoly(p.poly, x + o[0], y + o[1]))));
+  function inWater(x, y, m = 0) {
+    const q = proj(x, y);
+    if (q.s < RL + 40 && Math.abs(q.v) < widthAt(Math.max(0, Math.min(RL, q.s))) / 2 + m) return true;
+    return inPoly(BAY, x, y) || (m > 0 && ring(m).some((o) => inPoly(BAY, x + o[0], y + o[1])));
+  }
+
+  /* roads by class: 0 arterial, 1 secondary, 2 minor. A road is { p: flat [x, y, ...], bb } */
+  const roads = [[], [], []];
+  const bboxOf = (p) => { let a = 1e9, b = 1e9, c = -1e9, d = -1e9; for (let i = 0; i < p.length; i += 2) { a = Math.min(a, p[i]); c = Math.max(c, p[i]); b = Math.min(b, p[i + 1]); d = Math.max(d, p[i + 1]); } return [a, b, c, d]; };
+  const add = (c, flat) => { if (flat.length < 4) return; const bb = bboxOf(flat); if (bb[2] > EXT.x0 && bb[0] < EXT.x1 && bb[3] > EXT.y0 && bb[1] < EXT.y1) roads[c].push({ p: flat, bb }); };
+  function addArt(P, per) {                                                                 // an arterial: a spline, cut where it would run into the harbour
+    let run = [];
+    for (const q of spline(P, per || 10, false)) { if (inPoly(BAY, q[0], q[1])) { add(0, run); run = []; } else run.push(q[0], q[1]); }
+    add(0, run);
+  }
+  addArt([[-330, 700], [-60, 628], [260, 566], [560, 590], [860, 624], [1010, 700]]);        // the south road
+  addArt([[-300, -60], [-30, 28], [250, 20], [540, 6], [830, 40], [1100, 120], [1420, 190]]);// the north road
+  addArt([[440, -200], [470, 40], [480, 250], [490, 380], [520, 560], [560, 760]]);          // the spine, over the river
+  addArt([[-300, 760], [140, 520], [420, 410], [660, 322], [910, 226], [1180, 70], [1480, -80]]); // the diagonal avenue
+  {                                                                                          // the ring: an ellipse, open where the harbour is
+    const R = [];
+    for (let i = 0; i < 26; i++) { const a = (i / 24) * Math.PI * 2; R.push([590 + Math.cos(a) * 440, 372 + Math.sin(a) * 258]); }
+    addArt(R, 8);
+  }
+  for (const side of [-1, 1]) {                                                              // the embankments: a road along each bank
+    let run = [];
+    for (let s = S0; s <= RV[RV.length - 1].s; s += 20) {
+      const p = pointAt(s, side * (widthAt(Math.max(0, Math.min(RL, s))) / 2 + 12));
+      if (inPoly(BAY, p[0], p[1]) || s > RL + 10) { add(0, run); run = []; } else run.push(p[0], p[1]);
+    }
+    add(0, run);
+  }
+  {
+    const SP = 80, PV = 60, NV = 11, sMin = S0, sMax = RV[RV.length - 1].s;
+    const bad = (x, y) => inWater(x, y, 5) || inPark(x, y, 2);
+    for (let k = -NV; k <= NV; k++) {                                                        // streets along the river: secondary every 60, minor between
+      if (k === 0) continue;
+      for (const [cls, off, dropP] of [[1, 0, 0.05], [2, -0.5 * Math.sign(k), 0.2]]) {
+        const v = (k + off) * PV; if (Math.abs(v) < 45) continue;
+        const chunks = new Map();
+        for (let s = sMin; s < sMax; s += SP / 4) {
+          const j = Math.floor((s - sMin) / SP), q = pointAt(s, v);
+          let c = chunks.get(j); if (!c) { c = { pts: [], dead: rnd(j * 977 + k * 131 + cls * 7919)() < dropP }; chunks.set(j, c); }
+          if (bad(q[0], q[1])) c.dead = true;
+          c.pts.push(q[0], q[1]);
+        }
+        let cur = [];
+        for (const [j, c] of chunks) {
+          if (c.dead) { add(cls, cur); cur = []; continue; }
+          for (const q of c.pts) cur.push(q);
+          const nx = chunks.get(j + 1); if (nx && !nx.dead) cur.push(nx.pts[0], nx.pts[1]);
+        }
+        add(cls, cur);
+      }
+    }
+    for (let j = Math.ceil(sMin / SP); j * SP < sMax; j++) {                                  // cross streets: secondary every 80, minor between
+      for (const [cls, off, dropP] of [[1, 0, 0.06], [2, 0.5, 0.2]]) {
+        const s = (j + off) * SP;
+        for (let k = -NV; k < NV; k++) {
+          const v0 = k * PV, v1 = (k + 1) * PV, a = pointAt(s, v0), b = pointAt(s, v1), m = pointAt(s, (v0 + v1) / 2);
+          if (Math.abs((v0 + v1) / 2) < 45 || bad(a[0], a[1]) || bad(b[0], b[1]) || bad(m[0], m[1])) continue;
+          if (rnd(j * 389 + (k + 20) * 41 + cls * 17)() < dropP) continue;
+          add(cls, [a[0], a[1], b[0], b[1]]);
+        }
+      }
+    }
+  }
+
+  /* buildings: one or two plots in every cell of the finest grid (40 along the river by 30 across), kept clear of the water, the parks and the river banks */
+  const blocks = [];
+  {
+    const r = rnd(2024), CW = 40, CH = 30, sMax = RV[RV.length - 1].s;
+    const corner = (s, v) => pointAt(s, v);
+    for (let j = Math.floor(S0 / CW); j * CW < sMax; j++) for (let k = -22; k < 22; k++) {
+      const s0 = j * CW, v0 = k * CH, c = pointAt(s0 + CW / 2, v0 + CH / 2);
+      if (Math.abs(v0 + CH / 2) < 42 || c[0] < EXT.x0 || c[0] > EXT.x1 || c[1] < EXT.y0 || c[1] > EXT.y1) continue;
+      if (inWater(c[0], c[1], 12) || inPark(c[0], c[1], 6) || r() < 0.1) continue;
+      const two = r() < 0.45, plots = [];
+      if (!two) plots.push([s0 + 4 + r() * 5, s0 + CW - 4 - r() * 5, v0 + 4 + r() * 4, v0 + CH - 4 - r() * 4]);
+      else { const m = s0 + CW / 2 + (r() - 0.5) * 8; plots.push([s0 + 4 + r() * 3, m - 1.5, v0 + 4 + r() * 5, v0 + CH - 4 - r() * 5], [m + 1.5, s0 + CW - 4 - r() * 3, v0 + 4 + r() * 5, v0 + CH - 4 - r() * 5]); }
+      for (const q of plots) {
+        const a = corner(q[0], q[2]), b = corner(q[1], q[2]), d = corner(q[1], q[3]), e = corner(q[0], q[3]), flat = [a[0], a[1], b[0], b[1], d[0], d[1], e[0], e[1]];
+        blocks.push({ p: flat, bb: bboxOf(flat) });
+      }
+    }
+  }
+
+  /* the 24 stockists: name, street, world place (every one on a street corner clear of the water and the parks) */
+  const STOCK = [
+    ['Tallow & Co', '14 Wren Lane', 128, 56], ['Hearth Goods', '8 Kiln Row', 160, 52], ['The Glaze Room', '31 Orchard Street', 146, 88], ['Pith', '5 Quay Row', 176, 84],
+    ['Lowmill Supply', '102 Mill Street', 280, 76], ['Oat & Ember', '27 Ferry Bend', 318, 90], ['Common Table', '66 Basin Road', 296, 114],
+    ['Fieldnote', '3 Almond Court', 210, 142], ['Marrow Café', '19 Cinder Way', 238, 160],
+    ['Sable & Stone', '44 Harrow Street', 410, 396], ['Kettle Works', '12 Lantern Road', 446, 404], ['Dove Atelier', '7 Tannery Lane', 428, 432],
+    ['Plum Street Goods', '58 Sorrel Street', 566, 442], ['Alder House', '21 Alder Walk', 590, 466],
+    ['Brine & Bread', '90 Hollow Street', 356, 505], ['The Loft Shop', '36 Pelter Street', 505, 532], ['Wick', '4 Candle Yard', 655, 522],
+    ['Moss Home', '73 Fennel Road', 812, 268], ['Ledger Café', '15 Ledger Row', 846, 262], ['Nest & Nook', '62 Tilly Street', 840, 296],
+    ['Linen Row', '28 Linen Row', 740, 196], ['Clay Corner', '9 Corner Lane', 940, 226], ['Harbour Pantry', '50 Quay Street', 915, 356], ['Vesper', '33 Evening Way', 1030, 300],
+  ];
+
+  /* the hierarchy, computed once: a radius clustering of the places (R1), then of those clusters (R0); every child has one parent, so a cluster always splits the same way */
+  const R1 = 48, R0 = 250;
+  function radius(items, r) {
+    const cs = [], wsum = (m) => m.reduce((s, q) => s + q.n, 0);
+    const cen = (c) => { const n = wsum(c.m); c.x = c.m.reduce((s, q) => s + q.x * q.n, 0) / n; c.y = c.m.reduce((s, q) => s + q.y * q.n, 0) / n; };
+    const near = (it) => { let b = null, bd = 1e9; for (const c of cs) { const d = Math.hypot(c.x - it.x, c.y - it.y); if (d < bd) { bd = d; b = c; } } return [b, bd]; };
+    for (const it of items) { const [b, bd] = near(it); if (b && bd <= r) { b.m.push(it); cen(b); } else cs.push({ x: it.x, y: it.y, m: [it] }); }
+    for (let pass = 0; pass < 2; pass++) { for (const c of cs) c.m = []; for (const it of items) near(it)[0].m.push(it); for (const c of cs) if (c.m.length) cen(c); }
+    return cs.filter((c) => c.m.length);
+  }
+  const mkNode = (id, x, y, n, kids) => { const o = { id, x, y, n, kids, par: null, leaf: n === 1 }; kids.forEach((k) => { k.par = o; }); return o; };
+  const LEAVES = STOCK.map((s, i) => mkNode(i, s[2], s[3], 1, []));
+  let nid = 100;
+  const grp = (g) => (g.m.length === 1 ? g.m[0] : mkNode(nid++, g.x, g.y, g.m.reduce((s, q) => s + q.n, 0), g.m));
+  const LVL1 = radius(LEAVES, R1).map(grp);
+  const ROOTS = radius(LVL1, R0).map((g) => mkNode(nid++, g.x, g.y, g.m.reduce((s, q) => s + q.n, 0), g.m)).sort((a, b) => b.n - a.n || a.x - b.x);
+  const NODES = new Map(); for (const r of ROOTS) { NODES.set(r.id, r); for (const k of r.kids) { NODES.set(k.id, k); for (const l of k.kids) NODES.set(l.id, l); } }
+  const CUT = [ROOTS, ROOTS.flatMap((r) => r.kids), LEAVES];                                 // level 0: three clusters; level 1: clusters and single shops; level 2: every shop
+
+  /* names on the map, laid out per zoom level: a label is on show between its z0 and z1, at its own world place, in a fixed size (never scaled) */
+  const LABELS = [
+    { t: 'Kiln Hill', x: 92, y: 128, k: 'd', z0: 0.6, z1: 1.9 }, { t: 'Wren Quarter', x: 575, y: 78, k: 'd', z0: 0.6, z1: 1.9 }, { t: 'Millgate', x: 650, y: 392, k: 'd', z0: 0.6, z1: 1.9 },
+    { t: 'Lowmill', x: 300, y: 560, k: 'd', z0: 0.6, z1: 1.9 }, { t: 'Quay Row', x: 860, y: 566, k: 'd', z0: 0.6, z1: 1.9 }, { t: 'Tessel Harbour', x: 1130, y: 560, k: 'w', z0: 0.6, z1: 3.5 },
+    { t: 'Cinder Park', x: 556, y: 198, k: 'n', z0: 1.2, z1: 3.5 }, { t: 'Orchard Green', x: 262, y: 386, k: 'n', z0: 1.2, z1: 3.5 }, { t: 'Lantern River', x: 540, y: 285, k: 'w', z0: 1.3, z1: 3.5 },
+    { t: 'Tannery Yard', x: 340, y: 470, k: 'n', z0: 1.9, z1: 3.5 }, { t: 'Almond Court', x: 205, y: 262, k: 'n', z0: 1.9, z1: 3.5 }, { t: 'Ferry Bend', x: 790, y: 470, k: 'n', z0: 1.9, z1: 3.5 },
+    { t: 'Candle Yard', x: 225, y: 30, k: 'n', z0: 1.9, z1: 3.5 }, { t: 'Sorrel Quarter', x: 960, y: 150, k: 'n', z0: 1.9, z1: 3.5 }, { t: 'Hollow Street', x: 470, y: 596, k: 'n', z0: 1.9, z1: 3.5 },
+  ];
+
+  /* drawing: land, parks, minor and secondary streets, water with a soft shore, arterials over it (so the bridges are the roads themselves). Widths are chosen for the zoom, in screen px. */
+  let WATER = null, SHORE = null;
+  const widths = (z) => ({ a: 3.1 + 3.4 * sstep(0.6, 3.4, z), s: (1.5 + 2.7 * sstep(0.9, 3.4, z)) * sstep(0.72, 1.05, z), m: (1.1 + 2.1 * sstep(1.6, 3.4, z)) * sstep(1.35, 1.85, z) });
+  function streets(ctx, list, w, casing, ccol, z, v) {
+    if (w < 0.2) return;
+    const p = new Path2D(); let n = 0;
+    for (const r of list) { const b = r.bb; if (b[2] < v[0] || b[0] > v[2] || b[3] < v[1] || b[1] > v[3]) continue; const q = r.p; p.moveTo(q[0], q[1]); for (let i = 2; i < q.length; i += 2) p.lineTo(q[i], q[i + 1]); n++; }
+    if (!n) return;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (casing > 0) { ctx.lineWidth = (w + casing) / z; ctx.strokeStyle = ccol; ctx.stroke(p); }
+    ctx.lineWidth = w / z; ctx.strokeStyle = '#fff'; ctx.stroke(p);
+  }
+  function drawMap(ctx, cx, cy, z, VW, VH) {
+    ctx.fillStyle = '#f5f5f7'; ctx.fillRect(0, 0, VW, VH);
+    ctx.save();
+    ctx.translate(VW / 2 - cx * z, VH / 2 - cy * z); ctx.scale(z, z);
+    const pad = 24 / z, v = [cx - VW / 2 / z - pad, cy - VH / 2 / z - pad, cx + VW / 2 / z + pad, cy + VH / 2 / z + pad], w = widths(z);
+    ctx.fillStyle = '#ececef';
+    for (const pk of PARKS) { ctx.beginPath(); pk.poly.forEach((q, i) => (i ? ctx.lineTo(q[0], q[1]) : ctx.moveTo(q[0], q[1]))); ctx.closePath(); ctx.fill(); }
+    const ba = sstep(1.7, 2.5, z);
+    if (ba > 0.01) {
+      const bp = new Path2D(); let nb = 0;
+      for (const b of blocks) { const q = b.bb; if (q[2] < v[0] || q[0] > v[2] || q[3] < v[1] || q[1] > v[3]) continue; bp.moveTo(b.p[0], b.p[1]); bp.lineTo(b.p[2], b.p[3]); bp.lineTo(b.p[4], b.p[5]); bp.lineTo(b.p[6], b.p[7]); bp.closePath(); nb++; }
+      if (nb) { ctx.globalAlpha = ba; ctx.fillStyle = '#eeeef1'; ctx.fill(bp); ctx.globalAlpha = 1; }
+    }
+    streets(ctx, roads[2], w.m, 0, '', z, v);
+    streets(ctx, roads[1], w.s, 1.4, '#e8e8ed', z, v);
+    if (!WATER) {
+      const area = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const q = P[i], r = P[(i + 1) % P.length]; a += q[0] * r[1] - r[0] * q[1]; } return a; };
+      const Lb = [], Rr = [], bay = BAY.slice();
+      for (const p of RV) { Lb.push([p.x - p.nx * p.w / 2, p.y - p.ny * p.w / 2]); Rr.push([p.x + p.nx * p.w / 2, p.y + p.ny * p.w / 2]); }
+      const riv = Lb.concat(Rr.slice().reverse());
+      if (area(riv) * area(bay) < 0) bay.reverse();                                          // one winding, so the two fill as one water
+      WATER = new Path2D(); SHORE = new Path2D();
+      riv.forEach((q, i) => (i ? WATER.lineTo(q[0], q[1]) : WATER.moveTo(q[0], q[1]))); WATER.closePath();
+      bay.forEach((q, i) => (i ? WATER.lineTo(q[0], q[1]) : WATER.moveTo(q[0], q[1]))); WATER.closePath();
+      const bank = (B) => { let run = false; for (let i = 0; i < B.length; i++) { const q = B[i], out = inPoly(BAY, q[0], q[1]) || RV[i].s > RL; if (out) { run = false; continue; } if (!run) { SHORE.moveTo(q[0], q[1]); run = true; } else SHORE.lineTo(q[0], q[1]); } };
+      bank(Lb); bank(Rr);                                                                     // the shore: both banks up to the harbour, then the harbour's own edge outside the river's mouth
+      let run = false;
+      for (let i = 0; i <= bay.length; i++) { const q = bay[i % bay.length], pr = proj(q[0], q[1]), mouth = pr.s > RL - 40 && pr.s < RL + 60 && Math.abs(pr.v) < widthAt(RL) / 2 + 6; if (mouth) { run = false; continue; } if (!run) { SHORE.moveTo(q[0], q[1]); run = true; } else SHORE.lineTo(q[0], q[1]); }
+    }
+    ctx.fillStyle = '#e2e7ed'; ctx.fill(WATER, 'nonzero');
+    ctx.save(); ctx.clip(WATER, 'nonzero'); ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.strokeStyle = 'rgba(255,255,255,.2)'; ctx.lineWidth = 22 / z; ctx.stroke(SHORE);
+    ctx.strokeStyle = 'rgba(255,255,255,.26)'; ctx.lineWidth = 11 / z; ctx.stroke(SHORE);
+    ctx.strokeStyle = 'rgba(255,255,255,.34)'; ctx.lineWidth = 4 / z; ctx.stroke(SHORE);
+    ctx.restore();
+    streets(ctx, roads[0], w.a, 1.6, '#e3e3e8', z, v);
+    ctx.restore();
+  }
+  return { W, H, EXT, blocks, STOCK, LABELS, ROOTS, LVL1, LEAVES, CUT, NODES, inWater, inPark, roads, drawMap, widths, sstep, RV, RL, proj, pointAt };
+})();
+if (typeof module !== 'undefined') module.exports = CSM;
+</script>
+<script data-code>
+/* Cluster split. The map is a camera (a centre in world units and a zoom, whose logarithm is a critically damped spring) over a fixed hierarchy of the 24 stockists. The stockists
+   are one pool of sprites; each stands for one node of the hierarchy and has springs for its place (in world units, so it stays true while the camera moves), its size and its shape.
+   When the zoom passes a level a node is replaced by its children: its sprite becomes the child nearest its centre, and the others leave from its exact centre; a merge runs the
+   same way backwards. A number is covered before it changes and uncovered when its disc is clear of every other, so no disc ever passes over a number. Everything runs from
+   frame(dt) on one clock: the page's own (performance.now()), or a stepped one for tests (manual / advance). Units are design px: the window is drawn 720 wide. */
+const CS = (() => {
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById('cs-' + id);
+  const card = $('card'), view = $('view'), cv = $('map'), layer = $('layer'), cap = $('cap'), capT = $('ct'), capL = $('cl'), meas = $('ms'), msg = $('msg');
+  const { W, H, STOCK, LABELS, ROOTS, CUT, NODES, drawMap } = CSM;
+  const VW = 720, VH = 426, TOP = 52, CAPH = 36, CAPB = 14;
+  const ZMIN = 0.6, ZMAX = 3.4, Z0 = 0.95, Z1 = 1.9, HY = 0.96;                           // zoom limits (ZMIN fits the whole city), the zoom at which level 1 and level 2 begin, the merge hysteresis
+  const LMIN = Math.log(ZMIN), LMAX = Math.log(ZMAX);
+  const R_Z = 0.3, R_GO = 0.45, R_KEY = 0.32, R_N = 0.34, R_S = 0.3, R_W = 0.22;           // responses (s): zoom, fit, key pans, a sprite's place, size and shape, selection scale, the caption's width
+  const SENS = 0.002, SENS_PINCH = 0.01, SLOP = 4, VSTOP = 5, VMAX = 8000, VREST = 20;      // wheel: log-zoom per px of deltaY (ctrl + wheel: pinch); px of slop; the coast's end; a throw's cap (px/s)
+  const CK = -1000 * Math.log(0.998);                                                      // the throw's decay per second (d = 0.998)
+  const NOUT = 0.11, NIN = 0.16, LOUT = 0.11, LIN = 0.18, COUT = 0.09, CIN = 0.18;          // number cover and uncover, lime cover and uncover, caption roll out and in (s)
+  const RN = 9;                                                                            // the radius of the zone a numeral takes (px)
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const eo = (p) => 1 - Math.pow(1 - p, 3);
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  /* a critically damped spring, exact for any dt: x(t) = T + (d + (v + w d) t) e^(-w t). It always starts from the x and v on screen; a retarget only changes T */
+  const mk = (x = 0, resp = R_N) => ({ x, v: 0, T: x, w: (2 * Math.PI) / resp });
+  function step(s, dt, ex, ev) {
+    const d = s.x - s.T;
+    if (d === 0 && s.v === 0) return false;
+    if (REDUCED) { s.x = s.T; s.v = 0; return false; }
+    const c = s.v + s.w * d, e = Math.exp(-s.w * dt);
+    s.x = s.T + (d + c * dt) * e; s.v = (s.v - s.w * c * dt) * e;
+    if (Math.abs(s.x - s.T) < ex && Math.abs(s.v) < ev) { s.x = s.T; s.v = 0; return false; }
+    return true;
+  }
+
+  const S = { t: 0, man: false, off: 0 };
+  const now = () => (S.man ? S.t : performance.now() + S.off);
+  const tm = (e) => (!S.man && e.isTrusted ? e.timeStamp + S.off : now());
+  const say = (t) => { msg.textContent = ''; void msg.offsetWidth; msg.textContent = t; };
+  let FIT = 1, VR = null, raf = 0, last = 0, lastInput = 'ptr', dpr = 1;
+
+  /* ---- the camera: a centre (cx, cy) and a zoom spring (on its logarithm) ---- */
+  const sz = mk(LMIN, R_Z), sx = mk(W / 2, R_GO), sy = mk(H / 2, R_GO);
+  let cx = W / 2, cy = H / 2, cvx = 0, cvy = 0, mode = 'idle', anc = null, grab = null, ptr = null, smp = [], lastThrow = null;
+  const TP = new Map();                                                                    // touch pointers: id -> { x, y }
+  let pinch = null;
+  const zNow = () => Math.exp(sz.x);
+  function bounds(z) {
+    const hw = VW / (2 * z);                                                                // the city always fills the window, and its top edge is no higher than the strip's lower edge
+    let x0 = hw, x1 = W - hw, y0 = (VH / 2 - TOP) / z, y1 = H - VH / (2 * z);
+    if (x0 > x1) x0 = x1 = (x0 + x1) / 2; if (y0 > y1) y0 = y1 = (y0 + y1) / 2;
+    return { x0, x1, y0, y1 };
+  }
+  const rb = (x, D) => (x * D * 0.55) / (D + 0.55 * x);                                     // the rubber band: past a bound by x px, shown at rb(x)
+  const unrb = (y, D) => { y = Math.min(y, D * 0.98); return (y * D) / (0.55 * (D - y)); };                // the inverse of rb
+  const rubber = (raw, lo, hi, D, z) => (raw < lo ? lo - rb((lo - raw) * z, D) / z : raw > hi ? hi + rb((raw - hi) * z, D) / z : raw);
+  const unrubber = (c, lo, hi, D, z) => (c < lo ? lo - unrb((lo - c) * z, D) / z : c > hi ? hi + unrb((c - hi) * z, D) / z : c);
+  const toDesign = (wx, wy) => ({ x: VW / 2 + (wx - cx) * zNow(), y: VH / 2 + (wy - cy) * zNow() });
+  const toWorld = (px, py) => ({ x: cx + (px - VW / 2) / zNow(), y: cy + (py - VH / 2) / zNow() });
+  const clampC = (z) => { const B = bounds(z); cx = clamp(cx, B.x0, B.x1); cy = clamp(cy, B.y0, B.y1); };
+
+  function dragPlace() {                                                                   // the world point grabbed stays under the pointer, in every frame (the zoom may still be settling)
+    const z = zNow(), B = bounds(z);
+    const rx = grab.wx - (grab.px - VW / 2) / z + grab.ex, ry = grab.wy - (grab.py - VH / 2) / z + grab.ey;
+    cx = rubber(rx, B.x0, B.x1, VW, z); cy = rubber(ry, B.y0, B.y1, VH, z);
+  }
+  function stepCamera(dt) {
+    let busy = false;
+    const z0 = zNow(), px = cx, py = cy;
+    busy = step(sz, dt, 1e-5, 1e-4);
+    const z = zNow(), B = bounds(z);
+    if (mode === 'zoom') {
+      cx = anc.wx - (anc.px - VW / 2) / z; cy = anc.wy - (anc.py - VH / 2) / z; clampC(z);
+      if (busy) busy = true; else { mode = 'idle'; anc = null; }
+    } else if (mode === 'pinch' || mode === 'wait') {
+      busy = mode === 'pinch' || busy;
+    } else if (mode === 'drag') {
+      dragPlace(); busy = true;
+    } else if (mode === 'coast') {
+      busy = true;
+      let vx = cvx, vy = cvy;
+      const ax = (c, v, lo, hi) => {
+        if (c < lo || c > hi) { const T = c < lo ? lo : hi, o = { x: c, v, T, w: (2 * Math.PI) / 0.38 }; step(o, dt, 0.02 / z, 0.5 / z); return [o.x, o.v]; }
+        const e = Math.exp(-CK * dt); return [c + (v * (1 - e)) / CK, v * e];
+      };
+      [cx, vx] = ax(cx, vx, B.x0, B.x1); [cy, vy] = ax(cy, vy, B.y0, B.y1);
+      cvx = vx; cvy = vy;
+      const inside = cx >= B.x0 && cx <= B.x1 && cy >= B.y0 && cy <= B.y1;
+      if (inside && Math.hypot(cvx, cvy) * z < VSTOP) { cvx = cvy = 0; mode = 'idle'; busy = false; }
+      else if (!inside && Math.hypot(cvx, cvy) * z < VSTOP && Math.abs(cx - clamp(cx, B.x0, B.x1)) * z < 0.2 && Math.abs(cy - clamp(cy, B.y0, B.y1)) * z < 0.2) { clampC(z); cvx = cvy = 0; mode = 'idle'; busy = false; }
+    } else if (mode === 'goto') {
+      const b1 = step(sx, dt, 0.01 / z, 0.3 / z), b2 = step(sy, dt, 0.01 / z, 0.3 / z);
+      cx = sx.x; cy = sy.x; clampC(z);
+      busy = busy || b1 || b2;
+      if (!busy) { mode = 'idle'; cx = clamp(sx.T, B.x0, B.x1); cy = clamp(sy.T, B.y0, B.y1); }
+    } else { clampC(z); busy = busy || false; }
+    if (mode !== 'coast' && dt > 0) { cvx = (cx - px) / dt; cvy = (cy - py) / dt; if (Math.abs(z - z0) > 1e-9 && mode === 'zoom') { /* the centre moves with the anchor; its speed is not a pan */ cvx = cvy = 0; } }
+    return busy || mode !== 'idle';
+  }
+  function zoomBy(dlz, px, py) {                                                           // wheel, pinch and keys: the zoom spring is retargeted from where it is; the point under (px, py) stays under it
+    if (mode === 'drag' || mode === 'pinch') return;
+    const T = clamp(sz.T + dlz, LMIN, LMAX);
+    if (T === sz.T && Math.abs(sz.x - sz.T) < 1e-9) return;
+    sz.T = T; sz.w = (2 * Math.PI) / R_Z;
+    if (mode === 'coast') { cvx = cvy = 0; }
+    if (!anc || mode !== 'zoom' || Math.abs(anc.px - px) > 0.5 || Math.abs(anc.py - py) > 0.5) { const w = toWorld(px, py); anc = { px, py, wx: w.x, wy: w.y }; }
+    mode = 'zoom';
+    wake();
+  }
+  function flyTo(tx, ty, tz, resp) {                                                      // the camera springs to a centre and a zoom (a cluster fitted, a key pan)
+    const T = clamp(Math.log(tz), LMIN, LMAX), z = Math.exp(T), B = bounds(z);
+    sz.T = T; sz.w = (2 * Math.PI) / resp;
+    if (mode !== 'goto') { sx.x = cx; sy.x = cy; sx.v = mode === 'coast' ? cvx : cvx; sy.v = cvy; }
+    sx.T = clamp(tx, B.x0, B.x1); sy.T = clamp(ty, B.y0, B.y1); sx.w = sy.w = (2 * Math.PI) / resp;
+    anc = null; mode = 'goto'; wake();
+  }
+  function panBy(dxp, dyp) {                                                               // keys: from where the camera is going
+    const zt = Math.exp(sz.T), z = zNow();
+    if (mode !== 'goto') { sx.x = cx; sy.x = cy; sx.v = cvx; sy.v = cvy; sx.T = cx; sy.T = cy; }
+    const B = bounds(zt);
+    sx.T = clamp(sx.T + dxp / zt, B.x0, B.x1); sy.T = clamp(sy.T + dyp / zt, B.y0, B.y1); sx.w = sy.w = (2 * Math.PI) / R_KEY;
+    anc = null; mode = 'goto'; wake();
+  }
+  function fitNode(n) {                                                                    // a cluster is opened: the camera fits its children, but only as far as the next level
+    const k = n.kids; let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    for (const c of k) { x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); y0 = Math.min(y0, c.y); y1 = Math.max(y1, c.y); }
+    const root = ROOTS.includes(n), lo = root ? Z0 * 1.12 : Z1 * 1.12, hi = root ? Z1 * 0.92 : ZMAX;
+    let z = Math.min((VW - 260) / Math.max(x1 - x0, 1), (VH - TOP - CAPH - CAPB - 90) / Math.max(y1 - y0, 1));
+    z = clamp(z, lo, hi);
+    flyTo((x0 + x1) / 2, (y0 + y1) / 2 + (root ? 0 : 12 / z), z, R_GO);
+  }
+
+  /* ---- the sprites ---- */
+  const dsz = (n) => (n === 1 ? 22 : 34 + 18 * Math.sqrt((n - 2) / 7));                    // a disc by its count: 34 px for 2 up to 52 px for 9; a drop is 22 px across
+  const offK = (d, k) => k * (d / 2) * (1 + 0.414 * k);                                    // how far the body rises above its place as the disc becomes a drop (the drop's tip is the place)
+  const SP = [], byNode = new Map();
+  let L = 0, Zc = 1, zDirty = true, PRESS = null;                                            // PRESS: the sprite a press is on (it gives, 0.94 in 0.14 s)
+  const nm = (leaf) => STOCK[leaf.id];
+  function labelFor(s) { const n = s.node; return n.leaf ? `${nm(n)[0]}, ${nm(n)[1]}` : `Cluster of ${n.n} stockists`; }
+  function mkSprite(node, wx, wy) {
+    const el = document.createElement('button');
+    el.type = 'button'; el.className = 'cs-n'; el.tabIndex = -1;
+    el.innerHTML = '<i class="cs-b"><i class="cs-l"></i></i><i class="cs-d"></i><span class="cs-t"></span>';
+    layer.appendChild(el);
+    const s = { node, el, b: el.firstChild, l: el.firstChild.firstChild, dot: el.children[1], t: el.children[2], x: mk(wx, R_N), y: mk(wy, R_N), d: mk(dsz(node.n), R_N), k: mk(node.leaf ? 1 : 0, R_N), g: mk(1, R_S),
+      txt: '', nc: 0, cl: false, lm: 0, die: null, z: ++Zc, on: false, c: {}, X: 0, Y: 0, Yb: 0, r: 0 };
+    SP.push(s); byNode.set(node.id, s); zDirty = true;
+    el.setAttribute('aria-label', labelFor(s));
+    return s;
+  }
+  function retarget(s, node) {
+    s.node = node; s.die = null; s.x.T = node.x; s.y.T = node.y; s.d.T = dsz(node.n); s.k.T = node.leaf ? 1 : 0;
+    s.el.setAttribute('aria-label', labelFor(s));
+  }
+  const nearestKid = (P) => P.kids.reduce((b, k) => (Math.hypot(k.x - P.x, k.y - P.y) < Math.hypot(b.x - P.x, b.y - P.y) ? k : b), P.kids[0]);
+  const inCut = (lv, node) => CUT[lv].includes(node);
+  const ancestorIn = (lv, node) => { let n = node; while (n && !CUT[lv].includes(n)) n = n.par; return n; };
+  function removeSprite(s) {
+    if (document.activeElement === s.el) { const h = s.die && SP.includes(s.die) ? s.die : null; if (h) h.el.focus({ preventScroll: true }); else view.focus({ preventScroll: true }); }
+    layer.removeChild(s.el); SP.splice(SP.indexOf(s), 1);
+    if (byNode.get(s.node.id) === s) byNode.delete(s.node.id);
+  }
+  function setLevel(to) {                                                                  // one level at a time; the same rule, forwards and back
+    const from = L;
+    if (to > from) {                                                                       // split: the sprite of each replaced node becomes its child nearest its centre; the others leave from its centre
+      for (const P of CUT[from]) {
+        if (!P.kids.length) continue;
+        const sp = byNode.get(P.id) || mkSprite(P, P.x, P.y), H = nearestKid(P);
+        byNode.delete(P.id); byNode.set(H.id, sp); retarget(sp, H); sp.z = ++Zc;
+        for (const c of P.kids) {
+          if (c === H) continue;
+          const old = byNode.get(c.id);
+          if (old) retarget(old, c);                                                       // a child that was still leaving: it turns back from where it is
+          else { const n = mkSprite(c, P.x, P.y); retarget(n, c); n.z = sp.z - 0.5; n.k.x = 0; }
+        }
+      }
+    } else {                                                                                // merge: the child nearest the centre becomes the parent; the others glide to its centre
+      for (const P of CUT[to]) {
+        if (!P.kids.length || CUT[from].includes(P)) continue;
+        const H = nearestKid(P), sp = byNode.get(H.id) || mkSprite(H, H.x, H.y);
+        byNode.delete(H.id); byNode.set(P.id, sp); retarget(sp, P); sp.z = ++Zc;
+      }
+    }
+    L = to;
+    for (const s of SP) {                                                                   // whatever is not on the cut now leaves into the sprite of its ancestor that is
+      if (CUT[L].includes(s.node)) { s.die = null; continue; }
+      const a = ancestorIn(L, s.node), h = a && byNode.get(a.id);
+      if (!h) continue;
+      s.die = h; s.x.T = a.x; s.y.T = a.y; s.k.T = 0; if (s.z >= h.z) s.z = h.z - 0.5;   // a leaver rounds off as it goes, so its body ends on the centre it joins
+    }
+    zDirty = true;
+    if (SEL.want >= 0 && !CUT[L].includes(NODES.get(SEL.want))) { SEL.want = -1; }
+    if (REDUCED) settleAll();
+  }
+  function settleAll() {
+    for (const s of SP.slice()) { s.x.x = s.x.T; s.y.x = s.y.T; s.d.x = s.d.T; s.k.x = s.k.T; s.x.v = s.y.v = s.d.v = s.k.v = 0; if (s.die) removeSprite(s); }
+  }
+  function levelFor(z) {
+    let l = L;
+    if (l === 0 && z >= Z0) l = 1;
+    if (l === 1 && z >= Z1) l = 2;
+    if (l === 2 && z < Z1 * HY) l = 1;
+    if (l === 1 && z < Z0 * HY) l = 0;
+    return l;
+  }
+
+  /* a number: covered, changed while covered, uncovered when its disc is clear of every other (judged a moment ahead, from their speeds) */
+  function clearance(s, z) {
+    let m = 1e9;
+    for (const o of SP) {
+      if (o === s) continue;
+      const dx = o.X - s.X, dy = o.Yb - s.Yb, d = Math.hypot(dx, dy) - o.r - RN;
+      const vx = (o.x.v - s.x.v) * z, vy = (o.y.v - s.y.v) * z, d2 = Math.hypot(dx + vx * 0.12, dy + vy * 0.12) - o.r - RN;
+      m = Math.min(m, d, d2);
+    }
+    return m;
+  }
+  function numbers(dt, z) {
+    let busy = false;
+    for (const s of SP) {
+      const wt = s.die || s.node.leaf ? '' : String(s.node.n);
+      if (s.txt !== wt) {
+        if (REDUCED) s.nc = 0; else if (s.nc > 0) s.nc = Math.max(0, s.nc - dt / NOUT);
+        if (s.nc <= 0) { s.txt = wt; s.t.textContent = wt; s.cl = false; busy = true; continue; }   // swapped while covered; the uncover starts on the next frame
+      }
+      if (s.txt === wt && wt) {
+        const m = clearance(s, z);
+        s.cl = m >= 10 ? true : m < 4 ? false : s.cl;
+        if (REDUCED) s.nc = s.cl ? 1 : 0; else s.nc = s.cl ? Math.min(1, s.nc + dt / NIN) : Math.max(0, s.nc - dt / NOUT);
+      } else if (!wt && s.nc > 0) s.nc = REDUCED ? 0 : Math.max(0, s.nc - dt / NOUT);
+      if (s.txt !== wt || (s.txt && ((s.cl && s.nc < 1) || (!s.cl && s.nc > 0))) || (!wt && s.nc > 0)) busy = true;
+    }
+    return busy;
+  }
+
+  /* the selected pin: the one lime. The old one is covered before the new is uncovered; the lime spreads from the middle of the drop under a circular clip */
+  const SEL = { want: -1, cur: null, phase: 'rest' };
+  function stepSel(dt) {
+    let busy = false;
+    const curOk = () => SEL.cur && SEL.cur.node.leaf && SEL.cur.node.id === SEL.want && !SEL.cur.die;
+    if (SEL.phase === 'rest') {
+      if (SEL.cur && !curOk()) SEL.phase = 'out';
+      else if (!SEL.cur && SEL.want >= 0 && byNode.get(SEL.want)) { SEL.cur = byNode.get(SEL.want); SEL.cur.z = ++Zc; zDirty = true; SEL.phase = 'in'; }
+    }
+    if (SEL.phase === 'in' && !curOk()) SEL.phase = 'out';
+    if (SEL.phase === 'out') {
+      busy = true;
+      SEL.cur.lm = REDUCED ? 0 : Math.max(0, SEL.cur.lm - dt / LOUT);
+      if (SEL.cur.lm <= 0) { SEL.cur.el.removeAttribute('aria-pressed'); SEL.cur.el.setAttribute('aria-pressed', 'false'); SEL.cur = null; SEL.phase = 'rest'; if (SEL.want >= 0 && byNode.get(SEL.want)) { SEL.cur = byNode.get(SEL.want); SEL.cur.z = ++Zc; zDirty = true; SEL.phase = 'in'; } }
+    }
+    if (SEL.phase === 'in') {
+      busy = true;
+      SEL.cur.lm = REDUCED ? 1 : Math.min(1, SEL.cur.lm + dt / LIN);
+      if (SEL.cur.lm >= 1) { SEL.phase = 'rest'; SEL.cur.el.setAttribute('aria-pressed', 'true'); }
+    }
+    for (const s of SP) { const on = s === SEL.cur && SEL.phase !== 'out'; s.g.T = (on ? 1.15 : 1) * (s === PRESS ? 0.94 : 1); s.g.w = (2 * Math.PI) / (s === PRESS ? 0.14 : R_S); busy = step(s.g, dt, 0.0008, 0.01) || busy; }
+    if (SEL.want >= 0 && !SEL.cur) busy = true;
+    return busy;
+  }
+  function selectLeaf(id) {
+    if (SEL.want === id) return;
+    SEL.want = id;
+    if (id >= 0) say(`${STOCK[id][0]}, ${STOCK[id][1]}. Open until 6.`);
+    wake();
+  }
+
+  /* the caption: one clip box and one line of text; the text is swapped only while it is covered; the pill itself rises from under the window's edge */
+  const CP = { target: -1, shown: -1, phase: 'rest', p: 0, u: 0, pv: 0 };
+  const capW = mk(0, R_W);
+  let widths = [];
+  const capHTML = (i) => `<b>${STOCK[i][0].replace(/&/g, '&amp;')}</b>${STOCK[i][1]} · Open until 6`;
+  const setText = (i) => { CP.shown = i; capL.innerHTML = capHTML(i); };
+  function stepCap(dt) {
+    let busy = false;
+    CP.target = SEL.want;
+    if (REDUCED) {
+      if (CP.target >= 0 && CP.shown !== CP.target) setText(CP.target);
+      CP.pv = CP.target >= 0 ? 1 : 0; CP.u = 0; CP.phase = 'rest';
+      capW.T = capW.x = widths[CP.shown] || 0; capW.v = 0;
+      return false;
+    }
+    if (CP.phase === 'rest' && CP.target >= 0 && CP.shown !== CP.target) {
+      if (CP.pv > 0.001 && CP.shown >= 0) { CP.phase = 'out'; CP.p = 0; }
+      else { setText(CP.target); capW.x = capW.T = widths[CP.shown] || 0; capW.v = 0; }
+      busy = true;
+    }
+    let swapped = false;
+    if (CP.phase === 'out') {
+      CP.p = Math.min(1, CP.p + dt / COUT); CP.u = -CP.p * CP.p * CP.p; busy = true;
+      if (CP.p >= 1) { setText(CP.target >= 0 ? CP.target : CP.shown); CP.phase = 'in'; CP.p = 0; CP.u = 1; swapped = true; }   // the new name waits below, covered, for this frame
+    }
+    if (CP.phase === 'in' && !swapped) {
+      CP.p = Math.min(1, CP.p + dt / CIN); CP.u = 1 - eo(CP.p); busy = true;
+      if (CP.p >= 1) { CP.phase = 'rest'; CP.u = 0; }
+    }
+    const want = CP.target >= 0 && CP.phase === 'rest' && CP.shown === CP.target || (CP.target >= 0 && CP.phase !== 'rest') ? 1 : 0;
+    if (want && CP.pv < 1) { CP.pv = Math.min(1, CP.pv + dt / 0.28); busy = true; }
+    if (!want && CP.pv > 0) { CP.pv = Math.max(0, CP.pv - dt / 0.18); busy = true; }
+    capW.T = CP.phase !== 'rest' ? Math.max(widths[CP.shown] || 0, widths[CP.target] || 0) : widths[CP.shown] || 0;
+    if (capW.x === 0) { capW.x = capW.T; capW.v = 0; }
+    busy = step(capW, dt, 0.05, 0.5) || busy;
+    return busy;
+  }
+
+  /* the names on the map: each shown between its two zooms, at its own place, in a fixed size, only where it clears every disc, the strip and the caption */
+  const LB = LABELS.map((l) => Object.assign({ v: 0, ti: 0, w: 60, sx: 0, sy: 0, ok: false }, l));
+  const ctx = cv.getContext('2d', { willReadFrequently: true });                                // a software canvas: the map is redrawn from vectors every frame, and it keeps every machine's cost the same
+  const FONT = { d: '600 12px ', n: '500 11px ', w: '500 11px ' };
+  const FACE = '-apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif';
+  function stepLabels(dt, z) {
+    let busy = false;
+    const obs = SP.map((s) => [s.X - s.r - 5, s.Yb - s.r - 5, s.X + s.r + 5, Math.max(s.Yb + s.r, s.Y) + 5]);
+    const capBox = CP.pv > 0.02 ? [VW / 2 - capW.x / 2 - 24, VH - CAPB - CAPH - 8, VW / 2 + capW.x / 2 + 24, VH] : null;
+    const placed = [];
+    for (const l of LB) {
+      l.sx = VW / 2 + (l.x - cx) * z; l.sy = VH / 2 + (l.y - cy) * z;
+      const b = [l.sx - l.w / 2 - 6, l.sy - 9, l.sx + l.w / 2 + 6, l.sy + 9];
+      let ok = z >= l.z0 && z < l.z1 && b[0] > 10 && b[2] < VW - 10 && b[1] > TOP + 6 && b[3] < VH - 6;
+      const hit = (q) => !(b[2] < q[0] || b[0] > q[2] || b[3] < q[1] || b[1] > q[3]);
+      if (ok && capBox && hit(capBox)) ok = false;
+      if (ok) for (const q of obs) if (hit(q)) { ok = false; break; }
+      if (ok) for (const q of placed) if (hit(q)) { ok = false; break; }
+      if (ok) placed.push(b);
+      l.ok = ok; l.ti = ok ? l.ti + dt : 0;
+      const want = ok && l.ti >= 0.15;
+      const nv = REDUCED ? (want ? 1 : 0) : want ? Math.min(1, l.v + dt / 0.2) : Math.max(0, l.v - dt / 0.12);
+      if (nv !== l.v) { l.v = nv; busy = true; }
+    }
+    return busy;
+  }
+  function drawLabels() {
+    ctx.textBaseline = 'middle'; ctx.textAlign = 'left'; ctx.lineJoin = 'round';
+    for (const l of LB) {
+      if (l.v <= 0.001) continue;
+      const f = eo(l.v), x = l.sx - l.w / 2;
+      ctx.save(); ctx.beginPath(); ctx.rect(x - 4, l.sy - 12, (l.w + 8) * f, 24); ctx.clip();
+      ctx.font = FONT[l.k] + FACE; ctx.lineWidth = 3.4; ctx.strokeStyle = 'rgba(245,245,247,.9)'; ctx.strokeText(l.t, x, l.sy + 0.5);
+      ctx.fillStyle = '#86868b'; ctx.fillText(l.t, x, l.sy + 0.5);
+      ctx.restore();
+    }
+  }
+
+  /* one frame */
+  let drawn = '';
+  function frame(dt, draw = true) {
+    let busy = false;
+    busy = stepCamera(dt) || busy;
+    const z = zNow();
+    for (let g = 0; g < 4; g++) { const l = levelFor(z); if (l === L) break; setLevel(l > L ? L + 1 : L - 1); }
+    for (const s of SP) {
+      busy = step(s.x, dt, 0.015, 0.4) || busy; busy = step(s.y, dt, 0.015, 0.4) || busy; busy = step(s.d, dt, 0.02, 0.5) || busy; busy = step(s.k, dt, 0.002, 0.02) || busy;
+      s.X = VW / 2 + (s.x.x - cx) * z; s.Y = VH / 2 + (s.y.x - cy) * z; s.off = offK(s.d.x, s.k.x); s.Yb = s.Y - s.off; s.r = s.d.x / 2;
+    }
+    busy = numbers(dt, z) || busy;
+    for (const s of SP.slice()) if (s.die) {                                                // a leaver is removed once it is wholly under the sprite it joins
+      const h = s.die;
+      if (REDUCED || (s.nc <= 0.001 && !h.die && Math.hypot(h.X - s.X, h.Yb - s.Yb) + s.r <= h.r - 0.5)) removeSprite(s);
+    }
+    busy = stepSel(dt) || busy;
+    busy = stepCap(dt) || busy;
+    busy = stepLabels(dt, z) || busy;
+    if (SP.some((s) => s.die)) busy = true;
+    render(draw);
+    return busy;
+  }
+  let lastCam = '';
+  function render(draw = true) {
+    const z = zNow();
+    if (zDirty) { zDirty = false; SP.slice().sort((a, b) => a.z - b.z).forEach((s, i) => { s.el.style.zIndex = i + 1; }); }
+    for (const s of SP) {
+      if (!s.on) { s.on = true; s.el.style.visibility = 'visible'; }
+      const sc = s.g.x, tr = `translate3d(${s.X.toFixed(3)}px, ${s.Y.toFixed(3)}px, 0)` + (sc !== 1 ? ` scale(${sc.toFixed(4)})` : '');
+      if (s.c.tr !== tr) { s.c.tr = tr; s.el.style.transform = tr; }
+      const d = s.d.x, k = s.k.x, o = s.off, rad = `50% 50% 50% ${((1 - k) * 50).toFixed(2)}%`;
+      const bk = `${d.toFixed(2)}|${k.toFixed(3)}`;
+      if (s.c.bk !== bk) {
+        s.c.bk = bk;
+        s.b.style.width = s.b.style.height = d.toFixed(2) + 'px'; s.b.style.borderRadius = rad;
+        s.b.style.transform = `translate(-50%, -50%) translateY(${(-o).toFixed(2)}px) rotate(-45deg)`;
+        s.t.style.transform = `translate(-50%, -50%) translateY(${(-o).toFixed(2)}px)`;
+        s.dot.style.transform = `translateY(${(-o).toFixed(2)}px) scale(${clamp(k * k, 0, 1).toFixed(3)})`;
+      }
+      const f = eo(s.nc), cp = f <= 0.001 ? 'inset(0 100% 0 0)' : f >= 0.999 ? 'none' : `inset(0 ${((1 - f) * 100).toFixed(2)}% 0 0)`;
+      if (s.c.cp !== cp) { s.c.cp = cp; s.t.style.clipPath = cp; }
+      const lm = eo(s.lm), lc = lm <= 0.001 ? 'circle(0% at 50% 50%)' : `circle(${(lm * 75).toFixed(2)}% at 50% 50%)`;
+      if (s.c.lc !== lc) { s.c.lc = lc; s.l.style.clipPath = lc; }
+    }
+    const cw = capW.x.toFixed(2), pvv = eo(CP.pv), ty = ((1 - pvv) * 70).toFixed(2), cu = CP.u === 0 ? 'none' : `translate3d(0, ${(CP.u * 100).toFixed(2)}%, 0)`;
+    if (capT._w !== cw) { capT._w = cw; capT.style.width = cw + 'px'; }
+    const ct = `translate(-50%, ${ty}px)`;
+    if (cap._t !== ct) { cap._t = ct; cap.style.transform = ct; cap.style.visibility = pvv <= 0.001 ? 'hidden' : 'visible'; }
+    if (capL._k !== cu) { capL._k = cu; capL.style.transform = cu; }
+    if (draw) {
+      const key = `${cx.toFixed(4)}|${cy.toFixed(4)}|${z.toFixed(6)}|${LB.map((l) => l.v.toFixed(3)).join()}|${cv.width}`;
+      if (key !== drawn) { drawn = key; ctx.setTransform(cv.width / VW, 0, 0, cv.height / VH, 0, 0); drawMap(ctx, cx, cy, z, VW, VH); drawLabels(); }
+    }
+  }
+
+  /* the loop */
+  function wake() { if (!raf && !S.man) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop() { raf = 0; const t = performance.now(), dt = clamp((t - last) / 1000, 0.001, 0.1); last = t; if (frame(dt)) wake(); }
+  function manual(on) {
+    if (on) { if (S.man) return; S.t = performance.now() + S.off; S.man = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    else { if (!S.man) return; S.off = S.t - performance.now(); S.man = false; wake(); }
+  }
+  function advance(ms) { if (!S.man) return; const F = 1000 / 60; for (let n = Math.round(ms / F); n > 0; n--) { S.t += F; frame(F / 1000, n === 1); } }
+  function measure() {
+    VR = view.getBoundingClientRect(); FIT = VR.width / VW || 1; dpr = Math.min(window.devicePixelRatio || 1, 2);
+    const cwid = Math.max(2, Math.round(VW * FIT * dpr)), chei = Math.max(2, Math.round(VH * FIT * dpr));
+    if (cv.width !== cwid || cv.height !== chei) { cv.width = cwid; cv.height = chei; drawn = ''; }
+    widths = STOCK.map((s, i) => { meas.innerHTML = capHTML(i); return Math.ceil(meas.offsetWidth) + 1; });
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    for (const l of LB) { ctx.font = FONT[l.k] + FACE; l.w = Math.ceil(ctx.measureText(l.t).width); }
+    if (CP.shown >= 0) { capW.T = widths[CP.shown]; if (CP.phase === 'rest') { capW.x = capW.T; capW.v = 0; } }
+    drawn = '';
+  }
+  function reset() {
+    for (const s of SP.slice()) layer.removeChild(s.el);
+    SP.length = 0; byNode.clear(); L = 0; Zc = 1; zDirty = true;
+    sz.x = sz.T = LMIN; sz.v = 0; sx.v = sy.v = 0; cx = W / 2; cy = H / 2; clampC(Math.exp(LMIN)); sx.x = sx.T = cx; sy.x = sy.T = cy; cvx = cvy = 0; mode = 'idle'; anc = null; grab = null; ptr = null; smp = []; lastThrow = null; pinch = null; TP.clear();
+    SEL.want = -1; SEL.cur = null; SEL.phase = 'rest'; PRESS = null;
+    CP.target = CP.shown = -1; CP.phase = 'rest'; CP.p = 0; CP.u = 0; CP.pv = 0; capW.x = capW.T = 0; capW.v = 0; capL.innerHTML = ''; capL._k = ''; cap._t = '';
+    for (const l of LB) { l.v = 0; l.ti = 0; }
+    view.classList.remove('is-drag');
+    for (const r of ROOTS) mkSprite(r, r.x, r.y);
+    drawn = ''; lastCam = '';
+    frame(0);
+  }
+
+  /* ---- the hand: a mouse, a finger or the ghost, all through the same handlers ---- */
+  const P = { x: -999, y: -999, has: false };
+  function onPoint(e) {
+    const r = VR || (VR = view.getBoundingClientRect()), f = r.width / VW || 1;
+    FIT = f; P.x = (e.clientX - r.left) / f; P.y = (e.clientY - r.top) / f; P.has = true;
+    return { x: P.x, y: P.y };
+  }
+  function spriteAt(px, py) {
+    let best = null;
+    for (const s of SP) {
+      if (s.die || s.Yb - s.r > VH || s.Yb + s.r < 0) continue;
+      const rr = s.r * s.g.x + 3;
+      if (Math.hypot(px - s.X, py - s.Yb) <= rr || (s.k.x > 0.5 && px > s.X - 6 && px < s.X + 6 && py > s.Yb && py < s.Y + 1)) if (!best || s.z > best.z) best = s;
+    }
+    return best;
+  }
+  function activate(s) {
+    if (!s || s.die) return;
+    if (s.node.leaf) selectLeaf(s.node.id);
+    else { say(`Zoomed in on ${s.node.n} stockists.`); fitNode(s.node); }
+  }
+  function velNow(t) {                                                                      // the hand's speed in world units per second, over the last 80 ms
+    const b = smp[smp.length - 1];
+    if (!b || t - b[0] > 80) return { x: 0, y: 0 };
+    let a = smp[0];
+    for (const q of smp) if (b[0] - q[0] <= 80) { a = q; break; }
+    const dt = b[0] - a[0];
+    return dt < 8 ? { x: 0, y: 0 } : { x: ((b[1] - a[1]) / dt) * 1000, y: ((b[2] - a[2]) / dt) * 1000 };
+  }
+  const sample = (t) => { smp.push([t, cx, cy]); while (smp.length > 2 && t - smp[0][0] > 150) smp.shift(); };
+  function beginPinch() {
+    const a = [...TP.values()], d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, m = { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 }, w = toWorld(m.x, m.y);
+    pinch = { d, lz: sz.x, wx: w.x, wy: w.y };
+    mode = 'pinch'; ptr = null; anc = null; view.classList.remove('is-drag');
+  }
+  view.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' && e.button > 0) return;
+    if (e.isTrusted) { card.classList.remove('is-kb'); lastInput = 'ptr'; }
+    VR = view.getBoundingClientRect();
+    const p = onPoint(e);
+    if (e.pointerType === 'touch') {
+      TP.set(e.pointerId, p);
+      try { view.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic pointer */ }
+      if (TP.size === 2) { PRESS = null; beginPinch(); wake(); return; }
+      if (TP.size > 2) return;
+    } else try { view.setPointerCapture(e.pointerId); } catch (err) { /* a synthetic pointer */ }
+    if (ptr) return;
+    const caught = mode === 'coast' || mode === 'goto';                                       // a press that stops a moving map is not a click (a zoom still settling is no reason)
+    mode = 'wait'; cvx = cvy = 0; anc = null;                                               // a new touch catches the map where it is: the centre is not touched
+    ptr = { id: e.pointerId, x0: e.clientX, y0: e.clientY, p0: p, touch: e.pointerType === 'touch', caught };
+    PRESS = caught ? null : spriteAt(p.x, p.y);
+    smp.length = 0;
+    wake();
+  });
+  addEventListener('pointermove', (e) => {
+    const p = onPoint(e), t = tm(e);
+    if (e.pointerType === 'touch' && TP.has(e.pointerId)) {
+      TP.set(e.pointerId, p);
+      if (mode === 'pinch' && TP.size >= 2) {
+        const a = [...TP.values()], d = Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y) || 1, m = { x: (a[0].x + a[1].x) / 2, y: (a[0].y + a[1].y) / 2 };
+        sz.x = sz.T = clamp(pinch.lz + Math.log(d / pinch.d), LMIN, LMAX); sz.v = 0;
+        const z = zNow(); cx = pinch.wx - (m.x - VW / 2) / z; cy = pinch.wy - (m.y - VH / 2) / z; clampC(z);
+        wake(); return;
+      }
+    }
+    if (ptr && e.pointerId === ptr.id) {
+      if (mode === 'wait') {
+        if (Math.hypot(e.clientX - ptr.x0, e.clientY - ptr.y0) < (ptr.touch ? 6 : SLOP) * FIT) { wake(); return; }
+        const w = toWorld(p.x, p.y), z = zNow(), B = bounds(z);
+        const ex = unrubber(cx, B.x0, B.x1, VW, z) - cx, ey = unrubber(cy, B.y0, B.y1, VH, z) - cy;   // a catch while stretched: no jump
+        grab = { px: p.x, py: p.y, wx: w.x, wy: w.y, ex, ey };                                  // the grab is where the drag begins: no jump by the slop
+        mode = 'drag'; PRESS = null; view.classList.add('is-drag'); smp.length = 0; sample(t);
+      }
+      if (mode === 'drag') { grab.px = p.x; grab.py = p.y; dragPlace(); sample(t); }
+    }
+    wake();
+  }, { passive: true });
+  function end(e, cancel) {
+    if (e.pointerType === 'touch' && TP.has(e.pointerId)) {
+      TP.delete(e.pointerId);
+      PRESS = null;
+      if (mode === 'pinch') { if (TP.size < 2) { mode = 'idle'; pinch = null; const z = zNow(); sz.T = sz.x; clampC(z); wake(); } return; }
+    }
+    if (!ptr || e.pointerId !== ptr.id) return;
+    const t = tm(e), wasPtr = ptr;
+    ptr = null; PRESS = null; view.classList.remove('is-drag');
+    if (mode === 'drag') {
+      const z = zNow(), v = cancel ? { x: 0, y: 0 } : velNow(t), sp = Math.hypot(v.x, v.y) * z;
+      if (REDUCED || sp < VSTOP) { mode = 'idle'; cvx = cvy = 0; lastThrow = null; clampC(z); }
+      else { const k = Math.min(1, VMAX / sp); cvx = v.x * k; cvy = v.y * k; mode = 'coast'; lastThrow = { t, cx, cy, vx: cvx, vy: cvy, px: sp * k }; }
+    } else if (mode === 'wait') {
+      mode = Math.abs(sz.x - sz.T) > 1e-6 ? 'zoom' : 'idle';
+      if (mode === 'zoom') { const w = toWorld(P.x, P.y); anc = { px: P.x, py: P.y, wx: w.x, wy: w.y }; }
+      if (!cancel && !wasPtr.caught) { const p = onPoint(e), hit = spriteAt(p.x, p.y); if (hit) activate(hit); else if (SEL.want >= 0) selectLeaf(-1); }   // a press that only caught a moving map is not a click
+    }
+    wake();
+  }
+  addEventListener('pointerup', (e) => end(e, false));
+  addEventListener('pointercancel', (e) => end(e, true));
+  document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { P.has = false; wake(); } });
+  view.addEventListener('dragstart', (e) => e.preventDefault());
+  view.addEventListener('contextmenu', (e) => { if (ptr) e.preventDefault(); });
+
+  /* the wheel and a trackpad pinch (ctrl + wheel) zoom about the pointer: the log-zoom spring is retargeted, and the world point under the pointer is held under it in every frame */
+  view.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    if (ptr) return;
+    let dy = e.deltaY;
+    if (e.deltaMode === 1) dy *= 16; else if (e.deltaMode === 2) dy *= VH;
+    if (e.shiftKey && dy === 0) dy = e.deltaX;
+    if (!dy) return;
+    const p = onPoint(e);
+    zoomBy(-clamp(dy, -400, 400) * (e.ctrlKey ? SENS_PINCH : SENS), p.x, p.y);
+  }, { passive: false });
+
+  /* the keys: plus and minus zoom about the centre, arrows pan, Tab walks the clusters and shops on screen in reading order, Enter opens or picks */
+  const onScreen = () => SP.filter((s) => !s.die && s.X > 8 && s.X < VW - 8 && s.Yb > TOP + 4 && s.Y < VH - 4).sort((a, b) => Math.round(a.Yb / 44) - Math.round(b.Yb / 44) || a.X - b.X);
+  view.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key;
+    if (k === '+' || k === '=') zoomBy(Math.log(Math.SQRT2), VW / 2, VH / 2);
+    else if (k === '-' || k === '_') zoomBy(-Math.log(Math.SQRT2), VW / 2, VH / 2);
+    else if (k === '0') zoomBy(LMIN - sz.T, VW / 2, VH / 2);
+    else if (k === 'ArrowLeft') panBy(-140, 0);
+    else if (k === 'ArrowRight') panBy(140, 0);
+    else if (k === 'ArrowUp') panBy(0, -100);
+    else if (k === 'ArrowDown') panBy(0, 100);
+    else if (k === 'Tab') {
+      const list = onScreen(), at = list.findIndex((s) => s.el === document.activeElement), nx = at + (e.shiftKey ? -1 : 1);
+      if (e.shiftKey && at === 0) { view.focus(); }
+      else if (nx >= 0 && nx < list.length) list[nx].el.focus({ preventScroll: true });
+      else return;                                                                         // past the ends: Tab leaves the map as usual
+    } else if ((k === 'Enter' || k === ' ') && document.activeElement !== view) {
+      const s = SP.find((q) => q.el === document.activeElement); if (s) activate(s); else return;
+    } else if ((k === 'Enter' || k === ' ') && document.activeElement === view) { say(`${L === 0 ? 3 : L === 1 ? onScreen().length : onScreen().length} places on screen. Press Tab to walk them.`); }
+    else return;
+    e.preventDefault();
+  });
+  layer.addEventListener('click', (e) => { if (e.detail !== 0) return; const b = e.target.closest ? e.target.closest('.cs-n') : null; const s = b && SP.find((q) => q.el === b); if (s) activate(s); });
+  window.addEventListener('keydown', (e) => {
+    if (!e.isTrusted || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+    card.classList.add('is-kb'); lastInput = 'key';
+  }, true);
+
+  measure(); reset();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { measure(); wake(); });
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measure);
+  const info = { S, SP, byNode, SEL, CP, capW, LB, P, view, card, cap, layer, msg, sz, sx, sy, STOCK, ROOTS, CUT, NODES, constants: { VW, VH, TOP, CAPH, CAPB, ZMIN, ZMAX, Z0, Z1, HY, LMIN, LMAX, R_Z, R_GO, R_N, SENS, SLOP, VSTOP, CK, RN }, measure, reset, manual, advance, frame, render, wake, now, spriteAt, activate, onScreen, zoomBy, panBy, flyTo, fitNode, selectLeaf, toDesign, toWorld, bounds, dsz, offK, rubber, setLevel,
+    get cam() { return { cx, cy, z: zNow(), lz: sz.x, tz: Math.exp(sz.T), mode, vx: cvx, vy: cvy }; }, get L() { return L; }, get mode() { return mode; }, get lastThrow() { return lastThrow; }, get anc() { return anc; }, get grab() { return grab; }, get fit() { return FIT; }, get widths() { return widths; }, get lastInput() { return lastInput; },
+    toClient(x, y) { const r = view.getBoundingClientRect(), s = r.width / VW || 1; return { x: r.left + x * s, y: r.top + y * s }; }, get scale() { return view.getBoundingClientRect().width / VW || 1; } };
+  return info;
+})();
+</script>
+<script>
+(() => {
+  const reduced = QM.reduced, fit = document.getElementById('cs-fit'), card = CS.card, view = CS.view;
+  const NOG = /[?&]nog\b/.test(location.search);                             // test switch: no ghost
+  const { VW, VH, TOP } = CS.constants;
+  // the window is drawn 720 × 462 and scaled to the room it is given
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    const s = Math.max(0.4, Math.min(aw / 720, ah / 462, 1.7));
+    card.style.setProperty('--s', s.toFixed(5)); fit.style.setProperty('--s', s.toFixed(5));
+    CS.measure();
+  }
+  size();
+  new ResizeObserver(() => { size(); if (holdPose) pose(); }).observe(fit.parentElement);
+
+  /* ---- the ghost: a drawn arrow (a closed hand while it drags) that fires real pointer and wheel events at whatever is under it ---- */
+  const cur = document.createElement('div');
+  cur.className = 'cs-cur is-off'; cur.setAttribute('aria-hidden', 'true');
+  cur.innerHTML = '<svg class="cs-ar" width="22" height="28" viewBox="0 0 22 28"><path d="M1.500 1.500 L1.500 21.200 L6.300 16.600 L9.600 24.400 L13.200 22.900 L9.900 15.200 L16.400 15.200 Z" fill="#0b0c0e" stroke="#fff" stroke-width="1.500" stroke-linejoin="round"/></svg>'
+    + '<svg class="cs-hd" viewBox="0 0 28 28"><defs><g id="cs-ch"><rect x="5" y="10" width="20" height="13" rx="6"/><rect x="6" y="6" width="4.300" height="8" rx="2.150"/><rect x="10.600" y="5" width="4.300" height="8" rx="2.150"/><rect x="15.200" y="5" width="4.300" height="8" rx="2.150"/><rect x="19.800" y="6" width="4.300" height="8" rx="2.150"/><rect x="3" y="14" width="9" height="4.200" rx="2.100"/></g></defs>'
+    + '<use href="#cs-ch" fill="#fff" stroke="#0b0c0e" stroke-width="3.200" stroke-linejoin="round"/><use href="#cs-ch" fill="#fff"/><path d="M10.450 7.500V12M15.050 6.500V12M19.650 7.500V12" stroke="#0b0c0e" stroke-opacity=".35" stroke-width="1" stroke-linecap="round" fill="none"/></svg>';
+  document.body.appendChild(cur);
+  const TIP = { x: 1.5, y: 1.5 }, PALM = { x: 14, y: 14 };                   // the hot spots: the arrow's tip, the hand's palm
+  const PID = 77, ease = QM.bezier(0.65, 0, 0.35, 1), soft = QM.bezier(0.45, 0, 0.55, 1), flick = (p) => Math.pow(p, 1.6);
+  const POSE_Z = 1.5, POSE_C = { x: 505, y: 452 }, POSE_PIN = 15;           // the thumbnail's camera, and the shop it picks ('The Loft Shop')
+  let SEG = [], TOTAL = 0, PP = { x: 0, y: 0 }, down = false, live = false, resumeT = 0, holdPose = false, raf = 0, gStart = 0, ghostOn = false, loops = 0, idx = 0, active = null, grabHand = false;
+  const C = (p) => CS.toClient(p.x, p.y);
+  function fire(type, x, y) {
+    const el = document.elementFromPoint(x, y) || document.body;
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerId: PID, pointerType: 'mouse', isPrimary: true,
+      button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerup' ? 0 : down || type === 'pointerdown' ? 1 : 0, view: window }));
+  }
+  function drawCur() { const c = C(PP), o = grabHand ? PALM : TIP; cur.style.transform = `translate3d(${(c.x - o.x).toFixed(1)}px, ${(c.y - o.y).toFixed(1)}px, 0)`; }
+  function put(p) { PP = { x: p.x, y: p.y }; drawCur(); const c = C(p); fire('pointermove', c.x, c.y); }
+  const press = () => { const c = C(PP); down = true; fire('pointerdown', c.x, c.y); };
+  const lift = () => { const c = C(PP); fire('pointerup', c.x, c.y); down = false; grabHand = false; cur.classList.remove('is-grab'); drawCur(); };
+  function wheel(dy) {
+    const c = C(PP), el = document.elementFromPoint(c.x, c.y) || document.body;
+    el.dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, composed: true, clientX: c.x, clientY: c.y, deltaX: 0, deltaY: dy, deltaMode: 0, view: window }));
+  }
+  const showCur = (on) => cur.classList.toggle('is-off', !on || reduced);
+  const grabbing = () => { if (down && CS.mode === 'drag' && !grabHand) { grabHand = true; cur.classList.add('is-grab'); drawCur(); } };
+
+  /* where things are now, in design px (the film asks at the moment each step starts, so it follows whatever the last step left) */
+  const leafSprites = () => CS.SP.filter((s) => s.node.leaf && !s.die);
+  const center = (s) => ({ x: s.X, y: s.Yb });
+  const clusterOf = (n) => CS.SP.find((s) => !s.die && s.node.n === n && !s.node.leaf);
+  function midBetween() {                                                    // a point up and to the left of the picked drop: the thumbnail's two clusters both split in view when the map zooms in about it, and the drop stays clear of the caption
+    const p = CS.byNode.get(CS.SEL.want >= 0 ? CS.SEL.want : POSE_PIN);
+    if (p) return { x: p.X - 52, y: p.Yb - 26 };
+    return { x: VW / 2, y: (TOP + VH) / 2 };
+  }
+  function pinToClick() {                                                    // the shop in view nearest the middle that is not the picked one
+    const c = { x: VW / 2, y: (TOP + 330) / 2 };
+    let b = null, bd = 1e9;
+    for (const s of leafSprites()) { if (s.node.id === CS.SEL.want || s.X < 60 || s.X > VW - 60 || s.Yb < TOP + 34 || s.Yb > 320) continue; const d = Math.hypot(s.X - c.x, s.Yb - c.y); if (d < bd) { bd = d; b = s; } }
+    return b ? center(b) : c;
+  }
+  function emptySpot() {                                                     // the point of the map farthest from every disc, drop and name
+    let best = { x: 360, y: 200 }, bd = -1;
+    for (let x = 90; x <= 630; x += 30) for (let y = TOP + 40; y <= 330; y += 26) {
+      let m = 1e9;
+      for (const s of CS.SP) m = Math.min(m, Math.hypot(s.X - x, s.Yb - y) - s.r);
+      for (const l of CS.LB) if (l.v > 0) m = Math.min(m, Math.hypot(l.sx - x, l.sy - y) - l.w / 2);
+      if (m > bd) { bd = m; best = { x, y }; }
+    }
+    return best;
+  }
+  function pForPose() {                                                      // where a wheel from the whole city must be held so the map arrives at the thumbnail's camera
+    const k = CS.cam, z0 = k.z, d = 1 / z0 - 1 / POSE_Z;
+    return { x: VW / 2 + (POSE_C.x - k.cx) / d, y: VH / 2 + (POSE_C.y - k.cy) / d };
+  }
+  const posePin = () => CS.byNode.get(POSE_PIN);
+  function restBeside(s) { return { x: s.X + 24, y: s.Yb + 6 }; }            // beside the picked drop: covers no number and no name
+
+  /* the film: a segment is { ms, init(), at(k), done() }, started in order when the ghost's time reaches it, so a coarse frame skips nothing */
+  function build() {
+    SEG = []; let t0 = 0;
+    const seg = (ms, o) => { SEG.push(Object.assign({ a: t0, b: t0 + ms, ms }, o)); t0 += ms; };
+    const go = (to, ms, e = ease) => { let f, p; seg(ms, { init() { f = { x: PP.x, y: PP.y }; p = typeof to === 'function' ? to() : to; }, at(k) { put({ x: f.x + (p.x - f.x) * e(k), y: f.y + (p.y - f.y) * e(k) }); grabbing(); } }); };
+    const hold = (ms) => seg(ms, { at() {} });
+    const act = (fn) => seg(0, { init: fn, at() {} });
+    const zoomTo = (zt, ms) => { let sent = 0, dy = 0; seg(ms, { init() { sent = 0; dy = -Math.log(zt / CS.cam.tz) / CS.constants.SENS; }, at(k) { const f = soft(k); if (f > sent) { wheel(dy * (f - sent)); sent = f; } } }); };
+    if (CS.L >= 1) { hold(300); zoomTo(0.55, 760); hold(1000); }              // from the thumbnail: out to the whole city first (the merge); later turns begin there
+    else hold(900);
+    go(() => pForPose(), 900); hold(120);
+    zoomTo(POSE_Z, 900); hold(700);                                          // wheel in over the harbour side: 8 becomes 3, 2 and three drops
+    go(() => center(posePin()), 700); hold(110); act(press); hold(90); act(lift); hold(1100);   // a drop is picked: this is the thumbnail
+    go(midBetween, 760); hold(100);
+    zoomTo(2.45, 760); hold(850);                                            // wheel in: the two clusters split
+    go(pinToClick, 760); hold(110); act(press); hold(90); act(lift); hold(1150);   // another drop is picked: the lime and the caption change hands
+    go(emptySpot, 700); hold(60);
+    act(press); go(() => ({ x: PP.x + 30, y: PP.y + 10 }), 380); go(() => ({ x: PP.x + 52, y: PP.y + 14 }), 210, flick); act(lift);   // drag, then a flick: a throw
+    hold(720); act(press); hold(260); act(lift); hold(320);                  // caught where it is
+    zoomTo(1.5, 760); hold(850);                                             // wheel out: the drops merge, the pick is let go
+    zoomTo(0.55, 700); hold(1300);                                           // and out again: three clusters
+    TOTAL = t0;
+  }
+  function play(g) {
+    if (!SEG.length) return;
+    for (; idx < SEG.length && SEG[idx].b <= g; idx++) {                     // finish every segment the clock has passed
+      const s = SEG[idx];
+      if (active !== s) { active = s; s.init && s.init(); }
+      if (s.ms > 0) s.at(1);
+    }
+    const s = SEG[idx];
+    if (!s) return;
+    if (active !== s) { active = s; s.init && s.init(); }
+    s.at(clamp01((g - s.a) / s.ms));
+  }
+  const clamp01 = (x) => Math.max(0, Math.min(1, x));
+  function tick(now) {
+    raf = 0;
+    if (!live) return;
+    if (!ghostOn && now < gStart) { raf = requestAnimationFrame(tick); return; }
+    if (!ghostOn) start();
+    const g = now - gStart;
+    if (g >= TOTAL) { if (down) lift(); again(); return; }
+    play(g);
+    raf = requestAnimationFrame(tick);
+  }
+  function start() { ghostOn = true; holdPose = false; build(); idx = 0; active = null; showCur(true); }
+  function again() { loops++; begin(performance.now() + 100); }
+  function begin(startAt) { live = true; gStart = startAt; ghostOn = false; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+
+  /* the pose the page loads in, built at once through the real handlers on a stepped clock and held: the wheel takes the whole city to the middle level about a point chosen so it arrives
+     at the thumbnail's camera, one drop is picked, and the arrow comes to rest beside it */
+  function pose() {
+    const pending = live && !ghostOn ? gStart : 0;
+    stopScript();
+    CS.reset(); CS.manual(true);
+    const a = pForPose(), n = 14, total = -Math.log(POSE_Z / CS.cam.z) / CS.constants.SENS;
+    put(a); CS.advance(50);
+    for (let i = 0; i < n; i++) { wheel(total / n); CS.advance(1000 / 30); }
+    CS.advance(1100);                                                        // the zoom settles; the clusters have split into their children
+    const pin = posePin(), c = center(pin);
+    const f0 = { x: PP.x, y: PP.y };
+    for (let i = 1; i <= 14; i++) { const k = ease(i / 14); put({ x: f0.x + (c.x - f0.x) * k, y: f0.y + (c.y - f0.y) * k }); CS.advance(1000 / 60); }
+    CS.advance(80); press(); CS.advance(70); lift();                         // a click on the drop
+    CS.advance(900);                                                         // the lime and the caption have settled
+    const r = restBeside(posePin()), g0 = { x: PP.x, y: PP.y };
+    for (let i = 1; i <= 10; i++) { const k = ease(i / 10); put({ x: g0.x + (r.x - g0.x) * k, y: g0.y + (r.y - g0.y) * k }); CS.advance(1000 / 60); }
+    CS.advance(300);
+    CS.manual(false);
+    PP = { x: r.x, y: r.y }; drawCur();
+    if (!reduced) showCur(true);
+    holdPose = true;
+    if (pending) begin(pending);
+  }
+  function script(first) {
+    if (reduced || NOG) return;
+    begin(performance.now() + (first ? (QM.tile ? 5000 : 3600) : 900));
+  }
+  function stopScript() { live = false; cancelAnimationFrame(raf); raf = 0; ghostOn = false; holdPose = false; if (down) { lift(); } showCur(false); }
+  // a real mouse, wheel, finger or key takes over; the ghost comes back after 4.5 s of quiet
+  if (!QM.tile && !reduced && !NOG) {
+    const busyHand = () => card.matches(':hover') || (card.contains(document.activeElement) && document.activeElement !== document.body && card.classList.contains('is-kb'));
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;                                // the ghost's own events do not count
+      if (live || holdPose) stopScript();
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again2() { if (!busyHand()) { pose(); script(false); } else resumeT = setTimeout(again2, 1500); }, 4500);
+    };
+    for (const ev of ['pointermove', 'pointerdown', 'wheel', 'keydown', 'touchstart']) addEventListener(ev, touch, { passive: true, capture: true });
+  }
+  // for tests: the script on a virtual clock (the page's own clock steps with it)
+  window.__cs = { CS, put, fire, press, lift, wheel, pose, build, play, begin, stopScript, size, cur, get TOTAL() { return TOTAL; }, get holdPose() { return holdPose; }, get loops() { return loops; }, set loops(v) { loops = v; }, get PP() { return PP; }, get down() { return down; },
+    hold() { clearTimeout(resumeT); stopScript(); }, pForPose, posePin, restBeside, midBetween, pinToClick, emptySpot, POSE_Z, POSE_C, POSE_PIN,
+    start() { ghostOn = true; holdPose = false; build(); idx = 0; active = null; showCur(true); },
+    virtual(from, to, dt = 1000 / 60) { CS.manual(true); for (let g = from; g < to; g += dt) { play(Math.min(g, TOTAL - 1)); CS.advance(dt); } } };
+  QM.demo({ kind: 'loop', restart() { stopScript(); pose(); script(true); } });
+  pose();
+  script(true);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); if (holdPose || reduced) pose(); });
+})();
+</script>
+</body>
+</html>

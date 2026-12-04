@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Next edit · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "next-edit", "title": "Next edit", "group": "studio", "added": "2026-12-03", "cat": "agent", "order": 40,
+  "kind": "loop", "preview": { "secs": 9, "skip": 4700 }, "tone": "paper", "shot": 1400,
+  "line": "Tab takes the next edit · cover 110 ms, uncover 180 ms · gap spring 0.26 s · marker spring 0.3 s",
+  "summary": "Forma's spring launch page in a copy doc. The writer has just changed the headline from \"in May\" to \"April 14\", and the editor's agent offers the same change in the next place that still says May: a lime marker appears in the margin beside that line with a white Tab keycap. Tab shows the proposal as grey text, uncovered whole under one clip while the words after it glide to their new places as the gap changes width; Tab again takes it, the grey sweeps to ink, and the marker glides on to the next place. Escape refuses a proposal and the old words come back by the same path. Nothing streams and nothing is struck through.",
+  "spec": [
+    ["The change", "one consistent edit, \"in May\" to \"April 14\", offered in three further places (the subhead and two bullet lines). Each line is laid out as three runs side by side: the words before the gap, a gap box whose width is a spring, the words after it. The old words and the proposal are two layers inside the gap box, each clipped, so the words after the gap sit at the exact place the gap's width gives them on every frame and never re-wrap (the lines are one line each, nowrap, with room for the longer words)"],
+    ["Tab: propose", "gated phases on one clock: (1) the old words are covered from their right edge, 110 ms, v = 1 - (1 - p)^3 so the front accelerates; (2) once they are gone the gap's width is a critically damped spring (response 0.26 s) from the width on screen to the proposal's measured width, and the proposal is uncovered from its left edge in 180 ms, whole under one clip, whose right edge can never pass the gap's right edge, so no frame has two texts on the same pixels. The caret is covered where it was (80 ms) and uncovered at the start of the gap (100 ms); the keycap is covered in the margin (110 ms) and uncovered after the line's last word (160 ms)"],
+    ["Tab: accept", "the proposal goes from grey #86868b to ink #1d1d1f in a 160 ms sweep from its left edge (one text, a hard-edged background-clip, not two copies), the keycap presses 1.5 px (50 ms down, 100 ms up) and is covered, the caret is covered and uncovered after the new words, and the status line at the foot swaps under cover (110 ms out, 160 ms in) so its figure is never half-rolled. Once the sweep is done the marker glides down the margin on a spring (response 0.3 s) to the next place, or is covered (110 ms) after the last"],
+    ["Escape", "a proposal is refused: the grey is covered from its right edge, the gap springs back, the old words are uncovered from their left (160 ms), and the marker goes on once the grey has gone. With only the marker showing, Escape skips that place. Neither counts as an edit"],
+    ["Interruptions", "everything is a target and a gate, not a script: a second Tab, an Escape or Start over a few frames into a change only moves targets, and every layer, spring and clip continues from the value (and velocity) on screen. The marker's spring is retargeted from where it is; the keycap relocates only while it is covered; the figure changes only while its line is covered"],
+    ["Looks", "the doc is the window, headline 32 px weight 600, body 19 px, the grey proposal #86868b, the selection #e8e8ed, the caret an ink bar. The one lime is the marker, a 14 px lime dot with a 1.5 px ink ring, covered when there is nowhere left to go. The keycap is white with a soft ring and a 2 px edge; there is no ink slab, no strike, no red or green"],
+    ["Keys and touch", "the doc is focusable and takes focus on a click. Tab (not Shift+Tab) and Escape act only while a marker or a proposal shows; at any other time Tab leaves the doc as usual. Clicking or tapping the keycap does what Tab does. \"Start over\" puts May back everywhere, together, and the writer types the headline again. Focus rings come only from a class set by real key input. The proposal and each result are announced politely. Reduced motion shows the pose, a complete still, and every change happens in place"],
+    ["Loop", "the thumbnail's pose is built at load through the real handlers on a stepped clock: the headline typed, the subhead taken, the second place proposed. After about 5 s the ghost (no pointer on screen) sends the same key events a hand would: it takes the rest, puts May back and types the headline again, then in the next turn refuses the second place with Escape, and so on; the keycap pressing is the only sign of the key. It yields at once to a real mouse, touch or key and resumes after 4.5 s of quiet"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-03"],
+  "where": "The copy editor of a client's launch page in Strata, where one change made by hand (a date, a price, a product name) should be offered in every other place it applies and only ever applied on a yes.",
+  "rules": [
+    "The agent proposes, the writer decides. Nothing is changed until Tab, and Escape puts everything back the way it came.",
+    "Lines never re-wrap. Each line is laid out in three runs with a gap whose width is a spring, so the words after the change are placed exactly on every frame.",
+    "No text crosses text. The old words are covered before the gap moves, the proposal is uncovered only inside the gap, and the keycap changes place only while it is covered.",
+    "A proposal arrives whole under one clip, never letter by letter or word by word. The only typing is the writer's own.",
+    "One lime: the margin marker, which also says where the next edit is. Covered, not removed, after the last.",
+    "Counts change under cover. Keys act only while there is something to act on; focus rings come only from real key input."
+  ],
+  "tags": ["editor", "agent", "next edit", "Tab to accept", "proposal", "copy", "gap spring", "keyboard", "web", "Strata", "Forma"]
+}
+</script>
+<style data-code>
+/* Next edit. Forma's launch-page copy in a doc, in a white browser window, in the system face with Apple's neutrals. Each edited line is three runs in a row: the words before,
+   a gap box (its width is set from script, because it is a spring) holding two clipped layers, the old words and the proposal, and the words after. The one lime is the margin marker. */
+.ne-fit { position: relative; width: calc(720px * var(--s, 1)); height: calc(462px * var(--s, 1)); }
+.ne { --ne-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: absolute; left: 0; top: 0; width: 720px; height: 462px; transform: scale(var(--s, 1)); transform-origin: 0 0; background: #fff; border-radius: 24px; overflow: hidden;
+  font: 400 14px/20px var(--ne-f); letter-spacing: -.01em; color: #1d1d1f; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .08); }
+.ne :where(p) { margin: 0; }
+.ne :where(button) { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; }
+.ne button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.ne button:focus, .ne button:focus-visible, .ne-doc:focus, .ne-doc:focus-visible { outline: none; }
+
+/* the browser: a bar with the address, then the site */
+.ne-bar { height: 36px; display: flex; align-items: center; justify-content: center; }
+.ne-url { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 14px 0 11px; border-radius: 999px; background: #f5f5f7; font: 400 12px/18px var(--ne-f); letter-spacing: -.006em; color: #6e6e73; }
+.ne-url svg { display: block; width: 11px; height: 11px; fill: none; stroke: #86868b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ne-site { position: relative; height: 426px; }
+
+/* the doc's header: its name, nothing heavy */
+.ne-head { position: absolute; left: 0; right: 0; top: 0; height: 44px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; box-shadow: inset 0 -1px 0 rgba(0, 0, 0, .1); }
+.ne-name { display: flex; align-items: center; gap: 8px; font: 500 13.5px/20px var(--ne-f); letter-spacing: -.012em; }
+.ne-name svg { display: block; width: 16px; height: 16px; fill: none; stroke: #86868b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ne-app { font: 400 13px/20px var(--ne-f); letter-spacing: -.008em; color: #86868b; }
+
+/* the doc: lines sit at fixed rows; the margin at the left holds the marker and the keycap */
+.ne-doc { position: absolute; left: 0; right: 0; top: 44px; height: 336px; }
+.ne-ln { position: absolute; left: 184px; display: flex; white-space: pre; font: 400 19px/28px var(--ne-f); letter-spacing: -.01em; color: #1d1d1f; }
+.ne-ln.is-h { font: 600 32px/40px var(--ne-f); letter-spacing: -.022em; }
+.ne-ln.is-b { padding-left: 20px; }
+.ne-ln.is-b::before { content: ''; position: absolute; left: 2px; top: 11px; width: 6px; height: 6px; border-radius: 50%; background: #1d1d1f; }
+.ne-pre, .ne-post { flex: none; display: block; height: 100%; }
+.ne-gap { position: relative; flex: none; height: 100%; width: 0; }
+.ne-sel { position: absolute; left: 0; top: 4px; bottom: 4px; width: 100%; border-radius: 5px; background: #e8e8ed; visibility: hidden; }
+.ne-o, .ne-n { position: absolute; left: 0; top: 0; height: 100%; white-space: pre; visibility: hidden; }
+/* the proposal is grey, and an accept is a sweep from its left edge: one text, its colour a hard-edged gradient clipped to the letters */
+.ne-n { color: transparent; background-image: linear-gradient(90deg, #1d1d1f var(--k, 0px), #86868b var(--k, 0px)); -webkit-background-clip: text; background-clip: text; }
+.ne-n.is-ink { color: #1d1d1f; background: none; }
+.ne-btn { position: absolute; left: 184px; top: 262px; height: 40px; padding: 0 20px; border-radius: 999px; background: #f5f5f7; font: 500 16px/40px var(--ne-f); letter-spacing: -.012em; }
+
+/* the marker: a lime dot with an ink ring (the one lime), the caret, the keycap */
+.ne-mk { position: absolute; left: 0; top: 0; width: 14px; height: 14px; box-sizing: border-box; border-radius: 50%; background: #B8FF00; border: 1.5px solid #1d1d1f; visibility: hidden; pointer-events: none; will-change: transform; }
+.ne-car { position: absolute; left: 0; top: 0; width: 2px; border-radius: 1px; background: #1d1d1f; visibility: hidden; pointer-events: none; will-change: transform; }
+.ne-key { position: absolute; left: 0; top: 0; width: 44px; height: 28px; box-sizing: border-box; border-radius: 8px; background: #fff; visibility: hidden; pointer-events: none; will-change: transform;
+  font: 500 14px/28px var(--ne-f); letter-spacing: -.006em; color: #424245; text-align: center; --dn: 0;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .13), 0 calc(2px - 1.5px * var(--dn)) 0 0 rgba(0, 0, 0, .13), 0 6px 14px -6px rgba(0, 0, 0, .16); }
+.ne-key:not(:disabled) { cursor: pointer; }
+
+/* the foot: a quiet status line and Start over */
+.ne-foot { position: absolute; left: 184px; right: 40px; top: 394px; height: 22px; display: flex; align-items: center; justify-content: space-between; }
+.ne-st { display: block; font: 400 14px/20px var(--ne-f); letter-spacing: -.008em; color: #86868b; font-variant-numeric: tabular-nums; visibility: hidden; }
+.ne-so { margin: 0 -8px 0 0; padding: 0 8px; height: 22px; border-radius: 6px; font: 500 14px/22px var(--ne-f); letter-spacing: -.008em; color: #6e6e73; transition: color 160ms cubic-bezier(.4, 0, .2, 1), transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.ne-so:hover { color: #1d1d1f; }
+.ne-so:active { transform: scale(.97); }
+.ne-probe { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; white-space: pre; font: 400 19px/28px var(--ne-f); letter-spacing: -.01em; }
+.ne-probe.is-h { font: 600 32px/40px var(--ne-f); letter-spacing: -.022em; }
+
+/* focus rings come only from real key input (the class), never from :focus-visible, which a synthetic hand can trigger */
+.ne.is-kb .ne-doc:focus { outline: 2px solid #1d1d1f; outline-offset: -6px; border-radius: 18px; }
+.ne.is-kb .ne-so:focus { outline: 2px solid #1d1d1f; outline-offset: 1px; }
+
+@media (prefers-reduced-motion: reduce) { .ne * { transition: none !important; } }
+</style>
+<style>
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  html.qm-tile .qm-stage { padding: 14px; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="ne-fit" id="ne-fit">
+ <section class="ne" id="ne-card" aria-label="Copy doc in an editor that proposes the next edit">
+  <div class="ne-bar" aria-hidden="true"><span class="ne-url"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.200" y="5.200" width="7.600" height="5" rx="1.500"/><path d="M4 5.200V3.800a2 2 0 0 1 4 0v1.400"/></svg>qbix.space/strata/spring-launch</span></div>
+  <div class="ne-site" id="ne-site">
+   <header class="ne-head">
+    <span class="ne-name"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 1.800h5.200L13 5.600V13a1.200 1.200 0 0 1-1.200 1.200H4A1.200 1.200 0 0 1 2.800 13V3A1.200 1.200 0 0 1 4 1.800Z"/><path d="M9 1.800V5.800h4M5.200 9h5.600M5.200 11.600h3.600"/></svg>Forma · Spring launch page</span>
+    <span class="ne-app">Strata</span>
+   </header>
+   <div class="ne-doc" id="ne-doc" role="document" tabindex="0" aria-label="Forma spring launch page, a copy doc. When an edit is offered, Tab previews it and then accepts it, Escape refuses it.">
+    <p class="ne-ln is-h" data-top="40" data-lh="40"><span class="ne-pre" aria-hidden="true">Arriving </span><span class="ne-gap" aria-hidden="true"><i class="ne-sel"></i><span class="ne-o">in May</span><span class="ne-n">April 14</span></span><span class="ne-post" aria-hidden="true">.</span><span class="sr-only"></span></p>
+    <p class="ne-ln" data-top="98" data-lh="28"><span class="ne-pre" aria-hidden="true">Forty pieces, glazed by hand, ship </span><span class="ne-gap" aria-hidden="true"><span class="ne-o">in May</span><span class="ne-n">April 14</span></span><span class="ne-post" aria-hidden="true">.</span><span class="sr-only"></span></p>
+    <p class="ne-ln is-b" data-top="158" data-lh="28"><span class="ne-pre" aria-hidden="true">Pre-orders for the first kiln open </span><span class="ne-gap" aria-hidden="true"><span class="ne-o">in May</span><span class="ne-n">April 14</span></span><span class="ne-post" aria-hidden="true">.</span><span class="sr-only"></span></p>
+    <p class="ne-ln is-b" data-top="198" data-lh="28"><span class="ne-pre" aria-hidden="true">Studio visits start </span><span class="ne-gap" aria-hidden="true"><span class="ne-o">in May</span><span class="ne-n">April 14</span></span><span class="ne-post" aria-hidden="true">, by appointment.</span><span class="sr-only"></span></p>
+    <span class="ne-btn">Join the list</span>
+    <i class="ne-mk" id="ne-mk" aria-hidden="true"></i>
+    <i class="ne-car" id="ne-car" aria-hidden="true"></i>
+    <button type="button" class="ne-key" id="ne-key" tabindex="-1" aria-label="Preview the next edit (Tab)">Tab</button>
+   </div>
+   <div class="ne-foot">
+    <span class="ne-st" id="ne-st" aria-hidden="true"></span>
+    <button type="button" class="ne-so" id="ne-so">Start over</button>
+   </div>
+  </div>
+  <p class="sr-only" id="ne-msg" role="status" aria-live="polite"></p>
+ </section>
+</div>
+<!-- /code -->
+  <div class="qm-ui"><span>Click the doc, then Tab previews the next edit and takes it, Escape refuses it. Or click the Tab key beside the line. Start over puts May back</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Next edit. One doc, four lines that say "in May" (the headline is the writer's own change, the other three are the agent's proposals). Everything runs from frame(dt) on one clock:
+   the page's own (performance.now()), or a stepped one for tests (manual / advance); the writer's typing and the ghost's keys are queues on that clock, never timers.
+   Nothing is a script of tweens: Tab, Escape and Start over only move targets (a line wants "old", "prop" or "new"; the marker, keycap, caret and status want a place), and each
+   frame the layers gate themselves from what is on screen: cover what goes, move the gap, uncover what comes. A change can be interrupted at any frame. Units are card px. */
+const NE = (() => {
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById('ne-' + id);
+  const card = $('card'), doc = $('doc'), mkEl = $('mk'), carEl = $('car'), keyEl = $('key'), stEl = $('st'), soEl = $('so'), msg = $('msg');
+  const COLX = 184, IND = 20, MX = 104, KX = 124, KW = 44, KH = 28, KGAP = 10;                  // text column, bullet indent, marker centre, keycap (margin) left and size, keycap after the line
+  const R_GAP = 0.26, R_MK = 0.3;                                                             // spring responses (s)
+  const T = { cover: 0.11, uncN: 0.18, uncO: 0.16, ink: 0.16, kcOut: 0.11, kcIn: 0.16, mkIn: 0.16, mkOut: 0.11, carOut: 0.08, carIn: 0.1, stOut: 0.11, stIn: 0.16, sel: 0.18, dnIn: 0.05, dnOut: 0.1, press: 0.12 };
+  const FRAME = 1000 / 60;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const v3 = (p) => 1 - Math.pow(1 - p, 3);                                                    // one value for both ways: uncovering decelerates, covering accelerates
+
+  /* a critically damped spring, exact for any dt: x(t) = T + (d + (v + w d) t) e^(-w t). It always starts from the x and v on screen; a retarget only changes T */
+  const sp = (x = 0, resp = R_GAP) => ({ x, v: 0, T: x, w: (2 * Math.PI) / resp });
+  function step(s, dt, ex, ev) {
+    const d = s.x - s.T;
+    if (d === 0 && s.v === 0) return false;
+    const c = s.v + s.w * d, e = Math.exp(-s.w * dt);
+    s.x = s.T + (d + c * dt) * e; s.v = (s.v - s.w * c * dt) * e;
+    if (Math.abs(s.x - s.T) < ex && Math.abs(s.v) < ev) { s.x = s.T; s.v = 0; return false; }
+    return true;
+  }
+  const snapTo = (s, x) => { s.x = s.T = x; s.v = 0; };
+
+  /* the lines: the runs (before, gap, after), their measures (laid out by the page, never assumed), and what each wants */
+  const LI = Array.from(doc.querySelectorAll('.ne-ln')).map((el, i) => {
+    const g = el.querySelector('.ne-gap');
+    const L = { i, el, pre: el.querySelector('.ne-pre'), gapEl: g, oEl: g.querySelector('.ne-o'), nEl: g.querySelector('.ne-n'), selEl: g.querySelector('.ne-sel'), post: el.querySelector('.ne-post'), sr: el.querySelector('.sr-only'),
+      top: +el.dataset.top, lh: +el.dataset.lh, x0: COLX + (el.classList.contains('is-b') ? IND : 0) };
+    L.PRE = L.pre.textContent; L.POST = L.post.textContent; L.O = L.oEl.textContent; L.N = L.nEl.textContent;
+    Object.assign(L, { wPre: 0, wO: 0, wN: 0, wPost: 0, pref: [], g: sp(0, R_GAP), gk: 'o', want: 'old', po: 1, pn: 0, k: 0, nLen: L.N.length, typing: false, sel: 0, selT: 0, c: {} });
+    el.style.top = L.top + 'px'; el.style.height = L.lh + 'px';
+    return L;
+  });
+  const mid = (i) => LI[i].top + LI[i].lh / 2;
+  let sc = 1;
+  function measure() {
+    sc = card.getBoundingClientRect().width / 720 || 1;
+    LI.forEach((L) => {
+      const pr = document.createElement('span');
+      pr.className = 'ne-probe' + (L.i === 0 ? ' is-h' : '');
+      card.appendChild(pr);
+      const w = (t) => { pr.textContent = t; return pr.getBoundingClientRect().width / sc; };
+      L.wPre = w(L.PRE); L.wO = w(L.O); L.wN = w(L.N); L.wPost = w(L.POST);
+      L.pref = Array.from({ length: L.N.length + 1 }, (_, n) => (n ? w(L.N.slice(0, n)) : 0));
+      pr.remove();
+      const tgt = L.gk === 't' ? L.pref[L.nLen] : L.gk === 'n' ? L.wN : L.wO;               // the gap goes to the same kind of width as before, from where it is; a settled one snaps
+      const settled = Math.abs(L.g.x - L.g.T) < 0.01 && L.g.v === 0;
+      L.g.T = tgt; if (settled) L.g.x = tgt;
+    });
+    wake();
+  }
+  const nW = (L) => L.pref[L.nLen];                                                            // the width of the proposal layer's text (the writer's typing is a prefix of it)
+
+  /* state */
+  let mode = 'idle', m = -1, edits = 0, stT = '', G = 0, raf = 0, last = 0, paused = false;     // idle | marked | prop | done; the place the marker is at; edits taken; the status wanted; the writer's clock (ms)
+  const S = { t: 0, man: false, off: 0 };
+  const MK = { p: 0, y: sp(0, R_MK), tgt: -1, pend: -1, hold: null };                           // the marker: how much is shown, its y (a spring), where it goes, and where it will go once a line has finished
+  const KC = { p: 0, kind: 'none', line: -1, dn: 0, press: 0, hold: false };                    // the keycap: what is shown, where it is (margin or the line's end), and its press
+  const KT = { kind: 'none', line: -1 };
+  const CA = { p: 0, kind: 'none', line: -1 };
+  const CT = { kind: 'none', line: -1 };
+  const ST = { p: 0, text: '' };
+  let agenda = [];                                                                             // the writer's typing, as {t, f} on G
+  const GH = { items: [], i: 0, t: 0, on: false, total: 0 };                                   // the ghost's keys, on its own clock
+  const say = (t) => { msg.textContent = t; };
+  const at = (ms, f) => { agenda.push({ t: G + ms, f }); agenda.sort((a, b) => a.t - b.t); wake(); };
+  const syncSr = (L) => { L.sr.textContent = L.PRE + (L.want === 'old' ? L.O : L.N) + L.POST; };
+
+  /* the writer's own change: the old words are selected, then the headline is typed; this is the only typing there is */
+  const IV = [92, 84, 100, 88, 80, 104, 90];
+  function typeChar(n) {
+    const L = LI[0];
+    if (n === 1) { L.selT = 0; L.sel = 0; L.want = 'new'; L.typing = true; L.po = 0; L.pn = 1; L.k = 1; L.gk = 't'; CT.kind = 'end'; CT.line = 0; syncSr(L); }
+    L.nLen = n; snapTo(L.g, L.pref[n]);
+    if (n === L.N.length) L.typing = false;
+  }
+  function markFirst() {
+    mode = 'marked'; m = 1; setMarker(1); KT.kind = 'margin'; KT.line = 1; keyEl.setAttribute('aria-label', 'Preview the next edit (Tab)');
+    say('The editor has an edit for line 2. Press Tab to preview it.');
+  }
+  function writerNow() {                                                                       // reduced motion and nothing else: the whole of it at once
+    const L = LI[0]; L.want = 'new'; L.nLen = L.N.length; L.po = 0; L.pn = 1; L.k = 1; L.gk = 'n'; L.g.T = L.wN; syncSr(L); CT.kind = 'end'; CT.line = 0; markFirst();
+  }
+  function writerSeq(c0) {
+    at(c0, () => { LI[0].selT = 1; });
+    let t = c0 + 560;
+    at(t, () => typeChar(1));
+    for (let n = 2; n <= LI[0].N.length; n++) { t += IV[n - 2]; at(t, () => typeChar(n)); }
+    at(t + 500, markFirst);
+  }
+  function setMarker(t, hold) {
+    if (MK.hold) { MK.tgt = MK.pend; MK.hold = null; }
+    if (hold) { MK.pend = t; MK.hold = hold; } else MK.tgt = t;
+  }
+  const statusText = () => (edits ? edits + (edits > 1 ? ' edits made' : ' edit made') : mode === 'done' ? 'No edits made' : '');
+
+  /* the actions: what a hand does. They only move targets; frame() does the rest */
+  function press() { KC.press = T.press; }
+  function goOn(from, kind) {                                                               // the marker goes on to the next place, once the line it leaves has finished
+    const nx = from + 1;
+    if (nx < LI.length) { mode = 'marked'; m = nx; setMarker(nx, kind ? { line: from, kind } : null); KT.kind = 'margin'; KT.line = nx; keyEl.setAttribute('aria-label', 'Preview the next edit (Tab)'); }
+    else { mode = 'done'; m = -1; setMarker(-1, kind ? { line: from, kind } : null); KT.kind = 'none'; KT.line = -1; }
+    stT = statusText();
+  }
+  function next() {                                                                            // Tab, or a click on the keycap
+    if (mode === 'marked') {
+      const L = LI[m]; L.want = 'prop'; syncSr(L); mode = 'prop'; press();
+      KT.kind = 'end'; KT.line = m; CT.kind = 'start'; CT.line = m; keyEl.setAttribute('aria-label', 'Accept the edit (Tab)');
+      say('Proposed on line ' + (m + 1) + ': ' + L.N + ' instead of ' + L.O + '. Tab accepts it, Escape refuses it.');
+    } else if (mode === 'prop') {
+      const i = m, L = LI[i]; L.want = 'new'; syncSr(L); edits++; press();
+      CT.kind = 'end'; CT.line = i;
+      goOn(i, 'ink');
+      say('Accepted on line ' + (i + 1) + '. ' + statusText() + '.' + (mode === 'marked' ? ' The editor has another edit for line ' + (m + 1) + '. Press Tab to preview it.' : ' No more edits.'));
+    } else return false;
+    wake(); if (REDUCED) settle();
+    return true;
+  }
+  function refuse() {                                                                          // Escape
+    if (mode === 'prop') {
+      const i = m, L = LI[i]; L.want = 'old'; syncSr(L);
+      CT.kind = 'start'; CT.line = i;
+      goOn(i, 'cover');
+      say('Refused on line ' + (i + 1) + '. It keeps ' + L.O + '.' + (mode === 'marked' ? ' The editor has another edit for line ' + (m + 1) + '. Press Tab to preview it.' : ' No more edits.'));
+    } else if (mode === 'marked') {
+      const i = m;
+      goOn(i, null);
+      say('Skipped line ' + (i + 1) + '.' + (mode === 'marked' ? ' The editor has another edit for line ' + (m + 1) + '. Press Tab to preview it.' : ' No more edits.'));
+    } else return false;
+    wake(); if (REDUCED) settle();
+    return true;
+  }
+  function startOver() {                                                                       // put May back everywhere, together, and write the headline again
+    agenda = [];
+    LI.forEach((L) => { L.want = 'old'; L.typing = false; L.selT = 0; syncSr(L); });
+    mode = 'idle'; m = -1; edits = 0; stT = '';
+    MK.hold = null; setMarker(-1); KT.kind = 'none'; KT.line = -1; CT.kind = 'none'; CT.line = -1; KC.hold = false;
+    say('Started over. The headline says in May.');
+    if (REDUCED) { writerNow(); settle(); } else writerSeq(700);
+    wake();
+  }
+
+  /* the hand (real or the ghost's: both arrive here as events) */
+  doc.addEventListener('keydown', (e) => {
+    if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.altKey || e.repeat) return;
+    if (mode !== 'marked' && mode !== 'prop') return;                                          // nothing showing: Tab leaves the doc as usual
+    if (e.key === 'Tab' && !e.shiftKey) { e.preventDefault(); next(); }
+    else if (e.key === 'Escape') { e.preventDefault(); refuse(); }
+  });
+  card.addEventListener('pointerdown', (e) => {
+    if (!e.isTrusted) return;
+    card.classList.remove('is-kb');
+    if (e.target.closest && e.target.closest('.ne-so')) return;
+    if (e.target.closest && e.target.closest('.ne-key')) { e.preventDefault(); KC.hold = true; }   // the keycap does not take focus; the doc does
+    if (doc.contains(e.target) || e.target === doc) doc.focus({ preventScroll: true });
+  }, true);
+  const unhold = () => { KC.hold = false; wake(); };
+  window.addEventListener('pointerup', unhold, true); window.addEventListener('pointercancel', unhold, true);
+  keyEl.addEventListener('click', () => { next(); });
+  soEl.addEventListener('click', () => { startOver(); });
+  window.addEventListener('keydown', (e) => {
+    if (!e.isTrusted || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+    card.classList.add('is-kb');
+  }, true);
+  const key = (k) => doc.dispatchEvent(new KeyboardEvent('keydown', { key: k, bubbles: true, cancelable: true }));
+
+  /* one frame */
+  function frame(dt) {
+    let busy = false;
+    const ms = dt * 1000;
+    G += ms;
+    while (agenda.length && agenda[0].t <= G) agenda.shift().f();
+    if (GH.on) {
+      GH.t += Math.min(ms, 80);
+      while (GH.i < GH.items.length && GH.items[GH.i].t <= GH.t) GH.items[GH.i++].f();
+      if (GH.i >= GH.items.length && GH.t >= GH.total) { GH.t -= GH.total; GH.i = 0; }
+    }
+    // the lines: what goes is covered first, then the gap moves, then what comes is uncovered. The proposal is never uncovered past the gap's right edge (see render)
+    for (const L of LI) {
+      const g = L.g;
+      if (L.typing) { L.po = 0; L.pn = 1; snapTo(g, L.pref[L.nLen]); }
+      else if (L.want === 'old') {
+        if (L.pn > 0) { L.pn = Math.max(0, L.pn - dt / T.cover); busy = true; }
+        if (L.pn === 0) {
+          L.k = 0; L.nLen = L.N.length;
+          if (L.gk !== 'o') { L.gk = 'o'; g.T = L.wO; }
+          if (L.po < 1) { L.po = Math.min(1, L.po + dt / T.uncO); busy = true; }
+        }
+      } else {
+        if (L.po > 0) { L.po = Math.max(0, L.po - dt / T.cover); busy = true; }
+        if (L.po === 0) {
+          if (L.gk !== 'n') { L.gk = 'n'; g.T = L.wN; }
+          if (L.pn < 1) { L.pn = Math.min(1, L.pn + dt / T.uncN); busy = true; }
+        }
+        if (L.want === 'new' && L.k < 1) { L.k = Math.min(1, L.k + dt / T.ink); busy = true; }
+      }
+      busy = step(g, dt, 0.01, 0.1) || busy;
+      if (L.selT > L.sel) { L.sel = Math.min(1, L.sel + dt / T.sel); busy = true; } else if (L.selT < L.sel) { L.sel = Math.max(0, L.sel - dt / T.sel); busy = true; }
+    }
+    // the marker: a hold waits for the line it leaves to finish (an accept's sweep, a refusal's cover), then it glides on from where it is
+    if (MK.hold) {
+      const L = LI[MK.hold.line];
+      if (MK.hold.kind === 'ink' ? L.k >= 1 : L.pn === 0) { MK.tgt = MK.pend; MK.hold = null; } else busy = true;
+    }
+    if (MK.tgt >= 0) {
+      const Y = mid(MK.tgt);
+      if (MK.p <= 0) snapTo(MK.y, Y);                                                          // from nothing it appears in place
+      MK.y.T = Y;
+      if (MK.p < 1) { MK.p = Math.min(1, MK.p + dt / T.mkIn); busy = true; }
+    } else if (MK.p > 0) { MK.p = Math.max(0, MK.p - dt / T.mkOut); busy = true; }
+    busy = step(MK.y, dt, 0.01, 0.1) || busy;
+    const mkSettled = (i) => MK.tgt === i && !MK.hold && MK.p >= 0.6 && Math.abs(MK.y.x - MK.y.T) < 0.5;
+    // the keycap changes place only while it is covered
+    if (KC.kind !== KT.kind || KC.line !== KT.line) {
+      if (KC.p > 0) { KC.p = Math.max(0, KC.p - dt / T.kcOut); busy = true; }
+      if (KC.p === 0) { KC.kind = KT.kind; KC.line = KT.line; }
+    }
+    if (KC.kind !== 'none' && KC.kind === KT.kind && KC.line === KT.line) {
+      const ok = KC.kind === 'margin' ? mkSettled(KC.line) : LI[KC.line].po === 0 && LI[KC.line].want !== 'old';
+      if (ok && KC.p < 1) { KC.p = Math.min(1, KC.p + dt / T.kcIn); busy = true; }
+    }
+    if (KC.press > 0) KC.press = Math.max(0, KC.press - dt);
+    const dn = KC.press > 0 || KC.hold ? 1 : 0;
+    if (KC.dn < dn) { KC.dn = Math.min(1, KC.dn + dt / T.dnIn); busy = true; } else if (KC.dn > dn) { KC.dn = Math.max(0, KC.dn - dt / T.dnOut); busy = true; }
+    // the caret changes place only while it is covered
+    if (CA.kind !== CT.kind || CA.line !== CT.line) {
+      if (CA.p > 0) { CA.p = Math.max(0, CA.p - dt / T.carOut); busy = true; }
+      if (CA.p === 0) { CA.kind = CT.kind; CA.line = CT.line; }
+    }
+    if (CA.kind !== 'none' && CA.kind === CT.kind && CA.line === CT.line && CA.p < 1) { CA.p = Math.min(1, CA.p + dt / T.carIn); busy = true; }
+    // the status: the figure changes only while the line is covered
+    let swapped = false;
+    if (ST.text !== stT) {
+      if (ST.p > 0) { ST.p = Math.max(0, ST.p - dt / T.stOut); busy = true; }
+      if (ST.p === 0) { ST.text = stT; swapped = true; busy = true; }
+    }
+    if (!swapped && ST.text === stT && ST.text !== '' && ST.p < 1) { ST.p = Math.min(1, ST.p + dt / T.stIn); busy = true; }
+    render();
+    return busy || agenda.length > 0 || GH.on;
+  }
+
+  /* drawing: everything here is set from the values above, nothing is animated by CSS */
+  const vis = (L, w, p) => Math.min(v3(p) * w, L.g.x);                                          // the visible width of a layer: its own clip, and never past the gap
+  function layer(L, el, key, w, shown) {
+    const c = L.c;
+    const vsb = shown >= 0.25;
+    const clip = !vsb || shown >= w - 0.001 ? 'none' : 'inset(-8px ' + (w - shown).toFixed(2) + 'px -8px -4px)';
+    if (c[key + 'v'] !== vsb) { el.style.visibility = vsb ? 'visible' : 'hidden'; c[key + 'v'] = vsb; }
+    if (c[key + 'c'] !== clip) { el.style.clipPath = clip; c[key + 'c'] = clip; }
+  }
+  function render() {
+    for (const L of LI) {
+      const c = L.c, gx = L.g.x;
+      const gw = gx.toFixed(2) + 'px';
+      if (c.w !== gw) { L.gapEl.style.width = gw; c.w = gw; }
+      layer(L, L.oEl, 'o', L.wO, L.po >= 1 ? Math.min(L.wO, gx) : vis(L, L.wO, L.po));
+      const w = nW(L), txt = L.N.slice(0, L.nLen);
+      if (c.t !== txt) { L.nEl.textContent = txt; c.t = txt; }
+      layer(L, L.nEl, 'n', w, L.pn >= 1 ? Math.min(w, gx) : vis(L, w, L.pn));
+      const ink = L.k >= 1;
+      if (c.i !== ink) { L.nEl.classList.toggle('is-ink', ink); c.i = ink; }
+      const kk = ink ? '0px' : (v3(L.k) * w).toFixed(2) + 'px';
+      if (c.k !== kk) { L.nEl.style.setProperty('--k', kk); c.k = kk; }
+      if (L.selEl) {
+        const sv = L.sel > 0 ? 'inset(0 ' + ((1 - v3(L.sel)) * 100).toFixed(2) + '% 0 0)' : 'none';
+        if (c.s !== sv) { L.selEl.style.clipPath = sv; L.selEl.style.visibility = L.sel > 0 ? 'visible' : 'hidden'; c.s = sv; }
+      }
+    }
+    // the marker
+    const mv = v3(MK.p);
+    mkEl.style.visibility = mv > 0.01 ? 'visible' : 'hidden';
+    mkEl.style.transform = 'translate3d(' + (MX - 7) + 'px, ' + (MK.y.x - 7).toFixed(2) + 'px, 0)';
+    mkEl.style.clipPath = mv >= 0.999 ? 'none' : 'circle(' + (mv * 72).toFixed(1) + '% at 50% 50%)';
+    // the keycap
+    const kv = v3(KC.p);
+    if (KC.kind !== 'none' && KC.line >= 0) {
+      const L = LI[KC.line];
+      const x = KC.kind === 'margin' ? KX : L.x0 + L.wPre + L.g.x + L.wPost + KGAP;
+      keyEl.style.transform = 'translate3d(' + x.toFixed(2) + 'px, ' + (mid(KC.line) - KH / 2 + 1.5 * KC.dn).toFixed(2) + 'px, 0)';
+    }
+    keyEl.style.visibility = kv > 0.01 ? 'visible' : 'hidden';
+    keyEl.style.pointerEvents = KC.p > 0.5 ? 'auto' : 'none';
+    keyEl.style.clipPath = kv >= 0.999 ? 'none' : 'inset(-8px ' + ((1 - kv) * 100).toFixed(2) + '% -8px -6px)';
+    keyEl.style.setProperty('--dn', KC.dn.toFixed(3));
+    // the caret
+    const cv = v3(CA.p);
+    if (CA.kind !== 'none' && CA.line >= 0) {
+      const L = LI[CA.line], ch = L.lh - 8;
+      const x = L.x0 + L.wPre + (CA.kind === 'end' ? L.g.x - 2.5 : -2.2);                     // beside the neighbouring letter, never on the full stop that follows
+      carEl.style.height = ch + 'px';
+      carEl.style.transform = 'translate3d(' + x.toFixed(2) + 'px, ' + (L.top + 4).toFixed(2) + 'px, 0)';
+    }
+    carEl.style.visibility = cv > 0.01 ? 'visible' : 'hidden';
+    carEl.style.clipPath = cv >= 0.999 ? 'none' : 'inset(0 0 ' + ((1 - cv) * 100).toFixed(2) + '% 0)';
+    // the status
+    const sv = v3(ST.p);
+    if (stEl.textContent !== ST.text) stEl.textContent = ST.text;
+    stEl.style.visibility = sv > 0.01 && ST.text ? 'visible' : 'hidden';
+    stEl.style.clipPath = sv >= 0.999 ? 'none' : 'inset(-3px ' + ((1 - sv) * 100).toFixed(2) + '% -3px 0)';
+  }
+  /* reduced motion: every change in place, the end of what the frames would have done */
+  function settle() { for (let i = 0; i < 12; i++) if (!frame(10)) break; }
+
+  /* the loop */
+  function wake() { if (!raf && !S.man && !paused) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop() { raf = 0; const t = performance.now(), dt = clamp((t - last) / 1000, 0.001, 0.1); last = t; if (frame(dt)) wake(); }
+  function manual(on) {
+    if (on) { if (S.man) return; S.t = performance.now() + S.off; S.man = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    else { if (!S.man) return; S.off = S.t - performance.now(); S.man = false; wake(); }
+  }
+  function advance(ms) { if (!S.man) return; for (let n = Math.round(ms / FRAME); n > 0; n--) { S.t += FRAME; frame(FRAME / 1000); } }
+  function pause(on) { paused = on; if (on) { if (raf) { cancelAnimationFrame(raf); raf = 0; } } else wake(); }
+
+  /* the ghost's script: the keys a hand would press, on the ghost's clock. It starts from the pose (the second place proposed); each turn ends by clicking Start over
+     (through the real handler), and the third turn ends at the pose again, so the loop closes without a seam */
+  function buildScript() {
+    const items = []; let c = 0;
+    const w = (ms) => { c += ms; };
+    const f = (fn) => items.push({ t: c, f: fn });
+    const TAB = () => key('Tab'), ESC = () => key('Escape'), OVER = () => soEl.click();
+    // turn one, from the pose: all three taken
+    w(300); f(TAB); w(1300); f(TAB); w(1100); f(TAB); w(1400); f(OVER);
+    // turn two: the second place is refused
+    w(2900); f(TAB); w(1100); f(TAB); w(1300); f(TAB); w(1000); f(ESC); w(1300); f(TAB); w(1100); f(TAB); w(1400); f(OVER);
+    // turn three: as far as the pose
+    w(2900); f(TAB); w(1100); f(TAB); w(1300); f(TAB); w(1200);
+    return { items, total: c };
+  }
+  function startScript(delay) {
+    const s = buildScript(); GH.items = s.items; GH.total = s.total; GH.i = 0; GH.t = -delay; GH.on = true; wake();
+  }
+  function stopScript() { GH.on = false; }
+  /* the pose the page loads in, built at once through the real handlers on the stepped clock: the headline typed, the subhead taken, the second place proposed */
+  function pose() {
+    stopScript();
+    manual(true);
+    soEl.click();
+    advance(2900); key('Tab'); advance(1100); key('Tab'); advance(1300); key('Tab'); advance(1200);
+    manual(false);
+  }
+
+  measure();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(measure);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measure);
+  return { LI, MK, KC, KT, CA, CT, ST, S, card, doc, mkEl, keyEl, carEl, stEl, soEl, constants: { COLX, IND, MX, KX, KW, KH, KGAP, FRAME }, T,
+    measure, manual, advance, frame, render, wake, pause, key, next, refuse, startOver, pose, startScript, stopScript, buildScript, GH, settle,
+    get mode() { return mode; }, get m() { return m; }, get edits() { return edits; }, get G() { return G; }, get agenda() { return agenda.length; }, get scale() { return sc; } };
+})();
+</script>
+<script>
+(() => {
+  const reduced = QM.reduced, fit = document.getElementById('ne-fit'), card = NE.card;
+  const NOG = /[?&]nog\b/.test(location.search);                             // test switch: no ghost
+  // the window is drawn 720 × 462 and scaled to the room it is given
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    const s = Math.max(0.4, Math.min(aw / 720, ah / 462, 1.7));
+    card.style.setProperty('--s', s.toFixed(5)); fit.style.setProperty('--s', s.toFixed(5));
+    NE.measure();
+  }
+  size();
+  new ResizeObserver(size).observe(fit.parentElement);
+  // off screen the clock stops
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => { for (const e of es) NE.pause(!e.isIntersecting); }).observe(fit);
+
+  let resumeT = 0;
+  function script(first) {
+    if (reduced || NOG) return;
+    NE.startScript(first ? (QM.tile ? 5000 : 3600) : 900);
+  }
+  function build() { NE.startOver(); }
+  // a real mouse, finger or key takes over; the ghost comes back after 4.5 s of quiet (from the pose again)
+  if (!QM.tile && !reduced && !NOG) {
+    const busyHand = () => card.matches(':hover') || (card.contains(document.activeElement) && document.activeElement !== document.body && card.classList.contains('is-kb'));
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;                                // the ghost's own events do not count
+      NE.stopScript();
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again() { if (!busyHand()) { NE.pose(); script(false); } else resumeT = setTimeout(again, 1500); }, 4500);
+    };
+    addEventListener('pointermove', touch, { passive: true, capture: true });
+    addEventListener('pointerdown', touch, { passive: true, capture: true });
+    addEventListener('keydown', touch, true);
+  }
+  window.__ne = { NE, size, script, build, hold() { clearTimeout(resumeT); NE.stopScript(); } };
+  QM.demo({ kind: 'loop', restart() { NE.stopScript(); NE.pose(); script(true); } });
+  NE.pose();
+  script(true);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); if (reduced) NE.pose(); });
+})();
+</script>
+</body>
+</html>

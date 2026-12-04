@@ -1,0 +1,558 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plucked lines · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "plucked-lines", "title": "Plucked lines", "group": "studio", "added": "2026-12-03", "cat": "cursor", "order": 20,
+  "kind": "loop", "preview": { "secs": 9, "skip": 4600 }, "tone": "paper", "shot": 1400,
+  "line": "96-point string · fixed ends · 1 ms sub-steps · held to 26 px slow, 6 px fast · rings for 1.2 s",
+  "summary": "Forma's journal index in a browser window: a small heading and six rows, with a hairline between rows. Each hairline is a real string fixed at both ends. Cross one with the pointer and it catches: the string follows the pointer 1:1 as a taut line through that point, as far as the hand's speed lets it (26 px for a slow crossing, about 6 px for a fast swipe), then slips off and rings, a wave running along 96 points that reflects at the ends and dies away in about 1.2 s. A pluck near an end sends a sharper kink than one in the middle, and a string caught again while it rings is taken from the shape on screen. The line goes from pale to ink with the energy it carries; the text never moves, and a string is never allowed to reach the text of the rows beside it.",
+  "spec": [
+    ["The string", "96 points, x from 40 to 680 in the 720 px window (6.7 px apart), both ends fixed. Each point has a displacement y and a velocity v. Per sub-step h = 1 ms: a = c² · (y[i-1] - 2 y[i] + y[i+1]) / dx² + nu · (v[i-1] - 2 v[i] + v[i+1]) / dx² - 2 sigma v[i]; v += h a; y += h v. c = 4480 px/s (a fundamental of 3.5 Hz), sigma = 2.4 /s (amplitude down to about 6% in 1.2 s, the string put at rest exactly when its energy is negligible, about 1.6 s), nu = 5000 px²/s (rounds the kinks, kills the high modes sooner). The sub-steps are taken from real elapsed time through an accumulator (dt clamped to 50 ms, so a slow machine slows the wave and never blows it up); stability needs c h / dx < 1 (here 0.67)"],
+    ["Catching", "a pointer move is a segment from the last point to this one; where it crosses a string's current shape (the interpolated points, so a ringing string is caught where it is) the string is caught at that point. While held the shape is two straight runs from the fixed ends to the pointer, with the peak softly rounded by a quadratic whose apex is exactly the pointer, so the held point equals the pointer every frame. Catching a ringing string blends from its on-screen shape to the held one over about 60 ms. Several crossings in one move are taken in order along the segment"],
+    ["Slipping", "the hold distance depends on the hand's speed over the last 30 ms or more: hold = 6 + 20 / (1 + (v / 450)²) px in the window (26 px at rest, 16 at 450 px/s, 7.4 at 1700 px/s). Past it the string slips at the point on the segment where the limit is met, so the ring starts from the held shape at the hold distance, with no velocity: nothing bounces on its own. Moving back across the place it was caught lets it go too, and so does the pointer leaving or a finger lifting"],
+    ["Clearance", "the text boxes of every row (number, title and date, measured from the page with a Range) give each string, at each of its 96 points, the room it has above and below. A hold stops short of the room there is at that x: the limit is the largest pull whose straight runs, and the half-period mirror of the shape (taken at 0.68 of its height, a little over what damping leaves (measured about 0.63)), clear every text box by 3 px, so over a title a string carries 16 to 20 px and in the empty middle of a row about 25. A last clamp on the points guards the ringing; in the recorded tests it acted only 15 times, in re-catches at 300 px/s, by 0.006 px at most"],
+    ["Colour and weight", "one path per string, rounded joins. At rest 1 px #d2d2d7. The stroke is mixed from #d2d2d7 to #1d1d1f by sqrt(E / E0), E the string's energy (kinetic plus stretch, summed over the points), E0 that of a 7.5 px pull at the middle, so a held line is ink and a ringing one fades with its energy; the width goes from 1 px to 1.75 px with the same value. It is a colour change, never an alpha. Below a tiny energy the string is put at rest exactly"],
+    ["The marker", "the one lime: a 6 px #B8FF00 dot with a 1.5 px #1d1d1f ring at the left of the row under the pointer (or the focused row), on a critically damped spring (response 0.24 s) from the value and velocity on screen; with no pointer it stays where it was. No fills anywhere, no ink slab"],
+    ["Keys and touch", "the rows are links. Down and Up (and Tab, Shift+Tab, Home, End) move focus between rows, and moving focus across a line plucks it at the middle of the row with a medium pull (14 px, less where the text leaves less room) toward the way you are going. Enter presses the row (1 px for 100 ms) and says so in a polite status. A finger dragged across the lines plucks them exactly as the mouse does, with the string let go when the finger lifts. Focus rings come from a class set only by real key input (an outline on the title), never from :focus-visible, and the ghost never moves focus"],
+    ["Reduced motion", "a complete still: every line straight, the marker on a row; hovering or focusing moves the marker in place, nothing is plucked, there is no ghost"],
+    ["Loop", "the thumbnail is built at load through the real pointer handlers on a stepped clock: a pointer comes down, slips the second line and rings it, holds the third line bent about 22 px (a little less where the text leaves less room), the marker on the row under it, and the clock stands still until about 2.4 s so the line above is still ringing in the picture. After about 5 s in a tile the ghost carries on: down across the third and fourth lines (each carried, slipping and ringing), a fast diagonal up across four lines (the strum), a rest in the empty middle of a row, a slow way down across two lines to the third row, a rest, again. It yields to a real mouse, touch or key and resumes after 4.5 s"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-03"],
+  "where": "A journal or changelog index on a client's site (Forma's journal, a Qbix case-study list), where a quiet list of rows with hairlines between them can answer the hand without adding anything to the page.",
+  "rules": [
+    "The string is a wave on points with fixed ends, stepped on a fixed sub-step from real elapsed time with the step count taken from an accumulator and dt clamped. No tween, no bounce of its own; it only moves when a hand or a key has plucked it.",
+    "While held, the string passes through the pointer exactly. It slips by the hand's speed (26 px slow, about 6 px fast) and rings from the held shape; a string caught again while it rings is taken from the shape on screen.",
+    "A string never reaches the text of the rows beside it: every hold is limited by the room measured from the text boxes at that x, and the ringing is clamped as a last guard. Measure the boxes from the page, never assume them.",
+    "Colour follows energy as a mix from #d2d2d7 to #1d1d1f (and a little weight), not as alpha. One path per line. The rows' text does not move except for the 1 px press.",
+    "The one lime is the 6 px marker with its 1.5 px ink ring, on a critically damped spring. No fills, no ink slab.",
+    "Real links with a full keyboard path (focus across a line plucks it), rings only from real key input, touch dragged across plucks like a mouse, a polite status, and a still for reduced motion."
+  ],
+  "tags": ["lines", "string", "wave", "physics", "pluck", "pointer", "hover", "list", "journal", "keyboard", "touch", "web", "Forma"]
+}
+</script>
+<style data-code>
+/* Plucked lines. Forma's journal index in a white browser window, in the system face with Apple's neutrals. The hairlines between the rows are drawn by one SVG
+   (one path per string) that is updated from script, because they are physics, not CSS. The one lime is the marker dot at the left of the row you are on. */
+.pl-fit { position: relative; width: calc(720px * var(--s, 1)); height: calc(462px * var(--s, 1)); }
+.pl { --pl-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: absolute; left: 0; top: 0; width: 720px; height: 462px; transform: scale(var(--s, 1)); transform-origin: 0 0; background: #fff; border-radius: 24px; overflow: hidden;
+  font: 400 14px/20px var(--pl-f); letter-spacing: -.01em; color: #1d1d1f; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .08); }
+.pl :where(h1, ol, li, p) { margin: 0; padding: 0; }
+.pl :where(a) { color: inherit; text-decoration: none; }
+.pl a { -webkit-tap-highlight-color: transparent; }
+.pl a:focus, .pl a:focus-visible { outline: none; }
+
+/* the browser: a bar with the address, then the site */
+.pl-bar { height: 36px; display: flex; align-items: center; justify-content: center; }
+.pl-url { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 14px 0 11px; border-radius: 999px; background: #f5f5f7; font: 400 12px/18px var(--pl-f); letter-spacing: -.006em; color: #6e6e73; }
+.pl-url svg { display: block; width: 11px; height: 11px; fill: none; stroke: #86868b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.pl-site { position: relative; height: 426px; }
+
+/* the heading and the six rows: 60 px each, the number, the title and the date on one line; the hairlines are not part of the rows, they are strings drawn over the boundaries */
+.pl-h { position: absolute; left: 40px; top: 19px; font: 600 17px/22px var(--pl-f); letter-spacing: -.014em; }
+.pl-list { position: absolute; left: 0; top: 58px; width: 720px; list-style: none; touch-action: none; }
+.pl-list li { height: 60px; }
+.pl-row { display: block; height: 60px; padding: 0 40px 0 64px; cursor: pointer; touch-action: none; }
+.pl-in { display: flex; align-items: center; box-sizing: border-box; height: 60px; padding-top: 1px; transition: transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.pl-row:active .pl-in, .pl-row.is-down .pl-in { transform: translateY(1px); }
+.pl-n { width: 46px; font: 400 14.5px/20px var(--pl-f); letter-spacing: -.006em; color: #86868b; font-variant-numeric: tabular-nums; }
+.pl-t { flex: 1; min-width: 0; font: 500 19px/22px var(--pl-f); letter-spacing: -.016em; color: #1d1d1f; white-space: nowrap; }
+.pl-tx { display: inline-block; border-radius: 4px; }
+.pl-d { font: 400 14.5px/20px var(--pl-f); letter-spacing: -.006em; color: #86868b; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pl-str { position: absolute; left: 0; top: 0; width: 720px; height: 426px; overflow: visible; pointer-events: none; }
+.pl-str path { fill: none; stroke: #d2d2d7; stroke-width: 1; stroke-linejoin: round; stroke-linecap: butt; }
+.pl-dot { position: absolute; left: 0; top: 0; width: 6px; height: 6px; margin: 0; border-radius: 50%; background: #B8FF00; box-shadow: 0 0 0 1.5px #1d1d1f; pointer-events: none; will-change: transform; }
+
+/* focus rings come only from real key input (the class), never from :focus-visible, which a synthetic hand can trigger. A ring sits just inside the title's box, so a string kept 3 px from that box never meets it */
+.pl.is-kb .pl-row:focus .pl-tx { outline: 2px solid #1d1d1f; outline-offset: -1px; }
+
+@media (prefers-reduced-motion: reduce) { .pl * { transition: none !important; } }
+</style>
+<style>
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  html.qm-tile .qm-stage { padding: 14px; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="pl-fit" id="pl-fit">
+ <section class="pl" id="pl-card" aria-label="Forma journal">
+  <div class="pl-bar" aria-hidden="true"><span class="pl-url"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.200" y="5.200" width="7.600" height="5" rx="1.500"/><path d="M4 5.200V3.800a2 2 0 0 1 4 0v1.400"/></svg>forma.studio/journal</span></div>
+  <div class="pl-site" id="pl-site">
+   <h1 class="pl-h">Journal</h1>
+   <ol class="pl-list" id="pl-list" aria-label="Journal entries">
+    <li><a class="pl-row" href="#" data-i="0"><span class="pl-in"><span class="pl-n">01</span><span class="pl-t"><span class="pl-tx">How a glaze is born</span></span><span class="pl-d">Nov 24</span></span></a></li>
+    <li><a class="pl-row" href="#" data-i="1"><span class="pl-in"><span class="pl-n">02</span><span class="pl-t"><span class="pl-tx">Eight cups for a Seattle café</span></span><span class="pl-d">Nov 17</span></span></a></li>
+    <li><a class="pl-row" href="#" data-i="2"><span class="pl-in"><span class="pl-n">03</span><span class="pl-t"><span class="pl-tx">Notes on a quieter shop page</span></span><span class="pl-d">Nov 9</span></span></a></li>
+    <li><a class="pl-row" href="#" data-i="3"><span class="pl-in"><span class="pl-n">04</span><span class="pl-t"><span class="pl-tx">Inside the kiln room</span></span><span class="pl-d">Oct 28</span></span></a></li>
+    <li><a class="pl-row" href="#" data-i="4"><span class="pl-in"><span class="pl-n">05</span><span class="pl-t"><span class="pl-tx">Why mugs get a second firing</span></span><span class="pl-d">Oct 14</span></span></a></li>
+    <li><a class="pl-row" href="#" data-i="5"><span class="pl-in"><span class="pl-n">06</span><span class="pl-t"><span class="pl-tx">A shelf for the studio window</span></span><span class="pl-d">Oct 2</span></span></a></li>
+   </ol>
+   <svg class="pl-str" id="pl-str" viewBox="0 0 720 426" aria-hidden="true">
+    <path d="M40 118.500H680"/><path d="M40 178.500H680"/><path d="M40 238.500H680"/><path d="M40 298.500H680"/><path d="M40 358.500H680"/>
+   </svg>
+   <i class="pl-dot" id="pl-dot"></i>
+  </div>
+  <p class="sr-only" id="pl-msg" role="status" aria-live="polite"></p>
+ </section>
+</div>
+<!-- /code -->
+  <div class="qm-ui"><span>Drag the pointer across a line: slowly and it is carried (to 26 px), fast and it slips at once; a string caught while it rings is taken from where it is. Keys: Down and Up move between rows and pluck the line crossed, Enter presses a row</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Plucked lines. Five strings (the hairlines between six rows), each 96 points with fixed ends, stepped on a fixed 1 ms sub-step taken from real elapsed time; the marker
+   dot is one critically damped spring. Everything runs from frame(dt) on one clock: the page's own (performance.now()), or a stepped one for tests (manual / advance).
+   Units are card px; the site is drawn 720 wide, so a pointer is turned into those units first. Nothing here is a tween: a string only moves because it was plucked. */
+const PL = (() => {
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById('pl-' + id);
+  const card = $('card'), site = $('site'), svg = $('str'), dot = $('dot'), msg = $('msg');
+  const rows = Array.from(card.querySelectorAll('.pl-row'));
+  const paths = Array.from(svg.querySelectorAll('path'));
+  const FW = 720, X0 = 40, X1 = 680, W = X1 - X0, N = 96, DX = W / (N - 1);                 // the site's width, the strings' fixed ends, the points
+  const ROW0 = 58, RH = 60, NR = rows.length, NL = NR - 1;                                   // the first row's top, the row height; a string lies on each boundary between rows
+  const C = 4480, SIG = 2.4, NU = 5000, SUB = 0.001, MAXDT = 0.05;                            // wave speed px/s (3.5 Hz fundamental), damping /s, kink rounding px²/s, sub-step s, clamp s
+  const C2 = (C * C) / (DX * DX), NUD = NU / (DX * DX);                                      // stable while C * SUB / DX < 1
+  const HOLD_MAX = 26, HOLD_MIN = 6, HOLD_V0 = 450;                                          // how far a slow hand carries a string, a fast one, the speed that halves the difference
+  const PADY = 3, PADX = 2 * DX, CAP = 40, MIRROR = 0.68, ECUT = 2000, E0 = 3.5e6;         // clearance to a text box, its side margin, no text near, what the half-period flip keeps, rest below, a 7.5 px pull's energy
+  const RESP = 0.24;                                                                        // the marker's spring (s)
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+
+  /* a critically damped spring, exact for any dt: x(t) = T + (d + (v + w d) t) e^(-w t) */
+  const mk = (x = 0, resp = RESP) => ({ x, v: 0, T: x, w: (2 * Math.PI) / resp });
+  function step(s, dt, ex, ev) {
+    const d = s.x - s.T;
+    if (d === 0 && s.v === 0) return false;
+    const c = s.v + s.w * d, e = Math.exp(-s.w * dt);
+    s.x = s.T + (d + c * dt) * e; s.v = (s.v - s.w * c * dt) * e;
+    if (Math.abs(s.x - s.T) < ex && Math.abs(s.v) < ev) { s.x = s.T; s.v = 0; return false; }
+    return true;
+  }
+  const SPd = mk(0);
+
+  /* the strings */
+  const SS = paths.map((el, k) => ({ k, el, y0: ROW0 + RH * (k + 1) + 0.5, y: new Float64Array(N), v: new Float64Array(N), a: new Float64Array(N), active: false, held: null, E: 0, dAttr: '', col: '', wid: '' }));
+  const REST = (s) => 'M' + X0 + ' ' + s.y0 + 'H' + X1;
+  const px = (i) => X0 + i * DX;
+  const CL = SS.map(() => ({ up: new Float64Array(N).fill(CAP), dn: new Float64Array(N).fill(CAP) }));   // the room each point has above and below, measured from the text
+  let BOX = [];
+  const stats = { clamps: 0, subs: 0, excess: 0 };
+
+  /* state */
+  const S = { t: 0, man: false, off: 0, thaw: 0 };
+  let acc = 0, raf = 0, last = 0, row = 2, lastFocus = -1, lastInput = 'ptr', dirty = true;
+  const ptrs = new Map();                                                                   // pointerId -> { x, y, t, hist, held, has }
+  const now = () => (S.man ? S.t : performance.now() + S.off);
+  const say = (t) => { msg.textContent = t; };
+  const FRAME = 1000 / 60;
+
+  /* what is on the page decides the room: every text box of a row (Range, in site px) keeps the strings on its two sides away */
+  function measure() {
+    const sr = site.getBoundingClientRect(), sc = sr.width / FW || 1;
+    BOX = rows.map((r) => Array.from(r.querySelectorAll('.pl-n, .pl-tx, .pl-d')).map((el) => {
+      const rg = document.createRange(); rg.selectNodeContents(el);
+      const b = rg.getBoundingClientRect();
+      return { x0: (b.left - sr.left) / sc, x1: (b.right - sr.left) / sc, y0: (b.top - sr.top) / sc, y1: (b.bottom - sr.top) / sc };
+    }));
+    SS.forEach((s, k) => {
+      const c = CL[k]; c.up.fill(CAP); c.dn.fill(CAP);
+      for (const b of BOX[k]) for (let i = 0; i < N; i++) if (px(i) >= b.x0 - PADX && px(i) <= b.x1 + PADX) c.up[i] = Math.max(0, Math.min(c.up[i], s.y0 - b.y1 - PADY));
+      for (const b of BOX[k + 1]) for (let i = 0; i < N; i++) if (px(i) >= b.x0 - PADX && px(i) <= b.x1 + PADX) c.dn[i] = Math.max(0, Math.min(c.dn[i], b.y0 - s.y0 - PADY));
+    });
+    dirty = true; wake();
+  }
+
+  /* the held shape: two straight runs from the fixed ends to (xp, d), plus (for a moment after a catch) what was on the string, faded out */
+  const tent = (x, xp) => (x <= xp ? (x - X0) / (xp - X0) : (X1 - x) / (X1 - xp));
+  const xpc = (x) => clamp(x, X0 + 4, X1 - 4);
+  const rAt = (r, x) => { const f = clamp((x - X0) / DX, 0, N - 1), i = Math.min(N - 2, Math.floor(f)), u = f - i; return r[i] * (1 - u) + r[i + 1] * u; };
+  function fillHeld(s, H) {
+    const xp = xpc(H.xp), res = H.r && H.b > 0, rx = res ? rAt(H.r, xp) : 0;
+    for (let i = 0; i < N; i++) {
+      const x = px(i), tn = tent(x, xp);
+      s.y[i] = H.d * tn + (res ? H.b * (H.r[i] - rx * tn) : 0);                           // what was there fades out, less its value at the pointer: the apex is the pointer exactly
+    }
+    guard(s);
+  }
+  /* the biggest pull at xp (dir +1 down, -1 up) that keeps the straight runs, and what the half-period flip leaves of them, 3 px off every text box */
+  function limitFor(k, xp, dir) {
+    xp = xpc(xp);
+    const c = CL[k], near = dir > 0 ? c.dn : c.up, far = dir > 0 ? c.up : c.dn, xm = xpc(X0 + X1 - xp);
+    let m = HOLD_MAX;
+    for (let i = 1; i < N - 1; i++) {
+      const x = px(i), a = tent(x, xp), b = tent(x, xm);
+      if (a > 1e-3 && near[i] < CAP) m = Math.min(m, near[i] / a);
+      if (b > 1e-3 && far[i] < CAP) m = Math.min(m, far[i] / (MIRROR * b));
+    }
+    return Math.max(0, m);
+  }
+  /* a last guard on the points: never into a text box's room (it does not act in the recorded tests) */
+  function guard(s) {
+    const c = CL[s.k], y = s.y;
+    for (let i = 1; i < N - 1; i++) {
+      const lo = -c.up[i], hi = c.dn[i];
+      const e = y[i] < lo ? lo - y[i] : y[i] > hi ? y[i] - hi : 0;
+      if (e > 0) { y[i] = y[i] < lo ? lo : hi; if (s.v[i] * (y[i] === lo ? 1 : -1) < 0) s.v[i] = 0; if (e > 1e-6) { stats.clamps++; stats.excess = Math.max(stats.excess, e); } }
+    }
+  }
+  function energy(s) {
+    let e = 0;
+    for (let i = 0; i < N - 1; i++) { const dy = (s.y[i + 1] - s.y[i]) / DX; e += 0.5 * C * C * dy * dy * DX; }
+    for (let i = 1; i < N - 1; i++) e += 0.5 * s.v[i] * s.v[i] * DX;
+    return e;
+  }
+  function sub(s) {
+    const y = s.y, v = s.v, a = s.a;
+    for (let i = 1; i < N - 1; i++) a[i] = C2 * (y[i - 1] - 2 * y[i] + y[i + 1]) + NUD * (v[i - 1] - 2 * v[i] + v[i + 1]) - 2 * SIG * v[i];
+    for (let i = 1; i < N - 1; i++) { v[i] += SUB * a[i]; y[i] += SUB * v[i]; }
+  }
+  const Yat = (s, x) => {                                                                    // the string's height at x as drawn (the points, straight between them)
+    if (!s.active && !s.held) return s.y0;
+    const f = clamp((x - X0) / DX, 0, N - 1), i = Math.min(N - 2, Math.floor(f)), u = f - i;
+    return s.y0 + s.y[i] * (1 - u) + s.y[i + 1] * u;
+  };
+
+  /* catching, holding, letting go */
+  function grab(st, s, p, dir, d0) {
+    const H = { k: s.k, dir, d0, xp: p.x, d: d0, b: 0, r: null, pid: st };
+    if (s.active) {                                                                          // taken from the shape on screen: what is on the string beyond a straight pull fades out
+      const r = new Float64Array(N), xp = xpc(p.x);
+      for (let i = 0; i < N; i++) r[i] = s.y[i] - d0 * tent(px(i), xp);
+      H.r = r; H.b = 1;
+    }
+    s.held = H; s.active = false; s.v.fill(0); st.held = H;
+    fillHeld(s, H);
+  }
+  function release(st, xp, d) {
+    const H = st.held; if (!H) return;
+    const s = SS[H.k];
+    H.xp = xp; H.d = d;
+    fillHeld(s, H);                                                                          // the held shape, exactly, at the place and the pull it slipped at
+    s.v.fill(0); s.held = null; st.held = null; s.active = true; s.E = energy(s);
+    wake();
+  }
+  const speedOf = (st) => {                                                                  // px/s over the last 30 ms or more of moves
+    const h = st.hist, n = h.length;
+    if (n < 2) return 0;
+    const b = h[n - 1];
+    let a = h[0];
+    for (let q = n - 2; q >= 0; q--) if (b.t - h[q].t >= 30) { a = h[q]; break; }
+    const dt = b.t - a.t;
+    return dt < 1 ? 0 : (Math.hypot(b.x - a.x, b.y - a.y) / dt) * 1000;
+  };
+  const holdOf = (v) => HOLD_MIN + (HOLD_MAX - HOLD_MIN) / (1 + (v / HOLD_V0) * (v / HOLD_V0));
+  /* the pointer moves from a to b while holding: follow it, or let go where it is time to */
+  function advanceHeld(st, a, b, v) {
+    const H = st.held; if (!H) return;
+    const s = SS[H.k], dir = H.dir;
+    const da = dir * (a.y - s.y0), db = dir * (b.y - s.y0);
+    const back = db - dir * H.d0;                                                            // how far past the place it was caught (negative: back across it)
+    if (back < -0.01) {                                                                      // back across the place it was caught: it lets go there
+      const pa = da - dir * H.d0, u = pa > 0 ? clamp(pa / (da - db), 0, 1) : 0, x = a.x + (b.x - a.x) * u;
+      release(st, x, H.d0); return;
+    }
+    let lim = Math.min(Math.max(holdOf(v), Math.abs(H.d0) + 4), limitFor(H.k, b.x, dir));
+    if (db >= lim) {                                                                         // slips: at the point of the segment where the limit is met
+      const u = db === da ? 1 : clamp((lim - da) / (db - da), 0, 1), x = a.x + (b.x - a.x) * u;
+      lim = Math.min(lim, limitFor(H.k, x, dir));
+      release(st, x, dir * Math.max(0, lim)); return;
+    }
+    H.xp = b.x; H.d = b.y - s.y0;
+    fillHeld(s, H);
+  }
+  /* one pointer move: crossings along the segment, in order, each catching the string it meets */
+  function process(st, a, b, v) {
+    const cr = [];
+    for (const s of SS) {
+      if (s.held) continue;
+      const s0 = a.y - Yat(s, a.x), s1 = b.y - Yat(s, b.x);
+      if ((s0 < 0) === (s1 < 0) || s0 === s1) continue;
+      const u = s0 / (s0 - s1), x = a.x + (b.x - a.x) * u;
+      if (x <= X0 + 1 || x >= X1 - 1) continue;
+      cr.push({ s, u, x, y: a.y + (b.y - a.y) * u, dir: s1 > s0 ? 1 : -1 });
+    }
+    cr.sort((p, q) => p.u - q.u);
+    let cur = a;
+    for (const c of cr) {
+      if (st.held) advanceHeld(st, cur, c, v);                                              // one hand holds one string: the next crossing lets the last one go
+      if (st.held) release(st, c.x, st.held.d);
+      grab(st, c.s, c, c.dir, c.y - c.s.y0);
+      cur = c;
+    }
+    if (st.held) advanceHeld(st, cur, b, v);
+  }
+  function onMove(id, type, cx, cy, t) {
+    const r = site.getBoundingClientRect(), sc = r.width / FW || 1;
+    const p = { x: (cx - r.left) / sc, y: (cy - r.top) / sc };
+    let st = ptrs.get(id);
+    if (!st) { st = { x: 0, y: 0, t, hist: [], held: null, has: false }; ptrs.set(id, st); }
+    lastInput = 'ptr';
+    st.hist.push({ x: p.x, y: p.y, t });
+    while (st.hist.length > 2 && t - st.hist[0].t > 200) st.hist.shift();
+    if (p.y >= ROW0 && p.y < ROW0 + RH * NR && p.x >= 0 && p.x < FW) setRow(Math.floor((p.y - ROW0) / RH));
+    if (!REDUCED && st.has) process(st, { x: st.x, y: st.y }, p, speedOf(st));
+    st.x = p.x; st.y = p.y; st.t = t; st.has = true;
+    wake();
+  }
+  function letGo(id) {                                                                       // the pointer left, or a finger lifted: a held string slips where it is
+    const st = ptrs.get(id); if (!st) return;
+    if (st.held) release(st, st.held.xp, st.held.d);
+    ptrs.delete(id);
+  }
+  function releaseAll() { for (const id of Array.from(ptrs.keys())) letGo(id); }
+  function pluck(k, x, d) {                                                                  // a pull and a let go, as a finger passing a key would
+    const s = SS[k]; if (!s || REDUCED || s.held) return;
+    const dir = d < 0 ? -1 : 1, st = { held: null, hist: [] };
+    grab(st, s, { x }, dir, 0);
+    release(st, x, dir * Math.min(Math.abs(d), limitFor(k, x, dir)));
+  }
+  function setRow(i) {
+    i = clamp(i, 0, NR - 1); row = i;
+    SPd.T = ROW0 + RH * (i + 0.5);
+    if (REDUCED) snapTo(SPd, SPd.T);
+    wake();
+  }
+  const snapTo = (s, x) => { s.x = s.T = x; s.v = 0; };
+
+  /* drawing: one path per string */
+  const f2 = (n) => n.toFixed(2);
+  function pathHeld(s, H) {
+    const xp = xpc(H.xp), yp = s.y0 + H.d, r0 = Math.min(9, 0.45 * Math.min(xp - X0, X1 - xp));
+    const lx = xp - X0, ly = yp - s.y0, ll = Math.hypot(lx, ly), rx = X1 - xp, ry = s.y0 - yp, rl = Math.hypot(rx, ry);
+    const A = { x: xp - (r0 * lx) / ll, y: yp - (r0 * ly) / ll }, B = { x: xp + (r0 * rx) / rl, y: yp + (r0 * ry) / rl };
+    const Cx = 2 * xp - (A.x + B.x) / 2, Cy = 2 * yp - (A.y + B.y) / 2;                    // control point chosen so the curve's apex is exactly the pointer
+    return 'M' + X0 + ' ' + s.y0 + 'L' + f2(A.x) + ' ' + f2(A.y) + 'Q' + f2(Cx) + ' ' + f2(Cy) + ' ' + f2(B.x) + ' ' + f2(B.y) + 'L' + X1 + ' ' + s.y0;
+  }
+  function pathPoints(s) {                                                                   // the points joined by quadratics through their midpoints
+    const y = s.y; let d = 'M' + X0 + ' ' + f2(s.y0);
+    for (let i = 1; i < N - 1; i++) {
+      const x = px(i), mx = (x + px(i + 1)) / 2, my = s.y0 + (y[i] + y[i + 1]) / 2;
+      d += (i === 1 ? 'L' + f2((px(0) + x) / 2) + ' ' + f2(s.y0 + (y[0] + y[1]) / 2) : '') + 'Q' + f2(x) + ' ' + f2(s.y0 + y[i]) + ' ' + f2(mx) + ' ' + f2(my);
+    }
+    return d + 'L' + X1 + ' ' + f2(s.y0);
+  }
+  const A0 = [210, 210, 215], A1 = [29, 29, 31];
+  function draw(s) {
+    let d, t = 0;
+    if (s.held) {
+      const H = s.held;
+      s.E = energy(s);
+      d = H.b > 0.01 ? pathPoints(s) : pathHeld(s, H);
+      t = Math.min(1, Math.sqrt(s.E / E0));
+    } else if (s.active) {
+      d = pathPoints(s);
+      t = Math.min(1, Math.sqrt(s.E / E0));
+    } else d = REST(s);
+    if (d !== s.dAttr) { s.el.setAttribute('d', d); s.dAttr = d; }
+    const col = 'rgb(' + A0.map((c, q) => Math.round(c + (A1[q] - c) * t)).join(',') + ')', wid = (1 + 0.75 * t).toFixed(2);
+    if (col !== s.col) { s.el.style.stroke = col; s.col = col; }
+    if (wid !== s.wid) { s.el.style.strokeWidth = wid; s.wid = wid; }
+  }
+  function render() {
+    SS.forEach((s) => { if (s.held || s.active || dirty || s.dAttr !== REST(s)) draw(s); });
+    dirty = false;
+    dot.style.transform = 'translate3d(41.5px, ' + f2(SPd.x - 3) + 'px, 0)';
+  }
+
+  /* one frame */
+  function frame(dt) {
+    const frozen = !S.man && S.thaw && performance.now() < S.thaw;                         // the thumbnail's pose stands still until its picture is taken
+    const dtp = frozen ? 0 : dt;
+    acc += Math.min(dtp, MAXDT);
+    const n = Math.floor(acc / SUB + 1e-9); acc -= n * SUB;
+    let busy = frozen;
+    for (const s of SS) {
+      if (s.held) {
+        const H = s.held;
+        if (H.b > 0) { H.b *= Math.exp(-dtp / 0.03); if (H.b < 0.005) { H.b = 0; H.r = null; } }
+        fillHeld(s, H); busy = true;
+      } else if (s.active) {
+        for (let j = 0; j < n; j++) sub(s);
+        stats.subs += n;
+        guard(s);
+        s.E = energy(s);
+        if (s.E < ECUT) { s.y.fill(0); s.v.fill(0); s.active = false; s.E = 0; } else busy = true;
+      }
+    }
+    busy = step(SPd, dt, 0.01, 0.1) || busy;                                               // the marker keeps its own time, so it is settled in the picture
+    render();
+    return busy;
+  }
+  function wake() { if (!raf && !S.man) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop() { raf = 0; const t = performance.now(), dt = clamp((t - last) / 1000, 0.001, 0.1); last = t; if (frame(dt)) wake(); }
+  function manual(on) {
+    if (on) { if (S.man) return; S.t = performance.now() + S.off; S.man = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    else { if (!S.man) return; S.off = S.t - performance.now(); S.man = false; wake(); }
+  }
+  function advance(ms) { if (!S.man) return; for (let n = Math.round(ms / FRAME); n > 0; n--) { S.t += FRAME; frame(FRAME / 1000); } }
+  function reset() {
+    ptrs.clear(); acc = 0; S.thaw = 0; lastFocus = -1;
+    SS.forEach((s) => { s.y.fill(0); s.v.fill(0); s.active = false; s.held = null; s.E = 0; });
+    setRow(2); snapTo(SPd, SPd.T); dirty = true; render(); say('');
+  }
+
+  /* the hand: a mouse (or the ghost, which fires the same events), a finger */
+  document.addEventListener('pointermove', (e) => { onMove(e.pointerId, e.pointerType, e.clientX, e.clientY, now()); }, { passive: true });
+  card.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') letGo(e.pointerId); });
+  document.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') letGo(e.pointerId); });
+  document.addEventListener('pointercancel', (e) => { letGo(e.pointerId); });
+  document.addEventListener('pointerdown', (e) => {
+    if (e.isTrusted) { card.classList.remove('is-kb'); lastInput = 'ptr'; }
+    if (e.pointerType !== 'mouse') letGo(e.pointerId);                                       // a finger starts where it lands: nothing is crossed on the way in
+  }, true);
+  /* the keys */
+  window.addEventListener('keydown', (e) => {
+    if (!e.isTrusted || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+    card.classList.add('is-kb'); lastInput = 'key'; wake();
+  }, true);
+  card.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const i = rows.indexOf(e.target.closest ? e.target.closest('.pl-row') : null);
+    if (i < 0) return;
+    const go = (j) => { e.preventDefault(); if (j >= 0 && j < NR && j !== i) rows[j].focus({ preventScroll: true }); };
+    if (e.key === 'ArrowDown') go(i + 1); else if (e.key === 'ArrowUp') go(i - 1);
+    else if (e.key === 'Home') go(0); else if (e.key === 'End') go(NR - 1);
+    else if (e.key === 'Enter') rows[i].classList.add('is-down');
+  });
+  card.addEventListener('keyup', (e) => { if (e.key === 'Enter') rows.forEach((r) => r.classList.remove('is-down')); });
+  card.addEventListener('focusin', (e) => {
+    const r = e.target.closest ? e.target.closest('.pl-row') : null; if (!r) return;
+    const j = rows.indexOf(r), kb = card.classList.contains('is-kb');
+    if (kb && lastFocus >= 0 && lastFocus !== j && !REDUCED) {                              // focus crossed the line(s) between the two rows: pluck at the middle of the row, towards the way it went
+      const down = j > lastFocus, from = down ? lastFocus : j, to = down ? j : lastFocus;
+      for (let k = from; k < to; k++) pluck(k, (X0 + X1) / 2, down ? 14 : -14);
+    }
+    lastFocus = j;
+    if (kb) setRow(j);
+    wake();
+  });
+  card.addEventListener('focusout', (e) => { if (!(e.relatedTarget && card.contains(e.relatedTarget))) lastFocus = -1; });
+  card.addEventListener('click', (e) => {
+    const r = e.target.closest ? e.target.closest('.pl-row') : null; if (!r) return;
+    e.preventDefault();
+    say('Opened ' + r.querySelector('.pl-tx').textContent);
+  });
+
+  measure(); reset();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(measure);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measure);
+  return { S, SS, CL, ptrs, stats, card, site, svg, dot, rows, SPd, constants: { FW, X0, X1, W, N, DX, ROW0, RH, NR, NL, C, SIG, NU, SUB, HOLD_MAX, HOLD_MIN, PADY, PADX, MIRROR, ECUT, E0 },
+    get BOX() { return BOX; }, get row() { return row; }, measure, reset, manual, advance, frame, render, wake, onMove, letGo, releaseAll, pluck, limitFor, energy, setRow, now, holdOf, speedOf,
+    thaw() { S.thaw = 0; }, freezeFor(ms) { S.thaw = performance.now() + ms; },
+    toClient(x, y) { const r = site.getBoundingClientRect(), s = r.width / FW || 1; return { x: r.left + x * s, y: r.top + y * s }; }, get scale() { return site.getBoundingClientRect().width / FW || 1; } };
+})();
+</script>
+<script>
+(() => {
+  const reduced = QM.reduced, fit = document.getElementById('pl-fit'), card = PL.card;
+  const NOG = /[?&]nog\b/.test(location.search);                             // test switch: no ghost
+  // the window is drawn 720 × 462 and scaled to the room it is given
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    const s = Math.max(0.4, Math.min(aw / 720, ah / 462, 1.7));
+    card.style.setProperty('--s', s.toFixed(5)); fit.style.setProperty('--s', s.toFixed(5));
+    PL.measure();
+  }
+  size();
+  new ResizeObserver(() => { size(); if (holdPose) pose(); }).observe(fit.parentElement);
+
+  /* ---- the ghost: an arrow cursor that fires real pointer events (pointerType mouse, with real velocity) at whatever is under it ---- */
+  const PID = 77, K = PL.constants, XG = 560, FRAME = 1000 / 60;
+  const ease = QM.bezier(0.65, 0, 0.35, 1), soft = QM.bezier(0.45, 0, 0.55, 1), flick = QM.bezier(0.25, 0, 0.2, 1);
+  let SEG = [], TOTAL = 0, PP = { x: XG, y: 205 }, live = false, epoch = 0, resumeT = 0, holdPose = false, raf = 0, gStart = 0, ghostOn = false, loops = 0;
+  const C = (p) => PL.toClient(p.x, p.y);
+  function fire(type, x, y) {
+    const el = document.elementFromPoint(x, y) || document.body;
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: PID, isPrimary: true, button: -1, buttons: 0, view: window }));
+  }
+  function put(p) { const c = C(p); PP = { x: p.x, y: p.y }; QM.ghostAt(c.x, c.y); fire('pointermove', c.x, c.y); }
+
+  /* the loop: down across two lines slowly (each carried, slips, rings), a fast diagonal up across four (the strum), a rest in the empty middle of a row, slowly down across two,
+     a rest, again. It starts from wherever the arrow is: at the pose it is holding the third line */
+  function build() {
+    SEG = []; let t0 = 0, cur = { x: PP.x, y: PP.y };
+    const seg = (ms, fn) => { SEG.push({ a: t0, b: t0 + ms, fn }); t0 += ms; };
+    const go = (x, y, ms, e = ease) => { const f = cur; seg(ms, (k) => ({ x: f.x + (x - f.x) * e(k), y: f.y + (y - f.y) * e(k) })); cur = { x, y }; };
+    const slow = (x, y, v = 0.14) => go(x, y, Math.max(380, Math.hypot(x - cur.x, y - cur.y) / v), soft);
+    const hold = (ms) => { const f = cur; seg(ms, () => f); };
+    const Ly = (k) => PL.SS[k].y0;
+    slow(XG, Ly(3) + 40); hold(800);
+    go(612, Ly(3) + 36, 520, soft); hold(220);
+    go(432, Ly(0) - 28, 250, flick); hold(1300);
+    slow(XG, K.ROW0 + K.RH * 2.5); hold(1100);
+    TOTAL = t0;
+  }
+  const frameAt = (g) => { for (let i = 0; i < SEG.length; i++) if (g < SEG[i].b || i === SEG.length - 1) { const s = SEG[i]; return s.fn(Math.max(0, Math.min(1, (g - s.a) / (s.b - s.a)))); } };
+  function play(g) { put(frameAt(g)); }
+  function tick(now) {
+    raf = 0;
+    if (!ghostOn && now < gStart) { raf = requestAnimationFrame(tick); return; }
+    if (!ghostOn) start();
+    const g = now - gStart;
+    if (g >= TOTAL) { again(); return; }
+    play(g);
+    raf = requestAnimationFrame(tick);
+  }
+  function start() { ghostOn = true; holdPose = false; PL.thaw(); build(); QM.ghostShow(); }
+  function again() { loops++; build(); begin(performance.now() + 100); }
+  function begin(startAt) { live = true; epoch++; gStart = startAt; ghostOn = false; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+
+  /* the pose the page loads in, built at once through the real handlers on the stepped clock: a pointer comes down, carries the second line and slips it (it rings), reaches the
+     third and holds it bent by about 22 px, the marker on the row under it. The clock then stands still, so the picture still has the line above ringing */
+  function pose(V = 0.28) {
+    const pending = live && !ghostOn ? gStart : 0;                           // a film that has not started yet keeps its start time
+    stopScript();
+    PL.reset();
+    if (reduced) return;
+    PL.manual(true);
+    const L3 = PL.SS[2].y0, lim = PL.limitFor(2, XG, 1), dT = Math.max(6, Math.min(22, lim * 0.97)), y1 = PL.SS[1].y0 - 46;
+    const tA = (L3 - y1) / V, tB = 2 * dT / V, y = (ms) => (ms < tA ? y1 + V * ms : L3 + dT * (1 - Math.pow(1 - Math.min(1, (ms - tA) / tB), 2)));
+    const n = Math.ceil((tA + tB) / FRAME);
+    for (let i = 0; i <= n; i++) { put({ x: XG, y: y(Math.min(i * FRAME, tA + tB)) }); PL.advance(FRAME); }
+    PL.manual(false);
+    PL.freezeFor(2400);
+    QM.ghostShow();
+    holdPose = true;
+    if (pending) begin(pending);
+  }
+  function script(first) {
+    if (reduced || NOG) return;
+    begin(performance.now() + (first ? (QM.tile ? 5000 : 3600) : 900));
+  }
+  function stopScript() { live = false; epoch++; cancelAnimationFrame(raf); raf = 0; ghostOn = false; holdPose = false; QM.ghostHide(); PL.letGo(PID); PL.thaw(); }
+  // a real mouse, finger or key takes over; the ghost comes back after 4.5 s of quiet
+  if (!QM.tile && !reduced && !NOG) {
+    const busyHand = () => card.matches(':hover') || (card.contains(document.activeElement) && document.activeElement !== document.body && card.classList.contains('is-kb'));
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;                                // the ghost's own events do not count
+      if (live || holdPose) { stopScript(); }
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again2() { if (!busyHand()) { pose(); script(false); } else resumeT = setTimeout(again2, 1500); }, 4500);
+    };
+    addEventListener('pointermove', touch, { passive: true, capture: true });
+    addEventListener('pointerdown', touch, { passive: true, capture: true });
+    addEventListener('keydown', touch, true);
+  }
+  // the harness hides the ghost when it starts, which can come after the pose on a slow machine: while the pose is held the cursor stays where it is
+  const hideGhost = QM.ghostHide;
+  QM.ghostHide = () => { if (!holdPose) hideGhost(); };
+  // for tests: the script on a virtual clock (the page's own clock steps with it)
+  window.__pl = { PL, put, fire, pose, build, play, begin, stopScript, size, XG, get SEG() { return SEG; }, get TOTAL() { return TOTAL; }, get holdPose() { return holdPose; }, get loops() { return loops; }, get PP() { return PP; },
+    hold() { clearTimeout(resumeT); stopScript(); },
+    virtual(from, to, dt = 1000 / 60) { PL.manual(true); for (let g = from; g < to; g += dt) { play(Math.min(g, TOTAL - 1)); PL.advance(dt); } } };
+  QM.demo({ kind: 'loop', restart() { stopScript(); pose(); script(true); } });
+  pose();
+  script(true);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); if (holdPose || reduced) pose(); });
+})();
+</script>
+</body>
+</html>

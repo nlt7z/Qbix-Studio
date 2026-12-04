@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dappled light · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "dappled-light", "title": "Dappled light", "group": "studio", "added": "2026-12-03", "cat": "backgrounds", "order": 30,
+  "kind": "loop", "preview": { "secs": 9, "skip": 4700 }, "tone": "paper", "shot": 1400,
+  "line": "bars + 3 leaf depths, each blurred once · shade 15.7% at most · sway 5 to 11 s · gust 1.5 s · cloud 2.4 s · parallax springs 0.6 s",
+  "summary": "Willow Counseling's home page in a browser window, lit by the afternoon sun through a window that is out of frame: the soft shadow of its bars and of a tree beyond the glass falls over the headline, the pill and the page. The shadows are drawn once, each branch and leaf cluster blurred a single time into its own picture, and every frame only turns, shifts and lays those pictures over each other. The branches sway on slow layered sines, the leaves flutter on their own, a gust passes from left to right every few seconds, a thin cloud takes more than half the light away and gives it back, and the pointer moves the layers against each other by their depth, as if you moved your head.",
+  "spec": [
+    ["The light", "one opaque canvas the size of the window, multiplied (mix-blend-mode) into the page. Its base is a faint warm white (255, 253, 248) with the bars baked in (13.5% grey at full cover); the leaves are pictures in one cool grey (216, 217, 219, 15% under white) laid by their coverage, so a patch can only go as dark as that grey however many leaves pile up. Measured over 80 s of frames: never darker than 15.7%, 32% of the page at 8% or more, 13% at 12% or more. Lit areas stay white with a hint of warm, shade is a near-neutral cool grey, and the headline keeps 12.5 to 1 in the darkest of it"],
+    ["The bars", "the mullion and the two rails of a 2 by 3 window, an affine shadow (parallel sunlight: the grid is skewed and stretched, 560 x 72 and 185 x 300 px per pane), 22 and 26 px wide. Their edge softens with the distance from the window: four blur levels (1 to 8.5 px) cross-weighted along the light's direction in one picture, built once. The bars do not move"],
+    ["The leaves", "three depths, near / middle / far (11 branches in all, each a tapered twig; 21, 20 and 16 sprays of 5 to 8 pointed leaves on a small stem; a spray is one picture, 5 or 6 variants a depth, mirrored and scaled; a patch of light is kept open around the pill). Blurred once at build: 2.8, 6.4 and 11 px, so the farther the leaf the wider and paler it is: the strongest pixel of a picture is 15.1% for near, 12.8% for middle, 11.5% for far, and a single far leaf is about 5%. Leaves of one spray that overlap add up to a darker patch (a leaf is 70 to 78% coverage, two reach about 93%)"],
+    ["Sway", "each branch turns about its own base (off the window): three sines of 8.5 to 11, 6.2 to 8 and 5 to 6 s, 1.6 to 3.8 degrees in all, the first phases close to each other so the tree breathes together. A spray flutters about its joint, 6 degrees at most, two sines of 0.6 to 1.4 s. All of it a function of the clock, sums of sines with no period, so it never repeats and has no seam"],
+    ["Gust", "every 8.4 s (or on a click, Space or Enter) a front crosses at 760 px/s, left to right (a click from the right half goes right to left). For each branch the envelope is 28.9 u^2 (1 - u)^3 over 1.5 s from the front's arrival: a lean of 3.3 degrees with the wind (the soft limit leaves 2.5) plus a 1.7 Hz tremble of 1.6 degrees, sprays flutter up to 2.1 times as wide. Zero value and slope at both ends, so it neither jumps in nor out; gusts that overlap add and are soft-limited"],
+    ["Cloud", "every 26 s: the whole light goes to 42% over 2.4 s, stays 1.3 s and returns over 2.4 s (smootherstep, so no corner), by the canvas's opacity: the warm and the shade fade together"],
+    ["Parallax", "the pointer's place in the window sets a target for each layer, bars 3, near leaves 6, middle 10, far 14 px at the edge, on two critically damped springs each (response 0.6 s) that start from the value and the velocity on screen, so a new target never restarts anything. The pointer leaving sends all of them home"],
+    ["Cost", "nothing is blurred per frame. A frame copies the bars' picture (opaque) shifted by its spring, lays the far and middle leaves (36 sprays and 8 twigs, drawn at half size on their own canvas, which is laid over once) and then the near ones (21 sprays, 3 twigs) turned about their joints; the bitmap is the window's size times min(device scale, 1.15). It stops off screen and in a hidden tab"],
+    ["Keys and touch", "the window is a focusable region: Space or Enter sends a gust; the pill and the links are real, with a ring only from real key input. A tap sends a gust from the side it is on; a finger dragged over the page moves the layers. Reduced motion is the same light, still"],
+    ["Loop", "the pose at load is built through the real handlers on the stepped clock: the arrow comes in at the lower right and the layers settle. At 5 s in a tile (3.6 s otherwise) the ghost drifts left across the hero (the layers part), rests clear of the text, clicks once (a gust travels right), drifts across to the upper right and comes home; 13.3 s a turn, on a clock that never steps more than 80 ms so a stalled machine plays it slower and does not skip. A real mouse, finger or key takes over at once and it resumes after 4.5 s"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-03"],
+  "where": "The hero of a client's home page that should feel calm and human (a counselling practice, a ceramics studio, a café): the light does the mood work, the type stays plain.",
+  "rules": [
+    "Blur nothing per frame. Every branch and every spray is blurred once into its own picture; a frame only rotates, shifts and composites them.",
+    "Shade never exceeds its plan: about 16% at the darkest (15.7% measured), however much overlaps (leaves are laid by coverage in one grey, not multiplied), the page still reads white and the shade near neutral. The headline's contrast in the darkest shade stays above 12 to 1 (12.5 measured).",
+    "Bars sharp near the window and softer far from it; leaves softer than bars, and the farther the leaf the blurrier and paler. Parallax by depth, never the same shift for every layer.",
+    "All motion is a function of one clock (real elapsed time, or a stepped one). The sway is sums of sines of different periods and never restarts; gusts and the cloud have zero value and slope at both ends.",
+    "Springs retarget from the value and velocity on screen. Nothing is restarted by the pointer.",
+    "The one lime: the pill. No ink slab. Text stays #1d1d1f and #515154; the light falls over it and never replaces it.",
+    "Real input yields the ghost at once; focus rings only from real key input; reduced motion shows the same light still."
+  ],
+  "tags": ["background", "light", "shadow", "leaves", "window", "parallax", "sway", "gust", "canvas", "performance", "web", "Willow Counseling"]
+}
+</script>
+<style data-code>
+/* Dappled light. Willow Counseling's home page in a white browser window, in the system face with Apple's neutrals. The light is one canvas over the page, blended with multiply:
+   it is drawn from script (bars and leaves are pictures blurred once and turned every frame). The one lime is the pill. */
+.dl-fit { position: relative; width: calc(720px * var(--s, 1)); height: calc(462px * var(--s, 1)); }
+.dl { --dl-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: absolute; left: 0; top: 0; width: 720px; height: 462px; transform: scale(var(--s, 1)); transform-origin: 0 0; background: #fff; border-radius: 24px; overflow: hidden; isolation: isolate;
+  font: 400 14px/20px var(--dl-f); letter-spacing: -.01em; color: #1d1d1f; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .08); outline: none; touch-action: pan-y; }
+.dl :where(h2, p) { margin: 0; }
+.dl :where(button) { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; }
+.dl :where(a) { color: inherit; text-decoration: none; }
+.dl button, .dl a { -webkit-tap-highlight-color: transparent; outline: none; }
+
+/* the browser: a bar with the address, then the site */
+.dl-bar { height: 36px; display: flex; align-items: center; justify-content: center; }
+.dl-url { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 14px 0 11px; border-radius: 999px; background: #f5f5f7; font: 400 12px/18px var(--dl-f); letter-spacing: -.006em; color: #6e6e73; }
+.dl-url svg { display: block; width: 11px; height: 11px; fill: none; stroke: #86868b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* the page: a quiet header, a large headline, one line, one pill */
+.dl-head { position: absolute; left: 0; right: 0; top: 36px; height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 32px 0 34px; }
+.dl-logo { font: 600 16px/20px var(--dl-f); letter-spacing: -.016em; }
+.dl-nav { display: flex; gap: 6px; }
+.dl-nav a { height: 28px; padding: 0 11px; border-radius: 999px; font: 500 13px/28px var(--dl-f); letter-spacing: -.008em; transition: background-color 160ms cubic-bezier(.4, 0, .2, 1); }
+.dl-nav a:hover { background: #f5f5f7; }
+.dl-hero { position: absolute; left: 0; right: 0; top: 88px; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; padding-bottom: 26px; text-align: center; }
+.dl-hero h2 { font: 600 62px/66px var(--dl-f); letter-spacing: -.022em; text-wrap: balance; }
+.dl-hero p { margin-top: 16px; font: 400 17px/24px var(--dl-f); letter-spacing: -.012em; color: #515154; }
+.dl-cta { margin-top: 28px; display: inline-flex; align-items: center; height: 44px; padding: 0 26px; border-radius: 999px; background: #B8FF00; color: #1d1d1f; font: 500 16px/20px var(--dl-f); letter-spacing: -.012em;
+  transition: transform 100ms cubic-bezier(.4, 0, .2, 1), filter 160ms cubic-bezier(.4, 0, .2, 1); }
+.dl-cta:hover { filter: brightness(.97); }
+.dl-cta:active { transform: scale(.97); }
+
+/* the light: over everything, multiplied into the page (the canvas is opaque: warm white where the sun lands, cool grey where it does not) */
+.dl-light { position: absolute; left: 0; top: 0; width: 720px; height: 462px; z-index: 3; pointer-events: none; mix-blend-mode: multiply; will-change: opacity; }
+
+/* focus rings come only from real key input (the class), never from :focus-visible */
+.dl.is-kb:focus { outline: 2px solid #1d1d1f; outline-offset: -3px; }
+.dl.is-kb a:focus, .dl.is-kb button:focus { outline: 2px solid #1d1d1f; outline-offset: 2px; }
+
+@media (prefers-reduced-motion: reduce) { .dl * { transition: none !important; } }
+</style>
+<style>
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  html.qm-tile .qm-stage { padding: 14px; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="dl-fit" id="dl-fit">
+ <section class="dl" id="dl-card" tabindex="0" aria-label="Willow Counseling home page in afternoon light. Press Space or Enter for a gust of wind.">
+  <div class="dl-bar" aria-hidden="true"><span class="dl-url"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.200" y="5.200" width="7.600" height="5" rx="1.500"/><path d="M4 5.200V3.800a2 2 0 0 1 4 0v1.400"/></svg>willowcounseling.com</span></div>
+  <header class="dl-head">
+   <a class="dl-logo" href="#">Willow Counseling</a>
+   <nav class="dl-nav" aria-label="Main"><a href="#">Approach</a><a href="#">Fees</a><a href="#">Contact</a></nav>
+  </header>
+  <div class="dl-hero">
+   <h2>A calmer week.<br>Starts here.</h2>
+   <p>Counseling in Seattle and online, with evening hours.</p>
+   <button type="button" class="dl-cta" id="dl-cta">Book a first session</button>
+  </div>
+  <canvas class="dl-light" id="dl-light" aria-hidden="true"></canvas>
+  <p class="sr-only" id="dl-msg" role="status" aria-live="polite"></p>
+ </section>
+</div>
+<!-- /code -->
+  <div class="qm-ui"><span>Move the pointer to shift the layers by their depth, click the page (or press Space or Enter) for a gust of wind from your side. Every few seconds one passes by itself, and once in a while a cloud</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Dappled light. The shadows are pictures made once: the window's bars (one picture, four blur levels cross-weighted by the distance from the window) and, for each of three depths,
+   a tapered twig per branch and a few variants of a leaf spray, every one blurred a single time at build. A frame only copies the bars' picture (a warm-white base with the bars in it),
+   turns each spray about its joint, shifts each layer by its parallax spring and lays the sprays over it. They are all one grey laid by coverage, so overlaps never go below that grey;
+   the canvas is multiplied into the page.
+   Everything moving is a function of one clock: the page's own (performance.now()), or a stepped one for tests (manual / advance). Units are card px; the window is drawn 720 x 462. */
+const DL = (() => {
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById('dl-' + id);
+  const card = $('card'), cv = $('light'), msg = $('msg');
+  const FW = 720, FH = 462, MG = 40, KMAX = 1.15;                                              // the window, the margin the bars' picture keeps for parallax, the cap on the light's pixel ratio
+  const TAU = Math.PI * 2, RAD = Math.PI / 180;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const smoother = (x) => { x = clamp(x, 0, 1); return x * x * x * (x * (6 * x - 15) + 10); };   // zero value, slope and curvature at both ends
+  const frac = (x) => x - Math.floor(x);
+  function rng(seed) { let a = seed >>> 0; return () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+
+  /* ---- the plan ---- */
+  const WARM = [255, 253, 248];                                                                // where the sun lands: white with a hint of warm (multiplied into the page)
+  const shade = (D) => [Math.round(255 * (1 - D * 1.01)), Math.round(255 * (1 - D * 0.985)), Math.round(255 * (1 - D * 0.93))];   // a cool near-neutral grey that is D darker than white
+  const css = (c) => 'rgb(' + c.join(',') + ')';
+  // the window's bars as lines on the page (parallel light: an affine shadow). U and V are the pane's two sides after the skew; a rail runs along U, the mullion along V
+  const U = [560, 72], V = [185, 300];
+  const BARS = [{ p: [0, 115.7], d: U, th: 22 }, { p: [185, 415.7], d: U, th: 22 }, { p: [498, 231], d: V, th: 26 }];
+  const BAR_D = 0.135, LEAF_D = 0.15, SIG0 = 1.0, SIG1 = 8.5;                                                 // the bars' darkness, their blur next to the window and at the far corner
+  const BAR_PAR = 3;
+  // leaf depths, far to near: blur sigma, the grey's darkness, one leaf's coverage, leaf length, parallax at the edge (px), seed, twig width (base, tip), spray stem width,
+  // lo: the pixel ratio of its picture as a share of the light's (far and middle are so soft that half is plenty; they are drawn together on a half-size canvas)
+  // a branch: base x, y (off the window), direction (deg, 0 = right, 90 = down), length, bend, sprays, sway (deg), id
+  const LAYERS = [
+    { name: 'far', sigma: 11, D: LEAF_D, a: 0.7, L0: 38, par: 14, seed: 11, tw: [7, 2.5], sw: 2.4, nv: 5, lo: 0.5,
+      br: [[-110, -60, 33, 840, 70, 6, 3.6], [250, -130, 78, 660, -50, 5, 3.2], [730, -120, 114, 620, 55, 6, 3.8], [-100, 210, 10, 720, 60, 4, 3.0]] },
+    { name: 'mid', sigma: 6.4, D: LEAF_D, a: 0.70, L0: 34, par: 10, seed: 23, tw: [5, 1.8], sw: 1.9, nv: 6, lo: 0.5,
+      br: [[-90, 10, 27, 640, 55, 7, 2.8], [470, -110, 96, 480, -40, 6, 3.2], [800, 70, 152, 640, 40, 7, 2.6], [-70, 340, -12, 430, 30, 4, 2.4]] },
+    { name: 'near', sigma: 2.8, D: LEAF_D, a: 0.78, L0: 34, par: 6, seed: 37, tw: [5, 1.5], sw: 1.7, nv: 6, lo: 1,
+      br: [[-70, -50, 42, 500, 45, 8, 1.9], [800, -40, 124, 440, -38, 8, 2.2], [420, -100, 86, 330, 30, 5, 1.6]] }
+  ];
+  const CLEAR = { x: 360, y: 366, rx: 170, ry: 76 };                                           // a patch of light kept open around the pill (near and middle sprays stay out of it)
+  const GUST = { speed: 760, dur: 1.5, freq: 1.7, lean: 3.3, osc: 1.6, flut: 1.5, G0: 6, GP: 8.4 };   // front px/s, the envelope's length (s), tremble Hz, degrees, spray flutter gain, first gust (s) and spacing
+  const CLOUD = { P: 26, T0: 17.8, dn: 2.4, hold: 1.3, up: 2.4, min: 0.42 };
+  const STILL_T = 2;                                                                           // the moment reduced motion shows
+
+  /* ---- Gaussian blur of an alpha plane, three box passes: done at build only ---- */
+  function boxes(sigma, n) {
+    const wi = Math.sqrt((12 * sigma * sigma) / n + 1); let wl = Math.floor(wi); if (wl % 2 === 0) wl--;
+    const wu = wl + 2, mi = (12 * sigma * sigma - n * wl * wl - 4 * n * wl - 3 * n) / (-4 * wl - 4), m = Math.round(mi), r = [];
+    for (let i = 0; i < n; i++) r.push(((i < m ? wl : wu) - 1) / 2);
+    return r;
+  }
+  function boxH(s, d, w, h, r) { const iv = 1 / (2 * r + 1); for (let y = 0; y < h; y++) { const o = y * w; let acc = 0; for (let x = 0; x <= r && x < w; x++) acc += s[o + x]; for (let x = 0; x < w; x++) { d[o + x] = acc * iv; const ad = x + r + 1, rm = x - r; if (ad < w) acc += s[o + ad]; if (rm >= 0) acc -= s[o + rm]; } } }
+  function boxV(s, d, w, h, r) { const iv = 1 / (2 * r + 1); for (let x = 0; x < w; x++) { let acc = 0; for (let y = 0; y <= r && y < h; y++) acc += s[y * w + x]; for (let y = 0; y < h; y++) { d[y * w + x] = acc * iv; const ad = y + r + 1, rm = y - r; if (ad < h) acc += s[ad * w + x]; if (rm >= 0) acc -= s[rm * w + x]; } } }
+  function gauss(a, w, h, sigma) { if (sigma < 0.5) return a; const t = new Float32Array(a.length); for (const r of boxes(sigma, 3)) { boxH(a, t, w, h, r); boxV(t, a, w, h, r); } return a; }
+  /* a coverage plane becomes a picture in one flat colour with that coverage as its alpha */
+  function pack(a, w, h, rgb) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const g = c.getContext('2d'), im = g.createImageData(w, h), d = im.data;
+    for (let i = 0, n = w * h; i < n; i++) { d[i * 4] = rgb[0]; d[i * 4 + 1] = rgb[1]; d[i * 4 + 2] = rgb[2]; d[i * 4 + 3] = Math.min(255, (a[i] * 255 + 0.5) | 0); }
+    g.putImageData(im, 0, 0);
+    return c;
+  }
+  /* draw white shapes (card px) into a scratch canvas, read their alpha, blur it, and keep it as a picture; ox, oy: where the sprite's own origin sits in it (card px) */
+  function sprite(W, H, k, sigma, rgb, ox, oy, draw) {
+    const w = Math.max(1, Math.ceil(W * k)), h = Math.max(1, Math.ceil(H * k));
+    const s = document.createElement('canvas'); s.width = w; s.height = h;
+    const g = s.getContext('2d', { willReadFrequently: true });
+    g.scale(k, k); g.translate(ox, oy); draw(g);
+    const d = g.getImageData(0, 0, w, h).data, a = new Float32Array(w * h);
+    for (let i = 0, n = w * h; i < n; i++) a[i] = d[i * 4 + 3] / 255;
+    gauss(a, w, h, sigma * k);
+    return { c: pack(a, w, h, rgb), ox, oy, w: w / k, h: h / k };
+  }
+
+  /* ---- the bars: one picture, blurred at four levels and cross-weighted by the distance from the window (top left to bottom right) ---- */
+  function buildBars(k) {
+    const kb = k, w = Math.ceil((FW + 2 * MG) * kb), h = Math.ceil((FH + 2 * MG) * kb);
+    const s = document.createElement('canvas'); s.width = w; s.height = h;
+    const g = s.getContext('2d', { willReadFrequently: true });
+    g.setTransform(kb, 0, 0, kb, MG * kb, MG * kb); g.fillStyle = '#fff';
+    for (const b of BARS) {
+      const len = Math.hypot(b.d[0], b.d[1]), ux = b.d[0] / len, uy = b.d[1] / len, nx = -uy, ny = ux, hh = b.th / 2, R = 2600, p = b.p;
+      g.beginPath();
+      g.moveTo(p[0] - ux * R + nx * hh, p[1] - uy * R + ny * hh); g.lineTo(p[0] + ux * R + nx * hh, p[1] + uy * R + ny * hh);
+      g.lineTo(p[0] + ux * R - nx * hh, p[1] + uy * R - ny * hh); g.lineTo(p[0] - ux * R - nx * hh, p[1] - uy * R - ny * hh);
+      g.closePath(); g.fill();
+    }
+    const d = g.getImageData(0, 0, w, h).data, cov = new Float32Array(w * h), out = new Float32Array(w * h), NL = 4;
+    for (let i = 0, n = w * h; i < n; i++) cov[i] = d[i * 4 + 3] / 255;
+    for (let j = 0; j < NL; j++) {
+      const a = cov.slice(), sg = SIG0 + ((SIG1 - SIG0) * j) / (NL - 1);
+      gauss(a, w, h, sg * kb);
+      for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+        const sp = clamp((((x / kb - MG) * 0.84 + (y / kb - MG) * 0.54)) / 854, 0, 1), wt = Math.max(0, 1 - Math.abs(sp - j / (NL - 1)) * (NL - 1));
+        if (wt > 0) out[y * w + x] += a[y * w + x] * wt;
+      }
+    }
+    // the page's light with the bars in it: warm white where the sun lands, the bars' cool grey by coverage; opaque, so a frame lays it down with one copy
+    const c = document.createElement('canvas'); c.width = w; c.height = h;
+    const gg = c.getContext('2d'), im = gg.createImageData(w, h), dd = im.data, sh = shade(BAR_D);
+    for (let i = 0, n = w * h; i < n; i++) { const a = out[i]; dd[i * 4] = WARM[0] + (sh[0] - WARM[0]) * a + 0.5; dd[i * 4 + 1] = WARM[1] + (sh[1] - WARM[1]) * a + 0.5; dd[i * 4 + 2] = WARM[2] + (sh[2] - WARM[2]) * a + 0.5; dd[i * 4 + 3] = 255; }
+    gg.putImageData(im, 0, 0);
+    return { c };
+  }
+
+  /* ---- leaves: a pointed leaf, a spray of them on a small stem, a branch with a tapered twig ---- */
+  function leafPath(g, x, y, ang, l, w, bend) {
+    g.save(); g.translate(x, y); g.rotate(ang); g.beginPath(); g.moveTo(0, 0);
+    g.bezierCurveTo(l * 0.2, -w * 0.62, l * 0.62, -w * 0.58 + bend * 0.4, l, bend);
+    g.bezierCurveTo(l * 0.64, w * 0.66 + bend * 0.4, l * 0.22, w * 0.6, 0, 0);
+    g.fill(); g.restore();
+  }
+  function genSpray(r, L0) {                                                                   // 5 to 8 leaves along a curved stem, alternate sides, one at the tip
+    const nl = 5 + ((r() * 4) | 0), stem = L0 * (0.8 + r() * 0.8), bendS = (r() - 0.5) * 0.7, seg = 6, pts = [], leaves = [];
+    let px = 0, py = 0, an = (r() - 0.5) * 0.3;
+    for (let i = 0; i <= seg; i++) { pts.push({ x: px, y: py, a: an }); px += (Math.cos(an) * stem) / seg; py += (Math.sin(an) * stem) / seg; an += bendS / seg; }
+    for (let i = 0; i < nl - 1; i++) {
+      const u = 0.25 + (0.75 * (i + r() * 0.5)) / (nl - 1), p = pts[Math.min(seg, Math.round(u * seg))], side = i % 2 ? 1 : -1, l = L0 * (0.85 + r() * 0.5);
+      leaves.push({ x: p.x, y: p.y, a: p.a + side * (0.42 + r() * 0.5), l, w: l * (0.3 + r() * 0.08), bend: l * (0.04 + r() * 0.08) * (r() < 0.5 ? 1 : -1), al: 0.9 + r() * 0.2 });
+    }
+    const e = pts[seg], l = L0 * (0.9 + r() * 0.4);
+    leaves.push({ x: e.x, y: e.y, a: e.a + (r() - 0.5) * 0.3, l, w: l * (0.3 + r() * 0.06), bend: l * (r() - 0.5) * 0.14, al: 1 });
+    return { pts, leaves };
+  }
+  function spraySprite(r, cfg, k) {
+    const geo = genSpray(r, cfg.L0), pad = Math.ceil(cfg.sigma * 3.2 + 4), rgb = shade(cfg.D);
+    let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    const add = (x, y) => { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); };
+    geo.pts.forEach((p) => add(p.x, p.y));
+    geo.leaves.forEach((lf) => { const ca = Math.cos(lf.a), sa = Math.sin(lf.a); for (const q of [[0, 0], [1, 0], [0.45, 0.55], [0.45, -0.55]]) { const lx = q[0] * lf.l, ly = q[1] * lf.w + (q[0] === 1 ? lf.bend : 0); add(lf.x + ca * lx - sa * ly, lf.y + sa * lx + ca * ly); } });
+    const W = x1 - x0 + 2 * pad, H = y1 - y0 + 2 * pad, ox = pad - x0, oy = pad - y0;
+    return sprite(W, H, k, cfg.sigma, rgb, ox, oy, (g) => {
+      g.strokeStyle = 'rgba(255,255,255,' + cfg.a + ')'; g.lineWidth = cfg.sw; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath(); geo.pts.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y))); g.stroke();
+      geo.leaves.forEach((lf) => { g.fillStyle = 'rgba(255,255,255,' + Math.min(1, cfg.a * lf.al) + ')'; leafPath(g, lf.x, lf.y, lf.a, lf.l, lf.w, lf.bend); });
+    });
+  }
+  function twigSprite(L, curve, cfg, k) {                                                      // the bare twig in the branch's own frame: x along it from the base, y across
+    const pad = Math.ceil(cfg.sigma * 3.2 + 4), N = 40, x0 = -30, x1 = L + 12, pts = [];
+    for (let i = 0; i <= N; i++) {
+      const x = x0 + ((x1 - x0) * i) / N, s = Math.max(0, x) / L, y = curve * s * s, sl = (2 * curve * s) / L, nn = Math.hypot(sl, 1), wd = (cfg.tw[0] + (cfg.tw[1] - cfg.tw[0]) * clamp(s, 0, 1)) / 2;
+      pts.push({ x, y, nx: -sl / nn, ny: 1 / nn, wd });
+    }
+    const ymin = Math.min(0, curve) - cfg.tw[0] - pad, ymax = Math.max(0, curve) + cfg.tw[0] + pad, ox = pad - x0, oy = -ymin;
+    return sprite(x1 - x0 + 2 * pad, ymax - ymin, k, cfg.sigma, shade(cfg.D), ox, oy, (g) => {
+      g.fillStyle = 'rgba(255,255,255,' + Math.min(1, cfg.a * 1.05) + ')'; g.beginPath();
+      pts.forEach((p, i) => (i ? g.lineTo(p.x + p.nx * p.wd, p.y + p.ny * p.wd) : g.moveTo(p.x + p.nx * p.wd, p.y + p.ny * p.wd)));
+      for (let i = N; i >= 0; i--) g.lineTo(pts[i].x - pts[i].nx * pts[i].wd, pts[i].y - pts[i].ny * pts[i].wd);
+      g.closePath(); g.fill();
+    });
+  }
+
+  /* ---- the tree: branches with their sprays, all numbers from a seeded stream so the picture is the same every load ---- */
+  const TREE = [];                                                                             // per layer: { cfg, br: [{ bx, by, phi, L, curve, sg, xc, amp, P, ph, gph, cl: [...] }] }
+  function plan() {
+    LAYERS.forEach((cfg, li) => {
+      const r = rng(cfg.seed), L = { cfg, br: [] };
+      cfg.br.forEach((d, bi) => {
+        const [bx, by, phiD, len, curve, n, amp] = d, phi = phiD * RAD, ca = Math.cos(phi), sa = Math.sin(phi);
+        const b = { bx, by, phi, L: len, curve, sg: Math.sign(sa) || 1, xc: clamp(bx + 0.55 * len * ca, 0, FW), amp, cl: [], twig: null,
+          P: [8.5 + r() * 2.5, 6.2 + r() * 1.8, 5 + r() * 1], ph: [0.7 * bi + r() * 0.9, r() * TAU, r() * TAU], gph: r() * TAU };
+        for (let i = 0; i <= n; i++) {
+          const s = i === n ? 1 : 0.22 + (0.78 * (i + r() * 0.7)) / n, jx = s * len, jy = curve * s * s, slope = Math.atan2(2 * curve * s, len);
+          const rel = i === n ? slope + (r() - 0.5) * 0.4 : slope + (i % 2 ? 1 : -1) * (0.5 + r() * 0.7);
+          const sc = 0.85 + r() * 0.35, flip = r() < 0.5 ? -1 : 1, v = (r() * cfg.nv) | 0;
+          const wx = bx + ca * jx - sa * jy, wy = by + sa * jx + ca * jy, cx = wx + Math.cos(phi + rel) * 55 * sc, cy = wy + Math.sin(phi + rel) * 55 * sc;
+          const cr = li === 0 ? 1.25 : 1, hole = ((cx - CLEAR.x) / (CLEAR.rx * cr)) ** 2 + ((cy - CLEAR.y) / (CLEAR.ry * cr)) ** 2 < 1;
+          if (hole) { r(); r(); r(); r(); continue; }
+          b.cl.push({ jx, jy, rel, sc, flip, v, F: 4 + r() * 2, p1: 0.6 + r() * 0.8, p2: 0.8 + r() * 0.6, f1: r() * TAU, f2: r() * TAU });
+        }
+        L.br.push(b);
+      });
+      TREE.push(L);
+    });
+  }
+  plan();
+
+  /* ---- build the pictures for a pixel ratio k ---- */
+  let K = 0, BARSPR = null, SPR = [], gx = null, CW = 0, CH = 0, LOW = null, LW = 0, LH = 0, KL = 0, buildMs = 0;
+  function build(k) {
+    const tb = performance.now();
+    K = k; CW = Math.round(FW * k); CH = Math.round(FH * k);
+    cv.width = CW; cv.height = CH; gx = cv.getContext('2d', { alpha: false });
+    BARSPR = buildBars(k);
+    SPR = TREE.map((L) => {
+      const r = rng(L.cfg.seed * 7 + 3), variants = [], kk = k * L.cfg.lo;
+      for (let i = 0; i < L.cfg.nv; i++) variants.push(spraySprite(r, L.cfg, kk));
+      L.br.forEach((b) => { b.twig = twigSprite(b.L, b.curve, L.cfg, kk); });
+      return variants;
+    });
+    KL = k * 0.5; LW = Math.round(FW * KL); LH = Math.round(FH * KL);                          // the half-size canvas that the far and middle leaves share
+    const lc = document.createElement('canvas'); lc.width = LW; lc.height = LH; LOW = lc.getContext('2d');
+    buildMs = performance.now() - tb;
+  }
+
+  /* ---- springs (critically damped, exact for any dt), the pointer's parallax ---- */
+  const R_PAR = 0.6;
+  const mk = (x = 0, resp = R_PAR) => ({ x, v: 0, T: x, w: TAU / resp });
+  function step(s, dt) {
+    const d = s.x - s.T;
+    if (d === 0 && s.v === 0) return;
+    const c = s.v + s.w * d, e = Math.exp(-s.w * dt);
+    s.x = s.T + (d + c * dt) * e; s.v = (s.v - s.w * c * dt) * e;
+    if (Math.abs(s.x - s.T) < 0.002 && Math.abs(s.v) < 0.01) { s.x = s.T; s.v = 0; }
+  }
+  const PAR = { bars: { x: mk(), y: mk() }, far: { x: mk(), y: mk() }, mid: { x: mk(), y: mk() }, near: { x: mk(), y: mk() } };
+  const AMP = { bars: BAR_PAR, far: 14, mid: 10, near: 6 };
+  function aim(nx, ny) { for (const k in PAR) { PAR[k].x.T = nx * AMP[k]; PAR[k].y.T = ny * AMP[k] * 0.8; } }
+  const P = { x: -999, y: -999, has: false };
+
+  /* ---- the clock, gusts and the cloud ---- */
+  const S = { t: 0, man: false, off: 0 };                                                      // ms; man: a stepped clock (tests, the pose); off: the page clock's offset
+  const now = () => (S.man ? S.t : performance.now() + S.off);
+  const clicks = [];
+  const gl = [];
+  function gustList(t) {                                                                       // the gusts that can touch the picture at t: the ambient ones (a function of t) and the sent ones
+    gl.length = 0;
+    const k0 = Math.floor((t - 5 - GUST.G0) / GUST.GP), k1 = Math.ceil((t - GUST.G0) / GUST.GP);
+    for (let k = k0; k <= k1; k++) { const tk = GUST.G0 + GUST.GP * k + 0.6 * (frac(Math.sin(k * 91.7 + 2.3) * 437.5) - 0.5); if (tk <= t && t - tk < 4.5) gl.push({ t0: tk, dir: 1 }); }
+    for (const c of clicks) if (c.t0 <= t && t - c.t0 < 4.5) gl.push(c);
+    return gl;
+  }
+  const GS = { e: 0, lean: 0, osc: 0 };
+  function gustFor(b, t, list) {                                                               // one branch: the front arrives at its x; an envelope with zero value and slope at both ends
+    let e = 0, lean = 0, osc = 0;
+    for (const g of list) {
+      const arr = g.t0 + (g.dir > 0 ? b.xc + 150 : FW + 150 - b.xc) / GUST.speed, u = (t - arr) / GUST.dur;
+      if (u <= 0 || u >= 1) continue;
+      const f = 28.935 * u * u * (1 - u) * (1 - u) * (1 - u);
+      e += f; lean -= g.dir * f; osc += f * Math.sin(TAU * GUST.freq * (t - arr) + b.gph);
+    }
+    const q = 1 / (1 + 0.3 * e);                                                               // gusts that overlap add, softly limited
+    GS.e = e * q; GS.lean = lean * q; GS.osc = osc * q;
+    return GS;
+  }
+  function cloud(t) {
+    let u = (((t - CLOUD.T0) % CLOUD.P) + CLOUD.P) % CLOUD.P;
+    if (u < CLOUD.dn) return 1 - (1 - CLOUD.min) * smoother(u / CLOUD.dn);
+    u -= CLOUD.dn; if (u < CLOUD.hold) return CLOUD.min;
+    u -= CLOUD.hold; if (u < CLOUD.up) return CLOUD.min + (1 - CLOUD.min) * smoother(u / CLOUD.up);
+    return 1;
+  }
+
+  /* ---- one frame: all of it a function of t and the parallax springs ---- */
+  let lastC = -1, vis = true, raf = 0, last = 0;
+    function drawLayer(li, t, list, g) {
+    const L = TREE[li], par = PAR[L.cfg.name], px = par.x.x, py = par.y.x, k = K * L.cfg.lo, vs = SPR[li];
+    for (const b of L.br) {
+      const gs = gustFor(b, t, list);
+      const sway = b.amp * (0.5 * Math.sin((TAU * t) / b.P[0] + b.ph[0]) + 0.32 * Math.sin((TAU * t) / b.P[1] + b.ph[1]) + 0.18 * Math.sin((TAU * t) / b.P[2] + b.ph[2]));
+      const th = b.phi + (sway + b.sg * (gs.lean * GUST.lean + gs.osc * GUST.osc)) * RAD, ca = Math.cos(th), sa = Math.sin(th), fg = 1 + GUST.flut * gs.e;
+      const bx = b.bx + px, by = b.by + py, tw = b.twig;
+      g.setTransform(ca * k, sa * k, -sa * k, ca * k, bx * k, by * k);
+      g.drawImage(tw.c, -tw.ox, -tw.oy, tw.w, tw.h);
+      for (const c of b.cl) {
+        const wx = bx + ca * c.jx - sa * c.jy, wy = by + sa * c.jx + ca * c.jy;
+        if (wx < -170 || wx > FW + 170 || wy < -170 || wy > FH + 170) continue;
+        const fl = c.F * fg * (0.62 * Math.sin((TAU * t) / c.p1 + c.f1) + 0.38 * Math.sin((TAU * t) / c.p2 + c.f2)) * RAD;
+        const an = th + c.rel + fl, cs = Math.cos(an) * c.sc * k, sn = Math.sin(an) * c.sc * k, sp = vs[c.v];
+        g.setTransform(cs, sn, -sn * c.flip, cs * c.flip, wx * k, wy * k);
+        g.drawImage(sp.c, -sp.ox, -sp.oy, sp.w, sp.h);
+      }
+    }
+  }
+  function render(t) {
+    const c = cloud(t);
+    if (c !== lastC) { cv.style.opacity = c.toFixed(4); lastC = c; }
+    gx.setTransform(1, 0, 0, 1, 0, 0);
+    gx.drawImage(BARSPR.c, (PAR.bars.x.x - MG) * K, (PAR.bars.y.x - MG) * K, (FW + 2 * MG) * K, (FH + 2 * MG) * K);
+    const list = gustList(t);
+    LOW.setTransform(1, 0, 0, 1, 0, 0); LOW.clearRect(0, 0, LW, LH);
+    drawLayer(0, t, list, LOW); drawLayer(1, t, list, LOW);
+    gx.drawImage(LOW.canvas, 0, 0, CW, CH);
+    drawLayer(2, t, list, gx);
+  }
+  function frame(dt, draw = true) {
+    for (const k in PAR) { step(PAR[k].x, dt); step(PAR[k].y, dt); }
+    if (draw) render(now() / 1000);
+  }
+
+  /* ---- the loop: real time, paused off screen and in a hidden tab (the clock keeps its own time, so nothing is lost) ---- */
+  function wake() { if (!raf && !S.man && vis && !document.hidden && !REDUCED) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop() { raf = 0; if (!vis || document.hidden) return; const n = performance.now(), dt = clamp((n - last) / 1000, 0.001, 0.1); last = n; frame(dt); wake(); }
+  const FRAME = 1000 / 60;
+  function manual(on) {
+    if (on) { if (S.man) return; S.t = performance.now() + S.off; S.man = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    else { if (!S.man) return; S.off = S.t - performance.now(); S.man = false; wake(); }
+  }
+  function advance(ms, each, last = true) { if (!S.man) return; const n = Math.round(ms / FRAME); for (let i = 0; i < n; i++) { S.t += FRAME; frame(FRAME / 1000, !!each || (last && i === n - 1)); if (each) each(S.t / 1000, i); } }   // each: a test's hook, drawn every step; otherwise only the last step is drawn
+  function setClock(sec) { S.t = sec * 1000; if (!S.man) S.off = S.t - performance.now(); }
+  function seek(sec) { setClock(sec); render(sec); }
+  function reset(draw = true) { clicks.length = 0; for (const k in PAR) { PAR[k].x.x = PAR[k].x.T = PAR[k].y.x = PAR[k].y.T = 0; PAR[k].x.v = PAR[k].y.v = 0; } P.has = false; if (draw) render(now() / 1000); }
+
+  /* ---- the hand: a mouse, a finger (or the ghost, which fires the same events) ---- */
+  const HX = (FW / 2) * 1.15, HY = (FH / 2) * 1.15;
+  function onMove(cx, cy) {
+    const r = card.getBoundingClientRect(), sc = r.width / FW || 1;
+    P.x = (cx - r.left) / sc; P.y = (cy - r.top) / sc; P.has = true;
+    aim(clamp((P.x - FW / 2) / HX, -1, 1), clamp((P.y - FH / 2) / HY, -1, 1));
+    wake();
+  }
+  function gust(dir, t) { clicks.push({ t0: t == null ? now() / 1000 : t, dir }); while (clicks.length > 40) clicks.shift(); msg.textContent = dir > 0 ? 'A gust of wind from the left.' : 'A gust of wind from the right.'; wake(); }
+  function off() { P.has = false; aim(0, 0); wake(); }
+  if (!REDUCED) {
+    document.addEventListener('pointermove', (e) => onMove(e.clientX, e.clientY), { passive: true });
+    document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') off(); });
+    for (const ev of ['pointerup', 'pointercancel']) document.addEventListener(ev, (e) => { if (e.pointerType === 'touch') off(); }, { passive: true });   // a finger lifted (or taken by a scroll) sends the layers home
+    card.addEventListener('click', (e) => {
+      if (e.target.closest && e.target.closest('a, button')) return;
+      const r = card.getBoundingClientRect();
+      gust(e.clientX < r.left + r.width / 2 ? 1 : -1);
+    });
+  }
+  document.addEventListener('pointerdown', (e) => { if (e.isTrusted) card.classList.remove('is-kb'); }, true);
+  window.addEventListener('keydown', (e) => {                                                  // rings only from real key input
+    if (!e.isTrusted || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+    card.classList.add('is-kb');
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    if (REDUCED || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+    if ((e.key === ' ' || e.key === 'Enter') && (e.target === card || e.target === document.body)) { e.preventDefault(); gust(1); }
+  });
+  for (const a of card.querySelectorAll('a[href="#"]')) a.addEventListener('click', (e) => e.preventDefault());
+
+  /* ---- size: the bitmap is the window's size times min(device scale, 1.15) ---- */
+  let wanted = 0;
+  function layout(scale) {
+    const k = clamp(scale * (window.devicePixelRatio || 1), 0.5, KMAX);
+    if (!K || Math.abs(k - K) / K > 0.12) { build(k); lastC = -1; render(now() / 1000); }
+    wanted = k;
+  }
+  if ('IntersectionObserver' in window) new IntersectionObserver((es) => { vis = es[es.length - 1].isIntersecting; if (vis) wake(); else if (raf) { cancelAnimationFrame(raf); raf = 0; } }).observe(card);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { if (raf) { cancelAnimationFrame(raf); raf = 0; } } else wake(); });
+
+  /* a still of the same light, for reduced motion */
+  function still() { setClock(STILL_T); S.man = true; render(STILL_T); }
+
+  return { S, PAR, P, TREE, LAYERS, BARS, GUST, CLOUD, CLEAR, card, cv, constants: { FW, FH, MG, KMAX, BAR_D, STILL_T, WARM }, now, frame, render, gustList, gustFor, cloud, manual, advance, setClock, seek, reset, wake, onMove, aim, off, gust, layout, still, shade, drawLayer, get LOW() { return LOW; }, get BARSPR() { return BARSPR; }, get LW() { return LW; }, get buildMs() { return buildMs; },
+    get K() { return K; }, get raf() { return raf; }, get SPR() { return SPR; }, get vis() { return vis; }, get gx() { return gx; }, get CW() { return CW; }, get CH() { return CH; }, get clicks() { return clicks; },
+    toClient(x, y) { const r = card.getBoundingClientRect(), s = r.width / FW || 1; return { x: r.left + x * s, y: r.top + y * s }; }, get scale() { return card.getBoundingClientRect().width / FW || 1; } };
+})();
+</script>
+<script>
+(() => {
+  const reduced = QM.reduced, fit = document.getElementById('dl-fit'), card = DL.card;
+  const NOG = /[?&]nog\b/.test(location.search);                             // test switch: no ghost
+  const T0 = (() => { const m = /[?&]t=([\d.]+)/.exec(location.search); return m ? parseFloat(m[1]) : 0.2; })();
+  // the window is drawn 720 × 462 and scaled to the room it is given
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    const s = Math.max(0.4, Math.min(aw / 720, ah / 462, 1.7));
+    card.style.setProperty('--s', s.toFixed(5)); fit.style.setProperty('--s', s.toFixed(5));
+    const changed = Math.abs(s - lastS) > 1e-4; lastS = s;
+    DL.layout(s);
+    return changed;
+  }
+  let lastS = 0;
+  size();
+  new ResizeObserver(() => { if (size()) { if (reduced) DL.still(); else if (holdPose) pose(); } }).observe(fit.parentElement);
+
+  /* ---- the ghost: an arrow cursor that fires real pointer events (and one click) at whatever is under it ---- */
+  const PID = 77, ease = QM.bezier(0.65, 0, 0.35, 1), soft = QM.bezier(0.45, 0, 0.55, 1);
+  let SEG = [], EV = [], TOTAL = 0, PP = { x: 0, y: 0 }, live = false, resumeT = 0, holdPose = false, raf = 0, gWait = 0, gClock = 0, lastTick = 0, ghostOn = false, loops = 0, lastG = -1;
+  const REST = { x: 588, y: 398 }, LEFT = { x: 108, y: 352 }, RIGHT = { x: 618, y: 172 };   // lower right and left, upper right: clear of every line of text and of the pill
+  const C = (p) => DL.toClient(p.x, p.y);
+  function fire(type, x, y, down) {
+    const el = document.elementFromPoint(x, y) || document.body;
+    const o = { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, view: window };
+    if (type === 'click') { el.dispatchEvent(new MouseEvent('click', Object.assign({ button: 0, detail: 1 }, o))); return; }
+    el.dispatchEvent(new PointerEvent(type, Object.assign({ pointerType: 'mouse', pointerId: PID, isPrimary: true, button: down === undefined ? -1 : 0, buttons: down ? 1 : 0 }, o)));
+  }
+  function put(p) { const c = C(p); PP = { x: p.x, y: p.y }; QM.ghostAt(c.x, c.y); fire('pointermove', c.x, c.y); }
+  const gEl = () => document.querySelector('.qm-ghost');
+  function press(on) { const g = gEl(); if (g) g.style.scale = on ? '.86' : '1'; const c = C(PP); if (on) fire('pointerdown', c.x, c.y, true); else { fire('pointerup', c.x, c.y, false); fire('click', c.x, c.y); } }
+
+  function build() {
+    SEG = []; EV = []; let t0 = 0, cur = { x: PP.x, y: PP.y };
+    const seg = (ms, fn) => { SEG.push({ a: t0, b: t0 + ms, fn }); t0 += ms; };
+    const go = (p, ms, e = ease) => { const f = cur; seg(ms, (k) => ({ x: f.x + (p.x - f.x) * e(k), y: f.y + (p.y - f.y) * e(k) })); cur = { x: p.x, y: p.y }; };
+    const hold = (ms) => { const f = cur; seg(ms, () => f); };
+    go(LEFT, 3200, soft); hold(500);                                         // drifts to the left of the hero: the layers part; rests clear of every letter
+    EV.push({ at: t0 - 100, f: () => press(true) }, { at: t0, f: () => press(false) });   // clicks once: a gust from the left, travelling right
+    hold(1900);
+    go(RIGHT, 3600, soft); hold(1100);                                       // drifts across the hero to the upper right
+    go(REST, 2400); hold(600);                                               // and home
+    TOTAL = t0;
+  }
+  const frameAt = (g) => { for (let i = 0; i < SEG.length; i++) if (g < SEG[i].b || i === SEG.length - 1) { const s = SEG[i]; return s.fn(Math.max(0, Math.min(1, (g - s.a) / (s.b - s.a)))); } };
+  function play(g) { put(frameAt(g)); for (const e of EV) if (lastG < e.at && e.at <= g) e.f(); lastG = g; }
+  // the script's own clock never takes a step longer than 80 ms, so a machine that stalls (a busy tab, a software renderer) plays it slower instead of skipping what it could not draw
+  function tick() {
+    raf = 0;
+    const n = performance.now(); gClock += Math.min(n - lastTick, 80); lastTick = n;
+    if (!ghostOn && gClock < gWait) { raf = requestAnimationFrame(tick); return; }
+    if (!ghostOn) start();
+    const g = gClock - gWait;
+    if (g >= TOTAL) { again(); return; }
+    play(g);
+    raf = requestAnimationFrame(tick);
+  }
+  function start() { ghostOn = true; holdPose = false; lastG = -1; build(); QM.ghostShow(); }
+  function again() { loops++; begin(100); }
+  function begin(wait) { live = true; gWait = wait; gClock = 0; lastTick = performance.now(); ghostOn = false; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+
+  /* the pose the page loads in, built at once through the real handlers on the stepped clock: the arrow comes in from the right and rests at the lower right, the layers settle on their springs */
+  function pose() {
+    const pending = live && !ghostOn ? Math.max(0, gWait - gClock) : -1;                    // a ghost that has not started yet keeps its wait
+    stopScript();
+    DL.reset(false); DL.manual(true); DL.setClock(T0);
+    const p0 = { x: REST.x + 70, y: REST.y - 100 }, n = 18;
+    for (let i = 0; i <= n; i++) { const k = ease(i / n); put({ x: p0.x + (REST.x - p0.x) * k, y: p0.y + (REST.y - p0.y) * k }); DL.advance(1000 / 60, null, false); }
+    DL.advance(1500);                                                        // the springs settle (response 0.6 s)
+    DL.manual(false);
+    PP = { x: REST.x, y: REST.y };
+    if (!reduced) QM.ghostShow();
+    holdPose = true;
+    if (pending >= 0) begin(pending);
+  }
+  function script(first) {
+    if (reduced || NOG) return;
+    begin(first ? (QM.tile ? 5000 : 3600) : 900);
+  }
+  function stopScript() { live = false; cancelAnimationFrame(raf); raf = 0; ghostOn = false; holdPose = false; const g = gEl(); if (g) g.style.scale = '1'; QM.ghostHide(); }
+  // a real mouse, finger or key takes over; the ghost comes back after 4.5 s of quiet
+  if (!QM.tile && !reduced && !NOG) {
+    const busyHand = () => card.matches(':hover') || (card.contains(document.activeElement) && document.activeElement !== document.body && card.classList.contains('is-kb'));
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;                                // the ghost's own events do not count
+      if (live || holdPose) stopScript();
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again2() { if (!busyHand()) { pose(); script(false); } else resumeT = setTimeout(again2, 1500); }, 4500);
+    };
+    addEventListener('pointermove', touch, { passive: true, capture: true });
+    addEventListener('pointerdown', touch, { passive: true, capture: true });
+    addEventListener('keydown', touch, true);
+  }
+  // the harness hides the ghost when it starts, which can come after the pose on a slow machine: while the pose is held the cursor stays where it is
+  const hideGhost = QM.ghostHide;
+  QM.ghostHide = () => { if (!holdPose) hideGhost(); };
+  // for tests: the script on a virtual clock (the page's own clock steps with it)
+  window.__dl = { DL, put, fire, pose, build, play, begin, stopScript, size, REST, LEFT, RIGHT, get TOTAL() { return TOTAL; }, get holdPose() { return holdPose; }, get loops() { return loops; }, get PP() { return PP; },
+    hold() { clearTimeout(resumeT); stopScript(); },
+    virtual(from, to, dt = 1000 / 60, each) { DL.manual(true); lastG = from - 1; for (let g = from; g < to; g += dt) { const gg = g % TOTAL; if (gg < lastG) lastG = -1; play(Math.min(gg, TOTAL - 1)); DL.advance(dt, each ? (t) => each(t, g) : null); } } };
+  QM.demo({ kind: 'loop', restart() { if (reduced) { DL.still(); return; } stopScript(); pose(); script(true); } });
+  if (reduced) DL.still(); else { pose(); script(true); }
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { if (size()) { if (reduced) DL.still(); else if (holdPose) pose(); } });   // the pose does not depend on the face: only a new size redoes it
+})();
+</script>
+</body>
+</html>
