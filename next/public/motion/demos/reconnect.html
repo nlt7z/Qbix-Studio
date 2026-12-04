@@ -1,0 +1,666 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reconnect · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "reconnect", "title": "Reconnect", "group": "studio", "added": "2026-12-04", "cat": "loading", "order": 30,
+  "kind": "loop", "preview": { "secs": 9, "skip": 4700 }, "tone": "paper", "shot": 1400,
+  "line": "retry 2 · 4 · 8 s · ring drains clockwise · chip width a spring 0.34 s · text swapped under clips · sync stroke 220 ms",
+  "summary": "Kova's care card for the Linden chair open in a shared writing app, with a status chip at the right of the document header. When the connection drops the chip changes in place: its width is a critically damped spring and its text is swapped under clips (the old text is covered, the new one uncovered, never crossing) to Offline, retrying in 2 s. A small ink ring at its left drains clockwise for the wait. Each retry shows Connecting for 0.6 s with the ring as an arc that turns once, then the wait doubles: 2 s, 4 s, 8 s. Edits keep working offline: each is inserted as a whole word under a caret, uncovered under one clip, and carries a dotted underline to say it is queued; the chip counts them as a second line. Retry now is a text button inside the chip. When the connection is back the chip says Syncing 2 edits, each queued edit gets a lime stroke drawn left to right over its dotted underline and wiped away behind it, one at a time, and the chip lands on Saved with a tick drawn in 280 ms. The foot of the page has the visitor's own switch (Go offline, Go online) and the page also listens to the browser's real offline and online events.",
+  "spec": [
+    ["Backoff", "the visitor's schedule is 2 s, 4 s, 8 s and then 8 s again; the chip says each (\"Offline · retrying in 4s\") and its number counts down once a second with the ring. Each try shows \"Connecting…\" for 0.6 s. The ghost runs the same code with the waits at 0.6 of their length (1.2, 2.4, 4.8 s) so the hover film shows the story in 9 s; the chip still says 2, 4, 8 and counts down in nominal seconds"],
+    ["The chip", "a white pill, 44 px high (62 px when it carries the second line, \"2 edits waiting\"), text 17 px weight 500, the second line 14 px. Sized for the tile: the chip is about half the window's width when it is offline, so its words read at 440 px wide. Width and height are critically damped springs (0.34 s and 0.30 s) retargeted from where they are; the text sits at fixed offsets from the chip's left, the Retry now button is anchored at its right, so nothing is placed by the spring"],
+    ["Text swaps", "every change of words is a swap in sequence under clips: the old text is covered from its right edge (110 ms, accelerating), the new text is uncovered from its left (160 ms, expo out). The chip grows at the start of a swap and shrinks after the old text is covered, the second line opens its height before its text is uncovered, and Retry now is uncovered after the status text has landed, so no two texts are ever on screen over each other. The countdown number swaps alone under its own clip (70 ms, 90 ms) and its digits are tabular, so nothing shifts"],
+    ["The ring", "24 px, 2.4 px strokes with round caps: a pale track and the ink arc, both drawn as dashes on one circle that starts at 12 o'clock and runs clockwise. Waiting: the arc's start moves clockwise, so the ring drains over the wait. Connecting: the arc, whatever was left of it, shortens to 28% of the circle and turns once in 0.6 s (move curve). Syncing: the arc fills clockwise one half per edit. Saved: the whole ring drains clockwise in 200 ms and the tick is drawn in 280 ms. A change of mode is bridged from the drawn values over 220 to 300 ms, never restarted"],
+    ["Edits", "an edit is a whole word placed in a line of the document: a 2 px caret appears at its place (140 ms, from its middle), after 300 ms the gap opens and the word is uncovered under one clip over 440 ms with the caret on the clip's edge and the rest of the line following the gap, then the caret is covered and a 1 px dotted underline (#86868b) is uncovered left to right in 220 ms. The count in the chip follows. Lines are set one per line, so an insertion moves only the rest of its own line and nothing re-wraps"],
+    ["Sync stroke", "the one lime. For each queued edit in order, a 4 px lime stroke is drawn left to right over its dotted underline in 220 ms (the dots are covered by its head), then wiped away behind it in 140 ms, so there is one stroke on screen at a time; the edits start 360 ms apart (220 + 140: one lime at a time, so the plan's 260 ms became 360). The ring fills a half with each stroke. Nothing else on the page is lime"],
+    ["Inputs", "Go offline / Go online in the foot is a quiet text button that sets the page's connection; the browser's real offline and online events do the same (online tries at once). Retry now tries at once; while offline, Add an edit (foot, right) places the next of two edits; Start over takes them out again when the card is Saved. All are real buttons: Tab, Enter and Space work, and focus rings come from a class set only by real key input, never :focus-visible"],
+    ["Loop", "the thumbnail is built at load through the real handlers on a stepped clock and held: offline, the third wait a little past half drained (\"retrying in 4s\"), two edits underlined, \"2 edits waiting\". After about 5 s the ghost, a drawn arrow cursor, reads the page's state and acts on it: it presses Retry now (the line is back), the card syncs and lands on Saved, and then it takes the edits out, presses Go offline, adds the two edits while the first two tries fail, and presses Retry now again. A real mouse, touch, key or offline event takes over and the ghost returns after 4.5 s, from whatever state the page is in. Reduced motion is the held pose with no ghost and no springs"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-04"],
+  "where": "The status of a live document or app a client's team works in all day (a shared brief, Strata's token editor, a checkout): what the page says when the connection drops, and how it says it has caught up.",
+  "rules": [
+    "The chip never shows two texts over each other: cover the old, park, uncover the new; the chip's width follows by spring, the words are never placed by it.",
+    "The wait is shown twice and agrees with itself: the number counts down and the ring drains over the same time. Backoff doubles: 2, 4, 8 seconds.",
+    "Edits are whole words under a caret, uncovered under one clip. Never typed letter by letter.",
+    "One lime: the sync stroke. One ink element: the ring. The chip, its text and the underline are white, grey and ink type.",
+    "Queued edits say so (dotted underline, a count); synced ones are drawn over once and then look like any other text.",
+    "The page really listens to offline and online, and has its own switch for the same thing.",
+    "Focus rings come from real key input only; the ghost never moves focus."
+  ],
+  "tags": ["status", "offline", "retry", "backoff", "sync", "chip", "ring", "spring", "keyboard", "web", "Kova"]
+}
+</script>
+<style data-code>
+/* Reconnect. Kova's care card in a shared writing app, in the system face with Apple's neutrals. The status chip is the subject: a white pill at the right of the document
+   header whose width and height are springs set from script and whose words are uncovered under clips. The one ink element is the ring, the one lime is the sync stroke. */
+.rc-fit { --rc-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: relative; width: calc(720px * var(--s, 1)); height: calc(462px * var(--s, 1)); }
+.rc { position: absolute; left: 0; top: 0; width: 720px; height: 462px; transform: scale(var(--s, 1)); transform-origin: 0 0; background: #fff; border-radius: 24px; overflow: hidden;
+  font: 400 17px/26px var(--rc-f); letter-spacing: -.01em; color: #1d1d1f; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .08); }
+.rc :where(h1, p, ul) { margin: 0; padding: 0; }
+.rc :where(button) { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rc button:focus, .rc button:focus-visible { outline: none; }
+
+/* the browser: a bar with the address, then the site */
+.rc-bar { height: 36px; display: flex; align-items: center; justify-content: center; }
+.rc-url { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 14px 0 11px; border-radius: 999px; background: #f5f5f7; font: 400 12px/18px var(--rc-f); letter-spacing: -.006em; color: #6e6e73; }
+.rc-url svg { display: block; width: 11px; height: 11px; fill: none; stroke: #86868b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.rc-site { position: relative; height: 426px; }
+
+/* the document header: where it lives, and the status chip. It is opaque white and has no hairline */
+.rc-head { position: absolute; left: 0; right: 0; top: 0; height: 64px; z-index: 3; pointer-events: none; }
+.rc-crumb { position: absolute; left: 40px; top: 0; font: 400 15px/64px var(--rc-f); letter-spacing: -.01em; color: #6e6e73; white-space: nowrap; }
+.rc-crumb b { font-weight: 600; color: #1d1d1f; }
+
+/* the chip: width and height come from springs in the script; every child sits at a fixed offset from the left (the words, the ring) or from the right (Retry now) */
+.rc-chip { position: absolute; right: 24px; top: 10px; width: 114px; height: 44px; border-radius: 22px; background: #fff; overflow: hidden; pointer-events: auto;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 8px 24px rgba(0, 0, 0, .10); }
+.rc-ring { position: absolute; left: 14px; top: 10px; width: 24px; height: 24px; overflow: visible; pointer-events: none; }
+.rc-ring circle, .rc-ring path { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.rc-track { stroke: #dcdce1; }
+.rc-arc { stroke: #1d1d1f; }
+.rc-tick { stroke: #86868b; }
+.rc-p { position: absolute; left: 48px; top: 11px; white-space: pre; font: 500 17px/22px var(--rc-f); letter-spacing: -.01em; font-variant-numeric: tabular-nums; color: #1d1d1f; }
+.rc-pd { display: inline-block; }
+.rc-s { position: absolute; left: 48px; top: 33px; white-space: pre; font: 400 14px/18px var(--rc-f); letter-spacing: -.006em; font-variant-numeric: tabular-nums; color: #6e6e73; }
+.rc-retry { position: absolute; right: 6px; top: 7px; height: 30px; padding: 0 10px !important; border-radius: 999px; font: 500 15px/30px var(--rc-f); letter-spacing: -.01em; white-space: nowrap; color: #1d1d1f;
+  transition: background-color 160ms cubic-bezier(.4, 0, .2, 1), transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.rc-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* the document: lines are set one to a line, so an inserted word moves only the rest of its own line */
+.rc-doc { position: absolute; left: 40px; right: 40px; top: 84px; }
+.rc-doc h1 { font: 600 28px/32px var(--rc-f); letter-spacing: -.022em; }
+.rc-doc p { margin-top: 12px; }
+.rc-doc ul { margin-top: 14px; list-style: none; }
+.rc-doc li { position: relative; padding-left: 22px; }
+.rc-doc li::before { content: ''; position: absolute; left: 7px; top: 11px; width: 4px; height: 4px; border-radius: 50%; background: #86868b; }
+.rc-ln { display: block; height: 26px; white-space: pre; }
+.rc-ins { position: relative; display: inline-block; vertical-align: top; width: 0; height: 26px; }
+.rc-it { position: absolute; left: 0; top: 0; white-space: pre; clip-path: inset(0 100% 0 0); }
+.rc-dot { position: absolute; left: 0; top: 25px; width: var(--w, 0); height: 1px; background: repeating-linear-gradient(90deg, #86868b 0 1px, transparent 1px 3px); clip-path: inset(0 100% 0 0); }
+.rc-lime { position: absolute; left: 0; top: 24px; width: var(--w, 0); height: 4px; background: #B8FF00; clip-path: inset(50%); visibility: hidden; }
+.rc-caret { position: absolute; left: 0; top: 3px; width: 2px; height: 20px; border-radius: 1px; background: #1d1d1f; clip-path: inset(50% 0); visibility: hidden; }
+
+/* the foot: the visitor's own switch, and the one thing to do next */
+.rc-foot { position: absolute; left: 28px; right: 28px; bottom: 0; height: 40px; z-index: 2; }
+.rc-btn { position: absolute; top: 5px; height: 30px; border-radius: 999px; font: 500 14px/30px var(--rc-f); letter-spacing: -.006em; color: #6e6e73; white-space: nowrap;
+  transition: background-color 160ms cubic-bezier(.4, 0, .2, 1), color 160ms cubic-bezier(.4, 0, .2, 1), transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.rc-btn > span { position: absolute; left: 12px; top: 0; }
+#rc-net { left: 0; width: 92px; }
+#rc-add { left: 100px; width: 104px; }
+.rc-btn:hover, .rc-btn.is-hot, .rc-retry:hover, .rc-retry.is-hot { background: rgba(0, 0, 0, .05); }
+.rc-btn:hover, .rc-btn.is-hot { color: #1d1d1f; }
+.rc-btn:active, .rc-btn.is-down, .rc-retry:active, .rc-retry.is-down { transform: scale(.97); }
+.rc-btn[aria-disabled="true"] { color: #86868b; cursor: default; background: none; transform: none; }
+
+/* focus rings come only from real key input (the class), never from :focus-visible, which a synthetic hand can trigger */
+.rc.is-kb .rc-btn:focus { box-shadow: inset 0 0 0 2px #1d1d1f; }
+.rc.is-kb .rc-retry:focus { box-shadow: inset 0 0 0 2px #1d1d1f; }
+
+/* one pass of the ruler for the probes: they sit outside the scaled card, so what they measure is card px */
+.rc-probe { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; white-space: pre; letter-spacing: -.01em; font-variant-numeric: tabular-nums; }
+.rc-probe-p { font: 500 17px/22px var(--rc-f); }
+.rc-probe-s { font: 400 14px/18px var(--rc-f); letter-spacing: -.006em; }
+.rc-probe-r { font: 500 15px/30px var(--rc-f); }
+.rc-probe-i { font: 400 17px/26px var(--rc-f); }
+
+@media (prefers-reduced-motion: reduce) { .rc * { transition: none !important; } }
+</style>
+<style>
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  html.qm-tile .qm-stage { padding: 14px; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="rc-fit" id="rc-fit">
+ <span class="rc-probe" id="rc-probe" aria-hidden="true"></span>
+ <section class="rc" id="rc-card" aria-label="Kova care card, a shared document with a connection status">
+  <div class="rc-bar" aria-hidden="true"><span class="rc-url"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.200" y="5.200" width="7.600" height="5" rx="1.500"/><path d="M4 5.200V3.800a2 2 0 0 1 4 0v1.400"/></svg>docs.kova.studio</span></div>
+  <div class="rc-site">
+   <header class="rc-head">
+    <span class="rc-crumb" aria-hidden="true"><b>Kova</b> / Care cards</span>
+    <div class="rc-chip" id="rc-chip">
+     <span class="rc-sr" id="rc-sr" role="status" aria-live="polite">Saved</span>
+     <svg class="rc-ring" viewBox="0 0 24 24" aria-hidden="true">
+      <circle class="rc-track" id="rc-track" cx="12" cy="12" r="9.400" transform="rotate(-90 12 12)"/>
+      <circle class="rc-arc" id="rc-arc" cx="12" cy="12" r="9.400" transform="rotate(-90 12 12)"/>
+      <path class="rc-tick" id="rc-tick" d="M7.200 12.600 10.700 16 16.800 8.600" pathLength="100"/>
+     </svg>
+     <span class="rc-p" id="rc-p" aria-hidden="true"><span id="rc-pa"></span><span class="rc-pd" id="rc-pd"></span><span id="rc-pb"></span></span>
+     <span class="rc-s" id="rc-s" aria-hidden="true"></span>
+     <button class="rc-retry" id="rc-retry" type="button">Retry now</button>
+    </div>
+   </header>
+   <article class="rc-doc">
+    <h1>Linden chair care card</h1>
+    <p>
+     <span class="rc-ln">Linden chairs are ash, joined by hand and finished in a</span>
+     <span class="rc-ln">thin coat of <span class="rc-ins" id="rc-i0" aria-hidden="true"><span class="rc-it">walnut</span><i class="rc-dot"></i><i class="rc-lime"></i><i class="rc-caret"></i></span>oil. Every chair is numbered under the seat,</span>
+     <span class="rc-ln">so a repair always matches the chair it came from.</span>
+    </p>
+    <p>
+     <span class="rc-ln">Re-oil the frame <span class="rc-ins" id="rc-i1" aria-hidden="true"><span class="rc-it">every six months</span><i class="rc-dot"></i><i class="rc-lime"></i><i class="rc-caret"></i></span>to keep the grain from drying out.</span>
+     <span class="rc-ln">Wipe off what the wood does not take up.</span>
+    </p>
+    <ul>
+     <li><span class="rc-ln">Dust with a dry cloth</span></li>
+     <li><span class="rc-ln">Wipe spills right away</span></li>
+     <li><span class="rc-ln">Keep it out of direct sun</span></li>
+    </ul>
+   </article>
+   <footer class="rc-foot">
+    <button class="rc-btn" id="rc-net" type="button"><span id="rc-netl">Go offline</span></button>
+    <button class="rc-btn" id="rc-add" type="button"><span id="rc-addl"></span></button>
+   </footer>
+  </div>
+ </section>
+</div>
+<!-- /code -->
+  <div class="qm-ui"><span>Go offline: the chip drops to Offline and retries after 2, 4, 8 s. While offline, Add an edit queues a word; Retry now tries at once; Go online (or the browser's own online event) syncs. Keys: Tab, Enter</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Reconnect. The page's state (online, waiting, connecting, syncing) and what the chip shows for it are two separate things: the state changes in the functions at the
+   bottom (setLink, enterWait, attempt, startSync, land); show() turns the state into the chip, and the chip moves by swaps under clips and springs. Everything runs from
+   frame(dt) on one clock T (the page's own, or a stepped one for tests: manual / advance); nothing in here is a setTimeout. */
+const RC = (() => {
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById('rc-' + id);
+  const card = $('card'), chip = $('chip'), probe = $('probe'), sr = $('sr');
+  const elP = $('p'), elS = $('s'), elRetry = $('retry'), elNet = $('net'), elAdd = $('add');
+  const arc = $('arc'), track = $('track'), tick = $('tick');
+
+  const BACKOFF = [2, 4, 8];                                  // seconds: the visitor's schedule, then 8 again
+  const TRY = 600;                                            // ms each try shows "Connecting…" and the arc turns once
+  const INK = '#1d1d1f', QUIET = '#6e6e73';
+  const TXT = 48, H1 = 44, H2 = 62, RGAP = 12, RPAD = 6;      // chip px: where the words start, one line, two lines, gap before Retry now, its right padding
+  const COVER = 110, UNCOVER = 160;                           // ms: the old words covered, the new ones uncovered
+  const SYNC_LEAD = 300, DRAW = 220, FADE = 140, STEP = DRAW + FADE;  // the sync stroke: drawn, wiped; one edit every STEP
+  const WORDS = ['walnut', 'every six months'];
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const smooth = (x) => x * x * (3 - 2 * x);
+
+  /* a CSS cubic-bezier as a function of progress */
+  function bez(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t) => ((ax * t + bx) * t + cx) * t, sy = (t) => ((ay * t + by) * t + cy) * t, dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 8; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-6 || Math.abs(d) < 1e-6) break; t -= e / d; }
+      return sy(clamp(t));
+    };
+  }
+  const OUT = bez(0.22, 1, 0.36, 1), IN = bez(0.5, 0, 0.75, 0), MOVE = bez(0.65, 0, 0.35, 1);
+
+  /* a critically damped spring, exact for any dt: x(t) = T + (d + (v + w d) t) e^(-w t). It starts from the x and v on screen; a retarget only changes T */
+  const mk = (x, resp) => ({ x, v: 0, T: x, w: (2 * Math.PI) / resp });
+  function spring(s, dt, ex, ev) {
+    const d = s.x - s.T;
+    if (d === 0 && s.v === 0) return;
+    if (REDUCED) { s.x = s.T; s.v = 0; return; }
+    const c = s.v + s.w * d, e = Math.exp(-s.w * dt);
+    s.x = s.T + (d + c * dt) * e; s.v = (s.v - s.w * c * dt) * e;
+    if (Math.abs(s.x - s.T) < ex && Math.abs(s.v) < ev) { s.x = s.T; s.v = 0; }
+  }
+  const SW = mk(114, 0.34), SH = mk(H1, 0.3);                 // the chip's width and height
+
+  /* the clock, a few timers and the tweens, all on T */
+  let T = 0;
+  const timers = [], tws = [], hooks = [];
+  const later = (ms, fn) => { timers.push({ at: T + ms, fn }); };
+  function tween(o, k, to, dur, ease = OUT, done) {
+    for (let i = tws.length - 1; i >= 0; i--) if (tws[i].o === o && tws[i].k === k) tws.splice(i, 1);
+    if (REDUCED || dur <= 0) { o[k] = to; if (done) done(); return; }
+    tws.push({ o, k, a: o[k], b: to, t0: T, d: dur, e: ease, done });
+  }
+
+  /* a slot is a piece of text (or a button's label) that is changed in sequence: the old one is covered from its right edge, then the new one is uncovered from its left.
+     c is how much of it shows. A swap that arrives mid-way starts from the c on screen */
+  function Slot(el, o) { this.el = el; this.c = 0; this.cv = o.cover || COVER; this.un = o.uncover || UNCOVER; this.render = o.render || (() => {}); this.tok = 0; }
+  Slot.prototype.swap = function (content, delay) {
+    const s = this, tok = ++s.tok;
+    const run = () => {
+      if (tok !== s.tok) return;
+      const land = () => { if (tok !== s.tok) return; s.render(content); if (content !== null) tween(s, 'c', 1, s.un, OUT); };
+      if (s.c > 0.001) tween(s, 'c', 0, Math.max(40, s.cv * Math.min(1, s.c)), IN, land); else land();
+    };
+    if (delay > 0) later(delay, run); else run();
+  };
+  Slot.prototype.put = function (content) { this.tok++; this.render(content); this.c = content === null ? 0 : 1; };
+  Slot.prototype.apply = function () {
+    const c = this.c, st = this.el.style;
+    st.clipPath = c >= 0.999 ? 'none' : `inset(0 ${((1 - c) * 100).toFixed(2)}% 0 0)`;
+    st.visibility = c <= 0.001 ? 'hidden' : 'visible';
+  };
+  const pa = $('pa'), pd = $('pd'), pb = $('pb');
+  const Dg = new Slot(pd, { cover: 70, uncover: 90, render: (v) => { pd.textContent = v || ''; } });   // the countdown's number swaps alone
+  const Pr = new Slot(elP, { render: (v) => {
+    if (!v) { pa.textContent = pd.textContent = pb.textContent = ''; return; }
+    pa.textContent = v.a; pd.textContent = v.live ? String(S.digit) : ''; pb.textContent = v.b || ''; elP.style.color = v.color || INK;
+    Dg.tok++; Dg.c = 1;
+  } });
+  const Sc = new Slot(elS, { render: (v) => { elS.textContent = v || ''; } });                      // the second line: "2 edits waiting"
+  const Rt = new Slot(elRetry, { cover: 90, uncover: 150 });                                         // Retry now
+  const Nt = new Slot($('netl'), { cover: 90, uncover: 130, render: (v) => { $('netl').textContent = v || ''; } });
+  const Ad = new Slot($('addl'), { cover: 90, uncover: 130, render: (v) => { $('addl').textContent = v || ''; } });
+
+  /* the ruler: widths of the words in each place, measured by the page and never assumed. The probes sit outside the scaled card, so they read card px */
+  const wcache = new Map();
+  function mw(kind, text) {
+    const key = kind + '|' + text;
+    if (wcache.has(key)) return wcache.get(key);
+    probe.className = 'rc-probe rc-probe-' + kind; probe.textContent = text;
+    const w = probe.getBoundingClientRect().width;
+    wcache.set(key, w); return w;
+  }
+  const RW = () => mw('r', 'Retry now') + 20;
+
+  /* the page's state */
+  const S = { link: true, phase: 'saved', fails: 0, k: 1, wait: null, digit: 0, nSync: 0, busy: 0, tok: 0, savedAt: 0, resetting: false };
+  let nW = 0, footSide = null, held = false, man = false;
+
+  /* the edits: whole words inserted in the lines, each with its caret, dotted underline and lime stroke */
+  const edits = WORDS.map((word, i) => {
+    const ins = $('i' + i), q = (s) => ins.querySelector(s);
+    return { word, ins, it: q('.rc-it'), dot: q('.rc-dot'), lime: q('.rc-lime'), caret: q('.rc-caret'), Wt: 60, sp: 5, c: 0, u: 0, head: 0, tail: 0, ca: 0, state: null };
+  });
+  const queued = () => edits.filter((e) => e.state === 'queued').length;
+  const plural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+
+  /* what the chip says for the state it is in */
+  function chipView() {
+    const q = queued(), sec = q ? `${plural(q, 'edit')} waiting` : null;
+    switch (S.phase) {
+      case 'wait': return { pk: 'wait', p: { a: 'Offline · retrying in ', d: 1, b: 's', live: true }, s: sec, r: true };
+      case 'connect': return { pk: 'connect', p: { a: 'Connecting…' }, s: sec, r: false };
+      case 'sync': return { pk: 'sync' + S.nSync, p: { a: `Syncing ${plural(S.nSync, 'edit')}` }, s: null, r: false };
+      default: return { pk: 'saved', p: { a: 'Saved', color: QUIET }, s: null, r: false };
+    }
+  }
+  const textOf = (v) => v.p.a + (v.p.live ? String(S.digit) : '') + (v.p.b || '');
+  function sizeOf(v) {
+    const pw = mw('p', textOf(v)), sw = v.s ? mw('s', v.s) : 0;
+    return { W: Math.round(TXT + (v.r ? pw + RGAP + RW() + RPAD : Math.max(pw, sw) + 16)), H: v.s ? H2 : H1 };
+  }
+  const V = { v: null, tok: 0 };
+
+  /* show(): the chip takes the state it is in. Each part that changed is swapped in sequence. Growing goes first (the chip opens, then the words come), shrinking goes last
+     (the words are covered, then the chip closes); Retry now is uncovered once the status has landed */
+  function show() {
+    const v = chipView(), old = V.v, tok = ++V.tok;
+    const pCh = !old || old.pk !== v.pk, sCh = !old || old.s !== v.s, rCh = !old || old.r !== v.r;
+    V.v = v;
+    const z = sizeOf(v), growW = z.W >= SW.T, growH = z.H >= SH.T;
+    const setW = () => { if (tok === V.tok) SW.T = z.W; }, setH = () => { if (tok === V.tok) SH.T = z.H; };
+    if (growW || !pCh) setW(); else later(COVER, setW);
+    if (growH) setH(); else later(COVER, setH);
+    if (pCh) Pr.swap(v.p);
+    if (sCh) Sc.swap(v.s, v.s && !(old && old.s) && growH ? 150 : 0);
+    if (rCh) { if (v.r) Rt.swap(true, pCh ? COVER + UNCOVER : 0); else Rt.swap(null); }
+    sr.textContent = v.pk === 'wait' ? `Offline. Retrying in ${S.digit} seconds.${v.s ? ' ' + v.s + '.' : ''}` : v.pk === 'connect' ? 'Connecting.' + (v.s ? ' ' + v.s + '.' : '') : v.pk === 'saved' ? 'Saved' : v.p.a;
+    refreshFoot();
+  }
+
+  /* the foot: the page's connection switch, and the next thing to do */
+  function refreshFoot() {
+    const want = !S.link && (S.phase === 'wait' || S.phase === 'connect') && nW < WORDS.length ? 'Add an edit' : S.phase === 'saved' && nW > 0 && !S.resetting ? 'Start over' : null;
+    if (want !== footSide) { footSide = want; Ad.swap(want); }
+  }
+
+  /* the ring: a pale track and an ink arc as dashes on one circle that starts at 12 o'clock and runs clockwise. s and e are where the arc starts and ends, in turns (they
+     may run past 1); d drains everything clockwise; tv is how far the track is drawn. A change of mode is bridged from what is drawn */
+  const RR = 9.4, LEN = 2 * Math.PI * RR;
+  const Rg = { mode: 'none', t0: 0, s0: 0, L0: 0, fillP: 0, d: 0, tick: 1, from: null, bt0: 0, bdur: 0, cur: { s: 0, e: 0, tv: 0, d: 0 } };
+  function ringTarget() {
+    switch (Rg.mode) {
+      case 'drain': { const p = clamp((T - S.wait.t0) / S.wait.dur); return { s: p, e: 1, tv: 1, d: 0 }; }
+      case 'spin': {
+        const tt = T - Rg.t0, s = Rg.s0 + (REDUCED ? 0 : MOVE(clamp(tt / TRY)));
+        return { s, e: s + (REDUCED ? 0.25 : lerp(Rg.L0, 0.28, smooth(clamp(tt / 250)))), tv: 1, d: 0 };
+      }
+      case 'fill': return { s: 0, e: Rg.fillP, tv: 1, d: 0 };
+      case 'land': return { s: 0, e: 1, tv: 1, d: Rg.d };
+      default: return { s: 0, e: 0, tv: 0, d: 0 };
+    }
+  }
+  function ringMode(mode, bridge) {
+    const c = Rg.cur, n = Math.floor(c.s);
+    Rg.from = { s: c.s - n, e: c.e - n, tv: c.tv, d: c.d };
+    Rg.bt0 = T; Rg.bdur = REDUCED ? 0 : bridge; Rg.mode = mode; Rg.t0 = T;
+    if (mode === 'spin') { Rg.s0 = c.s; Rg.L0 = Math.max(0, c.e - c.s); }
+    if (mode === 'fill') Rg.fillP = 0;
+    if (mode === 'land') Rg.d = 0;
+  }
+  function ringStep() {
+    const tg = ringTarget(), f = Rg.from;
+    if (Rg.bdur > 0 && T - Rg.bt0 < Rg.bdur) {
+      const k = OUT((T - Rg.bt0) / Rg.bdur);
+      Rg.cur = { s: lerp(f.s, tg.s, k), e: lerp(f.e, tg.e, k), tv: lerp(f.tv, tg.tv, k), d: lerp(f.d, tg.d, k) };
+    } else Rg.cur = tg;
+  }
+  function dash(el, s, e) {
+    const len = (e - s) * LEN;
+    if (len < 0.25) { el.style.visibility = 'hidden'; return; }
+    const a = Math.min(len, LEN);
+    el.style.visibility = 'visible';
+    el.style.strokeDasharray = `${a.toFixed(2)} ${Math.max(0, LEN - a).toFixed(2)}`;
+    el.style.strokeDashoffset = (-(((s % 1) + 1) % 1) * LEN).toFixed(2);
+  }
+
+  /* the state changes. setLink is the one door for the connection: the foot's switch, the browser's offline and online events, and the ghost all come through it */
+  function setLink(up, quiet) {
+    if (S.link === up) return;
+    S.link = up; Nt.swap(up ? 'Go offline' : 'Go online');
+    if (!up) {
+      if (S.phase === 'saved') goOffline();
+      else if (S.phase === 'sync') {                           // dropped half way: what is not synced goes back to waiting
+        S.tok++;
+        for (const e of edits) if (e.state === 'syncing' || e.state === 'queued') { e.state = 'queued'; tween(e, 'head', 0, 200, MOVE); tween(e, 'tail', 0, 200, MOVE); }
+        goOffline();
+      }
+    } else if (!quiet && S.phase === 'wait') attempt();
+  }
+  function goOffline() { enterWait(0); }
+  function enterWait(n) {
+    const tok = ++S.tok;
+    S.phase = 'wait'; S.fails = n;
+    const nom = BACKOFF[Math.min(n, BACKOFF.length - 1)];
+    S.wait = { t0: T, dur: nom * 1000 * S.k, nom }; S.digit = nom;
+    if (Rg.tick > 0.001) {                                     // the tick is taken back, then the ring is drawn clockwise
+      tween(Rg, 'tick', 0, 140, IN);
+      Rg.mode = 'none';
+      later(140, () => { if (tok === S.tok) ringMode('drain', 280); });
+    } else ringMode('drain', 280);
+    show();
+    later(S.wait.dur, () => { if (tok === S.tok) attempt(); });
+  }
+  function attempt() {
+    if (S.phase !== 'wait') return;
+    const own = S.tok;
+    const go = () => {
+      if (S.phase !== 'wait' || S.tok !== own) return;
+      const tok = ++S.tok;
+      S.phase = 'connect'; ringMode('spin', 0); show();
+      later(TRY, () => { if (tok !== S.tok) return; if (S.link) succeed(); else enterWait(S.fails + 1); });
+    };
+    const w = S.busy - T;                                      // a word being placed finishes first
+    if (w > 0) later(w, go); else go();
+  }
+  function succeed() { if (queued()) startSync(); else land(false); }
+  function startSync() {
+    const list = edits.filter((e) => e.state === 'queued'), tok = ++S.tok;
+    S.nSync = list.length; S.phase = 'sync'; ringMode('fill', 240); show();
+    list.forEach((ed, i) => {
+      const t0 = SYNC_LEAD + i * STEP;
+      later(t0, () => { if (tok !== S.tok) return; ed.state = 'syncing'; tween(ed, 'head', 1, DRAW, MOVE); tween(Rg, 'fillP', (i + 1) / list.length, DRAW, MOVE); });
+      later(t0 + DRAW, () => { if (tok !== S.tok) return; tween(ed, 'tail', 1, FADE, MOVE, () => { ed.state = 'synced'; }); });
+    });
+    later(SYNC_LEAD + list.length * STEP + 20, () => { if (tok === S.tok) land(true); });
+  }
+  function land(fromSync) {
+    const tok = ++S.tok, lead = fromSync ? 0 : 220;
+    S.phase = 'land'; ringMode('land', lead); show();
+    later(lead, () => tween(Rg, 'd', 1, 200, MOVE));
+    later(lead + 200, () => tween(Rg, 'tick', 1, 280, MOVE));
+    later(lead + 200 + 280 + 40, () => {
+      if (tok !== S.tok) return;
+      S.phase = 'saved'; S.savedAt = T; Rg.mode = 'none'; show();
+      if (!S.link) goOffline();
+    });
+  }
+  function retryNow() { if (S.phase === 'wait') attempt(); }
+  function addEdit() {
+    if (S.link || S.phase !== 'wait' || nW >= WORDS.length || T < S.busy) return;
+    const ed = edits[nW++]; ed.state = 'typing'; S.busy = T + 1100;
+    ed.ins.removeAttribute('aria-hidden');
+    tween(ed, 'ca', 1, 140, OUT);                              // the caret appears at its place
+    later(300, () => tween(ed, 'c', 1, 440, OUT));             // the gap opens and the word is uncovered under one clip
+    later(740, () => { ed.state = 'queued'; tween(ed, 'u', 1, 220, OUT); show(); });
+    later(1000, () => tween(ed, 'ca', 0, 120, IN));
+    refreshFoot();
+  }
+  function startOver() {
+    if (S.phase !== 'saved' || !nW || S.resetting) return;
+    S.resetting = true; refreshFoot();
+    for (const ed of edits) { tween(ed, 'c', 0, 300, MOVE, () => { ed.state = null; ed.u = ed.head = ed.tail = 0; ed.ins.setAttribute('aria-hidden', 'true'); }); }
+    later(340, () => { nW = 0; S.resetting = false; refreshFoot(); });
+  }
+
+  /* one frame */
+  function frame(dt) {
+    T += dt;
+    for (let g = 0; g < 400; g++) {
+      let i = -1;
+      for (let j = 0; j < timers.length; j++) if (timers[j].at <= T && (i < 0 || timers[j].at < timers[i].at)) i = j;
+      if (i < 0) break;
+      timers.splice(i, 1)[0].fn();
+    }
+    for (const w of tws.slice()) {
+      if (tws.indexOf(w) < 0) continue;
+      const p = (T - w.t0) / w.d;
+      if (p >= 1) { w.o[w.k] = w.b; tws.splice(tws.indexOf(w), 1); if (w.done) w.done(); } else w.o[w.k] = w.a + (w.b - w.a) * w.e(Math.max(0, p));
+    }
+    if (S.phase === 'wait' && S.wait) {                        // the number counts down with the ring, in nominal seconds
+      const d = Math.max(1, Math.ceil(S.wait.nom * (1 - clamp((T - S.wait.t0) / S.wait.dur)) - 1e-9));
+      if (d !== S.digit) { S.digit = d; Dg.swap(String(d)); }
+    }
+    spring(SW, dt / 1000, 0.05, 0.5); spring(SH, dt / 1000, 0.05, 0.5);
+    const dis = footSide === 'Add an edit' && (S.phase === 'connect' || T < S.busy);
+    if (dis !== (elAdd.getAttribute('aria-disabled') === 'true')) elAdd.setAttribute('aria-disabled', String(dis));
+    ringStep();
+    render();
+    for (const h of hooks) h(T, dt);
+  }
+  function render() {
+    chip.style.width = SW.x.toFixed(2) + 'px'; chip.style.height = SH.x.toFixed(2) + 'px';
+    for (const s of [Pr, Sc, Rt, Nt, Ad, Dg]) s.apply();
+    elAdd.style.visibility = Ad.c <= 0.001 ? 'hidden' : 'visible';
+    const c = Rg.cur;
+    dash(arc, Math.max(c.s, c.d), c.e); dash(track, c.d, c.tv);
+    tick.style.visibility = Rg.tick > 0.001 ? 'visible' : 'hidden';
+    tick.style.strokeDasharray = '100'; tick.style.strokeDashoffset = (100 * (1 - Rg.tick)).toFixed(2);
+    for (const e of edits) {
+      const w = e.c * (e.Wt + e.sp), show = Math.min(1, w / e.Wt);
+      e.ins.style.width = w.toFixed(2) + 'px';
+      e.it.style.clipPath = e.c >= 0.999 ? 'none' : `inset(0 ${((1 - show) * 100).toFixed(2)}% 0 0)`;
+      e.dot.style.clipPath = e.u >= 0.999 && e.head <= 0 ? 'none' : `inset(0 ${((1 - e.u) * 100).toFixed(2)}% 0 ${(e.head * 100).toFixed(2)}%)`;
+      const lime = e.head > e.tail + 0.001;
+      e.lime.style.visibility = lime ? 'visible' : 'hidden';
+      e.lime.style.clipPath = lime ? `inset(0 ${((1 - e.head) * 100).toFixed(2)}% 0 ${(e.tail * 100).toFixed(2)}% round 1.5px)` : 'inset(50%)';
+      e.caret.style.visibility = e.ca > 0.001 ? 'visible' : 'hidden';
+      e.caret.style.clipPath = e.ca >= 0.999 ? 'none' : `inset(${((1 - e.ca) * 50).toFixed(2)}% 0)`;
+      e.caret.style.left = (Math.min(e.Wt, w) + 1).toFixed(2) + 'px';
+    }
+  }
+
+  /* the ruler again whenever the fonts change; the chip snaps to the width of what it says */
+  function measure() {
+    wcache.clear();
+    for (const e of edits) {
+      e.Wt = mw('i', e.word); e.sp = mw('i', ' ');
+      e.ins.style.setProperty('--w', e.Wt.toFixed(2) + 'px');
+    }
+    if (V.v) { const z = sizeOf(V.v); SW.x = SW.T = z.W; SH.x = SH.T = z.H; }
+    render();
+  }
+
+  /* everything back to a card that is saved and has not been edited, instantly */
+  function reset() {
+    timers.length = 0; tws.length = 0; T = 0;
+    Object.assign(S, { link: true, phase: 'saved', fails: 0, k: 1, wait: null, digit: 0, nSync: 0, busy: 0, savedAt: 0, resetting: false });
+    S.tok++; nW = 0; footSide = null;
+    for (const e of edits) { Object.assign(e, { c: 0, u: 0, head: 0, tail: 0, ca: 0, state: null }); e.ins.setAttribute('aria-hidden', 'true'); }
+    const v = chipView(); V.v = v; V.tok++;
+    const z = sizeOf(v); SW.x = SW.T = z.W; SH.x = SH.T = z.H; SW.v = SH.v = 0;
+    Pr.put(v.p); Sc.put(null); Rt.put(null); Nt.put('Go offline'); Ad.put(null); Dg.c = 1;
+    Rg.mode = 'none'; Rg.tick = 1; Rg.cur = { s: 0, e: 0, tv: 0, d: 0 }; Rg.bdur = 0;
+    sr.textContent = 'Saved'; elAdd.setAttribute('aria-disabled', 'false');
+    render();
+  }
+  function run(ms) { for (let t = 0; t < ms; t += 1000 / 60) frame(Math.min(1000 / 60, ms - t)); }
+
+  /* the thumbnail's pose, built at once through the real handlers on the stepped clock and held: offline, the third wait a little past half drained, two edits underlined, the count.
+     The waits are at 0.6 of their length (the ghost's schedule) so the pose is a moment the film also passes through */
+  const GK = 0.6;
+  function pose() {
+    reset(); S.k = GK; man = true;
+    setLink(false); run(250); addEdit(); run(1750); addEdit(); run(5590);
+    man = false; held = true; render();
+  }
+
+  /* real time: one rAF loop; a held pose does not advance */
+  let raf = 0, last = performance.now();
+  const gate = { fn: null };
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(100, Math.max(0, now - last)); last = now;
+    if (gate.fn) gate.fn(now);
+    if (!man && !held) frame(dt);
+  }
+
+  /* inputs */
+  elNet.addEventListener('click', () => setLink(!S.link));
+  elRetry.addEventListener('click', retryNow);
+  elAdd.addEventListener('click', () => { if (elAdd.getAttribute('aria-disabled') === 'true') return; if (footSide === 'Add an edit') addEdit(); else if (footSide === 'Start over') startOver(); });
+  window.addEventListener('offline', () => setLink(false));
+  window.addEventListener('online', () => setLink(true));
+  window.addEventListener('keydown', (e) => { if (e.isTrusted && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) card.classList.add('is-kb'); }, true);
+  window.addEventListener('pointerdown', (e) => { if (e.isTrusted) card.classList.remove('is-kb'); }, true);
+
+  reset(); measure();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(measure);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measure);
+  raf = requestAnimationFrame(loop);
+  return { S, T: () => T, card, chip, elRetry, elNet, elAdd, Pr, Sc, Rt, Nt, Ad, Dg, edits, Rg, SW, SH, pa, pd, pb, elP, elS, hooks, gate, GK, measure, reset, pose, run, frame, render, setLink, addEdit, retryNow, startOver, mw,
+    release() { held = false; }, manual(on) { man = !!on; if (!on) last = performance.now(); }, advance: run, setK(k) { S.k = k; },
+    recover() { setLink(true, true); }, get held() { return held; }, get written() { return nW; },
+    info() { return { phase: S.phase, link: S.link, fails: S.fails, queued: queued(), written: nW, busy: T < S.busy, savedFor: T - S.savedAt, side: footSide, digit: S.digit }; },
+    ready(which) { return which === 'retry' ? Rt.c > 0.99 && !!V.v && V.v.r : which === 'net' ? Nt.c > 0.99 : which === 'add' ? Ad.c > 0.99 && footSide === 'Add an edit' && elAdd.getAttribute('aria-disabled') !== 'true' : Ad.c > 0.99 && footSide === 'Start over'; },
+    toClient(x, y) { const r = card.getBoundingClientRect(), s = r.width / 720 || 1; return { x: r.left + x * s, y: r.top + y * s }; }, get scale() { return card.getBoundingClientRect().width / 720 || 1; } };
+})();
+</script>
+<script>
+(() => {
+  const reduced = QM.reduced, fit = document.getElementById('rc-fit'), card = RC.card;
+  const NOG = /[?&]nog\b/.test(location.search);                             // test switch: no ghost
+  // the window is drawn 720 × 462 and scaled to the room it is given
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    const s = Math.max(0.4, Math.min(aw / 720, ah / 462, 1.7));
+    card.style.setProperty('--s', s.toFixed(5)); fit.style.setProperty('--s', s.toFixed(5));
+    RC.measure();
+  }
+  size();
+  new ResizeObserver(size).observe(fit.parentElement);
+
+  /* ---- the ghost: an arrow cursor that reads the page's state and presses what a person would press next ---- */
+  const move = QM.bezier(0.65, 0, 0.35, 1);
+  const LANE = { x: 480, y: 356 };                                           // blank paper right of the list and the foot, where the arrow covers no text
+  let on = false, A = null, gx = 0, gy = 0, restUntil = 0, lastEnd = 0, gateAt = 0, resumeT = 0, atLane = true;
+  const lane = () => RC.toClient(LANE.x, LANE.y);
+  const centre = (el) => { const r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const ELS = { retry: RC.elRetry, net: RC.elNet, add: RC.elAdd };
+  function go(key) {
+    const el = key ? ELS[key] : null, to = el ? centre(el) : lane(), d = Math.hypot(to.x - gx, to.y - gy) / RC.scale;
+    A = { el, fx: gx, fy: gy, t0: RC.T(), dur: clamp(420 + d * 1.3, 480, 1000), ph: 0 };
+    atLane = !el;
+  }
+  function release(el) { if (el) el.classList.remove('is-hot', 'is-down'); }
+  function think(T) {
+    if (T < restUntil) return;
+    const s = RC.info();
+    let key = null;
+    if (s.phase === 'saved') {
+      if (s.written > 0) { if (s.savedFor > 800 && RC.ready('startover')) key = 'add'; }
+      else if (s.link && RC.ready('net')) key = 'net';
+    } else if (s.phase === 'wait') {
+      if (!s.link) {
+        if (s.written < 2 && !s.busy && RC.ready('add')) key = 'add';
+        else if (s.written >= 2 && s.fails >= 2 && !s.busy && RC.ready('retry')) { RC.recover(); key = 'retry'; }   // the line comes back, and the next press works
+      } else if (RC.ready('retry')) key = 'retry';
+    }
+    if (key) { go(key); return; }
+    if (!atLane && T - lastEnd > 250) go(null);
+  }
+  function frame(T) {
+    if (!on) return;
+    if (!A) { think(T); if (!A) { QM.ghostAt(gx, gy); return; } }
+    const t = T - A.t0, el = A.el, to = el ? centre(el) : lane();
+    if (A.ph === 0) {
+      const k = move(clamp(t / A.dur, 0, 1));
+      gx = A.fx + (to.x - A.fx) * k; gy = A.fy + (to.y - A.fy) * k;
+      if (t >= A.dur) { A.ph = 1; A.t1 = T; if (el) el.classList.add('is-hot'); else { A = null; lastEnd = T; } }
+    } else if (A.ph === 1) {
+      gx = to.x; gy = to.y;
+      if (T - A.t1 >= 200) { A.ph = 2; A.t2 = T; el.classList.add('is-down'); }
+    } else if (A.ph === 2) {
+      gx = to.x; gy = to.y;
+      if (T - A.t2 >= 110) { release(el); if (el.getAttribute('aria-disabled') !== 'true') el.click(); A.ph = 3; A.t3 = T; }
+    } else if (A.ph === 3) {
+      if (T - A.t3 >= 120) { A = null; lastEnd = T; restUntil = T + 120; }
+    }
+    QM.ghostAt(gx, gy);
+  }
+  RC.hooks.push(frame);
+  function start() {
+    if (on) return;
+    on = true; A = null; RC.setK(RC.GK); RC.release();
+    const p = lane(); if (gx === 0 && gy === 0) { gx = p.x; gy = p.y; }
+    QM.ghostShow();
+  }
+  function stop() {
+    on = false; gateAt = 0; if (A) release(A.el); A = null; QM.ghostHide(); RC.setK(1);
+  }
+  RC.gate.fn = (now) => { if (gateAt && now >= gateAt) { gateAt = 0; start(); } };
+
+  /* the pose the page loads in, held; the arrow rests in the lane */
+  function pose() {
+    stop(); RC.pose();
+    const p = lane(); gx = p.x; gy = p.y; atLane = true; lastEnd = 0; restUntil = 0;
+    if (!reduced) { QM.ghostAt(gx, gy); QM.ghostShow(); }
+  }
+  function script(first) { if (reduced || NOG) return; gateAt = performance.now() + (first ? (QM.tile ? 5000 : 3600) : 900); }
+
+  // a real mouse, finger, key or offline event takes over; the ghost comes back after 4.5 s of quiet, from whatever state the page is in
+  if (!QM.tile && !reduced && !NOG) {
+    const busyHand = () => card.matches(':hover') || (card.contains(document.activeElement) && document.activeElement !== document.body && card.classList.contains('is-kb'));
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;                                // the ghost's own events do not count
+      if (on || gateAt || RC.held) stop();
+      RC.release();
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again() { if (!busyHand()) { gateAt = performance.now(); } else resumeT = setTimeout(again, 1500); }, 4500);
+    };
+    addEventListener('pointermove', touch, { passive: true, capture: true });
+    addEventListener('pointerdown', touch, { passive: true, capture: true });
+    addEventListener('keydown', touch, true);
+    addEventListener('touchstart', touch, { passive: true, capture: true });
+    addEventListener('offline', touch); addEventListener('online', touch);
+  } else if (reduced) {
+    const first = () => RC.release();
+    addEventListener('pointerdown', first, { once: true, capture: true }); addEventListener('keydown', first, { once: true, capture: true });
+  }
+  // the harness hides the ghost when it starts, which can come after the pose on a slow machine: while the pose is held the cursor stays where it is
+  const hideGhost = QM.ghostHide;
+  QM.ghostHide = () => { if (!RC.held) hideGhost(); };
+  // for tests
+  window.__rc = { RC, go, think, start, stop, pose, script, lane, size, get on() { return on; }, get gateAt() { return gateAt; }, get A() { return A; }, frame };
+  QM.demo({ kind: 'loop', restart() { clearTimeout(resumeT); pose(); script(true); } });
+  pose();
+  script(true);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); if (RC.held) { const g = gateAt; pose(); gateAt = g; } });
+})();
+</script>
+</body>
+</html>

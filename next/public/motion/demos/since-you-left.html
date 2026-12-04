@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Since you left · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "since-you-left", "title": "Since you left", "group": "studio", "added": "2026-12-04", "cat": "feedback", "order": 20,
+  "kind": "loop", "preview": { "secs": 9, "skip": 4700 }, "tone": "paper", "shot": 1400,
+  "line": "chip under the header · old value covered 110 ms, new uncovered 160 ms, rows 90 ms apart · bar recedes 0.24 s once a row is seen · count rolls",
+  "summary": "Strata's project dashboard for Forma's spring launch in a browser window with two tabs, Forma and Mail. Switch to Mail (or to another browser tab) and the data keeps changing; come back and a white chip slides down from under the header, \"3 changes since 2:14\", while each changed row is marked by a 4 px lime bar in its left gutter and its changed cell covers the old value and uncovers the new one: Homepage copy goes Review to Done, Product photos moves from Apr 10 to Apr 12, and a new row, Press kit, opens its height and is read in after. Nothing is timed away. A row's bar recedes from its centre once the row has been seen, meaning the pointer rested on it or the keyboard focused it; each look rolls the chip's count down, and when the last is seen the count reaches 0 and the chip folds back under the header. Mark all seen in the chip clears them together.",
+  "spec": [
+    ["Leaving and coming back", "the window draws two tabs in its bar (Forma · Strata and Mail). A tab switch is a real one inside the piece: the old page is covered from its right edge in 110 ms, the new one is uncovered from its left in 160 ms, and the address pill's text changes with it the same way, so no two pages' text share a pixel. The page also listens to the document's real visibilitychange: going to another browser tab does the same. Away for less than 500 ms nothing changes; at 500 ms, while the page is out of sight, the dashboard is put back to what it was when it was last seen (silently) so that every return has the three changes to show. On the return the old values are on screen first, and 300 ms after the page is fully back the changes play"],
+    ["The chip", "a 32 px white pill (soft ring, 0 6px 18px shadow) in a band of 44 px under the 44 px header, clipped at the header's bottom edge so it comes from under it. One spring (critically damped, response 0.34 s) is the band: the chip slides down by 44 px and the table follows by the same 44 px, so the gap between chip and column heads is 6 px on every frame and nothing is ever covered. The chip is one button: \"3 changes since 2:14\" and Mark all seen; the count is the ink element (15 px, 600), everything else #6e6e73 or #1d1d1f 500. Folding takes the same path back"],
+    ["A changed cell", "one machine per cell with one value f, how much of the text is shown (a clip from its right edge). The old text is covered over 110 ms (f falls as 1 - u squared, so the cover speeds up), the text is swapped while nothing of it is visible, then uncovered from the left over 160 ms (1 - (1 - u) cubed). Rows start 90 ms apart from the top (Homepage copy, Product photos, Press kit), 200 ms after the chip starts down. A cell interrupted half way turns from the value on screen; a row that is changed back covers and uncovers the other way. The Updated time in the header changes the same way, 2:14 PM to 2:31 PM"],
+    ["The new row", "Press kit (added by Lena) has a height on a critically damped spring (response 0.34 s) from 0 to 42 px, 380 ms after the chip starts, clipped to its own box. Its text is uncovered only once the spring is within half a pixel of its place, and its bar grows with the text. The table has 42 px rows (the plan's 52 do not leave room for the seventh row, the chip and the column heads in a 426 px window)"],
+    ["The marks", "a 4 px lime bar (radius 2, a 0.5 px edge so it holds on white) at x = 10 in the row's left gutter, 30 px tall, grown from its centre over 0.24 s (smoothstep). Only the bar: the row ground stays white. Marks are never timed away: a row is seen when the pointer has rested on it, or a key has focused it, for 120 ms counted from the moment its mark has fully grown and its cell has settled. Then the bar's height goes to 0 from its centre, 0.24 s, and can be turned back mid-way. The one lime of a frame is these bars"],
+    ["The count", "the number of unseen rows, drawn as a column of four digits (3, 2, 1, 0) in a clip one line tall, shifted by a critically damped spring (response 0.2 s) so a look rolls it by one and Mark all seen rolls it 3 to 0; the digits are stacked, so none crosses another, and at rest the column is exactly on a digit. The s of changes is a box of its own that closes to nothing at 1 and opens again. When the count is 0 and every bar is gone, 260 ms later the chip folds"],
+    ["Mark all seen", "the chip is a button (Enter, Space, a click): the count goes to 0 at once and the bars recede one after another 60 ms apart from the top, then the chip folds. A hover wash (#f5f5f7) glides between the rows on a spring (y, response 0.2 s, with its own opacity spring of 0.16 s) and is never a mark; the white tab pill under the active tab is a spring too (x and width, 0.22 s)"],
+    ["Keys and touch", "every row is focusable (Tab, Up and Down between rows, 2 px ink ring from a class set only by real key input); focusing a marked row with the keyboard is seeing it. The chip is a button and so are the tabs (Left and Right move between them, Enter or Space switches). A tap on a row is a look. Reduced motion is a complete still: the chip is down, the three bars are drawn, Press kit is in, the new values are in place; switching tabs and seeing a row change things in place"],
+    ["Loop", "the thumbnail's pose is built at load through the real handlers on a stepped clock and held: the page was left (Mail clicked, away 700 ms, back) and the changes have played, so the chip, the three bars and the new row are there and the arrow rests in the empty part of the header. After about 5 s the ghost goes to the Mail tab, clicks, waits 1.6 s, clicks back, and the changes play again; it then rests an arrow in the empty lane at the right of each changed row in turn (Homepage copy, Product photos, Press kit), the bars recede, the count rolls to 0 and the chip folds. It yields to a real mouse, touch or key and resumes after 4.5 s"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-04"],
+  "where": "A Strata or client dashboard where several people edit and a returning visitor should see what moved without a changelog: the project board, a launch checklist, a review queue.",
+  "rules": [
+    "Show the change where it happened. The old value is covered and the new one uncovered in the same cell, never both at once, and the row is marked in its own gutter.",
+    "Marks are not timed away. They go when the row has been seen: a pointer that rested on it, or the keyboard focusing it. The count in the chip follows and the chip leaves when it reaches 0.",
+    "The chip and the table move as one: a single spring, the table following the chip's descent, so the gap stays 6 px and no text is ever under the chip.",
+    "No text crosses text: covers and uncovers are in sequence under clips, the count is a stacked column in a clip, tab pages are covered before the other is uncovered.",
+    "The one lime: the gutter bars. The one ink element: the chip's count. Nothing else in the frame is heavy, and there is no hairline in the chip.",
+    "Away is real: a tab inside the window and the document's visibilitychange do the same thing. The page puts itself back to what it showed at 500 ms away, so every return has something to say.",
+    "Rows and the chip are real focusable controls with rings only from real key input; reduced motion is a complete still."
+  ],
+  "tags": ["feedback", "dashboard", "what changed", "visibilitychange", "chip", "count roll", "gutter mark", "seen", "cover and uncover", "keyboard", "web", "Strata", "Forma"]
+}
+</script>
+<style data-code>
+/* Since you left. Strata's project dashboard for Forma in a white browser window with two tabs, in the system face with Apple's neutrals. Cells that changed are covered and uncovered
+   from script (one value each), the chip and the table are one spring, the marks are lime bars drawn from script too. The one lime of a frame is the bars, the ink element the chip's count. */
+.sl-fit { position: relative; width: calc(720px * var(--s, 1)); height: calc(462px * var(--s, 1)); }
+.sl { --sl-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: absolute; left: 0; top: 0; width: 720px; height: 462px; transform: scale(var(--s, 1)); transform-origin: 0 0; background: #fff; border-radius: 24px; overflow: hidden;
+  font: 400 14px/20px var(--sl-f); letter-spacing: -.01em; color: #1d1d1f; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .08); }
+.sl :where(h2, p) { margin: 0; }
+.sl :where(button) { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.sl button:focus, .sl button:focus-visible, .sl .sl-row:focus, .sl .sl-row:focus-visible { outline: none; }
+
+/* the browser: two tabs at the left, the address pill in the middle */
+.sl-bar { position: relative; height: 36px; }
+.sl-tabs { position: absolute; left: 12px; top: 5px; height: 26px; display: flex; gap: 2px; }
+.sl-tw { position: absolute; left: 0; top: 0; height: 26px; width: 0; border-radius: 8px; background: #f5f5f7; will-change: transform; }
+.sl-tab { position: relative; z-index: 1; display: flex; align-items: center; gap: 6px; height: 26px; padding: 0 11px 0 9px; border-radius: 8px; white-space: nowrap;
+  font: 500 12px/16px var(--sl-f); letter-spacing: -.006em; color: #6e6e73; transition: color 120ms cubic-bezier(.4, 0, .2, 1), scale 100ms cubic-bezier(.4, 0, .2, 1); }
+.sl-tab:hover, .sl-tab[aria-selected="true"] { color: #1d1d1f; }
+.sl-tab.is-down { scale: .97; }
+.sl-tab svg { display: block; width: 13px; height: 13px; fill: none; stroke: #86868b; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+.sl-url { position: absolute; left: 50%; top: 6px; width: 184px; margin-left: -92px; height: 24px; display: flex; align-items: center; gap: 5px; padding: 0 12px 0 11px; border-radius: 999px; background: #f5f5f7;
+  font: 400 12px/18px var(--sl-f); letter-spacing: -.006em; color: #6e6e73; overflow: hidden; }
+.sl-url svg { flex: none; display: block; width: 11px; height: 11px; fill: none; stroke: #86868b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.sl-ut { display: inline-block; white-space: nowrap; }
+.sl-site { position: relative; height: 426px; overflow: hidden; }
+.sl-view { position: absolute; inset: 0; }
+
+/* the dashboard: a 44 px header, a band for the chip, the column heads, rows of 42 px */
+.sl-head { position: absolute; left: 0; top: 0; right: 0; height: 44px; z-index: 5; background: #fff; display: flex; align-items: center; justify-content: space-between; padding: 0 36px; }
+.sl-title { font: 600 17px/22px var(--sl-f); letter-spacing: -.01em; white-space: nowrap; }
+.sl-upd { font: 400 12.5px/16px var(--sl-f); letter-spacing: -.006em; color: #86868b; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sl-c { display: inline-block; vertical-align: top; white-space: nowrap; }
+
+/* the chip: a pill in a band under the header, clipped at the header's bottom edge only; it and the table move together */
+.sl-band { position: absolute; left: 0; right: 0; top: 44px; height: 44px; z-index: 4; pointer-events: none; clip-path: inset(0 -40px -40px -40px); }
+.sl-chip { position: absolute; left: 36px; top: 6px; height: 32px; display: flex; align-items: center; gap: 10px; padding: 0 14px; border-radius: 999px; background: #fff; visibility: hidden; pointer-events: auto; will-change: transform;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 6px 18px rgba(0, 0, 0, .14); font: 500 13px/18px var(--sl-f); letter-spacing: -.006em; color: #6e6e73;
+  transition: background-color 140ms cubic-bezier(.4, 0, .2, 1), scale 100ms cubic-bezier(.4, 0, .2, 1); }
+.sl-chip:hover { background: #f5f5f7; }
+.sl-chip.is-down { scale: .97; }
+.sl-msg { display: flex; align-items: center; height: 18px; white-space: pre; }
+.sl-num { display: block; height: 18px; overflow: hidden; font: 600 14px/18px var(--sl-f); letter-spacing: -.01em; color: #1d1d1f; font-variant-numeric: tabular-nums; }
+.sl-col { display: block; will-change: transform; }
+.sl-col i { display: block; height: 18px; font-style: normal; }
+.sl-tx { margin-left: 4px; }
+.sl-s { display: inline-block; vertical-align: top; height: 18px; overflow: hidden; }
+.sl-div { width: 1px; height: 14px; background: rgba(0, 0, 0, .12); }
+.sl-act { color: #1d1d1f; }
+
+/* the table */
+.sl-tbl { position: absolute; left: 0; right: 0; top: 44px; z-index: 1; will-change: transform; }
+.sl-ch, .sl-row { display: grid; grid-template-columns: 330px 84px 140px 1fr; align-items: center; margin: 0 8px; padding: 0 28px; }
+.sl-ch { height: 24px; font: 500 12px/16px var(--sl-f); letter-spacing: -.006em; color: #86868b; }
+.sl-row { position: relative; height: 42px; border-radius: 12px; overflow: hidden; }
+.sl-row::after { content: ''; position: absolute; left: 28px; right: 28px; bottom: 0; height: 1px; background: rgba(0, 0, 0, .08); }
+.sl-row:last-child::after { display: none; }
+.sl-wash { position: absolute; left: 8px; width: 704px; height: 38px; top: 0; border-radius: 12px; background: #f5f5f7; opacity: 0; will-change: transform; pointer-events: none; }
+.sl-t { font: 500 15px/20px var(--sl-f); letter-spacing: -.01em; color: #1d1d1f; }
+.sl-st, .sl-du { font: 400 14px/20px var(--sl-f); letter-spacing: -.01em; color: #6e6e73; font-variant-numeric: tabular-nums; }
+.sl-disc.sl-c { display: grid; vertical-align: baseline; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: #e8e8ed; font: 600 11px/14px var(--sl-f); letter-spacing: 0; color: #1d1d1f; }
+/* the mark: a lime bar in the row's left gutter, its height set from script, grown from its centre */
+.sl-bar-m { position: absolute; left: 2px; top: 50%; width: 4px; height: 0; margin-top: 0; border-radius: 2px; background: #B8FF00; box-shadow: 0 0 0 .5px rgba(0, 0, 0, .16); pointer-events: none; }
+
+/* the other tab: a plain inbox */
+.sl-mh { height: 44px; display: flex; align-items: center; padding: 0 36px; }
+.sl-mrows { padding-top: 12px; }
+.sl-mr { display: grid; grid-template-columns: 150px 1fr auto; align-items: center; column-gap: 12px; height: 46px; margin: 0 8px; padding: 0 28px; position: relative; }
+.sl-mr::after { content: ''; position: absolute; left: 28px; right: 28px; bottom: 0; height: 1px; background: rgba(0, 0, 0, .08); }
+.sl-mr:last-child::after { display: none; }
+.sl-mr b { font: 600 14.5px/20px var(--sl-f); letter-spacing: -.01em; }
+.sl-mr span { font: 400 14px/20px var(--sl-f); letter-spacing: -.01em; color: #6e6e73; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sl-mr time { font: 400 12.5px/16px var(--sl-f); letter-spacing: -.006em; color: #86868b; font-variant-numeric: tabular-nums; }
+.sl-mr.is-read b { font-weight: 500; }
+
+/* focus rings come only from real key input (the class), never from :focus-visible, which a synthetic hand can trigger */
+.sl.is-kb .sl-tab:focus, .sl.is-kb .sl-chip:focus { outline: 2px solid #1d1d1f; outline-offset: 2px; }
+.sl.is-kb .sl-row:focus { outline: 2px solid #1d1d1f; outline-offset: -2px; }
+
+@media (prefers-reduced-motion: reduce) { .sl * { transition: none !important; } }
+</style>
+<style>
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  html.qm-tile .qm-stage { padding: 14px; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="sl-fit" id="sl-fit">
+ <section class="sl" id="sl-card" aria-label="Strata dashboard for Forma, with a Mail tab to leave for">
+  <div class="sl-bar">
+   <div class="sl-tabs" id="sl-tabs" role="tablist" aria-label="Tabs">
+    <i class="sl-tw" id="sl-tw"></i>
+    <button type="button" class="sl-tab" id="sl-tab-strata" role="tab" aria-selected="true" aria-controls="sl-v-strata"><svg viewBox="0 0 13 13" aria-hidden="true"><rect x="1.800" y="2.300" width="9.400" height="8.400" rx="2"/><path d="M1.800 5.600H11.200M1.800 8.200H11.200"/></svg>Forma · Strata</button>
+    <button type="button" class="sl-tab" id="sl-tab-mail" role="tab" aria-selected="false" aria-controls="sl-v-mail" tabindex="-1"><svg viewBox="0 0 13 13" aria-hidden="true"><rect x="1.800" y="2.800" width="9.400" height="7.400" rx="2"/><path d="M2.400 4.200L6.500 7.100L10.600 4.200"/></svg>Mail</button>
+   </div>
+   <span class="sl-url" aria-hidden="true"><svg viewBox="0 0 12 12"><rect x="2.200" y="5.200" width="7.600" height="5" rx="1.500"/><path d="M4 5.200V3.800a2 2 0 0 1 4 0v1.400"/></svg><span class="sl-ut" id="sl-ut">qbix.space/strata</span></span>
+  </div>
+
+  <div class="sl-site" id="sl-site">
+   <div class="sl-view" id="sl-v-strata" role="tabpanel" aria-labelledby="sl-tab-strata">
+    <header class="sl-head">
+     <h2 class="sl-title">Forma · Spring launch</h2>
+     <span class="sl-upd"><span class="sl-c" id="sl-upd" data-new="Updated 2:31 PM">Updated 2:14 PM</span></span>
+    </header>
+
+    <div class="sl-band" id="sl-band">
+     <button type="button" class="sl-chip" id="sl-chip">
+      <span class="sl-msg" aria-hidden="true"><span class="sl-num"><span class="sl-col" id="sl-col"><i>0</i><i>1</i><i>2</i><i>3</i></span></span><span class="sl-tx">change<span class="sl-s" id="sl-s">s</span> since 2:14</span></span>
+      <i class="sl-div" aria-hidden="true"></i>
+      <span class="sl-act">Mark all seen</span>
+     </button>
+    </div>
+
+    <div class="sl-tbl" id="sl-tbl" role="table" aria-label="Spring launch tasks">
+     <i class="sl-wash" id="sl-wash"></i>
+     <div class="sl-ch" role="row"><span role="columnheader">Task</span><span role="columnheader">Owner</span><span role="columnheader">Status</span><span role="columnheader">Due</span></div>
+     <div class="sl-row" role="row" tabindex="0"><span class="sl-bar-m"></span><span class="sl-t" role="cell"><span class="sl-c">Brand colours</span></span><span role="cell"><span class="sl-disc sl-c">SA</span></span><span class="sl-st" role="cell"><span class="sl-c">Done</span></span><span class="sl-du" role="cell"><span class="sl-c">Apr 3</span></span><span class="sr-only sl-flag"></span></div>
+     <div class="sl-row" role="row" tabindex="0"><span class="sl-bar-m"></span><span class="sl-t" role="cell"><span class="sl-c">Homepage copy</span></span><span role="cell"><span class="sl-disc sl-c">MK</span></span><span class="sl-st" role="cell"><span class="sl-c" data-new="Done">Review</span></span><span class="sl-du" role="cell"><span class="sl-c">Apr 8</span></span><span class="sr-only sl-flag"></span></div>
+     <div class="sl-row" role="row" tabindex="0"><span class="sl-bar-m"></span><span class="sl-t" role="cell"><span class="sl-c">Product photos</span></span><span role="cell"><span class="sl-disc sl-c">LO</span></span><span class="sl-st" role="cell"><span class="sl-c">In progress</span></span><span class="sl-du" role="cell"><span class="sl-c" data-new="Apr 12">Apr 10</span></span><span class="sr-only sl-flag"></span></div>
+     <div class="sl-row" role="row" tabindex="0"><span class="sl-bar-m"></span><span class="sl-t" role="cell"><span class="sl-c">Shop page</span></span><span role="cell"><span class="sl-disc sl-c">SA</span></span><span class="sl-st" role="cell"><span class="sl-c">In progress</span></span><span class="sl-du" role="cell"><span class="sl-c">Apr 14</span></span><span class="sr-only sl-flag"></span></div>
+     <div class="sl-row" role="row" tabindex="0"><span class="sl-bar-m"></span><span class="sl-t" role="cell"><span class="sl-c">Shipping rates</span></span><span role="cell"><span class="sl-disc sl-c">TN</span></span><span class="sl-st" role="cell"><span class="sl-c">To do</span></span><span class="sl-du" role="cell"><span class="sl-c">Apr 15</span></span><span class="sr-only sl-flag"></span></div>
+     <div class="sl-row" role="row" tabindex="0"><span class="sl-bar-m"></span><span class="sl-t" role="cell"><span class="sl-c">Launch email</span></span><span role="cell"><span class="sl-disc sl-c">MK</span></span><span class="sl-st" role="cell"><span class="sl-c">To do</span></span><span class="sl-du" role="cell"><span class="sl-c">Apr 18</span></span><span class="sr-only sl-flag"></span></div>
+     <div class="sl-row is-new" role="row" tabindex="0"><span class="sl-bar-m"></span><span class="sl-t" role="cell"><span class="sl-c">Press kit</span></span><span role="cell"><span class="sl-disc sl-c">LO</span></span><span class="sl-st" role="cell"><span class="sl-c">To do</span></span><span class="sl-du" role="cell"><span class="sl-c">Apr 20</span></span><span class="sr-only sl-flag"></span></div>
+    </div>
+   </div>
+
+   <div class="sl-view" id="sl-v-mail" role="tabpanel" aria-labelledby="sl-tab-mail">
+    <header class="sl-mh"><h2 class="sl-title">Inbox</h2></header>
+    <div class="sl-mrows">
+     <div class="sl-mr"><b>Lena Ortiz</b><span>Press kit is ready for your review</span><time>2:29 PM</time></div>
+     <div class="sl-mr is-read"><b>Dana Reyes</b><span>Invoice 0412 was paid</span><time>1:48 PM</time></div>
+     <div class="sl-mr is-read"><b>Marcus Kim</b><span>Photo shoot moved to Friday</span><time>11:02 AM</time></div>
+     <div class="sl-mr is-read"><b>Strata</b><span>Your weekly build summary</span><time>9:30 AM</time></div>
+     <div class="sl-mr is-read"><b>Sera</b><span>Notes from Tuesday's review</span><time>Yesterday</time></div>
+     <div class="sl-mr is-read"><b>Tomas Nolan</b><span>Shipping rates for Canada</span><time>Yesterday</time></div>
+    </div>
+   </div>
+  </div>
+  <p class="sr-only" id="sl-msg" role="status" aria-live="polite"></p>
+ </section>
+</div>
+<!-- /code -->
+  <div class="qm-ui"><span>Click Mail and back, or switch browser tabs. Rest on a marked row, or Tab to it, and its bar goes. Mark all seen clears them</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Since you left. Everything runs from frame(dt) on one clock: the page's own (performance.now()), or a stepped one for tests (manual / advance). Deadlines (the 120 ms of a look,
+   the 90 ms between rows, the 500 ms away, the 300 ms after the return) are entries in a queue checked in the frame, never setTimeout, so a busy machine cannot make them late.
+   A changed cell is one value f, how much of its text is shown: covered from the right edge, swapped when nothing shows, uncovered from the left. The chip and the table are one spring. */
+const SL = (() => {
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById('sl-' + id);
+  const card = $('card'), site = $('site'), tbl = $('tbl'), band = $('band'), chip = $('chip'), wash = $('wash'), msg = $('msg'), colEl = $('col'), sEl = $('s'), twEl = $('tw'), ut = $('ut');
+  const HEAD = 44, BAND = 44, CHH = 24, ROW = 42, BARH = 30;                               // header, the band under it (the chip's room), column heads, a row, a mark's height
+  const OUT = 0.11, IN = 0.16, STEP = 90, FIRST = 200, BARS = 0.24, DWELL = 120;           // cover (s), uncover (s), ms between rows, ms from the chip to the first row, a bar (s), a look (ms)
+  const AWAY = 500, BACK = 300, FOLD = 260, ALLGAP = 60, FRAME = 1000 / 60;                // ms away before the page is put back, ms after the return, before the chip folds, between bars on Mark all seen
+  const R_BAND = 0.34, R_ROW = 0.34, R_WASH = 0.2, R_FADE = 0.16, R_TAB = 0.22, R_CNT = 0.2;
+  const ADDR = { strata: 'qbix.space/strata', mail: 'mail.forma.studio' };
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const smooth = (x) => x * x * (3 - 2 * x);
+
+  /* a critically damped spring, exact for any dt: x(t) = T + (d + (v + w d) t) e^(-w t). It always starts from the x and v on screen; a retarget only changes T */
+  const mk = (x = 0, resp = R_BAND) => ({ x, v: 0, T: x, w: (2 * Math.PI) / resp });
+  function step(s, dt, ex = 0.01, ev = 0.1) {
+    if (REDUCED) { s.x = s.T; s.v = 0; return false; }
+    const d = s.x - s.T;
+    if (d === 0 && s.v === 0) return false;
+    const c = s.v + s.w * d, e = Math.exp(-s.w * dt);
+    s.x = s.T + (d + c * dt) * e; s.v = (s.v - s.w * c * dt) * e;
+    if (Math.abs(s.x - s.T) < ex && Math.abs(s.v) < ev) { s.x = s.T; s.v = 0; return false; }
+    return true;
+  }
+  const snapTo = (s, x) => { s.x = s.T = x; s.v = 0; };
+  const B = mk(0, R_BAND), R7 = mk(0, R_ROW), WY = mk(0, R_WASH), WA = mk(0, R_FADE), TX = mk(0, R_TAB), TW = mk(0, R_TAB), CV = mk(3, R_CNT);
+
+  /* a text shown through a clip: f is how much of it is seen. Covering takes the old text away from its right edge (f falls as 1 - u squared), then the text is
+     swapped while none of it shows, then it is uncovered from the left (1 - (1 - u) cubed). Interrupted, it turns from the f on screen. block holds it covered */
+  function Swap(apply, text) { this.apply = apply; this.cur = this.want = text; this.f = 1; this.ph = null; this.u = 0; this.f0 = 1; this.block = false; }
+  Swap.prototype.snap = function (text, f = 1) { this.cur = this.want = text; this.f = f; this.ph = null; this.apply(this.cur, this.f); };
+  Swap.prototype.step = function (dt) {
+    let busy = false;
+    if (REDUCED) { this.cur = this.want; this.ph = null; if (!this.block) this.f = 1; }
+    else {
+      if (this.cur !== this.want && this.ph !== 'out') { this.ph = 'out'; this.u = 0; this.f0 = this.f; }
+      else if (this.cur === this.want && this.ph === 'out') { this.ph = 'in'; this.u = 0; this.f0 = this.f; }
+      else if (this.cur === this.want && !this.ph && this.f < 1 && !this.block) { this.ph = 'in'; this.u = 0; this.f0 = this.f; }
+      if (this.ph === 'out') {
+        this.u = Math.min(1, this.u + dt / OUT); this.f = this.f0 * (1 - this.u * this.u); busy = true;
+        if (this.u >= 1) { this.f = 0; this.cur = this.want; this.ph = this.block ? null : 'in'; this.u = 0; this.f0 = 0; }
+      } else if (this.ph === 'in') {
+        if (this.block) this.ph = null;
+        else { this.u = Math.min(1, this.u + dt / IN); this.f = this.f0 + (1 - this.f0) * (1 - Math.pow(1 - this.u, 3)); busy = true; if (this.u >= 1) { this.f = 1; this.ph = null; } }
+      }
+    }
+    this.apply(this.cur, this.f);
+    return busy;
+  };
+  Swap.prototype.settled = function () { return this.cur === this.want && !this.ph && this.f >= 1; };
+  const textApply = (el) => { let lt = null, lc = null; return (txt, f) => {
+    if (txt !== lt) { el.textContent = txt; lt = txt; }
+    const c = f >= 1 ? 'none' : 'inset(-3px ' + ((1 - f) * 100).toFixed(2) + '% -3px 0)';
+    if (c !== lc) { el.style.clipPath = c; lc = c; }
+  }; };
+
+  /* the rows: read from the page. A cell with data-new changes; the row marked is-new is added. state: none, staged (coming), marked (a bar is up), seen */
+  const ROWS = Array.from(tbl.querySelectorAll('.sl-row')).map((el, i) => {
+    const cells = Array.from(el.querySelectorAll('.sl-c')).map((c) => { const old = c.textContent, neu = c.dataset.new || old; return { el: c, old, neu, sw: new Swap(textApply(c), old) }; });
+    return { el, i, cells, isNew: el.classList.contains('is-new'), changed: el.classList.contains('is-new') || cells.some((c) => c.neu !== c.old), bar: { b: 0 }, barT: 0, bm: el.querySelector('.sl-bar-m'),
+      flag: el.querySelector('.sl-flag'), state: 'none', since: -1, shownAt: -1, revealed: false };
+  });
+  const NEW = ROWS.find((r) => r.isNew), CHANGED = ROWS.filter((r) => r.changed);
+  const updC = $('upd'), UPD_OLD = updC.textContent, UPD_NEW = updC.dataset.new, swUpd = new Swap(textApply(updC), UPD_OLD);
+  const views = [{ name: 'strata', el: $('v-strata') }, { name: 'mail', el: $('v-mail') }];
+  const viewApply = (name, f) => views.forEach((v) => {
+    const on = v.name === name, s = v.el.style;
+    s.visibility = on && f > 0.001 ? 'visible' : 'hidden';
+    s.clipPath = on && f < 1 ? 'inset(0 ' + ((1 - f) * 100).toFixed(2) + '% 0 0)' : 'none';
+  });
+  const swView = new Swap(viewApply, 'strata'), swAddr = new Swap(textApply(ut), ADDR.strata);
+  const TABS = ['strata', 'mail'].map((name) => ({ name, el: $('tab-' + name), x: 0, w: 0 }));
+
+  /* state */
+  const S = { t: 0, man: false, off: 0 };
+  const P = { x: -999, y: -999, has: false, until: 0 };
+  let all = false, autoAt = 0, foldAt = -1, played = false, awayAt = null, awayDone = false, sw = 7, svx = 1, raf = 0, last = 0;
+  const Q = [];
+  const now = () => (S.man ? S.t : performance.now() + S.off);
+  const say = (t) => { msg.textContent = t; };
+  const later = (ms, fn) => { Q.push({ at: now() + ms, fn }); Q.sort((a, b) => a.at - b.at); wake(); };
+  const unseen = () => (all ? 0 : ROWS.filter((r) => r.state === 'staged' || r.state === 'marked').length);
+
+  function measure() {
+    TABS.forEach((t) => { t.x = t.el.offsetLeft; t.w = t.el.offsetWidth; });
+    const k = TABS.find((t) => t.name === swView.want) || TABS[0];
+    TW.T = k.w; TX.T = k.x;
+    if (!TW.x) { snapTo(TW, k.w); snapTo(TX, k.x); }
+    const m = sEl.firstChild && document.createRange();
+    if (m) { m.selectNodeContents(sEl); const w = m.getBoundingClientRect().width / (card.getBoundingClientRect().width / 720 || 1); if (w > 1) sw = w; }
+    wake();
+  }
+
+  /* the page as it was when it was last seen: no marks, old values, no new row, no chip. Done silently, while the page is out of sight */
+  function toBefore() {
+    ROWS.forEach((r) => {
+      r.state = 'none'; r.barT = 0; r.bar.b = 0; r.since = -1; r.shownAt = -1; r.revealed = false; r.flag.textContent = '';
+      r.cells.forEach((c) => { c.sw.block = r.isNew; c.sw.snap(r.isNew ? c.neu : c.old, r.isNew ? 0 : 1); });
+    });
+    swUpd.snap(UPD_OLD, 1);
+    snapTo(R7, 0); snapTo(B, 0); snapTo(CV, 3); snapTo(WA, 0); all = false; foldAt = -1; played = false; chip.inert = true; Q.length = 0;
+    render();
+  }
+  function reset() {
+    toBefore(); swView.snap('strata'); swAddr.snap(ADDR.strata); awayAt = null; awayDone = false; P.has = false;
+    TABS.forEach((t) => { const on = t.name === 'strata'; t.el.setAttribute('aria-selected', on ? 'true' : 'false'); t.el.tabIndex = on ? 0 : -1; });
+    measure(); snapTo(TX, TABS[0].x); snapTo(TW, TABS[0].w); say(''); render();
+  }
+
+  /* the changes: the chip comes down with the table; 200 ms later the first changed row covers its old value, the next 90 ms after it, and so on from the top */
+  function playChanges() {
+    played = true; chip.inert = false; chip.setAttribute('aria-label', CHANGED.length + ' changes since 2:14. Mark all seen');
+    CHANGED.forEach((r) => { r.state = 'staged'; });
+    snapTo(CV, CHANGED.length); B.T = 1; all = false; foldAt = -1;
+    say(CHANGED.length + ' changes since 2:14: Homepage copy is now Done, Product photos is due Apr 12, Press kit was added by Lena.');
+    if (REDUCED) {
+      snapTo(B, 1); swUpd.snap(UPD_NEW);
+      CHANGED.forEach((r) => { r.cells.forEach((c) => { c.sw.block = false; c.sw.snap(c.neu, 1); }); r.state = 'marked'; r.barT = r.bar.b = 1; r.revealed = true; r.flag.textContent = 'Changed since you left'; r.shownAt = now(); });
+      snapTo(R7, ROW); render(); return;
+    }
+    later(120, () => { swUpd.want = UPD_NEW; });
+    CHANGED.forEach((r, k) => later(FIRST + k * STEP, () => stage(r)));
+  }
+  function stage(r) {
+    if (r.isNew) { R7.T = ROW; return; }                                                   // the row opens first; its text and bar come once it is there
+    r.cells.forEach((c) => { if (c.neu !== c.old) c.sw.want = c.neu; });
+    r.state = 'marked'; r.barT = 1; r.flag.textContent = 'Changed since you left';
+  }
+  function seeRow(r) { r.state = 'seen'; r.barT = 0; r.flag.textContent = ''; say(r.cells[0].neu + ' seen'); }
+  function markAll() {
+    if (!ROWS.some((r) => r.state === 'staged' || r.state === 'marked')) return;
+    all = true; autoAt = Math.max(autoAt, now()); say('All changes marked as seen'); wake();
+  }
+
+  /* leaving and coming back: a tab inside the window or the document's own visibilitychange */
+  function leave() { while (Q.length) Q.shift().fn(); awayAt = now(); awayDone = false; }
+  function goTab(name) {
+    if (swView.want === name) return;
+    if (name === 'mail' && swView.cur === 'strata' && swView.want === 'strata') leave();
+    swView.want = name; swAddr.want = ADDR[name];
+    TABS.forEach((t) => { const on = t.name === name; t.el.setAttribute('aria-selected', on ? 'true' : 'false'); t.el.tabIndex = on ? 0 : -1; });
+    measure(); wake();
+  }
+  document.addEventListener('visibilitychange', () => {
+    const t = now();
+    if (document.hidden) { if (swView.want === 'strata' && swView.cur === 'strata') leave(); return; }
+    if (awayAt != null && swView.want === 'strata' && swView.cur === 'strata') {            // back in this tab: whatever the 500 ms put back is on screen before the first paint
+      if (!awayDone && t - awayAt >= AWAY) { toBefore(); awayDone = true; }
+      if (awayDone) later(BACK, playChanges);
+      awayAt = null;
+    }
+    wake();
+  });
+
+  /* what is looked at: the row under the pointer (a hit test, so the ghost's synthetic moves count the same), or the one the keyboard has */
+  function hoverRow() {
+    if (!P.has) return -1;
+    const el = document.elementFromPoint(P.x, P.y), rw = el && el.closest ? el.closest('.sl-row') : null, i = rw ? ROWS.findIndex((r) => r.el === rw) : -1;
+    return i >= 0 && ROWS[i] === NEW && R7.x < ROW - 0.5 ? -1 : i;
+  }
+  const keyRow = () => (card.classList.contains('is-kb') ? ROWS.findIndex((r) => r.el === document.activeElement) : -1);
+  const settled = (r) => r.cells.every((c) => c.sw.settled()) && (!r.isNew || r.revealed);
+
+  /* one frame */
+  function frame(dt) {
+    const t = now();
+    let busy = false;
+    while (Q.length && Q[0].at <= t) Q.shift().fn(t);
+    if (awayAt != null) {
+      if (!awayDone && t - awayAt >= AWAY && swView.cur === 'mail') { toBefore(); awayDone = true; }
+      if (swView.want === 'strata' && swView.cur === 'strata' && swView.f >= 1) { if (awayDone) later(BACK, playChanges); awayAt = null; }
+    }
+    if (P.has && P.until > 0 && t > P.until) { P.has = false; P.until = 0; }
+    const hov = hoverRow(), kb = keyRow();
+    ROWS.forEach((r, i) => {
+      const src = i === hov || i === kb;
+      if (src) { if (r.since < 0) r.since = t; } else r.since = -1;
+      if (r.state === 'marked' && r.shownAt < 0 && r.bar.b >= 1 && settled(r)) r.shownAt = t;
+      if (r.state === 'marked' && src && r.shownAt >= 0 && t - Math.max(r.since, r.shownAt) >= DWELL) seeRow(r);
+    });
+    if (all) {
+      if (t >= autoAt) { const r = ROWS.find((q) => q.state === 'marked' && q.bar.b >= 1); if (r) { seeRow(r); autoAt = t + ALLGAP; } }
+      if (!ROWS.some((r) => r.state === 'staged' || r.state === 'marked')) all = false;
+      busy = true;
+    }
+    if (NEW.state === 'staged' && !NEW.revealed && R7.T === ROW && Math.abs(R7.x - ROW) < 0.5) {   // the new row is open: now its text is read in and its bar grows
+      NEW.revealed = true; NEW.cells.forEach((c) => { c.sw.block = false; }); NEW.state = 'marked'; NEW.barT = 1; NEW.flag.textContent = 'Changed since you left';
+    }
+    // the count and the s of changes
+    const N = unseen();
+    CV.T = N; busy = step(CV, dt, 0.002, 0.02) || busy;
+    const sT = N === 1 ? 0 : 1;
+    if (REDUCED) svx = sT; else if (svx !== sT) { svx += clamp(sT - svx, -dt / 0.14, dt / 0.14); busy = true; }
+    // the chip folds once everything is seen
+    const clear = played && N === 0 && CV.x === 0 && ROWS.every((r) => r.state !== 'staged' && r.state !== 'marked' && r.bar.b <= 0);
+    if (B.T === 1 && clear) { if (foldAt < 0) foldAt = t + FOLD; } else foldAt = -1;
+    if (foldAt >= 0) { busy = true; if (t >= foldAt) { foldAt = -1; B.T = 0; chip.inert = true; if (document.activeElement === chip) ROWS[0].el.focus({ preventScroll: true }); } }
+    // springs
+    busy = step(B, dt, 0.005, 0.05) || busy;
+    busy = step(R7, dt, 0.02, 0.2) || busy;
+    if (hov >= 0) { WA.T = 1; const y = CHH + hov * ROW + 2; if (WA.x < 0.02) snapTo(WY, y); else WY.T = y; } else WA.T = 0;
+    busy = step(WY, dt, 0.02, 0.2) || busy; busy = step(WA, dt, 0.003, 0.03) || busy;
+    busy = step(TX, dt, 0.02, 0.2) || busy; busy = step(TW, dt, 0.02, 0.2) || busy;
+    // the marks: linear in time, drawn smoothed; they can be turned back from where they are
+    ROWS.forEach((r) => {
+      if (r.bar.b !== r.barT) { const d = REDUCED ? 1 : dt / BARS; r.bar.b = r.barT > r.bar.b ? Math.min(r.barT, r.bar.b + d) : Math.max(r.barT, r.bar.b - d); busy = true; }
+    });
+    // texts
+    ROWS.forEach((r) => r.cells.forEach((c) => { busy = c.sw.step(dt) || busy; }));
+    busy = swUpd.step(dt) || busy; busy = swView.step(dt) || busy; busy = swAddr.step(dt) || busy;
+    render();
+    return busy || Q.length > 0 || hov >= 0 || kb >= 0 || (awayAt != null && !awayDone) || (P.has && P.until > 0);
+  }
+  function render() {
+    const b = clamp(B.x, 0, 1);
+    tbl.style.transform = 'translate3d(0,' + (b * BAND).toFixed(2) + 'px,0)';
+    chip.style.transform = 'translate3d(0,' + (-(1 - b) * BAND).toFixed(2) + 'px,0)';
+    chip.style.boxShadow = '0 0 0 1px rgba(0, 0, 0, .08), 0 6px 18px rgba(0, 0, 0, ' + (0.14 * clamp(b / 0.4)).toFixed(3) + ')';   // the drop shadow comes with the chip, so none hangs under the header once it is folded
+    chip.style.visibility = b > 0.002 ? 'inherit' : 'hidden';                          // inherit: the chip is hidden with its page
+    colEl.style.transform = 'translate3d(0,' + (-CV.x * 18).toFixed(2) + 'px,0)';
+    sEl.style.width = (sw * smooth(clamp(svx))).toFixed(2) + 'px';
+    NEW.el.style.height = Math.max(0, R7.x).toFixed(2) + 'px'; NEW.el.inert = R7.x < 1;
+    wash.style.transform = 'translate3d(0,' + WY.x.toFixed(2) + 'px,0)'; wash.style.opacity = clamp(WA.x).toFixed(3);
+    twEl.style.transform = 'translate3d(' + TX.x.toFixed(2) + 'px,0,0)'; twEl.style.width = Math.max(0, TW.x).toFixed(2) + 'px';
+    ROWS.forEach((r) => {
+      const h = BARH * smooth(clamp(r.bar.b)), s = r.bm.style;
+      s.height = h.toFixed(2) + 'px'; s.marginTop = (-h / 2).toFixed(2) + 'px'; s.visibility = h > 0.01 ? 'inherit' : 'hidden';
+    });
+    views.forEach((v) => { v.el.inert = !(swView.cur === v.name && swView.want === v.name && swView.f >= 1); });
+  }
+
+  /* the loop */
+  function wake() { if (!raf && !S.man) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop() { raf = 0; const t = performance.now(), dt = clamp((t - last) / 1000, 0.001, 0.1); last = t; if (frame(dt)) wake(); }
+  function manual(on) {
+    if (on) { if (S.man) return; S.t = performance.now() + S.off; S.man = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    else { if (!S.man) return; S.off = S.t - performance.now(); S.man = false; wake(); }
+  }
+  function advance(ms) { if (!S.man) return; for (let n = Math.round(ms / FRAME); n > 0; n--) { S.t += FRAME; frame(FRAME / 1000); } }
+
+  /* the hand: a mouse (or the ghost, which fires the same events) */
+  document.addEventListener('pointermove', (e) => { P.x = e.clientX; P.y = e.clientY; P.has = true; if (e.pointerType !== 'touch') P.until = 0; wake(); }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { P.has = false; wake(); } });
+  document.addEventListener('pointerdown', (e) => {
+    if (e.isTrusted) card.classList.remove('is-kb');
+    P.x = e.clientX; P.y = e.clientY; P.has = true; if (e.pointerType === 'touch') P.until = Infinity;
+    const el = e.target.closest && e.target.closest('.sl-tab, .sl-chip'); if (el) el.classList.add('is-down');
+    wake();
+  }, true);
+  const lift = (e) => { card.querySelectorAll('.is-down').forEach((el) => el.classList.remove('is-down')); if (e.pointerType === 'touch') { P.until = now() + 400; wake(); } };
+  document.addEventListener('pointerup', lift, true); document.addEventListener('pointercancel', lift, true);
+  TABS.forEach((t) => t.el.addEventListener('click', () => goTab(t.name)));
+  chip.addEventListener('click', markAll);
+  /* the keys */
+  window.addEventListener('keydown', (e) => {
+    if (!e.isTrusted || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+    card.classList.add('is-kb'); wake();
+  }, true);
+  card.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const ti = TABS.findIndex((t) => t.el === e.target);
+    if (ti >= 0 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) { e.preventDefault(); const j = ti + (e.key === 'ArrowRight' ? 1 : -1); if (TABS[j]) TABS[j].el.focus({ preventScroll: true }); return; }
+    const ri = ROWS.findIndex((r) => r.el === e.target);
+    if (ri >= 0 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+      e.preventDefault(); let j = ri + (e.key === 'ArrowDown' ? 1 : -1);
+      if (ROWS[j] === NEW && R7.x < ROW - 0.5) j = ri;
+      if (ROWS[j]) ROWS[j].el.focus({ preventScroll: true });
+    }
+  });
+  card.addEventListener('focusin', () => wake());
+  for (const t of TABS) t.el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); goTab(t.name); } });
+
+  reset();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(measure);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measure);
+  return { S, P, B, R7, CV, WY, WA, ROWS, TABS, NEW, CHANGED, swView, swUpd, swAddr, card, site, tbl, band, chip, wash, constants: { HEAD, BAND, CHH, ROW, BARH, OUT, IN, STEP, FIRST, BARS, DWELL, AWAY, BACK, FOLD }, measure, reset, manual, advance, frame, render, wake, goTab, markAll, playChanges, toBefore, leave, now,
+    get away() { return awayAt; }, get played() { return played; }, get unseen() { return unseen(); }, get queued() { return Q.length; },
+    toClient(x, y) { const r = card.getBoundingClientRect(), s = r.width / 720 || 1; return { x: r.left + x * s, y: r.top + y * s }; }, get scale() { return card.getBoundingClientRect().width / 720 || 1; } };
+})();
+</script>
+<script>
+(() => {
+  const reduced = QM.reduced, fit = document.getElementById('sl-fit'), card = SL.card;
+  const NOG = /[?&]nog\b/.test(location.search);                             // test switch: no ghost
+  // the window is drawn 720 × 462 and scaled to the room it is given
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    const s = Math.max(0.4, Math.min(aw / 720, ah / 462, 1.7));
+    card.style.setProperty('--s', s.toFixed(5)); fit.style.setProperty('--s', s.toFixed(5));
+    SL.measure();
+  }
+  size();
+  new ResizeObserver(() => { size(); if (holdPose) pose(); }).observe(fit.parentElement);
+
+  /* ---- the ghost: an arrow cursor that fires real pointer events (and a click) at whatever is under it. Its places are in window px, 720 wide ---- */
+  const PID = 77, ease = QM.bezier(0.65, 0, 0.35, 1), soft = QM.bezier(0.45, 0, 0.55, 1);
+  const K = SL.constants, REST = { x: 470, y: 58 };                           // the arrow rests in the header's empty middle: no text, no row
+  let SEG = [], EV = [], EI = 0, TOTAL = 0, PP = { ...REST }, live = false, resumeT = 0, holdPose = false, raf = 0, gStart = 0, ghostOn = false, loops = 0, first = true;
+  const C = (p) => SL.toClient(p.x, p.y);
+  const tabTipLive = (i) => {                                                 // low on the tab, under the label's text
+    const t = SL.TABS[i], s = SL.scale, cr = card.getBoundingClientRect(), r = t.el.getBoundingClientRect(); return { x: (r.left - cr.left) / s + r.width * 0.5 + 8, y: 25 }; };
+  const rowTip = (i) => ({ x: 656, y: 36 + K.HEAD + K.BAND + K.CHH + i * K.ROW + 11 });   // the empty lane right of the Due column, in a row's open place
+  function fire(type, x, y) {
+    const el = document.elementFromPoint(x, y) || document.body;
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: PID, isPrimary: true, button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerdown' ? 1 : 0, view: window }));
+    return el;
+  }
+  function put(p) { const c = C(p); PP = { x: p.x, y: p.y }; QM.ghostAt(c.x, c.y); fire('pointermove', c.x, c.y); }
+  const down = () => { const c = C(PP); fire('pointerdown', c.x, c.y); };
+  const up = () => { const c = C(PP); const el = fire('pointerup', c.x, c.y); el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, clientX: c.x, clientY: c.y, detail: 1, view: window })); };
+
+  function build() {
+    SEG = []; EV = []; EI = 0; let t0 = 0, cur = { x: PP.x, y: PP.y };
+    const seg = (ms, fn) => { SEG.push({ a: t0, b: t0 + ms, fn }); t0 += ms; };
+    const go = (p, ms, e = ease) => { const f = cur; seg(ms, (k) => ({ x: f.x + (p.x - f.x) * e(k), y: f.y + (p.y - f.y) * e(k) })); cur = { x: p.x, y: p.y }; };
+    const hold = (ms) => { const f = cur; seg(ms, () => f); };
+    const click = () => { EV.push({ t: t0, fn: down }); EV.push({ t: t0 + 90, fn: up }); hold(160); };
+    if (first) hold(150);
+    go(tabTipLive(1), 700, soft); click();                                    // to Mail: the page is left
+    hold(1600);                                                               // away; the data changes while nobody looks
+    go(tabTipLive(0), 500); click();                                          // back: the old values first, then the changes
+    hold(800);
+    go({ x: 612, y: 58 }, 350); go(rowTip(1), 350); hold(750);                // Homepage copy: seen, its bar recedes
+    go(rowTip(2), 450); hold(750);                                            // Product photos
+    go(rowTip(6), 450); hold(1300);                                           // Press kit: the last, the count reaches 0, the chip folds
+    hold(1900);
+    TOTAL = t0;
+  }
+  const frameAt = (g) => { for (let i = 0; i < SEG.length; i++) if (g < SEG[i].b || i === SEG.length - 1) { const s = SEG[i]; return s.fn(Math.max(0, Math.min(1, (g - s.a) / (s.b - s.a)))); } };
+  function play(g) {
+    put(frameAt(g));
+    while (EI < EV.length && EV[EI].t <= g) EV[EI++].fn();
+  }
+  function tick(now) {
+    raf = 0;
+    if (!ghostOn && now < gStart) { raf = requestAnimationFrame(tick); return; }
+    if (!ghostOn) start();
+    const g = now - gStart;
+    if (g >= TOTAL) { again(); return; }
+    play(g);
+    raf = requestAnimationFrame(tick);
+  }
+  function start() { ghostOn = true; holdPose = false; build(); QM.ghostShow(); }
+  function again() { loops++; first = false; begin(performance.now() + 100); }
+  function begin(startAt) { live = true; gStart = startAt; ghostOn = false; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+
+  /* the pose the page loads in, built at once through the real handlers on the page's own stepped clock and held: Mail clicked, away 700 ms, back, and the changes have played: the
+     chip, three bars, the new row. The arrow rests in the header's empty middle */
+  function pose() {
+    const pending = live && !ghostOn ? gStart : 0;                           // a film that has not started yet keeps its start time
+    stopScript();
+    SL.reset(); SL.manual(true);
+    put(REST);
+    SL.TABS[1].el.click(); SL.advance(900);
+    SL.TABS[0].el.click(); SL.advance(4000);
+    SL.manual(false);
+    if (!reduced) QM.ghostShow();
+    holdPose = true; first = true;
+    if (pending) begin(pending);
+  }
+  function script(f) {
+    if (reduced || NOG) return;
+    first = true;
+    begin(performance.now() + (f ? (QM.tile ? 5000 : 3600) : 900));
+  }
+  function stopScript() { live = false; cancelAnimationFrame(raf); raf = 0; ghostOn = false; holdPose = false; QM.ghostHide(); }
+  // a real mouse, finger or key takes over; the ghost comes back after 4.5 s of quiet
+  if (!QM.tile && !reduced && !NOG) {
+    const busyHand = () => card.matches(':hover') || (card.contains(document.activeElement) && document.activeElement !== document.body && card.classList.contains('is-kb'));
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;                                // the ghost's own events do not count
+      if (live || holdPose) { stopScript(); }
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again2() { if (!busyHand()) { pose(); script(false); } else resumeT = setTimeout(again2, 1500); }, 4500);
+    };
+    addEventListener('pointermove', touch, { passive: true, capture: true });
+    addEventListener('pointerdown', touch, { passive: true, capture: true });
+    addEventListener('keydown', touch, true);
+  }
+  // the harness hides the ghost when it starts, which can come after the pose on a slow machine: while the pose is held the cursor stays where it is
+  const hideGhost = QM.ghostHide;
+  QM.ghostHide = () => { if (!holdPose) hideGhost(); };
+  // for tests: the script on a virtual clock (the page's own clock steps with it)
+  window.__sl = { SL, tabTipLive, rowTip, put, fire, pose, build, play, begin, stopScript, size, REST, get TOTAL() { return TOTAL; }, get holdPose() { return holdPose; }, get loops() { return loops; }, get live() { return live; },
+    hold() { clearTimeout(resumeT); stopScript(); },
+    virtual(from, to, dt = 1000 / 60) { SL.manual(true); for (let g = from; g < to; g += dt) { play(Math.min(g, TOTAL - 1)); SL.advance(dt); } } };
+  QM.demo({ kind: 'loop', restart() { stopScript(); pose(); script(true); } });
+  pose();
+  script(true);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); if (holdPose || reduced) pose(); });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo condense · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "logo-condense", "title": "Logo condense", "group": "studio", "added": "2026-12-04", "cat": "brand", "order": 10,
+  "kind": "scroll", "preview": { "secs": 9, "skip": 4700 }, "tone": "paper", "shot": 1400,
+  "line": "one value from the scroll · header 64 to 48 px over 140 px · a, v, o covered in turn · settle spring 0.3 s · preview 0.28 s",
+  "summary": "Kova's home page in a browser window, scrolling inside the window. At the top the header carries the wordmark \"Kova\" at 32 px with three links and a lime Visit the shop pill. As the page scrolls the header condenses, and the motion is scrubbed by the scroll position, not triggered: over the first 140 px the header goes from 64 to 48 px, the letters of the wordmark are covered one at a time from the right under their own clips (the a, then the v, then the o; none fades, none slides over another), and the K shrinks from 32 to 22 px into a monogram: a 28 px ink tile is uncovered under it from the left and the K turns white across the tile's edge, so the tile is the one ink element. Scrolling back up runs the same path in reverse from wherever it is. Stop between the two ends and the condense settles to the nearer one on a critically damped spring (0.3 s) while the page stays where it is. A hairline appears under the header only once it is condensed. Rest the pointer on the monogram and the wordmark uncovers again inside the header as a preview, and goes back when the pointer leaves.",
+  "spec": [
+    ["One value", "the page's own scroller (a real overflow container, so the wheel, a trackpad, touch and the keys all scroll it natively) gives s = scrollTop; g = clamp(s / 140, 0, 1) is the condense c. It is read from scrollTop on every frame, never from an event, and the frame clock is the page's (performance.now()) or a stepped one for tests (manual / advance). Everything in the header is drawn from c by one function, so any value of c is the same picture whichever way it was reached"],
+    ["The header", "height 64 - 16 c, drawn as a sticky bar with a negative bottom margin of its own height, so the page under it never moves: the content starts at 64 px whatever c is. White at .9 with a 20 px backdrop blur. The hairline is a 1 px #e8e8ed line at opacity clamp((c - 6/7) / (1/7)), which is 0 to 1 over the last 20 px of the 140 and absent at rest"],
+    ["The letters", "the wordmark is five layers at the left margin (28 px): the three letters o, v, a at 32 px, each placed at its measured x in the word (kerning included) and covered from its right edge by clip-path inset(0 q w 0 0), and the K twice (ink and white). a is covered over u = 0 to .24, v over .24 to .48, o over .48 to .72, in that order, linearly, so a letter is never half faded and no two are cut at once. The glyphs are never scaled: the K's font-size is set per frame"],
+    ["The monogram", "the K goes 32 to 22 px over u = .5 to 1 (smoothstep), anchored at its own left edge: it does not travel, its ink centre moves 3 px left as it shrinks, and the o, v, a follow its right edge as one block. A 28 px ink tile (radius 8) is centred on the K's ink at 22 px and uncovered from its left over u = .56 to .88 with a straight vertical edge; the K is drawn twice and split at that edge, ink to its right and white to its left, so the glyph changes colour exactly where the tile starts. The o is gone (u = .72) before the tile's edge reaches it (x = 43 against its left at 46)"],
+    ["Settle", "when scrollTop has not changed for 150 ms (and no finger is down) with 0 < c < 1, c settles to the nearer end (the one it is closer to, 1 from .5) on a critically damped spring, response 0.3 s, started from the value and velocity on screen. The page does not move. The spring acts on an offset o that is felt through a tent function that is 1 at the scroll position where the settle began and 0 at 0 and at 140: c = clamp(g + o tent(s)). So scrolling on after a settle continues from exactly where c is (no jump, no dead zone), and returns to the plain scrub, c = s / 140, as soon as the scroll reaches either end"],
+    ["Preview", "when c is above .95 (condensed) and the pointer is inside the monogram's box (x from 14 to the right of whatever is drawn plus 8, so it holds while the wordmark is out), or the logo has keyboard focus, a spring (response 0.28 s, retargeted from where it is) takes a value p from 0 to 1 and the letters and tile are drawn at u = c (1 - p): the same path as the scroll, played inside a header that keeps its 48 px and its hairline. On leave it goes back by the same path. A finger down on the monogram previews it too; a click or tap goes to the top"],
+    ["Keys", "Space, Shift+Space, Page Down, Page Up, Arrow Down, Arrow Up, Home and End scroll the window (the page would not otherwise: nothing in it is focused) with a critically damped spring on scrollTop (response 0.24 s) that a wheel or a touch cancels; Tab reaches the logo, the three links and the pill, rings come from a class set only by real key input, never :focus-visible. Focusing the logo with the keyboard previews it when condensed. Enter on it goes to the top"],
+    ["Reduced motion and touch", "reduced motion is a still: the pose (condensed at 180 px) with no ghost, and no springs: the settle and the preview take their value in place, and the scrub itself stays because it is the viewer's own scroll. Touch scrolls natively, a settle waits for the finger to lift and for the momentum to stop"],
+    ["Loop", "the thumbnail's pose is built at load through the real scroller on the stepped clock and held: scrolled to 180 px, the header condensed, the arrow resting on the photograph at the right where it covers no text. After about 5 s the ghost wheels back up (a flick of -180 sent as wheel events, a decaying run of deltas a frame apart), the header expands; a flick of +110 stops inside the range and the header settles by itself; a flick of +190 takes it to 300; the arrow goes to the monogram and rests under it (the wordmark previews); a flick of -300 sends it back to the top. Then it starts again from the top. A real wheel, touch, key or mouse takes over and the ghost returns after 4.5 s"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-04"],
+  "where": "The header of a client's marketing site (Kova's, a Qbix launch site) where the wordmark is big at the top of the page and should give the room back as the page is read, without a jump and without a trigger.",
+  "rules": [
+    "One value, c, from the scroll position, read every frame. Everything in the header is a function of c, so the way down and the way up are the same picture.",
+    "Letters are covered, never faded and never slid over each other; the glyphs are never scaled in a way that shows (the K's font-size is set, not a transform). a first, then v, then o, under their own clips.",
+    "The page does not move. The header's height change is absorbed by a negative bottom margin of its own height.",
+    "A settle is a spring on an offset that is felt through a tent, so it never leaves a jump or a dead zone behind: from the moment the scroll resumes the picture continues from where it is, and at either end it is the plain scrub again.",
+    "One ink element: the monogram tile. The one lime: the Visit the shop pill. No hairline at rest.",
+    "A preview is the same path as the scroll played on a spring, started from where it is; hover-driven motion retargets, it never restarts.",
+    "The scroller is a real one (native wheel, touch and momentum); keys are handled because nothing is focused; focus rings come from real key input only."
+  ],
+  "tags": ["header", "wordmark", "monogram", "logo", "scroll-linked", "scrub", "condense", "spring", "preview", "keyboard", "web", "Kova"]
+}
+</script>
+<style data-code>
+/* Logo condense. Kova's home page in a white browser window, in the system face with Apple's neutrals. The page scrolls inside the window; the header is drawn from one
+   value (the scroll position over 140 px) by render() in the script, because it is scrubbed and then settled by a spring. The one ink element is the monogram tile,
+   the one lime is the Visit the shop pill. */
+.lc-fit { --lc-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: relative; width: calc(720px * var(--s, 1)); height: calc(462px * var(--s, 1)); }
+.lc { position: absolute; left: 0; top: 0; width: 720px; height: 462px; transform: scale(var(--s, 1)); transform-origin: 0 0; background: #fff; border-radius: 24px; overflow: hidden;
+  font: 400 14px/20px var(--lc-f); letter-spacing: -.01em; color: #1d1d1f; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .08); }
+.lc :where(h1, h2, p) { margin: 0; }
+.lc a { color: inherit; text-decoration: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.lc a:focus, .lc a:focus-visible { outline: none; }
+
+/* the browser: a bar with the address, then the site */
+.lc-bar { height: 36px; display: flex; align-items: center; justify-content: center; }
+.lc-url { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 14px 0 11px; border-radius: 999px; background: #f5f5f7; font: 400 12px/18px var(--lc-f); letter-spacing: -.006em; color: #6e6e73; }
+.lc-url svg { display: block; width: 11px; height: 11px; fill: none; stroke: #86868b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.lc-site { position: relative; height: 426px; }
+/* the window's own scroller: a real one, with no visible bar */
+.lc-scroll { position: absolute; inset: 0; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.lc-scroll::-webkit-scrollbar { display: none; }
+
+/* the header: sticky, its height set from script (64 to 48) and cancelled by an equal negative bottom margin, so the page under it never moves */
+.lc-head { position: absolute; left: 0; right: 0; top: 0; z-index: 6; height: 64px; background: #fff; }
+.lc-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: #e8e8ed; opacity: var(--hl, 0); }
+.lc-nav { position: absolute; right: 24px; top: 0; bottom: 0; display: flex; align-items: center; gap: 2px; }
+.lc-a { height: 32px; padding: 0 12px; border-radius: 999px; font: 500 14px/32px var(--lc-f); letter-spacing: -.01em; white-space: nowrap;
+  transition: background-color 160ms cubic-bezier(.4, 0, .2, 1), transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.lc-a:hover { background: rgba(0, 0, 0, .05); }
+.lc-a:active { transform: scale(.97); }
+.lc-pill { margin-left: 10px; height: 32px; padding: 0 16px; border-radius: 999px; background: #B8FF00; color: #1d1d1f; font: 500 14px/32px var(--lc-f); letter-spacing: -.01em; white-space: nowrap;
+  transition: background-color 160ms cubic-bezier(.4, 0, .2, 1), transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.lc-pill:hover { background: #a9ec00; }
+.lc-pill:active { transform: scale(.97); }
+
+/* the wordmark: a zero-size anchor at the header's top left; its layers are placed from script in the header's own pixels */
+.lc-logo { position: absolute; left: 0; top: 0; width: 0; height: 0; display: block; }
+.lc-t, .lc-k { position: absolute; white-space: pre; font-weight: 600; font-size: 32px; line-height: 1.25; letter-spacing: -.02em; color: #1d1d1f; pointer-events: auto; }
+.lc-k1 { color: #fff; }
+.lc-tile { position: absolute; width: 28px; height: 28px; border-radius: 8px; background: #1d1d1f; visibility: hidden; }
+.lc-ring { position: absolute; display: none; box-sizing: border-box; border: 2px solid #1d1d1f; border-radius: 12px; pointer-events: none; }
+.lc-probe { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; white-space: pre; font: 600 32px/40px var(--lc-f); letter-spacing: -.02em; }
+
+/* the page: it starts at 64 px, under the header's full height, and stays there */
+.lc-pg { padding: 64px 28px 80px; }
+.lc-h1 { margin-top: 40px; font: 600 44px/47px var(--lc-f); letter-spacing: -.022em; }
+.lc-lede { margin-top: 10px; font: 400 17px/25px var(--lc-f); letter-spacing: -.01em; color: #6e6e73; }
+.lc-ph { position: relative; margin-top: 50px; height: 250px; border-radius: 22px; overflow: hidden; background: #f5f5f7; }
+.lc-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 76%; filter: saturate(0) contrast(.94) brightness(1.06); pointer-events: none; }
+.lc-sec { margin-top: 40px; max-width: 520px; }
+.lc-sec h2 { font: 600 28px/30px var(--lc-f); letter-spacing: -.022em; }
+.lc-sec p { margin-top: 8px; font: 400 17px/25px var(--lc-f); letter-spacing: -.01em; color: #6e6e73; }
+
+/* focus rings come only from real key input (the class), never from :focus-visible, which a synthetic hand can trigger */
+.lc.is-kb .lc-a:focus, .lc.is-kb .lc-pill:focus { outline: 2px solid #1d1d1f; outline-offset: 2px; }
+.lc.is-kb .lc-logo:focus .lc-ring { display: block; }
+
+@media (prefers-reduced-motion: reduce) { .lc * { transition: none !important; } }
+</style>
+<style>
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  html.qm-tile .qm-stage { padding: 14px; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="lc-fit" id="lc-fit">
+ <span class="lc-probe" id="lc-probe" aria-hidden="true">Kova</span>
+ <section class="lc" id="lc-card" aria-label="Kova home page, scrolling inside the window">
+  <div class="lc-bar" aria-hidden="true"><span class="lc-url"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.200" y="5.200" width="7.600" height="5" rx="1.500"/><path d="M4 5.200V3.800a2 2 0 0 1 4 0v1.400"/></svg>kova.studio</span></div>
+  <div class="lc-site">
+   <header class="lc-head" id="lc-head">
+    <a class="lc-logo" href="#" id="lc-logo" aria-label="Kova, back to the top">
+     <i class="lc-ring" id="lc-ring"></i>
+     <i class="lc-tile" id="lc-tile"></i>
+     <span class="lc-k lc-k0" id="lc-k0" aria-hidden="true">K</span>
+     <span class="lc-k lc-k1" id="lc-k1" aria-hidden="true">K</span>
+     <span class="lc-t" id="lc-l0" aria-hidden="true">o</span>
+     <span class="lc-t" id="lc-l1" aria-hidden="true">v</span>
+     <span class="lc-t" id="lc-l2" aria-hidden="true">a</span>
+    </a>
+    <nav class="lc-nav" aria-label="Main">
+     <a class="lc-a" href="#">Pieces</a><a class="lc-a" href="#">Studio</a><a class="lc-a" href="#">Journal</a><a class="lc-pill" href="#">Visit the shop</a>
+    </nav>
+   </header>
+   <div class="lc-scroll" id="lc-scroll">
+    <div class="lc-pg" id="lc-pg">
+     <h1 class="lc-h1">Chairs that stay.</h1>
+     <p class="lc-lede">Ash and walnut, made to order in Portland. Six to eight weeks.</p>
+     <div class="lc-ph"><img src="../assets/art/office.webp" alt="" draggable="false"></div>
+     <section class="lc-sec"><h2>The Linden chair</h2><p>Ash or walnut, steam-bent and joined by hand.</p></section>
+     <section class="lc-sec"><h2>How we work</h2><p>We draw each chair with you, cut and join it in Portland, then oil it by hand. Photographs arrive at week four.</p></section>
+    </div>
+   </div>
+  </div>
+ </section>
+</div>
+<!-- /code -->
+  <div class="qm-ui"><span>Scroll the page: the header condenses with the scroll position and runs back the same way. Stop part way and it settles. Rest on the monogram to preview the wordmark. Keys: Space, Page Down, arrows, Home</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Logo condense. One value, c, from the scroll position; every part of the header is drawn from it by render(). A settle is a spring on an offset that is felt through
+   a tent, a preview is a spring on a second value; nothing in here is a timer. Everything runs from frame(dt) on one clock: the page's own (performance.now()) or a stepped
+   one for tests (manual / advance). Units are card px; the site is drawn 720 wide and 426 high, scaled to the room. */
+const LC = (() => {
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById('lc-' + id);
+  const card = $('card'), sc = $('scroll'), head = $('head'), logo = $('logo'), ring = $('ring'), tile = $('tile'), probe = $('probe');
+  const KL = [$('k0'), $('k1')];                                                           // the K twice: ink, and white for the part that is over the tile
+  const LT = [$('l0'), $('l1'), $('l2')];                                                  // o, v, a
+  const RANGE = 140, H0 = 64, H1 = 48, X0 = 28, SZ0 = 32, SZ1 = 22, TILE = 28, LH = 1.25;  // scroll range (px), header heights, the wordmark's left, K sizes, tile, line height (em)
+  const LAT = [0.48, 0.24, 0], LW = 0.24;                                                  // u at which o, v, a start to be covered, and how long each takes
+  const K_AT = [0.5, 1], T_AT = [0.56, 0.88], HAIR_AT = 6 / 7;                             // u spans of the K's shrink and of the tile; c at which the hairline starts
+  const REST = 150, R_SETTLE = 0.3, R_PV = 0.28, R_KEY = 0.24, ARROW = 48, HOT = 0.95;     // ms of stillness before a settle, spring responses (s), an arrow key's step, c from which the preview works
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const seg = (u, a, b) => clamp((u - a) / (b - a));
+  const smooth = (x) => x * x * (3 - 2 * x);
+
+  /* a critically damped spring, exact for any dt: x(t) = T + (d + (v + w d) t) e^(-w t). It always starts from the x and v on screen; a retarget only changes T */
+  const mk = (x = 0, resp = R_SETTLE) => ({ x, v: 0, T: x, w: (2 * Math.PI) / resp });
+  function step(s, dt, ex, ev) {
+    const d = s.x - s.T;
+    if (d === 0 && s.v === 0) return false;
+    const c = s.v + s.w * d, e = Math.exp(-s.w * dt);
+    s.x = s.T + (d + c * dt) * e; s.v = (s.v - s.w * c * dt) * e;
+    if (Math.abs(s.x - s.T) < ex && Math.abs(s.v) < ev) { s.x = s.T; s.v = 0; return false; }
+    return true;
+  }
+  const snapTo = (s, x) => { s.x = s.T = x; s.v = 0; };
+  const O = mk(0, R_SETTLE), PV = mk(0, R_PV), KS = mk(0, R_KEY);                          // the settle offset, the preview, the key scroll (on scrollTop)
+  let A = 0;                                                                               // the scroll position the settle offset is anchored at
+
+  /* the word, measured by the page and never assumed: where each letter sits in "Kova" at 32 px (kerning in), the K's advance and ink centre, the cap height and the baseline */
+  let XS = [0, 21, 42, 63], WS = [21, 21, 21, 21], KADV = 0.67, INKC = 0.38, CAP = 0.72, BASE = 0.95;
+  const cv = document.createElement('canvas').getContext('2d');
+  function measure() {
+    const tn = probe.firstChild, rg = document.createRange(), x0 = probe.getBoundingClientRect().left;
+    for (let i = 0; i < 4; i++) { rg.setStart(tn, i); rg.setEnd(tn, i + 1); const r = rg.getBoundingClientRect(); XS[i] = r.left - x0; WS[i] = r.width; }
+    KADV = WS[0] / SZ0;
+    const cs = getComputedStyle(probe);
+    cv.font = `${cs.fontWeight} 100px ${cs.fontFamily}`;
+    const m = cv.measureText('K');
+    INKC = (m.actualBoundingBoxRight - m.actualBoundingBoxLeft) / 200;                      // the ink's centre from the K's origin, per px of size
+    CAP = m.actualBoundingBoxAscent / 100;
+    const fa = (m.fontBoundingBoxAscent || 95) / 100, fd = (m.fontBoundingBoxDescent || 25) / 100;
+    BASE = (LH - fa - fd) / 2 + fa;                                                        // the baseline's distance below the top of a line box, per px of size
+    render();
+  }
+
+  /* state */
+  const S = { t: 0, man: false, off: 0 };
+  let C = 0, prevS = 0, motionT = -1e9, settled = true, touching = false, lastInput = 'ptr', LR = 0, sent = -1;
+  const P = { x: -999, y: -999, has: false };
+  let raf = 0, last = 0;
+  const now = () => (S.man ? S.t : performance.now() + S.off);
+  const FRAME = 1000 / 60;
+  const maxS = () => Math.max(0, sc.scrollHeight - sc.clientHeight);
+
+  /* a tent: 1 where the last settle began, 0 at both ends of the range. The settle's offset is only felt through it */
+  const tent = (s) => (A <= 0 || A >= RANGE || s <= 0 || s >= RANGE ? 0 : s <= A ? s / A : (RANGE - s) / (RANGE - A));
+  function beginSettle(s, g) {
+    if (g <= 0 || g >= 1) return;                                                          // at an end the scrub is plain: nothing to settle
+    const k = tent(s);
+    O.x *= k; O.v *= k; A = s;                                                             // re-anchor here: c is unchanged at s
+    O.T = (clamp(g + O.x) >= 0.5 ? 1 : 0) - g;                                             // to the nearer end
+    if (REDUCED) snapTo(O, O.T);
+  }
+
+  /* where the pointer is, in the site's px */
+  function onMove(cx, cy) {
+    const r = sc.getBoundingClientRect(), k = r.width / 720 || 1;
+    P.x = (cx - r.left) / k; P.y = (cy - r.top) / k; P.has = true; lastInput = 'ptr';
+    wake();
+  }
+
+  /* one frame */
+  function frame(dt) {
+    const t = now();
+    let busy = false;
+    if (KS.on) { KS.on = step(KS, dt, 0.05, 0.5); sc.scrollTop = KS.x; busy = true; }       // a key's scroll, a spring on scrollTop
+    const s = sc.scrollTop, g = clamp(s / RANGE);
+    if (s !== prevS) { prevS = s; motionT = t; settled = false; }
+    if (g <= 0 || g >= 1) { snapTo(O, 0); A = 0; }                                         // at an end c is the plain scrub again
+    if (!settled && !touching && t - motionT >= REST) { settled = true; beginSettle(s, g); }
+    busy = step(O, dt, 0.0005, 0.005) || busy;
+    C = clamp(g + O.x * tent(s));
+    // the preview: the pointer on the monogram (or the logo focused by key) while condensed
+    const hov = P.has && P.y >= 0 && P.y < H0 - (H0 - H1) * C && P.x >= X0 - 14 && P.x < Math.max(LR, 0) + 8;
+    const kbf = card.classList.contains('is-kb') && document.activeElement === logo;
+    PV.T = (hov || kbf) && C > HOT ? 1 : 0;
+    if (REDUCED) snapTo(PV, PV.T);
+    busy = step(PV, dt, 0.001, 0.01) || busy;
+    render();
+    return busy || !settled || t - motionT < REST;
+  }
+
+  /* the header, drawn from c (and the preview p): u is how far the wordmark is condensed; the header's height follows c only */
+  function render() {
+    const c = C, u = c * (1 - PV.x), H = H0 - (H0 - H1) * c, Hc = H / 2;
+    head.style.height = H.toFixed(2) + 'px';
+    head.style.setProperty('--hl', clamp((c - HAIR_AT) / (1 - HAIR_AT)).toFixed(3));
+    const sz = SZ0 - (SZ0 - SZ1) * smooth(seg(u, K_AT[0], K_AT[1])), kA = KADV * sz, dK = KADV * (SZ0 - sz);
+    const top = (size) => (Hc + (CAP * size) / 2 - BASE * size).toFixed(2) + 'px';          // a layer whose cap height is centred on the header
+    // the tile, uncovered from its left; the K is split at its edge
+    const qt = seg(u, T_AT[0], T_AT[1]), tl = X0 + INKC * SZ1 - TILE / 2, xf = tl + qt * TILE;
+    tile.style.left = tl.toFixed(2) + 'px'; tile.style.top = (Hc - TILE / 2).toFixed(2) + 'px';
+    tile.style.visibility = qt > 0 ? 'visible' : 'hidden';
+    tile.style.clipPath = qt >= 1 ? 'none' : `inset(0 ${((1 - qt) * TILE).toFixed(2)}px 0 0)`;
+    KL.forEach((k, i) => {
+      k.style.left = X0 + 'px'; k.style.top = top(sz); k.style.fontSize = sz.toFixed(3) + 'px'; k.style.width = kA.toFixed(2) + 'px';
+      if (i === 0) k.style.clipPath = qt > 0 ? `inset(-8px -8px -8px ${(xf - X0).toFixed(2)}px)` : 'none';
+      else { k.style.visibility = qt > 0 ? 'visible' : 'hidden'; k.style.clipPath = `inset(-8px ${(X0 + kA - xf).toFixed(2)}px -8px -8px)`; }
+    });
+    // the letters, each covered from its right edge over its own share of u; they follow the K's right edge as one block
+    let right = X0 + kA;
+    LT.forEach((l, i) => {
+      const q = seg(u, LAT[i], LAT[i] + LW), w = WS[i + 1], x = X0 - dK + XS[i + 1];
+      l.style.left = x.toFixed(2) + 'px'; l.style.top = top(SZ0); l.style.width = w.toFixed(2) + 'px';
+      l.style.visibility = q >= 1 ? 'hidden' : 'visible';
+      l.style.clipPath = q <= 0 ? 'none' : `inset(-8px ${(q * w).toFixed(2)}px -8px -8px)`;
+      if (q < 1) right = Math.max(right, x + w * (1 - q));
+    });
+    if (qt > 0) right = Math.max(right, tl + TILE);
+    LR = right;
+    ring.style.left = (Math.min(X0, qt > 0 ? tl : X0) - 7).toFixed(2) + 'px'; ring.style.width = (right - Math.min(X0, qt > 0 ? tl : X0) + 14).toFixed(2) + 'px';
+    ring.style.top = (Hc - 21).toFixed(2) + 'px'; ring.style.height = '42px';
+  }
+
+  /* the loop */
+  function wake() { if (!raf && !S.man) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop() { raf = 0; const t = performance.now(), dt = clamp((t - last) / 1000, 0.001, 0.1); last = t; if (frame(dt)) wake(); }
+  function manual(on) {
+    if (on) { if (S.man) return; S.t = performance.now() + S.off; S.man = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    else { if (!S.man) return; S.off = S.t - performance.now(); S.man = false; wake(); }
+  }
+  function advance(ms) { if (!S.man) return; for (let n = Math.round(ms / FRAME); n > 0; n--) { S.t += FRAME; frame(FRAME / 1000); } }
+  function reset() {
+    sc.scrollTop = 0; prevS = sc.scrollTop; motionT = -1e9; settled = true; touching = false; P.has = false; A = 0; KS.on = false;
+    [O, PV, KS].forEach((s) => snapTo(s, 0));
+    C = 0; render();
+  }
+  /* keys scroll the window by a spring on scrollTop; the target is the key's, from the last key's target while one is running */
+  function scrollTo(y) { const to = clamp(y, 0, maxS()); if (!KS.on) { KS.x = sc.scrollTop; KS.v = 0; KS.on = true; } KS.T = to; if (REDUCED) { KS.x = to; KS.v = 0; } wake(); }
+
+  /* the hand: a mouse (or the ghost, which fires the same events), a wheel, a finger, the keys */
+  document.addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') onMove(e.clientX, e.clientY); }, { passive: true });
+  document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { P.has = false; wake(); } });
+  document.addEventListener('pointerdown', (e) => {
+    if (e.isTrusted) { card.classList.remove('is-kb'); lastInput = 'ptr'; }
+    if (e.pointerType === 'touch') onMove(e.clientX, e.clientY);                            // a finger on the monogram previews it, as a hover would
+  }, true);
+  const lift = (e) => { if (e.pointerType === 'touch') { P.has = false; wake(); } };
+  document.addEventListener('pointerup', lift, true); document.addEventListener('pointercancel', lift, true);
+  sc.addEventListener('scroll', wake, { passive: true });
+  /* a real wheel scrolls natively; a wheel event the ghost sends (not trusted) is applied here, through the same scroller, summed in floats so small deltas are not lost to rounding */
+  let ghostY = 0;
+  sc.addEventListener('wheel', (e) => {
+    if (e.isTrusted) { KS.on = false; wake(); return; }
+    if (Math.abs(ghostY - sc.scrollTop) > 3.5) ghostY = sc.scrollTop;
+    ghostY = clamp(ghostY + e.deltaY, 0, maxS()); sc.scrollTop = ghostY; wake();
+  }, { passive: true });
+  /* the header sits over the scroller, outside it: a real wheel on it scrolls the page as a sticky header would */
+  head.addEventListener('wheel', (e) => {
+    if (!e.isTrusted) return;
+    e.preventDefault(); KS.on = false;
+    sc.scrollTop += e.deltaMode === 1 ? e.deltaY * 16 : e.deltaMode === 2 ? e.deltaY * sc.clientHeight : e.deltaY; wake();
+  }, { passive: false });
+  sc.addEventListener('touchstart', () => { touching = true; KS.on = false; }, { passive: true });
+  const untouch = () => { touching = false; motionT = Math.max(motionT, now()); wake(); };
+  sc.addEventListener('touchend', untouch, { passive: true }); sc.addEventListener('touchcancel', untouch, { passive: true });
+  window.addEventListener('keydown', (e) => {
+    if (!e.isTrusted || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+    card.classList.add('is-kb'); lastInput = 'key'; wake();
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const base = KS.on ? KS.T : sc.scrollTop, page = sc.clientHeight * 0.875, k = e.key;
+    let to = null;
+    if (k === 'ArrowDown') to = base + ARROW; else if (k === 'ArrowUp') to = base - ARROW;
+    else if (k === 'PageDown' || (k === ' ' && !e.shiftKey)) to = base + page; else if (k === 'PageUp' || (k === ' ' && e.shiftKey)) to = base - page;
+    else if (k === 'Home') to = 0; else if (k === 'End') to = maxS();
+    if (to === null) return;
+    e.preventDefault(); scrollTo(to);
+  }, true);
+  logo.addEventListener('click', (e) => { e.preventDefault(); scrollTo(0); });
+  for (const a of card.querySelectorAll('a[href="#"]')) a.addEventListener('click', (e) => e.preventDefault());
+  logo.addEventListener('focus', wake); logo.addEventListener('blur', wake);
+
+  measure(); reset();
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(measure);
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', measure);
+  return { S, O, PV, KS, P, card, sc, head, logo, tile, KL, LT, constants: { RANGE, H0, H1, X0, SZ0, SZ1, TILE, LAT, LW, K_AT, T_AT, HAIR_AT, REST, HOT }, measure, reset, manual, advance, frame, render, wake, scrollTo, now, maxS,
+    get c() { return C; }, get A() { return A; }, get settled() { return settled; }, get u() { return C * (1 - PV.x); }, get right() { return LR; }, get metrics() { return { XS, WS, KADV, INKC, CAP, BASE }; },
+    toClient(x, y) { const r = sc.getBoundingClientRect(), s = r.width / 720 || 1; return { x: r.left + x * s, y: r.top + y * s }; }, get scale() { return sc.getBoundingClientRect().width / 720 || 1; } };
+})();
+</script>
+<script>
+(() => {
+  const reduced = QM.reduced, fit = document.getElementById('lc-fit'), card = LC.card, sc = LC.sc;
+  const NOG = /[?&]nog\b/.test(location.search);                             // test switch: no ghost
+  const POSE = 180;                                                          // the thumbnail's pose: condensed, scrolled to 180 px
+  // the window is drawn 720 × 462 and scaled to the room it is given
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    const s = Math.max(0.4, Math.min(aw / 720, ah / 462, 1.7));
+    card.style.setProperty('--s', s.toFixed(5)); fit.style.setProperty('--s', s.toFixed(5));
+    LC.measure();
+  }
+  size();
+  new ResizeObserver(() => { size(); if (holdPose) pose(); }).observe(fit.parentElement);
+
+  /* ---- the ghost: an arrow cursor that fires real pointer events and wheel events at the window ---- */
+  const PID = 77, ease = QM.bezier(0.65, 0, 0.35, 1), soft = QM.bezier(0.45, 0, 0.55, 1), FR = 1000 / 60;
+  const LANE = { x: 632, y: 214 }, MONO = { x: 43, y: 38 };                  // the lane at the right where no text is, and the tip under the monogram's K, below the letters' baseline
+  let SEG = [], EV = [], EI = 0, TOTAL = 0, PP = { ...LANE }, live = false, resumeT = 0, holdPose = false, raf = 0, gStart = 0, ghostOn = false, loops = 0;
+  const C = (p) => LC.toClient(p.x, p.y);
+  function fire(type, x, y) {
+    const el = document.elementFromPoint(x, y) || document.body;
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: PID, isPrimary: true, button: -1, buttons: 0, view: window }));
+  }
+  /* a flick of a trackpad: wheel events a frame apart whose deltas rise in two frames and decay with tau, summing to dy. They go to the scroller itself and do not bubble, so
+     they are not mistaken for the viewer's hand */
+  function wheel(dy) {
+    const c = C(PP);
+    sc.dispatchEvent(new WheelEvent('wheel', { bubbles: false, cancelable: true, deltaX: 0, deltaY: dy, deltaMode: 0, clientX: c.x, clientY: c.y, view: window }));
+  }
+  function put(p) { const c = C(p); PP = { x: p.x, y: p.y }; QM.ghostAt(c.x, c.y); fire('pointermove', c.x, c.y); }
+
+  function build(first) {
+    SEG = []; EV = []; EI = 0; let t0 = 0, cur = { x: PP.x, y: PP.y };
+    const seg = (ms, fn) => { SEG.push({ a: t0, b: t0 + ms, fn }); t0 += ms; };
+    const go = (p, ms, e = ease) => { const f = cur; seg(ms, (k) => ({ x: f.x + (p.x - f.x) * e(k), y: f.y + (p.y - f.y) * e(k) })); cur = { x: p.x, y: p.y }; };
+    const hold = (ms) => { const f = cur; seg(ms, () => f); };
+    const flick = (dy, tau) => {
+      const n = Math.round((tau * 6) / FR), w = [];
+      let sum = 0;
+      for (let k = 0; k < n; k++) { const v = (1 - Math.exp(-(k + 1) / 2)) * Math.exp((-k * FR) / tau); w.push(v); sum += v; }
+      w.forEach((v, k) => EV.push({ t: t0 + k * FR, dy: (dy * v) / sum }));
+      hold(n * FR);
+    };
+    if (first) { hold(300); flick(-180, 120); hold(700); }                   // from the pose back to the top: the header expands
+    else { go(LANE, 700, soft); hold(300); }
+    flick(110, 110); hold(1000);                                             // stops inside the range: it settles by itself
+    flick(190, 120); hold(300);                                              // on to 300 px
+    go(MONO, 800); hold(1300);                                               // onto the monogram: the wordmark previews
+    flick(-300, 150); hold(1000);                                            // all the way back up, the pointer where it is
+    TOTAL = t0;
+  }
+  const frameAt = (g) => { for (let i = 0; i < SEG.length; i++) if (g < SEG[i].b || i === SEG.length - 1) { const s = SEG[i]; return s.fn(Math.max(0, Math.min(1, (g - s.a) / (s.b - s.a)))); } };
+  function play(g) {
+    put(frameAt(g));
+    while (EI < EV.length && EV[EI].t <= g) wheel(EV[EI++].dy);
+  }
+  let again1 = false;
+  function tick(now) {
+    raf = 0;
+    if (!ghostOn && now < gStart) { raf = requestAnimationFrame(tick); return; }
+    if (!ghostOn) start();
+    const g = now - gStart;
+    if (g >= TOTAL) { again(); return; }
+    play(g);
+    raf = requestAnimationFrame(tick);
+  }
+  function start() { ghostOn = true; holdPose = false; build(!again1); QM.ghostShow(); }
+  function again() { loops++; again1 = true; begin(performance.now() + 100); }
+  function begin(startAt) { live = true; gStart = startAt; ghostOn = false; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+
+  /* the pose the page loads in, built at once through the real scroller on the page's own stepped clock and held: scrolled to 180 px, condensed; the arrow rests on the
+     photograph in the lane at the right, where it covers no text */
+  function pose() {
+    const pending = live && !ghostOn ? gStart : 0;                           // a film that has not started yet keeps its start time
+    stopScript();
+    LC.reset(); LC.manual(true);
+    sc.scrollTop = POSE;
+    put(LANE);
+    LC.advance(500);                                                         // the frames read the scroll, it has been still for longer than the settle's wait
+    LC.manual(false);
+    if (!reduced) QM.ghostShow();
+    holdPose = true; again1 = false;
+    if (pending) begin(pending);
+  }
+  function script(first) {
+    if (reduced || NOG) return;
+    begin(performance.now() + (first ? (QM.tile ? 5000 : 3600) : 900));
+  }
+  function stopScript() { live = false; cancelAnimationFrame(raf); raf = 0; ghostOn = false; holdPose = false; QM.ghostHide(); }
+  // a real mouse, wheel, finger or key takes over; the ghost comes back after 4.5 s of quiet
+  if (!QM.tile && !reduced && !NOG) {
+    const busyHand = () => card.matches(':hover') || (card.contains(document.activeElement) && document.activeElement !== document.body && card.classList.contains('is-kb'));
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;                                // the ghost's own events do not count
+      if (live || holdPose) { stopScript(); }
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again2() { if (!busyHand()) { pose(); script(false); } else resumeT = setTimeout(again2, 1500); }, 4500);
+    };
+    addEventListener('pointermove', touch, { passive: true, capture: true });
+    addEventListener('pointerdown', touch, { passive: true, capture: true });
+    addEventListener('keydown', touch, true);
+    sc.addEventListener('wheel', touch, { passive: true, capture: true });
+    head.addEventListener('wheel', touch, { passive: true, capture: true });
+    sc.addEventListener('touchstart', touch, { passive: true, capture: true });
+  }
+  // the harness hides the ghost when it starts, which can come after the pose on a slow machine: while the pose is held the cursor stays where it is
+  const hideGhost = QM.ghostHide;
+  QM.ghostHide = () => { if (!holdPose) hideGhost(); };
+  // the gallery's scrubber and replay talk to this window's scroller (the harness knows only the document's scroll)
+  const embedded = window.parent !== window;
+  let sent = -1;
+  sc.addEventListener('scroll', () => {
+    if (!embedded) return;
+    const v = Math.round((sc.scrollTop / Math.max(1, LC.maxS())) * 1000) / 1000;
+    if (v !== sent) { sent = v; try { window.parent.postMessage({ qm: 1, id: QM.id, type: 'pos', v }, '*'); } catch (e) { /* detached */ } }
+  }, { passive: true });
+  window.addEventListener('message', (e) => {
+    const m = e.data;
+    if (!m || m.qm !== 'cmd') return;
+    if (m.cmd === 'replay') { clearTimeout(resumeT); pose(); script(true); }
+    else if (m.cmd === 'pause') { clearTimeout(resumeT); stopScript(); }
+    else if (m.cmd === 'seek') { clearTimeout(resumeT); stopScript(); sc.scrollTop = Math.min(1, Math.max(0, Number(m.v) || 0)) * LC.maxS(); LC.wake(); }
+  });
+  // for tests: the script on a virtual clock (the page's own clock steps with it)
+  window.__lc = { LC, put, fire, wheel, pose, build, play, begin, stopScript, size, POSE, LANE, MONO, get TOTAL() { return TOTAL; }, get holdPose() { return holdPose; }, get loops() { return loops; },
+    hold() { clearTimeout(resumeT); stopScript(); },
+    virtual(from, to, dt = FR) { LC.manual(true); for (let g = from; g < to; g += dt) { play(Math.min(g, TOTAL - 1)); LC.advance(dt); } } };
+  QM.demo({ kind: 'scroll', restart() { stopScript(); pose(); script(true); } });
+  pose();
+  script(true);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); if (holdPose || reduced) pose(); });
+})();
+</script>
+</body>
+</html>

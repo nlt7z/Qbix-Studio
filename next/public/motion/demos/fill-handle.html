@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fill handle · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "fill-handle", "title": "Fill handle", "group": "studio", "added": "2026-12-04", "cat": "inputs", "order": 40,
+  "kind": "loop", "preview": { "secs": 9, "skip": 4700 }, "tone": "paper", "shot": 1400,
+  "line": "drag the handle · dashed outline snaps to rows · grey preview · ink wipe 30 ms apart · border spring 0.3 s · options cross-swap · ⌘D · ⌘Z",
+  "summary": "Strata's spreadsheet for Willow Counseling's session schedule in a browser window. The first two dates are selected (Apr 6 and Apr 7, with their days) and a small lime square sits at the corner of the selection. Drag it down: the handle follows the hand exactly, a dashed ink outline snaps row by row over the cells that would be filled, each of them shows the value it would take in grey, and a small tooltip beside the handle reads the last one. Drag back up and it shrinks; drag up past the selection and the cells that would be cleared go grey. Let go and the grey values turn to ink one row after another, the selection's solid border grows over the dashed one on a spring, and an options button appears at the new corner. Its popover offers Fill series, Copy cells and Fill weekdays only: choosing another recomputes the values and only the cells that differ are swapped, each covering its old value before uncovering the new, never crossing. Command or Control Z undoes the fill, the values covered from the bottom up. The keyboard does the same: Shift and Down move the fill's edge, Command or Control D fills.",
+  "spec": [
+    ["The sheet", "a 720 x 462 window scaled to the room (36 px bar, address pill sheets.strata.studio), a 44 px title band, a 34 px frozen header (#f5f5f7), eight rows of 38 px, four columns (row numbers 44, Date 128, Day 104, Therapist 228, Room 216), 1 px #e8e8ed lines. Sized for the tile: cell text is 18 px so the dates are about 10 px in a tile 440 px wide, the row is 38 px, and only the first two rows have a therapist and a room, so the tooltip, the options button and its popover always land on blank cells and never cover a value they do not own"],
+    ["The selection", "a 2 px ink border (radius 4) around the cells that are selected: the Date and Day cells of the filled rows. Its height is a critically damped spring (response 0.3 s) retargeted from where it is, so a fill, an undo and a second drag all start from what is on screen. This is the one ink element; the dashed outline over the cells a drag will fill is the same ink, 2 px, dash 6 4, and the solid border grows over it when you let go"],
+    ["The handle", "the one lime: a 12 px square (radius 4, 2 px white edge, a 1 px #00000024 ring) at the corner, in a 32 px hit area with a crosshair cursor. Its scale is a critically damped spring (0.18 s): 1.2 on hover and while lifted, 0.92 on press. A mouse press becomes a drag after 5 px (a touch after 9), the pointer is captured, and the handle follows the pointer 1:1 from the grab offset; past the first or last row it is held by the rubber band (x * 60 * 0.55) / (60 + 0.55 * |x|). On release its position and the velocity measured over the last 100 ms go to the spring that settles it at the new corner. The number of rows filled is what the preview showed, not a projection: a fill changes data"],
+    ["Preview", "the target row count is the nearest row boundary to the handle (a row is taken once the handle passes its middle). Cells in the new rows show the value in grey #86868b, uncovered from the left in 160 ms the moment the outline reaches them and covered from the right in 110 ms when it leaves; the dashed outline's far edge is a quick spring (0.14 s) so it snaps without a step. A 100 x 30 white tooltip (translucent, blurred, soft ring) sits at the handle's right, 14 px below it, over blank cells, and reads the last value (Wed Apr 15); its text swaps alone under its own clip (70 ms out, 90 ms in). Dragging up into the selection greys the cells that would be cleared and draws the dashes over them"],
+    ["Release", "the grey values turn to ink as a left-to-right colour wipe, 140 ms a cell, one row after the next 30 ms apart from the top (one text element with a background-clip gradient, so the wipe never doubles a glyph). The selection spring takes the border down to the new rows while the dashes shrink in front of it; the tooltip is covered in 100 ms. After 240 ms the options button is uncovered from its centre (a circle clip, 260 ms) at the new corner. A fill is one entry on the undo stack"],
+    ["Options", "a 28 px round button (white, soft ring) 12 px right of the corner and 6 px below it, opening a 224 px popover to its right, clamped to the window and kept below the first two rows: translucent white, 14 px radius, three 34 px rows with a drawn check in front of the one in use. It is uncovered from the button's side (200 ms, expo out) and closed in 120 ms. Choosing Copy cells or Fill weekdays only recomputes the values from the cells the fill started from; only the cells that differ change, top to bottom 60 ms apart, each covering its old value (110 ms, from the right) before uncovering the new (160 ms, from the left). The choice rewrites that fill's undo entry, so one undo takes the whole fill back"],
+    ["Undo", "Command or Control Z. The values are covered from the bottom row up (40 ms apart, 110 ms each), the selection folds back to the first two dates on the same spring, and the options button is covered. Undoing a clear brings the values back from the top. Escape lets go of a preview or a drag"],
+    ["Keys", "the sheet is one focusable grid. Shift+Down and Shift+Up move the fill's edge a row at a time with the same preview as the drag (grey values, dashes, tooltip at the handle); Command or Control D (or Enter) fills; Command or Control Z undoes; Escape cancels. Tab goes on to the options button; Enter or Space opens the popover on the choice in use, the arrows move, Enter chooses, Escape closes and returns to the button. A status line announces the fill and its last date. Focus rings come from a class set only by real key input, never from :focus-visible"],
+    ["Loop", "the thumbnail is built at load through the real handlers on a stepped clock and held: the handle grabbed and dragged to the last row, the dashed outline over six rows, six grey values, the tooltip (Mon Apr 13). About 5 s later the ghost, a drawn arrow cursor that becomes a thin crosshair around the handle, carries on from there: a pause, back up one row, let go; the options button; Fill weekdays only (Sat and Sun become Mon and Tue); a rest; Command Z 4 s after the choice; then it starts again. Its presses are real pointer events (pointerType mouse) fired at whatever is under it, and a key event for the undo. A real mouse, touch or key takes over; the ghost comes back after 4.5 s of quiet to a sheet put back to its first two dates. Reduced motion is a still: the schedule filled by weekdays with the options button beside the corner, no ghost, no springs"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-04"],
+  "where": "Any grid where a series is typed once and extended: Strata's schedules and rotas, a client's booking sheet, a pricing table, a content calendar.",
+  "rules": [
+    "The handle is the one lime and the selection is the one ink element (its solid border and the dashed outline over what it will fill). The tooltip, the button and the popover are white with a soft ring.",
+    "A drag only previews. The grey values, the dashes and the tooltip say what releasing would do; releasing commits one undoable fill, and the options rewrite that one.",
+    "The handle is the hand's, 1:1 from the grab offset with pointer capture; rows are what snap. Past the first or last row it is held by the rubber band, never stopped.",
+    "Values never cross: a changed cell covers its old value from the right, then uncovers the new from the left. Grey turning to ink is a wipe inside one text element.",
+    "The options popover, the tooltip and the button sit on blank cells; they never cover the values they change.",
+    "Command or Control D fills, Command or Control Z undoes, Shift and the arrows extend, Escape lets go: every mouse gesture has a key.",
+    "Focus rings come from real key input only; the ghost never moves focus and yields to a real mouse, touch or key."
+  ],
+  "tags": ["spreadsheet", "fill handle", "autofill", "series", "drag", "preview", "spring", "rubber band", "undo", "popover", "keyboard", "web", "Strata", "Willow Counseling"]
+}
+</script>
+<style data-code>
+/* Fill handle. Strata's spreadsheet for Willow Counseling's session schedule, in a white browser window, in the system face with Apple's neutrals. The subject is the
+   handle: a small lime square at the corner of the selection. Its place, the selection's height and the dashed outline are springs set from script; the cell values are
+   text uncovered under clips. The one lime is the handle, the one ink element is the selection (a solid border on what is selected, a dashed one on what it will fill). */
+.fh-fit { position: relative; width: calc(720px * var(--s, 1)); height: calc(462px * var(--s, 1)); }
+.fh { --fh-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; --ink: #1d1d1f;
+  position: absolute; left: 0; top: 0; width: 720px; height: 462px; transform: scale(var(--s, 1)); transform-origin: 0 0; background: #fff; border-radius: 24px; overflow: hidden;
+  font: 400 18px/38px var(--fh-f); letter-spacing: -.01em; color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .08); }
+.fh :where(h1, p) { margin: 0; }
+.fh :where(button) { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.fh button:focus, .fh button:focus-visible, .fh .fh-grid:focus { outline: none; }
+
+/* the browser: a bar with the address, then the site */
+.fh-bar { height: 36px; display: flex; align-items: center; justify-content: center; }
+.fh-url { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 14px 0 11px; border-radius: 999px; background: #f5f5f7; font: 400 12px/18px var(--fh-f); letter-spacing: -.006em; color: #6e6e73; }
+.fh-url svg { display: block; width: 11px; height: 11px; fill: none; stroke: #86868b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.fh-site { position: relative; height: 426px; }
+
+/* the sheet's title, and what the keys do */
+.fh-title { position: absolute; left: 28px; top: 0; font: 400 17px/44px var(--fh-f); color: #6e6e73; white-space: nowrap; }
+.fh-title b { font-weight: 600; color: var(--ink); }
+.fh-hint { position: absolute; right: 28px; top: 0; font: 400 13px/44px var(--fh-f); letter-spacing: -.006em; color: #86868b; white-space: nowrap; }
+
+/* the frozen header: 34 px, the one band of #f5f5f7, with the row-number gutter under it */
+.fh-head { position: absolute; left: 0; top: 44px; width: 720px; height: 34px; background: #f5f5f7; box-shadow: inset 0 -1px 0 #d2d2d7; }
+.fh-head span { position: absolute; top: 0; font: 500 14px/34px var(--fh-f); letter-spacing: -.006em; color: #6e6e73; }
+.fh-gut { position: absolute; left: 0; top: 78px; width: 44px; height: 304px; background: #f5f5f7; box-shadow: inset -1px 0 0 #e8e8ed; }
+.fh-gut span { display: block; height: 38px; font: 400 13px/37px var(--fh-f); text-align: center; color: #86868b; font-variant-numeric: tabular-nums; box-shadow: inset 0 -1px 0 #e8e8ed; }
+
+/* the grid: eight rows of 38 px, four columns. Lines are a 1 px #e8e8ed; a cell is a span of text whose clip and colour are set from script */
+.fh-grid { position: absolute; left: 0; top: 78px; width: 720px; height: 304px;
+  background: repeating-linear-gradient(to bottom, transparent 0 37px, #e8e8ed 37px 38px); }
+.fh-vl { position: absolute; top: 0; width: 1px; height: 304px; background: #e8e8ed; }
+.fh-row { position: absolute; left: 0; width: 720px; height: 38px; top: calc(var(--r) * 38px); }
+.fh-c { position: absolute; top: 0; height: 38px; padding-left: 14px; box-sizing: border-box; white-space: pre; overflow: visible; }
+.fh-c0 { left: 44px; width: 128px; } .fh-c1 { left: 172px; width: 104px; } .fh-c2 { left: 276px; width: 228px; } .fh-c3 { left: 504px; width: 216px; }
+.fh-t { display: inline-block; vertical-align: top; font-variant-numeric: tabular-nums; color: var(--ink); }
+.fh-t.is-grey { color: #86868b; }
+.fh-t.is-wipe { background-image: linear-gradient(90deg, #1d1d1f var(--p, 0%), #86868b var(--p, 0%)); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+
+/* the selection: a 2 px ink border on the cells that are selected (it grows by spring), and the dashed outline over the cells the drag will fill */
+.fh-sel { position: absolute; left: 44px; top: 78px; width: 232px; height: 76px; box-sizing: border-box; border: 2px solid var(--ink); border-radius: 4px; pointer-events: none; }
+.fh-grid:focus ~ .fh-sel { box-shadow: none; }
+.fh.is-kb .fh-grid:focus ~ .fh-sel { box-shadow: 0 0 0 4px rgba(29, 29, 31, .16); }
+.fh-dash { position: absolute; left: 44px; top: 78px; width: 232px; height: 304px; overflow: visible; pointer-events: none; visibility: hidden; }
+.fh-dash rect { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 6 4; }
+
+/* the handle: a 12 px lime square with a 2 px white edge, in a 32 px hit area; its scale is a spring set from script (--hs) */
+.fh-h { position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; cursor: crosshair; touch-action: none; z-index: 4; will-change: transform; }
+.fh-h::before { content: ''; position: absolute; left: 8px; top: 8px; width: 12px; height: 12px; border: 2px solid #fff; border-radius: 4px; background: #B8FF00;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .14); transform: scale(var(--hs, 1)); }
+html.fh-dragging, html.fh-dragging * { cursor: crosshair !important; }
+
+/* the tooltip at the handle: what the last filled cell will say */
+.fh-tip { position: absolute; left: 0; top: 0; width: 100px; height: 30px; border-radius: 10px; z-index: 5; pointer-events: none; visibility: hidden;
+  background: rgba(255, 255, 255, .78); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 8px 22px rgba(0, 0, 0, .12); }
+.fh-tip .fh-t { position: absolute; left: 13px; top: 0; font: 500 15px/30px var(--fh-f); letter-spacing: -.01em; }
+
+/* the options button at the new corner, and its popover to the right of it, over blank cells */
+.fh-opt { position: absolute; left: 0; top: 0; width: 28px; height: 28px; border-radius: 50%; background: #fff; z-index: 5; visibility: hidden;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .1), 0 4px 12px rgba(0, 0, 0, .12);
+  transition: background-color 160ms cubic-bezier(.4, 0, .2, 1); }
+.fh-opt svg { position: absolute; left: 5px; top: 5px; width: 18px; height: 18px; fill: none; stroke: #6e6e73; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.fh-opt.is-hot, .fh-opt[aria-expanded="true"] { background: #f5f5f7; }
+.fh-pop { position: absolute; left: 0; top: 0; width: 224px; padding: 6px; box-sizing: border-box; border-radius: 14px; z-index: 6; visibility: hidden;
+  background: rgba(255, 255, 255, .84); -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 0 10px 30px rgba(0, 0, 0, .12); }
+.fh-it { position: relative; display: block; width: 100%; height: 34px; padding: 0 0 0 33px !important; border-radius: 9px; text-align: left; font: 400 16px/34px var(--fh-f); letter-spacing: -.01em; white-space: nowrap;
+  transition: background-color 120ms cubic-bezier(.4, 0, .2, 1), transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.fh-it.is-hot { background: rgba(0, 0, 0, .05); }
+.fh-it.is-down { transform: scale(.985); }
+.fh-ck { position: absolute; left: 11px; top: 10px; width: 14px; height: 14px; fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; visibility: hidden; }
+.fh-it[aria-checked="true"] .fh-ck { visibility: visible; }
+.fh-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* focus rings come only from real key input (the class), never from :focus-visible, which a synthetic hand can trigger */
+.fh.is-kb .fh-opt:focus, .fh.is-kb .fh-it:focus { box-shadow: inset 0 0 0 2px var(--ink); }
+.fh.is-kb .fh-opt:focus { box-shadow: 0 0 0 2px var(--ink); }
+
+@media (prefers-reduced-motion: reduce) { .fh * { transition: none !important; } }
+</style>
+<style>
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  html.qm-tile .qm-stage { padding: 14px; }
+  /* the harness's arrow becomes a thin crosshair over the handle */
+  .qm-ghost .fh-x { display: none; position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; }
+  .qm-ghost.is-cross .fh-x { display: block; }
+  .qm-ghost.is-cross .fh-a { display: none; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="fh-fit" id="fh-fit">
+ <section class="fh" id="fh-card" aria-label="Willow Counseling session schedule, a spreadsheet with a fill handle">
+  <div class="fh-bar" aria-hidden="true"><span class="fh-url"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.200" y="5.200" width="7.600" height="5" rx="1.500"/><path d="M4 5.200V3.800a2 2 0 0 1 4 0v1.400"/></svg>sheets.strata.studio</span></div>
+  <div class="fh-site" id="fh-site">
+   <div class="fh-title" aria-hidden="true"><b>Willow Counseling</b> &nbsp;Session schedule</div>
+   <div class="fh-hint" aria-hidden="true">⇧↓ extend · ⌘D fill · ⌘Z undo</div>
+   <div class="fh-head" aria-hidden="true"><span style="left:58px">Date</span><span style="left:186px">Day</span><span style="left:290px">Therapist</span><span style="left:518px">Room</span></div>
+   <div class="fh-gut" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+   <div class="fh-grid" id="fh-grid" role="grid" tabindex="0" aria-rowcount="9" aria-colcount="4" aria-label="Session schedule. Shift and Down arrow extend the fill, Command D or Control D fills, Command Z or Control Z undoes.">
+    <i class="fh-vl" style="left:43px"></i><i class="fh-vl" style="left:171px"></i><i class="fh-vl" style="left:275px"></i><i class="fh-vl" style="left:503px"></i>
+    <div class="fh-row" role="row" style="--r:0"><div class="fh-c fh-c0" role="gridcell"><span class="fh-t" data-r="0" data-c="0"></span></div><div class="fh-c fh-c1" role="gridcell"><span class="fh-t" data-r="0" data-c="1"></span></div><div class="fh-c fh-c2" role="gridcell">Amara O.</div><div class="fh-c fh-c3" role="gridcell">Room 2</div></div>
+    <div class="fh-row" role="row" style="--r:1"><div class="fh-c fh-c0" role="gridcell"><span class="fh-t" data-r="1" data-c="0"></span></div><div class="fh-c fh-c1" role="gridcell"><span class="fh-t" data-r="1" data-c="1"></span></div><div class="fh-c fh-c2" role="gridcell">Ines T.</div><div class="fh-c fh-c3" role="gridcell">Room 1</div></div>
+    <div class="fh-row" role="row" style="--r:2"><div class="fh-c fh-c0" role="gridcell"><span class="fh-t" data-r="2" data-c="0"></span></div><div class="fh-c fh-c1" role="gridcell"><span class="fh-t" data-r="2" data-c="1"></span></div><div class="fh-c fh-c2" role="gridcell"></div><div class="fh-c fh-c3" role="gridcell"></div></div>
+    <div class="fh-row" role="row" style="--r:3"><div class="fh-c fh-c0" role="gridcell"><span class="fh-t" data-r="3" data-c="0"></span></div><div class="fh-c fh-c1" role="gridcell"><span class="fh-t" data-r="3" data-c="1"></span></div><div class="fh-c fh-c2" role="gridcell"></div><div class="fh-c fh-c3" role="gridcell"></div></div>
+    <div class="fh-row" role="row" style="--r:4"><div class="fh-c fh-c0" role="gridcell"><span class="fh-t" data-r="4" data-c="0"></span></div><div class="fh-c fh-c1" role="gridcell"><span class="fh-t" data-r="4" data-c="1"></span></div><div class="fh-c fh-c2" role="gridcell"></div><div class="fh-c fh-c3" role="gridcell"></div></div>
+    <div class="fh-row" role="row" style="--r:5"><div class="fh-c fh-c0" role="gridcell"><span class="fh-t" data-r="5" data-c="0"></span></div><div class="fh-c fh-c1" role="gridcell"><span class="fh-t" data-r="5" data-c="1"></span></div><div class="fh-c fh-c2" role="gridcell"></div><div class="fh-c fh-c3" role="gridcell"></div></div>
+    <div class="fh-row" role="row" style="--r:6"><div class="fh-c fh-c0" role="gridcell"><span class="fh-t" data-r="6" data-c="0"></span></div><div class="fh-c fh-c1" role="gridcell"><span class="fh-t" data-r="6" data-c="1"></span></div><div class="fh-c fh-c2" role="gridcell"></div><div class="fh-c fh-c3" role="gridcell"></div></div>
+    <div class="fh-row" role="row" style="--r:7"><div class="fh-c fh-c0" role="gridcell"><span class="fh-t" data-r="7" data-c="0"></span></div><div class="fh-c fh-c1" role="gridcell"><span class="fh-t" data-r="7" data-c="1"></span></div><div class="fh-c fh-c2" role="gridcell"></div><div class="fh-c fh-c3" role="gridcell"></div></div>
+   </div>
+   <span class="fh-sr" id="fh-sr" role="status" aria-live="polite"></span>
+   <div class="fh-sel" id="fh-sel"></div>
+   <svg class="fh-dash" id="fh-dash" viewBox="0 0 232 304" aria-hidden="true"><rect id="fh-dashr" x="1" y="0" width="230" height="0" rx="3"/></svg>
+   <div class="fh-h" id="fh-h" data-hot aria-hidden="true"></div>
+   <div class="fh-tip" id="fh-tip" aria-hidden="true"><span class="fh-t" id="fh-tipt"></span></div>
+   <button class="fh-opt" id="fh-opt" data-hot type="button" aria-label="Fill options" aria-haspopup="menu" aria-expanded="false"><svg viewBox="0 0 18 18" aria-hidden="true"><rect x="2.500" y="2.500" width="13" height="13" rx="3.500"/><path d="M6.500 8 9 10.500 11.500 8"/></svg></button>
+   <div class="fh-pop" id="fh-pop" role="menu" aria-label="Fill options">
+    <button class="fh-it" type="button" role="menuitemradio" aria-checked="true" data-hot data-mode="series"><svg class="fh-ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.500 7.500 5.500 10.500 11.500 3.500"/></svg>Fill series</button>
+    <button class="fh-it" type="button" role="menuitemradio" aria-checked="false" data-hot data-mode="copy"><svg class="fh-ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.500 7.500 5.500 10.500 11.500 3.500"/></svg>Copy cells</button>
+    <button class="fh-it" type="button" role="menuitemradio" aria-checked="false" data-hot data-mode="weekdays"><svg class="fh-ck" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.500 7.500 5.500 10.500 11.500 3.500"/></svg>Fill weekdays only</button>
+   </div>
+  </div>
+ </section>
+</div>
+<!-- /code -->
+  <div class="qm-ui"><span>Drag the lime handle down: the dashed outline snaps to rows and the cells show what they will take, in grey. Let go to fill; the options button picks Fill series, Copy cells or Fill weekdays only. Keys: Shift+Down extends, Cmd/Ctrl+D fills, Cmd/Ctrl+Z undoes, Escape cancels</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Fill handle. The sheet's data is one small state, { n, mode, vals }: n rows are filled from the top, vals[i] is the day of April in row i, and mode says how the next fill
+   continues them. Everything on screen is that state plus a drag in progress. The drag only ever previews (grey values, a dashed outline, a tooltip); releasing commits
+   one entry to an undo stack, and the options popover rewrites that entry. Everything animates from frame(dt) on one clock T (the page's own, or a stepped one for tests:
+   manual / advance); there is no setTimeout in here. */
+const FH = (() => {
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById('fh-' + id);
+  const card = $('card'), grid = $('grid'), selEl = $('sel'), dashEl = $('dash'), dashR = $('dashr'), hEl = $('h'), tipEl = $('tip'), tipT = $('tipt'), optEl = $('opt'), popEl = $('pop'), sr = $('sr');
+  const items = Array.from(popEl.querySelectorAll('.fh-it'));
+
+  /* the sheet's geometry, in px of the site (the window below its 36 px bar) */
+  const RH = 38, ROWS = 8, GT = 78, X0 = 44, X1 = 276, SITE = 426, BAR = 36;
+  const SLOP = 5;                                            // client px before a mouse press becomes a drag (a touch: 9)
+  const OPTX = X1 + 12, OPTS = 28, POPX = OPTX + OPTS + 8, POPW = 224, ITH = 34, POPH = 3 * ITH + 12, TIPX = X1 + 22;
+  const COVER = 110, UNCOVER = 160, WIPE = 140;              // ms: the old value covered, the new one uncovered, grey turned to ink
+  const INK = '#1d1d1f';
+  const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+  const lerp = (a, b, k) => a + (b - a) * k;
+
+  function bez(x1, y1, x2, y2) {
+    const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx, cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+    const sx = (t) => ((ax * t + bx) * t + cx) * t, sy = (t) => ((ay * t + by) * t + cy) * t, dx = (t) => (3 * ax * t + 2 * bx) * t + cx;
+    return (x) => {
+      if (x <= 0) return 0; if (x >= 1) return 1;
+      let t = x;
+      for (let i = 0; i < 8; i++) { const e = sx(t) - x, d = dx(t); if (Math.abs(e) < 1e-6 || Math.abs(d) < 1e-6) break; t -= e / d; }
+      return sy(clamp(t));
+    };
+  }
+  const OUT = bez(0.22, 1, 0.36, 1), IN = bez(0.5, 0, 0.75, 0), MOVE = bez(0.65, 0, 0.35, 1);
+
+  /* a critically damped spring, exact for any dt: x(t) = T + (d + (v + w d) t) e^(-w t). It starts from the x and v on screen; a retarget only changes T */
+  const mk = (x, resp) => ({ x, v: 0, T: x, w: (2 * Math.PI) / resp });
+  function spring(s, dt, ex, ev) {
+    const d = s.x - s.T;
+    if (d === 0 && s.v === 0) return;
+    if (REDUCED) { s.x = s.T; s.v = 0; return; }
+    const c = s.v + s.w * d, e = Math.exp(-s.w * dt);
+    s.x = s.T + (d + c * dt) * e; s.v = (s.v - s.w * c * dt) * e;
+    if (Math.abs(s.x - s.T) < ex && Math.abs(s.v) < ev) { s.x = s.T; s.v = 0; }
+  }
+  const SH = mk(2 * RH, 0.3);                                // the selection's height: the border extends to the filled range
+  const DB = mk(2 * RH, 0.14);                               // the dashed outline's far edge: it snaps to rows, a little smoothed
+  const HY = mk(2 * RH, 0.3);                                // the handle's y; while it is held it is the pointer's, 1:1
+  const HS = mk(1, 0.18);                                    // the handle's scale: 1.2 when lifted, 0.92 when pressed
+
+  /* the clock, a few timers and the tweens, all on T */
+  let T = 0;
+  const timers = [], tws = [], hooks = [];
+  const later = (ms, fn) => { timers.push({ at: T + (REDUCED ? 0 : ms), fn }); };
+  function tween(o, k, to, dur, ease = OUT, done) {
+    for (let i = tws.length - 1; i >= 0; i--) if (tws[i].o === o && tws[i].k === k) tws.splice(i, 1);
+    if (REDUCED || dur <= 0) { o[k] = to; if (done) done(); return; }
+    tws.push({ o, k, a: o[k], b: to, t0: T, d: dur, e: ease, done });
+  }
+
+  /* the data */
+  const DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  const wk = (n) => DAYS[(((n - 6) % 7) + 7) % 7];            // April 6, 2026 is a Monday
+  const nextWeekday = (n) => { n += 1; while ((((n - 6) % 7) + 7) % 7 >= 5) n += 1; return n; };
+  const MODES = { series: 'Fill series', copy: 'Copy cells', weekdays: 'Fill weekdays only' };
+  const cellText = (n, c) => (c === 0 ? 'Apr ' + n : wk(n));
+  const full = (n) => wk(n) + ' Apr ' + n;
+  /* the first T values of a column that has base filled: the series continues by the step of its last two (at least a day), a copy repeats it, weekdays skip Saturday and Sunday */
+  function fillVals(base, T2, mode) {
+    const n = base.length, v = base.slice(0, T2), step = Math.max(1, n > 1 ? base[n - 1] - base[n - 2] : 1);
+    for (let i = n; i < T2; i++) v.push(mode === 'copy' ? base[i % n] : mode === 'weekdays' ? nextWeekday(v[i - 1]) : v[i - 1] + step);
+    return v;
+  }
+  const INIT = () => ({ n: 2, mode: 'series', vals: [6, 7] });
+  let st = INIT();
+  const undo = [];                                            // { before, after } per fill; the options popover rewrites the top one's after
+
+  /* a cell is a piece of text that is changed in sequence: the old one is covered from its right edge, then the new one is uncovered from its left. c is how much of it
+     shows, p how much of it is ink (the rest is grey: a preview). A change that arrives mid-way starts from the c and p on screen */
+  function Cell(el) { this.el = el; this.t = null; this.want = null; this.inkWant = 1; this.c = 0; this.p = 1; this.tok = 0; this.cls = ''; }
+  Cell.prototype.go = function (text, o) {
+    o = o || {};
+    const s = this, tok = ++s.tok, ink = o.ink === false ? 0 : 1;
+    s.want = text; s.inkWant = ink;                         // what was last asked for, known at once (a landing may still be a few ms away)
+    const run = () => {
+      if (tok !== s.tok) return;
+      if (text !== null && s.t === text) {                    // the same words: shown, and ink or grey as asked
+        if (s.c < 1) tween(s, 'c', 1, o.uncover || UNCOVER, OUT);
+        if (s.p !== ink) tween(s, 'p', ink, o.wipe || WIPE, MOVE);
+        return;
+      }
+      if (text === null && s.t === null) { tween(s, 'c', 0, 0); return; }
+      const land = () => { if (tok !== s.tok) return; s.t = text; s.p = ink; s.c = 0; if (text !== null) tween(s, 'c', 1, o.uncover || UNCOVER, OUT); else tween(s, 'c', 0, 0); };
+      if (s.c > 0.001) tween(s, 'c', 0, Math.max(40, (o.cover || COVER) * Math.min(1, s.c)), IN, land); else land();
+    };
+    if (o.delay > 0) later(o.delay, run); else run();
+  };
+  Cell.prototype.put = function (text) { this.tok++; this.t = this.want = text; this.inkWant = 1; this.c = text === null ? 0 : 1; this.p = 1; };
+  Cell.prototype.apply = function () {
+    const s = this, el = s.el;
+    if (el._t !== s.t) { el.textContent = s.t === null ? '' : s.t; el._t = s.t; }
+    const c = s.c;
+    el.style.visibility = s.t === null || c <= 0.001 ? 'hidden' : '';       // '' not 'visible': the tooltip's own text hides with the tooltip
+    el.style.clipPath = c >= 0.999 ? 'none' : `inset(0 ${((1 - c) * 100).toFixed(2)}% 0 0)`;
+    const cls = s.p <= 0.001 ? 'fh-t is-grey' : s.p >= 0.999 ? 'fh-t' : 'fh-t is-wipe';
+    if (cls !== s.cls) { el.className = cls; s.cls = cls; }
+    if (cls === 'fh-t is-wipe') el.style.setProperty('--p', (s.p * 100).toFixed(1) + '%');
+  };
+  const cells = [];
+  for (let r = 0; r < ROWS; r++) cells.push([0, 1].map((c) => new Cell(grid.querySelector(`.fh-t[data-r="${r}"][data-c="${c}"]`))));
+  const tipCell = new Cell(tipT);
+  const V = { tipC: 0, optC: 0, popC: 0 };
+
+  /* what is going on: a drag (D), a preview of what a fill would do (pv: how many rows there would be), the options button and its popover */
+  let D = null, pv = null, hot = null, tipOn = false, optOn = false, popOpen = false, optY = 0, popY = 0, held = false, man = false;
+  const say = (s) => { sr.textContent = s; };
+
+  /* preview: rows [n, T) show what the fill would put there in grey; rows [T, n) (T under n) are what dragging up would clear, also grey; the dashed outline follows T */
+  function setPreview(T2) {
+    const n = st.n, vals = fillVals(st.vals, T2, st.mode);
+    pv = { T: T2 };
+    DB.T = T2 * RH;
+    for (let r = 0; r < ROWS; r++) {
+      for (let c = 0; c < 2; c++) {
+        const cell = cells[r][c];
+        if (r < n) { cell.go(cellText(st.vals[r], c), { ink: !(T2 < n && r >= T2) }); }
+        else if (r < T2) cell.go(cellText(vals[r], c), { ink: false });
+        else cell.go(null);
+      }
+    }
+    if (T2 > n) {
+      const txt = full(vals[T2 - 1]);
+      if (!tipOn) { tipOn = true; tipCell.put(txt); tween(V, 'tipC', 1, 160, OUT); } else tipCell.go(txt, { cover: 70, uncover: 90 });
+      say(`Fill to ${txt}. Command D fills.`);
+    } else {
+      tipHide();
+      say(T2 < n ? `Clear ${n - T2} row${n - T2 === 1 ? '' : 's'}. Command D clears.` : '');
+    }
+  }
+  function tipHide() { if (!tipOn) return; tipOn = false; tween(V, 'tipC', 0, 100, IN); }
+  /* the preview goes away: the grey cells are covered again, the dashed outline folds back to the selection */
+  function cancelPreview() {
+    if (!pv) return;
+    pv = null; tipHide();
+    DB.T = st.n * RH;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < 2; c++) cells[r][c].go(r < st.n ? cellText(st.vals[r], c) : null);
+    HY.T = st.n * RH;
+    say('');
+  }
+
+  /* put the cells where a state says they should be: rows that appear are uncovered from the top (30 ms apart), rows that go are covered from the bottom (40 ms apart), and
+     rows that change in place cross-swap one after another (60 ms apart), each cell covering its old value before uncovering the new */
+  function apply(next, from) {
+    let k = 0;
+    for (let r = 0; r < ROWS; r++) {
+      const v = r < next.n ? next.vals[r] : null, want = [0, 1].map((c) => (v === null ? null : cellText(v, c)));
+      const changed = [0, 1].some((c) => cells[r][c].want !== want[c] || (want[c] !== null && cells[r][c].inkWant < 1));
+      if (!changed) continue;
+      const d = r >= from && r < next.n ? (r - from) * 30 : r >= next.n && r < from ? (from - 1 - r) * 40 : k++ * 60;
+      for (let c = 0; c < 2; c++) cells[r][c].go(want[c], { delay: d, ink: true });
+    }
+    SH.T = next.n * RH; DB.T = next.n * RH; HY.T = next.n * RH;
+  }
+
+  /* release: one fill (or one clear), pushed on the undo stack */
+  function commit(T2) {
+    const before = { n: st.n, mode: st.mode, vals: st.vals.slice() };
+    if (T2 === before.n) { cancelPreview(); return; }
+    const next = { n: T2, mode: st.mode, vals: fillVals(st.vals, T2, st.mode) };
+    pv = null; tipHide();
+    undo.push({ before, after: next, fill: T2 > before.n });
+    st = next;
+    apply(next, before.n);
+    if (T2 > before.n) {
+      const mine = undo[undo.length - 1];
+      later(240, () => { if (undo[undo.length - 1] === mine && st === next) showOpt(next.n); });   // the button comes once the border has nearly arrived
+      say(`Filled ${full(next.vals[before.n])} to ${full(next.vals[T2 - 1])}. Fill options available.`);
+    } else say(`Cleared ${before.n - T2} row${before.n - T2 === 1 ? '' : 's'}.`);
+  }
+  function undoOne() {
+    if (D && D.started) return;
+    if (pv) { cancelPreview(); return; }
+    const t = undo.pop();
+    if (!t) return;
+    const from = st.n;
+    st = { n: t.before.n, mode: t.before.mode, vals: t.before.vals.slice() };
+    hideOpt(); apply(st, from);
+    say('Undone.');
+  }
+  function fillDown() { if (pv && pv.T !== st.n) commit(pv.T); }
+  /* everything back to the first two dates, animated (the ghost uses it when it comes back to a sheet someone else has changed) */
+  function restore() {
+    cancelPreview(); hideOpt(); undo.length = 0;
+    const from = st.n; st = INIT(); apply(st, from);
+  }
+  const pristine = () => st.n === 2 && st.mode === 'series' && st.vals[0] === 6 && st.vals[1] === 7 && !undo.length && !pv && !D;
+
+  /* the options button and its popover */
+  function showOpt(n) {
+    optOn = true; optY = GT + n * RH + 6;
+    tween(V, 'optC', 1, 260, OUT);
+  }
+  function hideOpt() { if (!optOn) { closePop(); return; } optOn = false; tween(V, 'optC', 0, 160, IN); closePop(); }
+  function openPop(kb) {
+    if (!optOn || popOpen) return;
+    popOpen = true; optEl.setAttribute('aria-expanded', 'true');
+    popY = clamp(optY - 6, GT + 2 * RH + 4, SITE - 12 - POPH);
+    items.forEach((it) => it.setAttribute('aria-checked', String(it.dataset.mode === st.mode)));
+    tween(V, 'popC', 1, 200, OUT);
+    render(); popEl.style.visibility = 'visible'; popEl.style.pointerEvents = 'auto';   // placed and clipped shut already, and focusable now, not on the next frame
+    if (kb) (items.find((it) => it.dataset.mode === st.mode) || items[0]).focus({ preventScroll: true });
+  }
+  function closePop(back) {
+    if (!popOpen) return;
+    popOpen = false; optEl.setAttribute('aria-expanded', 'false');
+    tween(V, 'popC', 0, 120, IN);
+    items.forEach((it) => it.classList.remove('is-hot', 'is-down'));
+    if (back) optEl.focus({ preventScroll: true });
+  }
+  /* choose how the last fill continued: the values are recomputed from the cells it started from and only the cells that differ cross-swap */
+  function setMode(mode, kb) {
+    const top = undo[undo.length - 1];
+    if (!top || !top.fill || st !== top.after) { closePop(kb); return; }
+    closePop(kb);
+    if (mode === st.mode) return;
+    const next = { n: st.n, mode, vals: fillVals(top.before.vals, st.n, mode) };
+    top.after = next; st = next;
+    apply(next, next.n);
+    say(`${MODES[mode]}. ${full(next.vals[next.n - 1])} is the last date.`);
+  }
+
+  /* one frame */
+  function frame(dt) {
+    T += dt;
+    for (let g = 0; g < 400; g++) {
+      let i = -1;
+      for (let j = 0; j < timers.length; j++) if (timers[j].at <= T && (i < 0 || timers[j].at < timers[i].at)) i = j;
+      if (i < 0) break;
+      timers.splice(i, 1)[0].fn();
+    }
+    for (const w of tws.slice()) {
+      if (tws.indexOf(w) < 0) continue;
+      const p = (T - w.t0) / w.d;
+      if (p >= 1) { w.o[w.k] = w.b; tws.splice(tws.indexOf(w), 1); if (w.done) w.done(); } else w.o[w.k] = w.a + (w.b - w.a) * w.e(Math.max(0, p));
+    }
+    const s = dt / 1000;
+    HS.T = D && D.started ? 1.2 : hEl.classList.contains('is-down') ? 0.92 : hEl.classList.contains('is-hot') ? 1.2 : 1;
+    spring(SH, s, 0.02, 0.2); spring(DB, s, 0.02, 0.2); spring(HY, s, 0.02, 0.2); spring(HS, s, 0.002, 0.02);
+    render();
+    for (const h of hooks) h(T, dt);
+  }
+  function render() {
+    selEl.style.height = SH.x.toFixed(2) + 'px';
+    const y0 = Math.min(SH.x, DB.x), h = !pv && DB.x < SH.x ? 0 : Math.max(SH.x, DB.x) - y0;   // a shrinking selection (undo, a clear) draws no dashes
+    dashEl.style.visibility = h < 2.5 ? 'hidden' : 'visible';
+    if (h >= 2.5) { dashR.setAttribute('y', (y0 + 1).toFixed(2)); dashR.setAttribute('height', (h - 2).toFixed(2)); }
+    hEl.style.transform = `translate3d(${X1 - 1}px, ${(GT + HY.x).toFixed(2)}px, 0)`;
+    hEl.style.setProperty('--hs', HS.x.toFixed(3));
+    for (const row of cells) for (const c of row) c.apply();
+    tipCell.apply();
+    const tc = V.tipC;
+    tipEl.style.visibility = tc <= 0.001 ? 'hidden' : 'visible';
+    tipEl.style.clipPath = tc >= 0.999 ? 'none' : `inset(-20px ${((1 - tc) * 100).toFixed(2)}% -20px -20px round 10px)`;
+    tipEl.style.transform = `translate3d(${TIPX}px, ${Math.min(GT + HY.x + 14, SITE - 36).toFixed(2)}px, 0)`;
+    const oc = V.optC;
+    optEl.style.visibility = oc <= 0.001 ? 'hidden' : 'visible';
+    optEl.style.pointerEvents = optOn ? 'auto' : 'none';
+    optEl.style.clipPath = oc >= 0.999 ? 'none' : `circle(${(oc * 80).toFixed(2)}% at 50% 50%)`;
+    optEl.style.transform = `translate3d(${OPTX}px, ${optY}px, 0)` + (optEl.classList.contains('is-down') ? ' scale(.94)' : '');
+    const pc = V.popC;
+    popEl.style.visibility = pc <= 0.001 ? 'hidden' : 'visible';
+    popEl.style.pointerEvents = popOpen ? 'auto' : 'none';
+    popEl.style.clipPath = pc >= 0.999 ? 'none' : `inset(-20px ${((1 - pc) * 100).toFixed(2)}% -20px -20px round 14px)`;
+    popEl.style.transform = `translate3d(${POPX}px, ${popY}px, 0)`;
+  }
+
+  /* everything back to the first two dates, instantly */
+  function reset() {
+    timers.length = 0; tws.length = 0; T = 0;
+    st = INIT(); undo.length = 0; D = null; pv = null; tipOn = optOn = popOpen = false;
+    V.tipC = V.optC = V.popC = 0; optEl.setAttribute('aria-expanded', 'false');
+    for (const s of [SH, DB, HY]) { s.x = s.T = 2 * RH; s.v = 0; }
+    HS.x = HS.T = 1; HS.v = 0;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < 2; c++) cells[r][c].put(r < 2 ? cellText(st.vals[r], c) : null);
+    tipCell.put(null);
+    if (hot) { hot.classList.remove('is-hot', 'is-down'); hot = null; }
+    document.documentElement.classList.remove('fh-dragging');
+    items.forEach((it) => it.classList.remove('is-hot', 'is-down'));
+    hEl.classList.remove('is-hot', 'is-down'); optEl.classList.remove('is-hot', 'is-down');
+    say('');
+    render();
+  }
+  /* reduced motion's still: the schedule filled to Fri Apr 14 by weekdays, the options button beside the corner */
+  function still() {
+    reset();
+    const base = INIT(), next = { n: 7, mode: 'weekdays', vals: fillVals(base.vals, 7, 'weekdays') };
+    undo.push({ before: base, after: next, fill: true }); st = next;
+    for (let r = 0; r < ROWS; r++) for (let c = 0; c < 2; c++) cells[r][c].put(r < next.n ? cellText(next.vals[r], c) : null);
+    SH.x = SH.T = DB.x = DB.T = HY.x = HY.T = next.n * RH;
+    optOn = true; optY = GT + next.n * RH + 6; V.optC = 1;
+    render();
+  }
+  function run(ms) { for (let t = 0; t < ms; t += 1000 / 60) frame(Math.min(1000 / 60, ms - t)); }
+
+  /* real time: one rAF loop; a held pose does not advance */
+  let raf = 0, last = performance.now();
+  const gate = { fn: null };
+  function loop(now) {
+    raf = requestAnimationFrame(loop);
+    const dt = Math.min(100, Math.max(0, now - last)); last = now;
+    if (gate.fn) gate.fn(now);
+    if (!man && !held) frame(dt);
+  }
+
+  /* the hand: a mouse, a finger, or the ghost, which fires the same events. Hover is one path for all of them (data-hot elements get is-hot), so the ghost is hovered too */
+  const scale = () => card.getBoundingClientRect().width / 720 || 1;
+  function hover(x, y) {
+    const el = document.elementFromPoint(x, y), t = el && el.closest ? el.closest('[data-hot]') : null;
+    if (t !== hot) { if (hot) hot.classList.remove('is-hot', 'is-down'); hot = t; if (t) t.classList.add('is-hot'); }
+  }
+  const rub = (x) => (x * 60 * 0.55) / (60 + 0.55 * x);       // rubber band past the first or last row
+  hEl.addEventListener('pointerdown', (e) => {
+    if ((e.pointerType === 'mouse' && e.button !== 0) || D) return;
+    e.preventDefault();
+    if (e.isTrusted) card.classList.remove('is-kb');
+    closePop();
+    D = { pid: e.pointerId, x0: e.clientX, y0: e.clientY, hy0: HY.x, s: scale(), started: false, T: st.n, ys: [], touch: e.pointerType === 'touch' };
+    hEl.classList.add('is-down');
+    try { hEl.setPointerCapture(e.pointerId); } catch (err) { /* the ghost's pointer is not a real one: its events come to the window */ }
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'touch') hover(e.clientX, e.clientY);
+    if (!D || e.pointerId !== D.pid) return;
+    if (!D.started) {
+      if (Math.hypot(e.clientX - D.x0, e.clientY - D.y0) < (D.touch ? 9 : SLOP)) return;
+      D.started = true; pv = null; hideOpt(); tipHide();
+      document.documentElement.classList.add('fh-dragging');
+    }
+    const lo = RH, hi = ROWS * RH, raw = D.hy0 + (e.clientY - D.y0) / D.s;
+    const y = raw > hi ? hi + rub(raw - hi) : raw < lo ? lo - rub(lo - raw) : raw;
+    HY.x = HY.T = y; HY.v = 0;
+    const now = performance.now();
+    D.ys.push({ t: now, y }); while (D.ys.length > 2 && now - D.ys[0].t > 120) D.ys.shift();
+    const T2 = clamp(Math.round(clamp(raw, lo, hi) / RH), 1, ROWS);
+    if (T2 !== D.T || !pv) { D.T = T2; setPreview(T2); }
+  }, { passive: true });
+  function endDrag(cancel) {
+    if (!D) return;
+    const d = D; D = null;
+    hEl.classList.remove('is-down');
+    document.documentElement.classList.remove('fh-dragging');
+    if (!d.started) return;
+    const a = d.ys[0], b = d.ys[d.ys.length - 1], now = performance.now();
+    HY.v = !cancel && a && b && b !== a && now - b.t < 100 ? clamp(((b.y - a.y) / Math.max(10, b.t - a.t)) * 1000, -2500, 2500) : 0;   // the release velocity, handed to the spring
+    if (cancel) { cancelPreview(); HY.T = st.n * RH; return; }
+    HY.T = d.T * RH;
+    commit(d.T);
+  }
+  document.documentElement.addEventListener('pointerleave', () => { if (hot) { hot.classList.remove('is-hot', 'is-down'); hot = null; } });
+  window.addEventListener('pointerup', (e) => { if (D && e.pointerId === D.pid) endDrag(false); document.querySelectorAll('.is-down').forEach((el) => el.classList.remove('is-down')); });
+  window.addEventListener('pointercancel', (e) => { if (D && e.pointerId === D.pid) endDrag(true); });
+  window.addEventListener('pointerdown', (e) => {
+    if (e.target.closest && e.target.closest('[data-hot]')) e.target.closest('[data-hot]').classList.add('is-down');
+    if (popOpen && !(e.target.closest && e.target.closest('.fh-pop, .fh-opt'))) closePop();
+    if (e.isTrusted && !(e.target.closest && e.target.closest('.fh-h'))) card.classList.remove('is-kb');
+  }, true);
+  optEl.addEventListener('click', (e) => { if (popOpen) closePop(e.detail === 0 && e.isTrusted); else openPop(e.detail === 0 && e.isTrusted); });
+  for (const it of items) it.addEventListener('click', (e) => setMode(it.dataset.mode, e.detail === 0 && e.isTrusted));
+  popEl.addEventListener('keydown', (e) => {
+    const i = items.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); items[(Math.max(0, i) + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus({ preventScroll: true }); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); closePop(true); }
+    else if (e.key === 'Tab') closePop();
+  });
+  /* the keys: Shift+Down and Shift+Up move the fill's edge a row at a time (the same preview as the drag), Cmd/Ctrl+D fills, Cmd/Ctrl+Z undoes, Escape lets go */
+  window.addEventListener('keydown', (e) => {
+    if (e.isTrusted && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) card.classList.add('is-kb');
+    const mod = e.metaKey || e.ctrlKey, k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    if (mod && k === 'z' && !e.shiftKey) { e.preventDefault(); undoOne(); }
+    else if (mod && k === 'd') { e.preventDefault(); fillDown(); }
+    else if (e.shiftKey && !mod && !e.altKey && (k === 'ArrowDown' || k === 'ArrowUp') && !popOpen && !D) {
+      e.preventDefault();
+      const T2 = clamp((pv ? pv.T : st.n) + (k === 'ArrowDown' ? 1 : -1), 1, ROWS);
+      hideOpt();
+      if (T2 === st.n) cancelPreview(); else { HY.T = T2 * RH; setPreview(T2); }
+    } else if (k === 'Enter' && pv && !popOpen && !(e.target.closest && e.target.closest('button'))) { e.preventDefault(); fillDown(); }
+    else if (k === 'Escape' && !popOpen) { if (D) endDrag(true); else cancelPreview(); }
+  });
+  for (const el of [hEl]) el.addEventListener('dragstart', (e) => e.preventDefault());
+
+  reset();
+  raf = requestAnimationFrame(loop);
+  return { card, grid, hEl, optEl, popEl, items, cells, tipEl, selEl, dashEl, SH, DB, HY, HS, V, hooks, gate, geo: { RH, ROWS, GT, X0, X1, SITE, BAR, OPTX, OPTS, POPX, POPW, ITH, POPH, TIPX },
+    reset, still, run, frame, render, restore, pristine, undoOne, fillDown, setMode, openPop, closePop, commit, hover, scale, st: () => st, undoLen: () => undo.length, pv: () => pv, D: () => D,
+    optY: () => optY, popY: () => popY, optOn: () => optOn, popOpen: () => popOpen, tipOn: () => tipOn, T: () => T, held: () => held,
+    hold() { held = true; }, release() { held = false; }, manual(on) { man = !!on; if (!on) last = performance.now(); },
+    toClient(x, y) { const r = card.getBoundingClientRect(), s = r.width / 720 || 1; return { x: r.left + x * s, y: r.top + (BAR + y) * s }; } };
+})();
+</script>
+<script>
+(() => {
+  const reduced = QM.reduced, fit = document.getElementById('fh-fit'), card = FH.card, K = FH.geo;
+  const NOG = /[?&]nog\b/.test(location.search);                             // test switch: no ghost
+  // the window is drawn 720 × 462 and scaled to the room it is given
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    const s = Math.max(0.4, Math.min(aw / 720, ah / 462, 1.7));
+    card.style.setProperty('--s', s.toFixed(5)); fit.style.setProperty('--s', s.toFixed(5));
+  }
+  size();
+  new ResizeObserver(() => { size(); if (FH.held()) { const g = gateAt; pose(); gateAt = g; } }).observe(fit.parentElement);   // a held pose is built again at the new size, its start time kept
+
+  /* ---- the ghost: a drawn macOS arrow that becomes a thin crosshair over the handle, and fires real pointer events at whatever is under it ---- */
+  const PID = 77, ease = QM.bezier(0.65, 0, 0.35, 1), soft = QM.bezier(0.45, 0, 0.55, 1);
+  const ARROW = '<svg class="fh-a" width="22" height="28" viewBox="0 0 22 28"><path d="M1.5 1.5 L1.5 21.2 L6.3 16.6 L9.6 24.4 L13.2 22.9 L9.9 15.2 L16.4 15.2 Z" fill="#0b0c0e" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  const CROSS = '<svg class="fh-x" viewBox="0 0 32 32"><g fill="none" stroke-linecap="round"><path d="M16 1V6M16 26V31M1 16H6M26 16H31" stroke="#fff" stroke-width="3.600"/><path d="M16 1V6M16 26V31M1 16H6M26 16H31" stroke="#0b0c0e" stroke-width="1.400"/></g></svg>';
+  QM.ghostAt(0, 0);
+  const gEl = document.querySelector('.qm-ghost');
+  if (gEl) gEl.innerHTML = ARROW + CROSS;
+  const H0 = { x: K.X1 - 1, y: K.GT + 2 * K.RH };                            // the handle at rest, in site px
+  const REST = { x: 596, y: 296 };                                           // blank cells: the arrow covers no text there
+  const C = (p) => FH.toClient(p.x, p.y);
+  const G = { on: false, g: 0, segs: [], acts: [], ai: 0, total: 0, pos: { x: REST.x, y: REST.y }, down: false, from: { x: REST.x, y: REST.y } };
+  function fire(type, p, extra) {
+    const c = C(p), el = document.elementFromPoint(c.x, c.y) || document.body;
+    el.dispatchEvent(new PointerEvent(type, Object.assign({ bubbles: true, cancelable: true, composed: true, clientX: c.x, clientY: c.y, pointerType: 'mouse', pointerId: PID, isPrimary: true, button: -1, buttons: G.down ? 1 : 0, view: window }, extra)));
+    return el;
+  }
+  function click(p) {
+    const c = C(p), el = document.elementFromPoint(c.x, c.y) || document.body;
+    el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, composed: true, clientX: c.x, clientY: c.y, button: 0, detail: 1, view: window }));
+  }
+  const optCentre = () => ({ x: K.OPTX + K.OPTS / 2, y: K.GT + 7 * K.RH + 6 + K.OPTS / 2 });
+  const itemCentre = (i) => { const top = Math.min(Math.max(K.GT + 7 * K.RH + 6 - 6, K.GT + 2 * K.RH + 4), K.SITE - 12 - K.POPH); return { x: K.POPX + 96, y: top + 6 + i * K.ITH + K.ITH / 2 }; };
+
+  /* the script: a list of moves and presses on the page's clock. Down 6 rows to row 8 (Mon Apr 13), a pause, back up one, let go; open the options; choose weekdays only;
+     rest; undo with the keys. */
+  function build(from) {
+    const segs = [], acts = []; let t = 0, cur = { x: from.x, y: from.y };
+    const go = (p, ms, e = ease) => { const f = cur; segs.push({ a: t, b: t + ms, f: (k) => ({ x: f.x + (p.x - f.x) * e(k), y: f.y + (p.y - f.y) * e(k) }) }); t += ms; cur = { x: p.x, y: p.y }; };
+    const hold = (ms) => { const f = cur; segs.push({ a: t, b: t + ms, f: () => f }); t += ms; };
+    const act = (fn, dt = 0) => { const p = { x: cur.x, y: cur.y }; acts.push({ at: t + dt, fn: () => fn(p) }); }; // a press happens where the pointer was when it was written
+    const press = (pp) => { act((p) => { G.down = true; fire('pointerdown', p, { button: 0, buttons: 1 }); }); act((p) => { fire('pointerup', p, { button: 0, buttons: 0 }); G.down = false; if (pp) click(p); }, 90); };
+    const dn = (y) => ({ x: H0.x, y });
+    go(H0, 950, soft); hold(240);
+    act((p) => { G.down = true; fire('pointerdown', p, { button: 0, buttons: 1 }); });
+    go(dn(K.GT + 8 * K.RH - 2), 1250, ease); hold(480);                      // down to the last row, pause
+    go(dn(K.GT + 7 * K.RH + 4), 440); hold(360);                             // back up one
+    act((p) => { fire('pointerup', p, { button: 0, buttons: 0 }); G.down = false; });
+    hold(500);
+    go(optCentre(), 620); hold(200);
+    press(true); hold(660);
+    go(itemCentre(2), 500); hold(280);
+    press(true); hold(900);
+    go(REST, 800); hold(2390);                                               // the undo comes 4 s after the choice
+    act(() => document.dispatchEvent(new KeyboardEvent('keydown', { key: 'z', metaKey: true, bubbles: true, cancelable: true })));
+    hold(1400);
+    G.segs = segs; G.acts = acts; G.total = t; G.ai = 0;
+  }
+  const frameAt = (g) => { const S = G.segs; for (let i = 0; i < S.length; i++) if (g < S[i].b || i === S.length - 1) { const s = S[i]; return s.f(Math.max(0, Math.min(1, (g - s.a) / (s.b - s.a)))); } };
+  function put(p) {
+    G.pos = p;
+    const c = C(p);
+    QM.ghostAt(c.x, c.y);
+    fire('pointermove', p, { buttons: G.down ? 1 : 0 });
+    const el = document.elementFromPoint(c.x, c.y);
+    if (gEl) gEl.classList.toggle('is-cross', G.down || !!(el && el.closest && el.closest('.fh-h')));
+  }
+  function tick(T, dt) {
+    if (!G.on) return;
+    G.g += dt;
+    if (G.g >= G.total) { if (!FH.pristine()) FH.restore(); G.g = 0; build(G.pos); G.from = G.pos; }
+    put(frameAt(G.g));
+    while (G.ai < G.acts.length && G.acts[G.ai].at <= G.g) G.acts[G.ai++].fn();
+  }
+  FH.hooks.push(tick);
+  function stopScript() {
+    if (G.down) { fire('pointercancel', G.pos, { buttons: 0 }); G.down = false; }
+    G.on = false; G.ai = 0;
+    if (gEl) gEl.classList.remove('is-cross');
+    QM.ghostHide();
+  }
+
+  let gateAt = 0, resumeT = 0;
+  FH.gate.fn = (now) => { if (gateAt && now >= gateAt) { gateAt = 0; G.on = true; FH.release(); QM.ghostShow(); } };
+
+  /* the pose the page loads in, built at once through the real handlers on the page's own stepped clock and held: the handle grabbed and dragged to row 8, the dashed outline,
+     the grey values, the tooltip; the arrow is a crosshair on the handle. The ghost carries on from there about 5 s later */
+  const POSE = 2900;
+  function pose() {
+    stopScript(); gateAt = 0;
+    if (reduced) { FH.still(); return; }
+    FH.reset(); FH.manual(true);
+    build(REST); G.g = 0; G.on = true; G.down = false; G.pos = { x: REST.x, y: REST.y };
+    QM.ghostShow();
+    for (let t = 0; t < POSE; t += 1000 / 60) FH.frame(Math.min(1000 / 60, POSE - t));
+    FH.manual(false); FH.hold();
+    QM.ghostShow();
+  }
+  function script(first) {
+    if (reduced || NOG) return;
+    gateAt = performance.now() + (first ? (QM.tile ? 5000 : 3600) : 900);
+  }
+
+  // a real mouse, finger or key takes over; the ghost comes back after 4.5 s of quiet, to a sheet put back to its first two dates
+  if (!QM.tile && !reduced && !NOG) {
+    const busyHand = () => card.matches(':hover') || (card.contains(document.activeElement) && document.activeElement !== document.body && card.classList.contains('is-kb'));
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;                                // the ghost's own events do not count
+      FH.release();                                                          // first: the harness keeps the arrow while a pose is held
+      if (G.on || gateAt) { stopScript(); gateAt = 0; }
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again() {
+        if (busyHand()) { resumeT = setTimeout(again, 1500); return; }
+        FH.restore();                                                        // animated: the dates are covered, the selection folds back
+        build(G.pos); G.g = 0; G.on = false; G.down = false;
+        gateAt = performance.now() + 900;
+      }, 4500);
+    };
+    addEventListener('pointermove', touch, { passive: true, capture: true });
+    addEventListener('pointerdown', touch, { passive: true, capture: true });
+    addEventListener('keydown', touch, true);
+    addEventListener('touchstart', touch, { passive: true, capture: true });
+  } else if (reduced) {
+    const first = () => FH.release();
+    addEventListener('pointerdown', first, { once: true, capture: true }); addEventListener('keydown', first, { once: true, capture: true });
+  }
+  // the harness hides the ghost when it starts, which can come after the pose on a slow machine: while the pose is held the cursor stays where it is
+  const hideGhost = QM.ghostHide;
+  QM.ghostHide = () => { if (!FH.held()) hideGhost(); };
+  // for tests
+  window.__fh = { FH, G, pose, script, build, fire, put, size, stopScript, get gateAt() { return gateAt; }, POSE };
+  QM.demo({ kind: 'loop', restart() { clearTimeout(resumeT); pose(); script(true); } });
+  pose();
+  script(true);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); if (FH.held() || reduced) { const g = gateAt; pose(); gateAt = g; } });
+})();
+</script>
+</body>
+</html>
