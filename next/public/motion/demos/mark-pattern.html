@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mark pattern · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "mark-pattern",
+  "title": "Mark pattern",
+  "group": "studio",
+  "added": "2026-12-04",
+  "cat": "brand",
+  "order": 80,
+  "kind": "loop",
+  "preview": {
+    "secs": 9,
+    "skip": 4600
+  },
+  "tone": "paper",
+  "shot": 1400,
+  "line": "one leaf, four rules · springs 0.42 s, staggered 0.8 ms a px from the pointer · leaves within 120 px lean up to 12° toward it · one lime copy",
+  "summary": "The page \"Pattern\" of Willow Counseling's brand guidelines, in a browser window. The Willow leaf (a crescent cut from two arcs, with its midrib as a thin gap and a short stem) stands in ink at the centre of a rounded panel, and a segmented control names four rules that fill the panel with it: Step (the same leaf, one cell along), Turn (a quarter turn at every step, so four leaves close into a wreath), Mirror (every other leaf turned over, so the leaves meet in arches) and Grow (small at the centre, larger toward the edges). Choosing a rule moves every copy from where it is, at the angle and size it has, to its place under the new rule on critically damped springs; the change travels across the panel as a wave that starts at the pointer, and a copy being mirrored turns over through its edge. The copies are plain #d2d2d7 shapes, the centre leaf is the mark in ink, and the copy one cell to its right, in lime, is the rule applied once to that mark. The pointer is a soft influence: leaves within 120 px lean toward it, by at most 12 degrees, on their own springs. A real radiogroup with arrow keys; the page opens with the mark alone and the pattern stepping out of it, ring by ring.",
+  "spec": [
+    [
+      "The leaf",
+      "drawn in leaf units (the chord is 100, the file's only geometry, written out in the code): base (-50, 0), tip (50, 0), two circular arcs between them on the same side, so it curves like a willow leaf. The belly rises 19 above the chord (radius 75.3), the back dips 7 below it (radius 182.1), which makes the breadth 26 and the tip angle 57 degrees. The midline between the arcs is an arc of radius 211.3; the midrib is a 3-wide lune cut along it from 0.18 to 0.76 (filled even-odd, so it is a true hole) and the stem is a 4.2-wide round-capped stroke continuing the same arc 0.15 behind the base, entering the leaf at 0.08 so there is overlap and no seam. It curves one way and has a stem at one end: a turn changes where it points, a mirror changes which way it curves. It is built as Path2D objects from that geometry at load; the pivot for every turn is its visual centre (-7, -3)"
+    ],
+    [
+      "The panel",
+      "648 x 260, radius 20, #f5f5f7, one canvas that the panel clips, so leaves are cut by its edge. Leaves sit on a square lattice of 64.8 px (ten by four cells) so every edge passes through the centres of a row or column; 11 by 5 = 55 copies, the centre one the mark (ink #1d1d1f), the one to its right lime (#B8FF00), the rest #d2d2d7, all solid fills. A leaf is 66 px along its chord at scale 1 and rests at -50 degrees (tip up and to the right, stem down and to the left)"
+    ],
+    [
+      "Canvas, not SVG",
+      "55 shapes whose matrix changes every frame on every copy during a change: one canvas of 55 fills (about 0.3 ms a frame) beats 55 animated SVG elements, draws no seams where leaves meet, and nothing repaints at rest (the loop stops when every spring has settled). Backing store at the device's pixels for the card's scale, so it is crisp at any size. No mask anywhere"
+    ],
+    [
+      "The rules",
+      "each rule sets only a copy's angle, scale and flip; the lattice never changes. Step: -50 degrees, 1, 1. Turn: -50 + 90 k where k goes 0, 1, 2, 3 clockwise round each two-by-two block (a pinwheel). Mirror: copies whose i + j is odd are reflected across a vertical line, which is angle 180 - a and the leaf turned over (flip -1). Grow: scale 0.46 + 0.66 min(1, r / 340) for a copy r px from the centre, so the mark itself is smallest. The lime copy is cell (1, 0) in every rule: the first image of the mark under the rule"
+    ],
+    [
+      "Springs",
+      "each copy has x, y, angle, scale and flip springs (critically damped, response 0.42 s, w = 2 pi / 0.42, stepped exactly for any dt from the value and velocity on screen) and a bend spring (0.2 s). A rule only retargets them, after a delay of 0.8 ms per px of the copy's distance from the pointer (the control's selected segment when the last input was a key), so the wave starts where you are. A leaf goes to the nearest equivalent angle, never the long way round. A flip spring goes 1 to -1 through the edge-on leaf, the leaf turning over, never a fade. Changing rule mid-flight retargets from the position and velocity on screen"
+    ],
+    [
+      "Pointer",
+      "a leaf within 120 px of the pointer turns toward it by 12 degrees x a smooth fall-off x sin(angle between where it points and where the pointer is), so a leaf already pointing at the pointer stays, one across it turns the most, and none turns right under the pointer (it ramps in over 18 px). The pointer is the real one, or the ghost's, or a finger's while it is down; leaving the window lets the leaves go"
+    ],
+    [
+      "The build",
+      "on a live page the mark stands alone and then steps out by the Turn rule: each copy starts at the mark with no size, grows as it travels to its cell, 40 ms a ring outward, so the pattern blooms from the leaf. The ghost's loops end by gathering the copies back into the mark (outer rings first, 22 ms a ring, shrinking) and blooming again"
+    ],
+    [
+      "Control and caption",
+      "a radiogroup of four radios (roving tabindex, arrows and Home and End move and choose, Space and Enter choose), a white thumb on its own spring (0.28 s) under the labels, a 0.97 press (100 ms). The caption line under the panel is swapped in sequence under a clip: the old covered from the right in 90 ms with a 12 px slide, the new uncovered in 0.2 s. The status line is announced politely. The line at the right (\"The lime leaf is the rule, applied once.\") never changes"
+    ],
+    [
+      "Keys and touch",
+      "Tab goes to the selected radio; arrows choose the next or previous (wrapping), Home and End the first and last. Rings come from a class set only by real key input. A tap chooses; a finger down on the panel is the pointer. Reduced motion is a complete still on Turn; choosing a rule changes the pattern, the thumb and the caption in place"
+    ],
+    [
+      "Loop",
+      "the thumbnail's pose is built at load through the real handlers on a stepped clock: the mark steps out by Turn, the pointer comes in from the lower right and rests among the leaves, which lean toward it. After about 5 s (a script clock that counts a frame as at most 100 ms, so a stalled machine does not leap ahead) the ghost takes Step, Mirror, Grow and back to Turn, each time pressing the segment and then wandering over the pattern while it changes; it yields to a real mouse, finger or key and resumes after 4.5 s"
+    ]
+  ],
+  "source": [
+    "Qbix Motion · Studio · 2026-12-04"
+  ],
+  "where": "A client's brand guidelines, the page where a mark is turned into the identity's pattern (Willow Counseling's, a Qbix identity job): the pattern is shown as rules applied to the mark, each one a single move you can see happen, rather than as a finished wallpaper.",
+  "rules": [
+    "One leaf, one rule at a time. The copies are the mark moved by the rule and nothing else: same shape, same fill, never faded, never redrawn; the only colours are the mark's ink, one lime copy and #d2d2d7.",
+    "The one lime is the rule applied once: the copy one cell to the right of the mark, in every rule. It is never a second highlight and never text.",
+    "A change moves every copy from where it is (position, angle, size and flip) to its new place on springs started from the value and velocity on screen; a second choice mid-flight retargets, never restarts. Starts are staggered by distance from the pointer (0.8 ms a px).",
+    "The mark is drawn so the rules can be told apart: it curves one way and has a stem at one end, so a turn is seen in where it points and a mirror in which way it curves.",
+    "Copies that reach the panel's edge are cut by the panel's clip, not faded, and the lattice puts the edge through the centres of the outer leaves.",
+    "The pointer is a soft influence only: up to 12 degrees within 120 px, on springs, none under the cursor, none when it leaves.",
+    "A real radiogroup with arrow keys, focus rings only from real key input, and a ghost that fires real events and yields to a real mouse, finger or key."
+  ],
+  "tags": [
+    "brand",
+    "pattern",
+    "logo",
+    "guidelines",
+    "mark",
+    "leaf",
+    "segmented control",
+    "radiogroup",
+    "spring",
+    "stagger",
+    "canvas",
+    "pointer",
+    "keyboard",
+    "web",
+    "Willow Counseling"
+  ]
+}
+</script>
+<style data-code>
+/* Mark pattern. Willow Counseling's brand guidelines, the page "Pattern", in a white browser window (the system face, Apple's neutrals).
+   The pattern is one canvas inside a rounded panel: the panel clips it, so leaves cross the edge under that clip. The one lime is a single leaf on the canvas. */
+.mp-fit { position: relative; width: calc(720px * var(--s, 1)); height: calc(462px * var(--s, 1)); }
+.mp { --mp-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; --ink: #1d1d1f;
+  position: absolute; left: 0; top: 0; width: 720px; height: 462px; transform: scale(var(--s, 1)); transform-origin: 0 0; background: #fff; border-radius: 24px; overflow: hidden;
+  font: 400 15px/22px var(--mp-f); letter-spacing: -.01em; color: var(--ink); -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .08); }
+.mp :where(h1, p) { margin: 0; }
+.mp :where(button) { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; }
+.mp button { -webkit-tap-highlight-color: transparent; }
+.mp button:focus, .mp button:focus-visible { outline: none; }
+
+/* the browser: a bar with the address, then the page */
+.mp-bar { height: 36px; display: flex; align-items: center; justify-content: center; }
+.mp-url { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 14px 0 11px; border-radius: 999px; background: #f5f5f7; font: 400 12px/18px var(--mp-f); letter-spacing: -.006em; color: #6e6e73; }
+.mp-url svg { display: block; width: 11px; height: 11px; fill: none; stroke: #86868b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.mp-site { position: relative; height: 426px; }
+
+/* the page: the guidelines' header, the title with the rule control at its right, the panel, one line under it */
+.mp-brand { position: absolute; left: 36px; top: 0; font: 600 17px/52px var(--mp-f); letter-spacing: -.01em; white-space: nowrap; }
+.mp-brand span { font-weight: 400; color: #6e6e73; }
+.mp-h1 { position: absolute; left: 36px; top: 64px; font: 600 28px/32px var(--mp-f); letter-spacing: -.022em; white-space: nowrap; }
+
+/* the segmented control: a track, one white thumb on a spring, four equal segments (a radiogroup) */
+.mp-seg { position: absolute; right: 36px; top: 64px; width: 292px; height: 32px; padding: 2px; box-sizing: border-box; display: flex; border-radius: 999px; background: #eeeef0; }
+.mp-th { position: absolute; left: 2px; top: 2px; width: 72px; height: 28px; border-radius: 999px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .16), 0 0 0 .5px rgba(0, 0, 0, .04); will-change: transform; }
+.mp-r { position: relative; z-index: 1; flex: 0 0 72px; height: 28px; border-radius: 999px; font: 500 14px/28px var(--mp-f); letter-spacing: -.01em; text-align: center; color: #6e6e73;
+  transition: color 160ms cubic-bezier(.4, 0, .2, 1), transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.mp-r:hover, .mp-r[aria-checked="true"] { color: #1d1d1f; }
+.mp-r.is-down { transform: scale(.97); }
+.mp.is-kb .mp-r:focus { outline: 2px solid #1d1d1f; outline-offset: 1px; }
+
+/* the panel and its canvas; the caption under it is swapped under a clip (never two lines at once) */
+.mp-panel { position: absolute; left: 36px; top: 108px; width: 648px; height: 260px; border-radius: 20px; overflow: hidden; background: #f5f5f7; }
+.mp-cv { position: absolute; left: 0; top: 0; width: 648px; height: 260px; display: block; }
+.mp-cap { position: absolute; left: 36px; top: 384px; height: 20px; font: 400 13px/20px var(--mp-f); letter-spacing: -.006em; color: #6e6e73; white-space: nowrap; }
+.mp-capt { display: inline-block; }
+.mp-note { position: absolute; right: 36px; top: 384px; height: 20px; font: 400 13px/20px var(--mp-f); letter-spacing: -.006em; color: #86868b; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) { .mp * { transition: none !important; } }
+</style>
+<style>
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  html.qm-tile .qm-stage { padding: 14px; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="mp-fit" id="mp-fit">
+ <section class="mp" id="mp-card" aria-label="Willow Counseling brand guidelines, the Pattern page">
+  <div class="mp-bar" aria-hidden="true"><span class="mp-url"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.200" y="5.200" width="7.600" height="5" rx="1.500"/><path d="M4 5.200V3.800a2 2 0 0 1 4 0v1.400"/></svg>willowcounseling.co/brand</span></div>
+  <div class="mp-site" id="mp-site">
+   <div class="mp-brand" aria-hidden="true"><b>Willow Counseling</b> <span>· Brand guidelines</span></div>
+   <h1 class="mp-h1">Pattern</h1>
+   <div class="mp-seg" id="mp-seg" role="radiogroup" aria-label="Pattern rule">
+    <i class="mp-th" id="mp-th"></i>
+    <button type="button" class="mp-r" role="radio" aria-checked="false" tabindex="-1" data-rule="step">Step</button>
+    <button type="button" class="mp-r" role="radio" aria-checked="true" tabindex="0" data-rule="turn">Turn</button>
+    <button type="button" class="mp-r" role="radio" aria-checked="false" tabindex="-1" data-rule="mirror">Mirror</button>
+    <button type="button" class="mp-r" role="radio" aria-checked="false" tabindex="-1" data-rule="grow">Grow</button>
+   </div>
+   <div class="mp-panel" id="mp-panel"><canvas class="mp-cv" id="mp-cv" role="img" aria-label="The Willow leaf repeated by the Turn rule"></canvas></div>
+   <p class="mp-cap"><span class="mp-capt" id="mp-capt">A quarter turn at every step.</span></p>
+   <p class="mp-note">The lime leaf is the rule, applied once.</p>
+   <p class="sr-only" id="mp-msg" role="status" aria-live="polite"></p>
+  </div>
+ </section>
+</div>
+<!-- /code -->
+  <div class="qm-ui"><span>Pick a rule (Step, Turn, Mirror, Grow) and the leaf steps into a pattern; move over it and nearby leaves turn toward you. Keys: arrows move between the rules</span></div>
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* Mark pattern. The Willow leaf, then four rules that fill a panel with it.
+
+   THE LEAF (units: the chord is 100 long, x to the right, y down, the belly towards -y; the file's only geometry):
+     base A = (-50, 0), tip B = (50, 0). Two circular arcs join A to B on the same side, so the leaf is a crescent that curves like a willow leaf:
+       outer arc (the belly)   sagitta  +19  -> radius  75.3   (it rises 19 above the chord)
+       inner arc (the back)    sagitta   -7  -> radius 182.1   (it dips 7 below the chord)
+     radius = (chord^2 / 4 + sagitta^2) / (2 |sagitta|). Greatest breadth 26 (a quarter of the length), tip angle 57 degrees.
+     The midline between the arcs is an arc of its own (sagitta +6, radius 211.3); everything else hangs on it:
+       the midrib is a thin lune cut out of the leaf along that midline, from 0.18 to 0.76 of the way, 3 wide at most (a hole: the leaf is filled even-odd);
+       the stem is a 4.2 wide round-capped stroke continuing the same arc 0.15 backwards from A (it enters the leaf at 0.08, so the join has overlap, never a seam).
+     The leaf curves one way and has a stem at one end, so it has a direction: a turn changes where it points, a mirror changes which way it curves. */
+const WL = (() => {
+  const A = { x: -50, y: 0 }, B = { x: 50, y: 0 }, CHORD = 100, H_OUT = 19, H_IN = -7, RIB = { t0: 0.18, t1: 0.76, w: 3.0 }, STEM = { t0: 0.08, t1: -0.15, w: 4.2 };
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const radius = (c, h) => (c * c / 4 + h * h) / (2 * Math.abs(h));
+  /* a crescent from P to Q: the outer arc bulges h1 to the left of P to Q, the inner arc h2 (h1 > h2). SVG: sweep 1 turns clockwise, which is a bulge to the left of the way you travel */
+  function lune(P, Q, h1, h2) {
+    const c = Math.hypot(Q.x - P.x, Q.y - P.y), R1 = r2(radius(c, h1)), R2 = r2(radius(c, h2));
+    return `M${r2(P.x)} ${r2(P.y)}A${R1} ${R1} 0 0 ${h1 > 0 ? 1 : 0} ${r2(Q.x)} ${r2(Q.y)}A${R2} ${R2} 0 0 ${-h2 > 0 ? 1 : 0} ${r2(P.x)} ${r2(P.y)}Z`;
+  }
+  const SM = (H_OUT + H_IN) / 2, RM = radius(CHORD, SM), CY = RM - SM;                 // the midline: an arc of radius RM about (0, CY)
+  const a0 = Math.atan2(-CY, A.x), a1 = Math.atan2(-CY, B.x);
+  const mid = (t) => { const a = a0 + (a1 - a0) * t; return { x: RM * Math.cos(a), y: CY + RM * Math.sin(a) }; };
+  const P0 = mid(RIB.t0), P1 = mid(RIB.t1), cr = Math.hypot(P1.x - P0.x, P1.y - P0.y), smr = RM - Math.sqrt(RM * RM - cr * cr / 4);
+  const leaf = lune(A, B, H_OUT, H_IN), rib = lune(P0, P1, smr + RIB.w / 2, smr - RIB.w / 2);
+  const s0 = mid(STEM.t0), s1 = mid(STEM.t1);
+  return {
+    body: new Path2D(leaf + rib),                                                     // fill it even-odd and the rib is a hole
+    stem: new Path2D(`M${r2(s0.x)} ${r2(s0.y)}A${r2(RM)} ${r2(RM)} 0 0 0 ${r2(s1.x)} ${r2(s1.y)}`),   // stroke it, round caps, STEM.w wide
+    stemW: STEM.w,
+    pivot: { x: -7, y: -3 },                                                          // the leaf turns about its visual centre (body and stem together)
+    reach: 66,                                                                        // farthest point from the pivot, for clipping tests
+    svg: { leaf, rib },
+  };
+})();
+
+/* The panel: 648 x 260, leaves on a square lattice of U = 64.8 (ten by four cells) so every edge cuts a row or a column of leaves through their centres.
+   The centre leaf is the mark (ink); the copy one cell to its right is that rule applied once (lime); the rest are #d2d2d7.
+   Each copy is five springs (x, y, angle, scale, flip) and one more for the pointer's bend. A rule only retargets them, so a change of mind mid-flight never restarts anything. */
+const MP = (() => {
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById('mp-' + id);
+  const card = $('card'), site = $('site'), cv = $('cv'), seg = $('seg'), th = $('th'), capt = $('capt'), msg = $('msg');
+  const ctx = cv.getContext('2d');
+  const FW = 720, PX = 36, PY = 108, PW = 648, PH = 260, CX = PW / 2, CY = PH / 2, U = PW / 10;   // site width, the panel's place in it, its size, its centre, the lattice cell
+  const SEGX = 392, SEGW = 72, SEGY = 80;                                                          // the control's left edge and segment width, the row's middle
+  const LEAF_PX = 0.66, A0 = -50;                                                                  // px per leaf unit (a chord of 66 px), the leaf's resting angle (the tip up and to the right)
+  const GROUND = '#f5f5f7', GREY = '#d2d2d7', INK = '#1d1d1f', LIME = '#B8FF00';
+  const R_MOVE = 0.42, R_BEND = 0.2, R_THUMB = 0.28, STAG = 0.8, RING = 40, BEND = 12, BEND_R = 120;   // spring responses (s), ms a px from the pointer, ms a ring, degrees, px
+  const OUT = 0.09, IN = 0.2, SLIDE = 12;                                                         // the caption: out in 90 ms, in over 0.2 s, 12 px
+  const FRAME = 1000 / 60;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+  /* a critically damped spring, exact for any dt: x(t) = T + (d + (v + w d) t) e^(-w t). It always starts from the x and v on screen; a retarget only changes T */
+  const mk = (x = 0, resp = R_MOVE) => ({ x, v: 0, T: x, w: (2 * Math.PI) / resp });
+  function step(s, dt, ex, ev) {
+    const d = s.x - s.T;
+    if (d === 0 && s.v === 0) return false;
+    const c = s.v + s.w * d, e = Math.exp(-s.w * dt);
+    s.x = s.T + (d + c * dt) * e; s.v = (s.v - s.w * c * dt) * e;
+    if (Math.abs(s.x - s.T) < ex && Math.abs(s.v) < ev) { s.x = s.T; s.v = 0; return false; }
+    return true;
+  }
+  const snapTo = (s, x) => { s.x = s.T = x; s.v = 0; };
+  const KEYS = ['x', 'y', 'a', 's', 'f'], EX = { x: 0.02, y: 0.02, a: 0.03, s: 0.0006, f: 0.002 }, EV = { x: 0.2, y: 0.2, a: 0.4, s: 0.01, f: 0.04 };
+
+  /* the four rules: where a copy at lattice cell (i, j) goes, and at what angle, scale and flip. Every rule keeps the lattice; the leaf is what changes */
+  const quad = (i, j) => { const p = ((i % 2) + 2) % 2, q = ((j % 2) + 2) % 2; return p === 0 ? (q === 0 ? 0 : 3) : (q === 0 ? 1 : 2); };   // clockwise round each 2 x 2 block
+  const RULES = {
+    step:   { label: 'Step',   say: 'Every leaf one step along.',       at: () => ({ a: A0, s: 1, f: 1 }) },
+    turn:   { label: 'Turn',   say: 'A quarter turn at every step.',    at: (i, j) => ({ a: A0 + 90 * quad(i, j), s: 1, f: 1 }) },
+    mirror: { label: 'Mirror', say: 'Every other leaf turned over.',    at: (i, j) => { const o = ((i + j) % 2 + 2) % 2 === 1; return { a: o ? 180 - A0 : A0, s: 1, f: o ? -1 : 1 }; } },   // a mirror across a vertical line: angle 180 - a and the leaf turned over
+    grow:   { label: 'Grow',   say: 'Larger the further from the centre.', at: (i, j) => ({ a: A0, s: 0.46 + 0.66 * clamp(Math.hypot(i * U, j * U) / 340, 0, 1), f: 1 }) },
+  };
+  const ORDER = ['step', 'turn', 'mirror', 'grow'];
+
+  /* the copies: 11 by 5 cells, the centre one the mark, the one to its right the lime */
+  const C = [];
+  for (let j = -2; j <= 2; j++) for (let i = -5; i <= 5; i++) {
+    C.push({ i, j, ring: Math.max(Math.abs(i), Math.abs(j)), kind: i === 0 && j === 0 ? 'ink' : i === 1 && j === 0 ? 'lime' : 'grey', go: 0, pend: null,
+      sp: { x: mk(CX), y: mk(CY), a: mk(A0), s: mk(1), f: mk(1), b: mk(0, R_BEND) } });
+  }
+  const SP = { th: mk(0, R_THUMB) };
+  const radios = Array.from(seg.querySelectorAll('.mp-r'));
+
+  /* state */
+  const S = { t: 0, man: false, off: 0 };
+  let rule = 'turn', lastInput = 'ptr', raf = 0, last = 0, K = 1;
+  const P = { x: -999, y: -999, has: false };                                                  // the pointer, in site px
+  const CAP = { p: 1, text: RULES.turn.say, next: null };
+  const now = () => (S.man ? S.t : performance.now() + S.off);
+  const say = (t) => { msg.textContent = t; };
+
+  /* a rule's pose for a copy: the lattice place plus the rule's angle, scale and flip. The angle is the nearest one to where the copy is, so nothing spins the long way */
+  function pose(c, name) {
+    const r = RULES[name].at(c.i, c.j);
+    return { x: CX + U * c.i, y: CY + U * c.j, a: r.a, s: r.s, f: r.f };
+  }
+  function release(c) {
+    const p = c.pend, sp = c.sp;
+    sp.x.T = p.x; sp.y.T = p.y; sp.s.T = p.s; sp.f.T = p.f;
+    sp.a.T = p.a + 360 * Math.round((sp.a.x - p.a) / 360);
+    c.pend = null;
+  }
+  /* aim every copy at a rule's pose; delay(c) says how long each waits (ms). Reduced motion: they are simply there */
+  function aim(target, delay) {
+    const t = now();
+    C.forEach((c) => {
+      c.pend = target(c); c.go = t + (REDUCED ? 0 : delay(c));
+      if (REDUCED) { release(c); KEYS.forEach((k) => snapTo(c.sp[k], c.sp[k].T)); }
+    });
+    wake();
+  }
+  const origin = () => {                                                                     // where the wave starts: the pointer, or the control's selected segment for a key
+    if (lastInput === 'ptr' && P.has) return { x: P.x - PX, y: P.y - PY };
+    return { x: SEGX + 2 + SEGW * (ORDER.indexOf(rule) + 0.5) - PX, y: SEGY - PY };
+  };
+  const toRule = (name) => aim((c) => pose(c, name), (() => { const o = origin(); return (c) => STAG * Math.hypot(o.x - c.sp.x.x, o.y - c.sp.y.x); })());
+  const fan = (name) => aim((c) => pose(c, name), (c) => RING * c.ring);                    // out from the mark in rings
+  const gather = () => aim((c) => ({ x: CX, y: CY, a: A0, s: c.kind === 'ink' ? 1 : 0, f: 1 }), (c) => 22 * (5 - c.ring));   // back into the mark, shrinking, outer rings first
+
+  function select(name, via) {
+    if (name === rule) return;
+    rule = name; lastInput = via === 'key' ? 'key' : 'ptr';
+    syncUI();
+    if (REDUCED) { CAP.text = RULES[name].say; CAP.next = null; CAP.p = 1; capt.textContent = CAP.text; } else CAP.next = RULES[name].say;
+    say(RULES[name].label + '. ' + RULES[name].say);
+    toRule(name); wake();
+  }
+  function syncUI() {
+    radios.forEach((r) => { const on = r.dataset.rule === rule; r.setAttribute('aria-checked', on ? 'true' : 'false'); r.tabIndex = on ? 0 : -1; });
+    SP.th.T = ORDER.indexOf(rule) * SEGW; if (REDUCED) snapTo(SP.th, SP.th.T);
+    cv.setAttribute('aria-label', 'The Willow leaf repeated by the ' + RULES[rule].label + ' rule');
+  }
+
+  /* the pointer's bend: a leaf within BEND_R of the pointer turns toward it by up to BEND degrees (a smooth fall-off, proportional to how far off it points, none right under it) */
+  function bendOf(c) {
+    if (!P.has) return 0;
+    const dx = P.x - PX - c.sp.x.x, dy = P.y - PY - c.sp.y.x, d = Math.hypot(dx, dy);
+    if (d >= BEND_R) return 0;
+    const f = smooth(0, 1, 1 - d / BEND_R) * smooth(0, 18, d), diff = Math.atan2(dy, dx) - (c.sp.a.x * Math.PI) / 180;
+    return BEND * f * Math.sin(diff);
+  }
+
+  /* one frame */
+  function frame(dt) {
+    const t = now();
+    let busy = false;
+    for (const c of C) {
+      if (c.pend) { if (t >= c.go) release(c); else busy = true; }
+      for (const k of KEYS) busy = step(c.sp[k], dt, EX[k], EV[k]) || busy;
+      c.sp.b.T = bendOf(c);
+      busy = step(c.sp.b, dt, 0.02, 0.2) || busy;
+    }
+    busy = step(SP.th, dt, 0.02, 0.2) || busy;
+    if (CAP.next !== null) {                                                                 // the caption: the old goes out, then the new comes in
+      CAP.p = Math.max(0, CAP.p - dt / OUT); busy = true;
+      if (CAP.p <= 0) { CAP.text = CAP.next; CAP.next = null; capt.textContent = CAP.text; }
+    } else if (CAP.p < 1) { CAP.p = Math.min(1, CAP.p + dt / IN); busy = true; }
+    render();
+    return busy;
+  }
+
+  /* drawing: the copies' matrices are set one by one on the canvas (the leaf is a Path2D in its own units) */
+  function size(s) {
+    const k = Math.max(1, Math.round((s || 1) * (window.devicePixelRatio || 1) * 100) / 100);
+    cv.width = Math.round(PW * k); cv.height = Math.round(PH * k); K = cv.width / PW;
+    ctx.lineWidth = WL.stemW; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    render();
+  }
+  function leaf(c, color) {
+    const sp = c.sp, s = sp.s.x, R = LEAF_PX * s * WL.reach;
+    if (s < 0.01 || sp.x.x + R < 0 || sp.x.x - R > PW || sp.y.x + R < 0 || sp.y.x - R > PH) return;
+    if (c.kind !== 'ink' && Math.abs(sp.x.x - CX) < 0.8 && Math.abs(sp.y.x - CY) < 0.8) return;   // still under the mark: not drawn, so no fringe shows round it
+    const th = ((sp.a.x + sp.b.x) * Math.PI) / 180, co = Math.cos(th), si = Math.sin(th), ks = LEAF_PX * s;
+    let f = sp.f.x; if (Math.abs(f) < 0.012) f = f < 0 ? -0.012 : 0.012;                       // a leaf turned edge-on keeps a hair of width
+    const a = co * ks, b = si * ks, cc = -si * ks * f, d = co * ks * f, pv = WL.pivot;
+    ctx.setTransform(a * K, b * K, cc * K, d * K, (sp.x.x - (a * pv.x + cc * pv.y)) * K, (sp.y.x - (b * pv.x + d * pv.y)) * K);
+    ctx.fillStyle = color; ctx.strokeStyle = color;
+    ctx.fill(WL.body, 'evenodd'); ctx.stroke(WL.stem);
+  }
+  function render() {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.fillStyle = GROUND; ctx.fillRect(0, 0, cv.width, cv.height);
+    for (const c of C) if (c.kind === 'grey') leaf(c, GREY);
+    for (const c of C) if (c.kind === 'lime') leaf(c, LIME);
+    for (const c of C) if (c.kind === 'ink') leaf(c, INK);
+    th.style.transform = `translate3d(${SP.th.x.toFixed(2)}px, 0, 0)`;
+    const v = 1 - Math.pow(1 - CAP.p, 3);
+    capt.style.opacity = v < 0.002 ? '0' : '1';
+    capt.style.transform = v >= 0.999 ? 'none' : `translate3d(${(-SLIDE * (1 - v)).toFixed(2)}px, 0, 0)`;
+    capt.style.clipPath = v >= 0.999 ? 'none' : `inset(0 ${((1 - v) * 100).toFixed(1)}% 0 0)`;
+  }
+
+  /* the loop */
+  function wake() { if (!raf && !S.man) { last = performance.now(); raf = requestAnimationFrame(loop); } }
+  function loop() { raf = 0; const t = performance.now(), dt = clamp((t - last) / 1000, 0.001, 0.1); last = t; if (frame(dt)) wake(); }
+  function manual(on) {
+    if (on) { if (S.man) return; S.t = performance.now() + S.off; S.man = true; if (raf) { cancelAnimationFrame(raf); raf = 0; } }
+    else { if (!S.man) return; S.off = S.t - performance.now(); S.man = false; wake(); }
+  }
+  function advance(ms) { if (!S.man) return; for (let n = Math.round(ms / FRAME); n > 0; n--) { S.t += FRAME; frame(FRAME / 1000); } }
+  /* everything back in the mark (the copies have no size yet), the rule as given, at once */
+  function reset(name = 'turn') {
+    rule = name;
+    C.forEach((c) => { c.pend = null; for (const k of [...KEYS, 'b']) snapTo(c.sp[k], k === 'x' ? CX : k === 'y' ? CY : k === 'a' ? A0 : k === 'f' ? 1 : k === 's' ? (c.kind === 'ink' ? 1 : 0) : 0); });
+    CAP.text = RULES[name].say; CAP.next = null; CAP.p = 1; capt.textContent = CAP.text;
+    syncUI(); snapTo(SP.th, SP.th.T); P.has = false; say(''); render();
+  }
+
+  /* the hand: a mouse (or the ghost, which fires the same events) or a finger */
+  function onMove(cx, cy) {
+    const r = site.getBoundingClientRect(), sc = r.width / FW || 1;
+    P.x = (cx - r.left) / sc; P.y = (cy - r.top) / sc; P.has = true; lastInput = 'ptr';
+    wake();
+  }
+  document.addEventListener('pointermove', (e) => onMove(e.clientX, e.clientY), { passive: true });
+  document.addEventListener('pointerup', (e) => { if (e.pointerType === 'touch') { P.has = false; wake(); } });
+  document.addEventListener('pointercancel', (e) => { if (e.pointerType === 'touch') { P.has = false; wake(); } });
+  document.documentElement.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') { P.has = false; wake(); } });
+  document.addEventListener('pointerdown', (e) => {
+    if (e.isTrusted) { card.classList.remove('is-kb'); lastInput = 'ptr'; }
+    const r = e.target.closest && e.target.closest('.mp-r');
+    if (r) r.classList.add('is-down');
+    if (e.pointerType === 'touch') onMove(e.clientX, e.clientY);
+  }, true);
+  const unpress = () => radios.forEach((r) => r.classList.remove('is-down'));
+  document.addEventListener('pointerup', unpress, true);
+  document.addEventListener('pointercancel', unpress, true);
+  radios.forEach((r) => r.addEventListener('click', (e) => { select(r.dataset.rule, e.detail === 0 && e.isTrusted ? 'key' : 'ptr'); }));
+  /* the keys: arrows move between the rules and choose as they go (a radiogroup), Home and End jump */
+  window.addEventListener('keydown', (e) => {
+    if (!e.isTrusted || ['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) return;
+    card.classList.add('is-kb'); lastInput = 'key'; wake();
+  }, true);
+  seg.addEventListener('keydown', (e) => {
+    if (e.metaKey || e.ctrlKey || e.altKey) return;
+    const k = e.key, at = ORDER.indexOf(e.target.dataset ? e.target.dataset.rule : rule);
+    let to = -1;
+    if (k === 'ArrowRight' || k === 'ArrowDown') to = (at + 1) % ORDER.length;
+    else if (k === 'ArrowLeft' || k === 'ArrowUp') to = (at + ORDER.length - 1) % ORDER.length;
+    else if (k === 'Home') to = 0; else if (k === 'End') to = ORDER.length - 1;
+    if (to < 0) return;
+    e.preventDefault();
+    radios[to].focus({ preventScroll: true });
+    select(ORDER[to], 'key');
+  });
+
+  reset('turn');
+  return { S, C, P, SP, CAP, RULES, ORDER, WL, card, site, cv, seg, radios, constants: { FW, PX, PY, PW, PH, CX, CY, U, SEGX, SEGW, SEGY, A0, BEND, BEND_R }, size, reset, manual, advance, frame, render, wake, select, fan, gather, toRule, origin, now, bendOf,
+    get rule() { return rule; }, get scale() { return site.getBoundingClientRect().width / FW || 1; },
+    toClient(x, y) { const r = site.getBoundingClientRect(), s = r.width / FW || 1; return { x: r.left + x * s, y: r.top + y * s }; } };
+})();
+</script>
+<script>
+(() => {
+  const reduced = QM.reduced, fit = document.getElementById('mp-fit'), card = MP.card;
+  const NOG = /[?&]nog\b/.test(location.search);                             // test switch: no ghost
+  const K = MP.constants;
+  // the window is drawn 720 × 462 and scaled to the room it is given
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    const s = Math.max(0.4, Math.min(aw / 720, ah / 462, 1.7));
+    card.style.setProperty('--s', s.toFixed(5)); fit.style.setProperty('--s', s.toFixed(5));
+    MP.size(s);
+  }
+  size();
+  new ResizeObserver(() => { size(); if (live || holdPose) put(PP); }).observe(fit.parentElement);
+
+  /* ---- the ghost: an arrow cursor that fires real pointer events at whatever is under it ---- */
+  const PID = 77, ease = QM.bezier(0.65, 0, 0.35, 1), soft = QM.bezier(0.45, 0, 0.55, 1);
+  let SEG = [], TOTAL = 0, PP = { x: 524, y: 274 }, live = false, epoch = 0, resumeT = 0, holdPose = false, raf = 0, gT = 0, gLast = 0, gDelay = 0, ghostOn = false, loops = 0, fired = 0;
+  const tip = (i) => ({ x: K.SEGX + 2 + K.SEGW * i + 36 + 14, y: 91 });      // the arrow's tip rests below the label's text, in the lower part of the segment: it covers no letter
+  const C = (p) => MP.toClient(p.x, p.y);
+  function fire(type, x, y) {
+    const el = document.elementFromPoint(x, y) || document.body;
+    el.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, composed: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: PID, isPrimary: true, button: type === 'pointermove' ? -1 : 0, buttons: type === 'pointerdown' ? 1 : 0, view: window }));
+    return el;
+  }
+  function put(p) { const c = C(p); PP = { x: p.x, y: p.y }; QM.ghostAt(c.x, c.y); fire('pointermove', c.x, c.y); }
+  const press = () => { const c = C(PP); fire('pointerdown', c.x, c.y); };
+  const release = () => {                                                    // pointer up, then the click a real mouse sends (detail 1, so it is not taken for a key)
+    const c = C(PP), el = fire('pointerup', c.x, c.y), r = el.closest && el.closest('.mp-r');
+    if (r) r.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1, clientX: c.x, clientY: c.y, view: window }));
+  };
+
+  const PLAN = [   // the rule to pick, then two places to wander over the pattern while it steps (site px)
+    ['step', { x: 250, y: 238 }, { x: 500, y: 300 }],
+    ['mirror', { x: 560, y: 236 }, { x: 300, y: 296 }],
+    ['grow', { x: 190, y: 300 }, { x: 520, y: 212 }],
+    ['turn', { x: 420, y: 244 }, { x: 330, y: 288 }],
+  ];
+  function build(withGather) {
+    SEG = []; let t0 = 0, cur = { x: PP.x, y: PP.y };
+    const seg = (ms, fn, on) => { SEG.push({ a: t0, b: t0 + ms, fn, on }); t0 += ms; };
+    const go = (x, y, ms, e = ease) => { const f = cur; seg(ms, (k) => ({ x: f.x + (x - f.x) * e(k), y: f.y + (y - f.y) * e(k) })); cur = { x, y }; };
+    const hold = (ms, on) => { const f = cur; seg(ms, () => f, on); };
+    if (withGather) { hold(300, () => MP.gather()); hold(1100); hold(1, () => MP.fan('turn')); hold(1500); }   // every loop after the first begins from the mark alone
+    PLAN.forEach(([rule, a, b]) => {
+      const i = MP.ORDER.indexOf(rule);
+      go(tip(i).x, tip(i).y, 650); hold(110, press); hold(100, release);
+      go(a.x, a.y, 700, soft); hold(250); go(b.x, b.y, 600); hold(200);
+    });
+    hold(600);
+    TOTAL = t0;
+  }
+  const frameAt = (g) => {
+    while (fired < SEG.length && SEG[fired].a <= g) { const q = SEG[fired++]; if (q.on) { put(q.fn(0)); q.on(); } }   // each action runs once, where its segment begins
+    for (let i = 0; i < SEG.length; i++) if (g < SEG[i].b || i === SEG.length - 1) { const s = SEG[i]; return s.fn(Math.max(0, Math.min(1, (g - s.a) / (s.b - s.a || 1)))); }
+  };
+  function play(g) { put(frameAt(g)); }
+  /* the script runs on its own clock: real elapsed time, but one frame never counts for more than 100 ms, so a machine that stalls does not leap the ghost ahead */
+  function tick(now) {
+    raf = 0;
+    gT += gLast ? Math.min(100, now - gLast) : 0; gLast = now;
+    if (!ghostOn && gT < gDelay) { raf = requestAnimationFrame(tick); return; }
+    if (!ghostOn) start();
+    const g = gT - gDelay;
+    if (g >= TOTAL) { again(); return; }
+    play(g);
+    raf = requestAnimationFrame(tick);
+  }
+  function start() { ghostOn = true; holdPose = false; fired = 0; build(loops > 0); QM.ghostShow(); }
+  function again() { loops++; begin(100); }
+  function begin(delay) { live = true; epoch++; gDelay = delay; gT = 0; gLast = 0; ghostOn = false; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+
+  /* the pose the page loads in, built at once through the real handlers on the page's own clock and held: the mark steps out by the Turn rule, ring by ring,
+     the pointer comes in from the lower right and rests among the leaves, which lean toward it */
+  function pose() {
+    const pending = live && !ghostOn ? Math.max(1, gDelay - gT) : 0;           // a film that has not started yet keeps what is left of its wait
+    stopScript();
+    MP.reset('turn'); MP.manual(true);
+    MP.fan('turn'); MP.advance(1900);
+    const p0 = { x: PP.x + 60, y: PP.y + 60 }, n = 22, p1 = { x: 524, y: 274 };
+    for (let i = 0; i <= n; i++) { const k = ease(i / n); put({ x: p0.x + (p1.x - p0.x) * k, y: p0.y + (p1.y - p0.y) * k }); MP.advance(1000 / 60); }
+    MP.advance(1300);                                                        // and settles
+    MP.manual(false);
+    PP = { x: p1.x, y: p1.y };
+    if (!reduced) QM.ghostShow();
+    holdPose = true;
+    if (pending) begin(pending);
+  }
+  /* a live page opens with the mark alone and the pattern stepping out of it */
+  function enter() {
+    stopScript();
+    MP.reset('turn'); PP = { x: 524, y: 274 };
+    MP.fan('turn');
+  }
+  function script(first) {
+    if (reduced || NOG) return;
+    if (!first && MP.P.has) PP = { x: MP.P.x, y: MP.P.y };                    // the ghost takes up where the real pointer was left
+    begin(first ? (QM.tile ? 5000 : 4200) : 900);
+  }
+  function stopScript() { live = false; epoch++; cancelAnimationFrame(raf); raf = 0; ghostOn = false; holdPose = false; QM.ghostHide(); }
+  // a real mouse, finger or key takes over; the ghost comes back after 4.5 s of quiet
+  if (!QM.tile && !reduced && !NOG) {
+    const busyHand = () => card.matches(':hover') || (card.contains(document.activeElement) && document.activeElement !== document.body && card.classList.contains('is-kb'));
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;                                // the ghost's own events do not count
+      if (live || holdPose) { stopScript(); }
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again2() { if (!busyHand()) { script(false); } else resumeT = setTimeout(again2, 1500); }, 4500);
+    };
+    addEventListener('pointermove', touch, { passive: true, capture: true });
+    addEventListener('pointerdown', touch, { passive: true, capture: true });
+    addEventListener('keydown', touch, true);
+  }
+  // the harness hides the ghost when it starts, which can come after the pose on a slow machine: while the pose is held the cursor stays where it is
+  const hideGhost = QM.ghostHide;
+  QM.ghostHide = () => { if (!holdPose) hideGhost(); };
+  // for tests: the script on a virtual clock (the page's own clock steps with it)
+  window.__mp = { MP, tip, put, fire, pose, enter, build, play, begin, stopScript, size, get TOTAL() { return TOTAL; }, get holdPose() { return holdPose; }, get loops() { return loops; },
+    hold() { clearTimeout(resumeT); stopScript(); },
+    virtual(from, to, dt = 1000 / 60) { MP.manual(true); QM.ghostShow(); if (from === 0) fired = 0; for (let g = from; g < to; g += dt) { play(Math.min(g, TOTAL - 1)); MP.advance(dt); } } };
+  QM.demo({ kind: 'loop', restart() { stopScript(); loops = 0; enter(); script(true); } });
+  if (QM.tile || reduced) pose(); else enter();
+  script(true);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); if (holdPose || reduced) pose(); });
+})();
+</script>
+</body>
+</html>

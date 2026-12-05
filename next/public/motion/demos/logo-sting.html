@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Logo sting · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "logo-sting", "title": "Logo sting", "group": "studio", "added": "2026-12-04", "cat": "brand", "order": 90,
+  "kind": "loop", "preview": { "secs": 9, "skip": 5300 }, "tone": "paper", "shot": 1400,
+  "line": "3 s sting · 3 bars thrown in 90 ms apart · compress 280 ms · word out on a spring · one lime at the last beat · sound on request · every frame is f(t)",
+  "summary": "Strata's three-second logo sting, the opening of a product video, in a video player inside a browser window. Three strata (rounded bars, each a little to the right of the one above) are thrown in from the left one after another, lowest first, and stack with a gap between them; the stack closes up with a thump; then it slides left on a spring and the word Strata slides out from behind its edge, and the lowest bar turns lime as the last beat. Below the stage a waveform of the sound is the scrubber: the played part goes to ink, five ticks mark the beats, and a knob follows the time. Every frame of the sting is a pure function of the time t, so playing, dragging the knob, stepping a frame with the arrow keys, the gallery's replay and scrub, and the thumbnail all show exactly the same picture for the same t. The sound is synthesized with WebAudio from a short table of voices (a rising C major triad for the bars, a low thump for the compress, a soft C6 for the lime) and is off until a visitor turns it on; the tile never plays it.",
+  "spec": [
+    ["The window", "720 x 462 scaled to the room (36 px bar, address pill strata.studio/film), then a #f5f5f7 player panel (radius 22, 12 px in from the sides) holding the 16:9 stage (608 x 342, white, radius 14) and one row of controls under it: a play button (36 px), the waveform scrubber (456 x 44), the time (0.00 s, tabular figures) and the sound toggle (36 px). All design px; whole-pixel edges at rest"],
+    ["The Strata mark", "one unit u = 6 px. Three pills, each 11 u long and 3 u thick (radius 1.5 u, fully round), 1 u apart (pitch 4 u), each 3.5 u to the right of the one above: top at x 0, middle 3.5 u, lowest 7 u, so the mark is 18 u wide and 11 u tall and its strata dip to the right like beds in a cliff. Ink #1d1d1f; the lowest bar is the only one that ever turns lime (#B8FF00)"],
+    ["The wordmark", "drawn, not set: six glyphs of one round monoline, 1.5 u stroke with round caps and joins, cap height 11 u (the top of the S is level with the top bar, the baseline with the lowest bar's lower edge), x-height 7.6 u, 46.2 u wide, 5 u right of the mark. The S is one cubic path whose lower half is the upper half turned 180 degrees about its centre, so the spine is smooth; the a is a circle of the x-height with a stem on its right side; the t and r are a stem with a hook or an arm. Drawn so the lockup is the same pixels in SF, Geist or any system face, and so the round caps rhyme with the bars' ends. The lockup is 69.2 u (415 px) wide, centred on the stage, a little above its middle"],
+    ["The sting, in ms", "0 white. 150 the lowest bar starts (middle 240, top 330); each is thrown in from beyond the stage's left edge and lands by a critically damped spring with a start speed, x = home - d (1 + 0.4 w tau) e^(-w tau), w = 2 pi / 0.6 s, so it never overshoots; it is within 10% of home 260 ms after it starts (the beat). 780 the stack closes: its pitch goes from 6 u to 4 u in 280 ms, expo out (0.16, 1, 0.3, 1), the middle bar staying put. 1260 the stack slides 154 px left on a spring from rest (response 0.55 s: s = 1 - (1 + w tau) e^(-w tau)) while the word, a tape 170 px long, slides right out of the slot at the stack's edge (visible only right of the lowest bar's tip plus 12 px); both are the one s, so they settle together. 1860 the lime sweeps along the lowest bar, left to right, 260 ms, expo out. 3000 the end, held"],
+    ["Pure function of t", "stingFrame(t) returns the bars' places, the word's place and clip and the lime's progress from t alone: no state, no CSS transition, no animation on the stage. Playing is a rAF loop that sets t = base + elapsed; scrubbing sets t from the knob; the arrow keys set t to the next or previous frame at 30 fps (1/30 s = 33.3 ms, 90 frames); the gallery's scrub sets t = v x 3 s; the thumbnail is t = 3 s. A frame is never carried over from the one before, so the same t is the same picture however it was reached"],
+    ["Sound", "synthesized in script, no files: 32 kHz mono, a table of seven voices, each a sine with a faint octave (0.16), a 6 ms linear attack and an exponential decay (400 ms to -30 dB for the triad: C5 523.25 Hz at 410 ms, E5 659.25 at 500, G5 783.99 at 590, one per bar as it lands; the thump at 780 ms is a sine swept from 150 to 46 Hz with a 36 ms time constant, 300 ms decay; a soft G3 to G4 swell (520 ms, a sin-squared bell, quiet) lies under the slide from 1260 ms; the lime beat at 1860 ms is C6 1046.5 Hz (900 ms) with a G6 above it (700 ms)), normalized to a 0.8 peak and faded over the last 60 ms. Played through an AudioBufferSourceNode started at the current offset, so a play from a scrubbed time starts mid-sound; stopping ramps the gain to 0 in 8 ms. Off by default; the AudioContext is not even created until a visitor presses the toggle (or M), which is the user gesture that also resumes it; the tile, the thumbnail and the film never create one; the ghost's plays are silent even when a visitor has turned the sound on; with no AudioContext at all the toggle stays off and nothing is logged"],
+    ["The waveform", "the scrubber is the sound: the level (rms) of the same samples in 114 columns of 26 ms, drawn as 2 px rounded bars on a 4 px pitch around a centre line, height 2 + 34 x (peak / max)^0.6 so the quiet tails stay visible. Two copies of the same drawing are stacked: #d2d2d7 underneath, ink on top clipped to the knob (so the played part is ink, to the pixel). Five 2 x 5 px ticks under it mark the beats (the same times as the voices): the three bars landing, the compress, the lime. No lime anywhere in the controls: the only lime in any frame is the lowest bar, and only from 1860 ms"],
+    ["The player", "play (Space, or the button; at the end it is Replay and starts from 0), pause, a scrubber with a knob. Dragging the knob follows the pointer 1:1 from where it was grabbed (pointer capture, a 5 px slop with a mouse before it commits, no jump when it does); a press on the track elsewhere seeks there at once and goes on dragging. The sting is paused while the knob is held and resumes on release if it was playing. Left and Right (also Up and Down) step 1/30 s with the sting paused, Shift or Page keys 10 frames, Home and End the ends; the scrubber is a slider with aria-valuetext in seconds. M toggles the sound; a click on the stage plays or pauses. Rings come only from real key input"],
+    ["Loop", "the thumbnail's pose is the final frame (mark, word, the lowest bar lime) with the play button showing Replay, the knob at the end of the waveform and the arrow resting low right on the stage, built at load through the same seek the knob uses. After about 5 s the ghost (a drawn arrow, a hand over the scrubber; real pointer events) glides to the play button and clicks it, the sting plays from 0, then it takes the knob at the end, drags it back to the compress beat (the stage runs backwards through the word and the lime), lets go, clicks play, and the sting runs from the compress to the end again. 9 s film, then the loop repeats; a real mouse, finger or key takes over and the ghost comes back after 4.5 s of quiet (not while a sting a visitor started is playing or the knob is held). Reduced motion: the final frame, no ghost; the controls still play and scrub it"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-04"],
+  "where": "The first five seconds of a product video or a launch page's hero film: the sting a studio hands over with the identity, so a client can scrub it, hear it and see that every beat of the picture has a beat of sound.",
+  "rules": [
+    "Every frame is a function of t. Nothing on the stage is a transition, an animation or a leftover of the frame before; the player only chooses t.",
+    "The mark is three pills 11 u by 3 u, 1 u apart, each 3.5 u right of the one above; the word is one round monoline of 1.5 u. Both are drawn, so the lockup is identical everywhere.",
+    "Bars are thrown in on a critically damped spring with a start speed (never past home); the stack slides and the word comes out on the same spring, so they stop together. Nothing bounces.",
+    "The word is only ever uncovered by the stack's edge: right of the lowest bar's tip plus 12 px. In no frame does a letter sit under a bar.",
+    "The one lime is the lowest bar at the last beat, from 1860 ms. None before it, none in the controls, none in the waveform; the played part of the scrubber is ink.",
+    "The sound comes from the same table that draws the waveform: the ticks, the peaks and the voices share their times. It is off until a visitor turns it on, starts only after a user gesture, is never made by the tile, the thumbnail, the film or the ghost, and its absence is silent (no errors).",
+    "Real controls: buttons, a slider with arrows (1/30 s), Space, Home and End, M for the sound; focus rings from real key input only; the ghost never moves focus and yields to a mouse, a finger or a key for 4.5 s."
+  ],
+  "tags": ["logo sting", "intro", "brand", "sound", "WebAudio", "waveform", "scrubber", "spring", "pure function", "video player", "keyboard", "Strata"]
+}
+</script>
+<style data-code>
+/* Logo sting. Strata's video player in a white browser window, in the system face with Apple's neutrals.
+   The stage is drawn from script (every frame is a function of t); this is only its frame and the controls.
+   No lime in any control: the lowest bar of the mark is the one lime, at the last beat. */
+.ls-fit { position: relative; width: calc(720px * var(--s, 1)); height: calc(462px * var(--s, 1)); }
+.ls { --ls-f: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif;
+  position: absolute; left: 0; top: 0; width: 720px; height: 462px; transform: scale(var(--s, 1)); transform-origin: 0 0; background: #fff; border-radius: 24px; overflow: hidden;
+  font: 400 14px/20px var(--ls-f); letter-spacing: -.01em; color: #1d1d1f; -webkit-font-smoothing: antialiased; -webkit-user-select: none; user-select: none;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, .08); }
+.ls :where(p) { margin: 0; }
+.ls :where(button) { font: inherit; letter-spacing: inherit; color: inherit; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; }
+.ls button, .ls [role="slider"] { -webkit-tap-highlight-color: transparent; }
+.ls button:focus, .ls button:focus-visible, .ls [role="slider"]:focus, .ls [role="slider"]:focus-visible { outline: none; }
+
+/* the browser: a bar with the address, then the player */
+.ls-bar { height: 36px; display: flex; align-items: center; justify-content: center; }
+.ls-url { display: flex; align-items: center; gap: 5px; height: 24px; padding: 0 14px 0 11px; border-radius: 999px; background: #f5f5f7; font: 400 12px/18px var(--ls-f); letter-spacing: -.006em; color: #6e6e73; }
+.ls-url svg { display: block; width: 11px; height: 11px; fill: none; stroke: #86868b; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.ls-page { position: absolute; left: 12px; right: 12px; top: 36px; bottom: 12px; border-radius: 22px; background: #f5f5f7; }
+
+/* the stage: 16:9, white, clipped; three layers of drawing, all set from script */
+.ls-stage { position: absolute; left: 44px; top: 10px; width: 608px; height: 342px; border-radius: 14px; background: #fff; overflow: hidden; cursor: pointer; }
+.ls-art { position: absolute; left: 0; top: 0; width: 608px; height: 342px; display: block; pointer-events: none; }
+.ls-bar-r { fill: #1d1d1f; }
+.ls-lime-r { fill: #B8FF00; }
+
+/* the controls: play, the waveform that is the scrubber, the time, the sound toggle */
+.ls-ctl { position: absolute; left: 44px; top: 360px; width: 608px; height: 44px; }
+.ls-btn { position: absolute; top: 4px; width: 36px; height: 36px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .1), 0 0 0 .5px rgba(0, 0, 0, .06);
+  display: grid; place-items: center; transition: background-color 160ms cubic-bezier(.4, 0, .2, 1), transform 100ms cubic-bezier(.4, 0, .2, 1); }
+.ls-btn.is-hot { background: #e8e8ed; }
+.ls-btn.is-down { transform: scale(.94); }
+.ls-btn svg { display: block; width: 20px; height: 20px; fill: none; stroke: #1d1d1f; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.ls-btn svg .f { fill: #1d1d1f; }
+.ls-play { left: 0; }
+.ls-snd { right: 0; }
+.ls-snd svg { stroke: #86868b; }
+.ls-snd[aria-pressed="true"] svg { stroke: #1d1d1f; }
+.ls-snd[aria-disabled="true"] { cursor: default; opacity: .5; }
+.ls-btn .i-pause, .ls-btn .i-replay, .ls-snd .i-on { display: none; }
+.ls-play[data-s="playing"] .i-play, .ls-play[data-s="ended"] .i-play { display: none; }
+.ls-play[data-s="playing"] .i-pause, .ls-play[data-s="ended"] .i-replay { display: block; }
+.ls-snd[aria-pressed="true"] .i-on { display: block; }
+.ls-snd[aria-pressed="true"] .i-off { display: none; }
+.ls-scrub { position: absolute; left: 48px; top: 0; width: 456px; height: 44px; cursor: pointer; touch-action: none; border-radius: 10px; }
+.ls-scrub::before { content: ''; position: absolute; left: -10px; right: -10px; top: 0; bottom: 0; }   /* the knob can be taken at either end */
+.ls-scrub.is-grab { cursor: grabbing; }
+.ls-w { position: absolute; left: 0; top: 0; width: 456px; height: 44px; display: block; pointer-events: none; }
+.ls-w0 .b { fill: #d2d2d7; } .ls-w0 .k { fill: #aeaeb2; }
+.ls-w1 .b, .ls-w1 .k { fill: #1d1d1f; }
+.ls-knob { position: absolute; left: -7px; top: 12px; width: 14px; height: 14px; border-radius: 50%; background: #fff; pointer-events: none;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, .3), 0 0 0 .5px rgba(0, 0, 0, .12); transition: scale 100ms cubic-bezier(.4, 0, .2, 1); }
+.ls-scrub.is-grab .ls-knob { scale: 1.2; }
+.ls-time { position: absolute; left: 512px; width: 52px; top: 14px; text-align: right; font: 400 12px/16px var(--ls-f); letter-spacing: -.006em; color: #6e6e73; font-variant-numeric: tabular-nums; }
+
+/* focus rings come only from real key input (the class), never from :focus-visible, which a synthetic hand can trigger */
+.ls.is-kb .ls-btn:focus { outline: 2px solid #1d1d1f; outline-offset: 2px; }
+.ls.is-kb .ls-scrub:focus { outline: 2px solid #1d1d1f; outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { .ls * { transition: none !important; } }
+</style>
+<style>
+  .qm-ui { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Helvetica Neue", Geist, system-ui, sans-serif; letter-spacing: -.006em; }
+  html.qm-tile .qm-stage { padding: 14px; }
+  /* the harness's arrow becomes an open hand over the scrubber and a closed one while it holds the knob */
+  .qm-ghost .ls-ho, .qm-ghost .ls-hc { display: none; position: absolute; left: -8px; top: -4px; width: 26px; height: 26px; }
+  .qm-ghost.is-hand .ls-ho { display: block; }
+  .qm-ghost.is-grab .ls-ho { display: none; }
+  .qm-ghost.is-grab .ls-hc { display: block; }
+  .qm-ghost.is-hand .ls-a, .qm-ghost.is-grab .ls-a { display: none; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="ls-fit" id="ls-fit">
+ <section class="ls" id="ls" aria-label="Strata logo sting in a video player">
+  <div class="ls-bar" aria-hidden="true"><span class="ls-url"><svg viewBox="0 0 12 12" aria-hidden="true"><rect x="2.200" y="5.200" width="7.600" height="5" rx="1.500"/><path d="M4 5.200V3.800a2 2 0 0 1 4 0v1.400"/></svg>strata.studio/film</span></div>
+  <div class="ls-page">
+
+   <div class="ls-stage" id="ls-stage" role="img" aria-label="Strata logo sting: three bars are thrown in and stacked, the stack closes up and slides left to show the word Strata, and the lowest bar turns lime.">
+    <!-- the mark: three pills 11 u x 3 u (u = 6 px); x and y are set from script -->
+    <svg class="ls-art" id="ls-bars" viewBox="0 0 608 342" aria-hidden="true">
+     <rect class="ls-bar-r" x="-74" y="132" width="66" height="18" rx="9"/>
+     <rect class="ls-bar-r" x="-74" y="156" width="66" height="18" rx="9"/>
+     <rect class="ls-bar-r" x="-74" y="180" width="66" height="18" rx="9"/>
+    </svg>
+    <!-- the lime copy of the lowest bar, swept in along it at the last beat -->
+    <svg class="ls-art" id="ls-lime" viewBox="0 0 608 342" aria-hidden="true"><rect class="ls-lime-r" x="-74" y="180" width="66" height="18" rx="9"/></svg>
+    <!-- the word: six glyphs of one round monoline (1.5 u stroke), baseline 11 u below the top of the mark; set in u, so scale(6) -->
+    <svg class="ls-art" id="ls-word" viewBox="0 0 608 342" aria-hidden="true">
+     <g id="ls-word-g" transform="translate(234 132) scale(6)" fill="none" stroke="#1d1d1f" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M6.6 2.7C6.35 1.35 5.2 0.75 3.7 0.75C2.1 0.75 0.75 1.6 0.75 2.9C0.75 4.2 2.4 4.85 3.7 5.5C5 6.15 6.65 6.8 6.65 8.1C6.65 9.4 5.3 10.25 3.7 10.25C2.2 10.25 1.05 9.65 0.8 8.3"/>
+      <path transform="translate(8.6 0)" d="M3.15 2.15V8.15C3.15 9.55 3.85 10.25 5.35 10.25M0.75 4.15H5.75"/>
+      <path transform="translate(16.5 0)" d="M0.75 4.15V10.25M0.75 7.2C0.75 5.15 1.65 4.15 3.75 4.15"/>
+      <path transform="translate(22.5 0)" d="M6.85 4.15V10.25M6.85 7.2A3.05 3.05 0 1 1 0.75 7.2A3.05 3.05 0 1 1 6.85 7.2"/>
+      <path transform="translate(31.3 0)" d="M3.15 2.15V8.15C3.15 9.55 3.85 10.25 5.35 10.25M0.75 4.15H5.75"/>
+      <path transform="translate(38.6 0)" d="M6.85 4.15V10.25M6.85 7.2A3.05 3.05 0 1 1 0.75 7.2A3.05 3.05 0 1 1 6.85 7.2"/>
+     </g>
+    </svg>
+   </div>
+
+   <div class="ls-ctl">
+    <button type="button" class="ls-btn ls-play" id="ls-play" data-s="ended" aria-label="Replay">
+     <svg class="i-play" viewBox="0 0 20 20" aria-hidden="true"><path class="f" d="M7.600 5.600V14.400L14.600 10Z"/></svg>
+     <svg class="i-pause" viewBox="0 0 20 20" aria-hidden="true"><path d="M7.200 5.800V14.200M12.800 5.800V14.200" stroke-width="2.200"/></svg>
+     <svg class="i-replay" viewBox="0 0 20 20" aria-hidden="true"><path d="M4.800 9.600A5.300 5.300 0 1 1 6.400 13.600"/><path d="M4.600 5.200V9.600H9"/></svg>
+    </button>
+    <div class="ls-scrub" id="ls-scrub" role="slider" tabindex="0" aria-label="Playhead" aria-valuemin="0" aria-valuemax="3000" aria-valuenow="3000" aria-valuetext="3.00 seconds of 3">
+     <svg class="ls-w ls-w0" id="ls-w0" viewBox="0 0 456 44" aria-hidden="true"></svg>
+     <svg class="ls-w ls-w1" id="ls-w1" viewBox="0 0 456 44" aria-hidden="true"></svg>
+     <i class="ls-knob" id="ls-knob"></i>
+    </div>
+    <span class="ls-time" id="ls-time" aria-hidden="true">3.00 s</span>
+    <button type="button" class="ls-btn ls-snd" id="ls-snd" aria-pressed="false" aria-label="Sound" title="Sound off">
+     <svg class="i-off" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.400 8.200H6.200L9.600 5.400V14.600L6.200 11.800H3.400Z" stroke-width="1.600"/><path d="M12.600 8.200L16.200 11.800M16.200 8.200L12.600 11.800"/></svg>
+     <svg class="i-on" viewBox="0 0 20 20" aria-hidden="true"><path d="M3.400 8.200H6.200L9.600 5.400V14.600L6.200 11.800H3.400Z" stroke-width="1.600"/><path d="M12.400 7.600A3.400 3.400 0 0 1 12.400 12.400M14.600 5.600A6.200 6.200 0 0 1 14.600 14.400"/></svg>
+    </button>
+   </div>
+
+  </div>
+  <p class="sr-only" id="ls-say" aria-live="polite"></p>
+ </section>
+</div>
+<!-- /code -->
+</main>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* ========== 1 · The Strata mark and its sting: every frame is a function of t ========== */
+
+/* One unit u = 6 px. The mark: three pills 11 u long and 3 u thick (fully round), 1 u apart (pitch 4 u), each 3.5 u to the right of the one above
+   (top at x 0, middle 3.5 u, lowest 7 u): 18 u wide, 11 u tall, strata dipping to the right. The word, drawn in the markup, starts 5 u right of it, its
+   baseline level with the lowest bar's lower edge and the top of the S level with the top bar's top. */
+const STAGE_W = 608;
+const U = 6;
+const BAR = { len: 11 * U, thick: 3 * U, step: 3.5 * U, pitch: 4 * U, pitchLoose: 6 * U };   // loose: 3 u between bars while they are thrown in
+const LOCK = { x: 96, y: 132, wordX: 234 };      // the finished lockup: the top bar's left edge and top, and where the word's origin ends up (stage px)
+const HOME = { x: 250 };                          // the stack, centred, before it slides
+const MID_Y = LOCK.y + BAR.pitch;                 // the middle bar never moves vertically; the others open and close around it
+const TAPE = 170;                                 // the word starts this far left of its place, hidden in the slot at the stack's edge
+const SLOT = 12;                                  // the slot's edge sits this far right of the lowest bar's tip
+const TIME = { dur: 3000, enter: 150, stagger: 90, compress: 780, compressMs: 280, slide: 1260, lime: 1860, limeMs: 260 };
+const W_ENTER = 2 * Math.PI / 0.6, W_SLIDE = 2 * Math.PI / 0.55;   // w = 2 pi / response
+
+const clamp01 = (x) => Math.min(1, Math.max(0, x));
+
+/** A CSS cubic-bezier as a function of progress. */
+function bezier(x1, y1, x2, y2) {
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by;
+  const sx = (s) => ((ax * s + bx) * s + cx) * s, sy = (s) => ((ay * s + by) * s + cy) * s, dx = (s) => (3 * ax * s + 2 * bx) * s + cx;
+  return (x) => {
+    if (x <= 0) return 0;
+    if (x >= 1) return 1;
+    let s = x;
+    for (let i = 0; i < 8; i++) { const e = sx(s) - x, d = dx(s); if (Math.abs(e) < 1e-6 || Math.abs(d) < 1e-6) break; s -= e / d; }
+    return sy(Math.min(1, Math.max(0, s)));
+  };
+}
+const expoOut = bezier(0.16, 1, 0.3, 1);
+
+/* Critically damped springs, solved for any time (no stepping, no state). tau in seconds, w = 2 pi / response; both go 0 → 1 and never pass 1. */
+const settle = (tau, w) => 1 - (1 + w * tau) * Math.exp(-w * tau);          // from rest
+const fling = (tau, w, k) => 1 - (1 + k * w * tau) * Math.exp(-w * tau);    // thrown in with a start speed of (1 - k) w x distance
+
+/** Everything on the stage at time t (ms): the three bars (row 0 is the top), the word (its x and the slot's edge) and the lime's progress. */
+function stingFrame(t) {
+  const c = expoOut(clamp01((t - TIME.compress) / TIME.compressMs));
+  const pitch = BAR.pitch + (BAR.pitchLoose - BAR.pitch) * (1 - c);
+  const s = settle(Math.max(0, t - TIME.slide) / 1000, W_SLIDE);             // the slide, and the word's, are one spring
+  const dx = (LOCK.x - HOME.x) * s;
+  const bars = [0, 1, 2].map((r) => {
+    const tau = Math.max(0, t - (TIME.enter + (2 - r) * TIME.stagger)) / 1000;   // the lowest bar is first
+    const from = -(BAR.len + 8), home = HOME.x + r * BAR.step;
+    return { x: from + (home - from) * fling(tau, W_ENTER, 0.4) + dx, y: MID_Y + (r - 1) * pitch };
+  });
+  return {
+    bars,
+    word: { x: LOCK.wordX - TAPE * (1 - s), slot: HOME.x + 2 * BAR.step + BAR.len + SLOT + dx },   // visible only right of the slot's edge
+    lime: expoOut(clamp01((t - TIME.lime) / TIME.limeMs)),
+  };
+}
+
+const fx = (n) => (Math.round(n * 1000) / 1000).toString();
+const barEls = Array.from(document.querySelectorAll('#ls-bars rect'));
+const limeSvg = document.getElementById('ls-lime'), limeRect = limeSvg.firstElementChild;
+const wordSvg = document.getElementById('ls-word'), wordG = document.getElementById('ls-word-g');
+
+/** Draw one frame. Sets attributes and clips only; nothing is animated on the stage. */
+function drawSting(f) {
+  f.bars.forEach((b, i) => { barEls[i].setAttribute('x', fx(b.x)); barEls[i].setAttribute('y', fx(b.y)); });
+  const low = f.bars[2];
+  limeRect.setAttribute('x', fx(low.x)); limeRect.setAttribute('y', fx(low.y));
+  limeSvg.style.visibility = f.lime > 0 ? 'visible' : 'hidden';
+  limeSvg.style.clipPath = `inset(0 ${fx(STAGE_W - (low.x + BAR.len * f.lime))}px 0 ${fx(low.x)}px)`;   // the sweep: drawn along the bar
+  barEls[2].style.visibility = f.lime >= 1 ? 'hidden' : 'visible';                                      // once lime, the ink bar under it goes (no rim)
+  wordG.setAttribute('transform', `translate(${fx(f.word.x)} ${LOCK.y}) scale(${U})`);
+  wordSvg.style.clipPath = `inset(0 0 0 ${fx(f.word.slot)}px)`;
+}
+</script>
+<script data-code>
+/* ========== 2 · The sound: synthesized from a table of voices, and the waveform drawn from the same samples ========== */
+
+const SR = 32000, COLS = 114;
+/* t in ms from the start of the sting, a sine with a faint octave, a 6 ms attack, then exp decay (decay = ms to -30 dB). The sweep voice is the thump. */
+const VOICES = [
+  { t: 410,  hz: 523.25,  gain: 0.34, decay: 400 },                     // C5  the lowest bar lands
+  { t: 500,  hz: 659.25,  gain: 0.30, decay: 400 },                     // E5  the middle bar
+  { t: 590,  hz: 783.99,  gain: 0.26, decay: 400 },                     // G5  the top bar
+  { t: 780,  sweep: [150, 46, 0.036], gain: 0.90, decay: 300 },         // the stack closes: 150 → 46 Hz, 36 ms time constant
+  { t: 1260, glide: [196, 392], ms: 520, gain: 0.14, tick: false },      // G3 → G4, a soft swell under the slide (no beat of its own)
+  { t: 1860, hz: 1046.5,  gain: 0.22, decay: 900 },                     // C6  the lime beat
+  { t: 1860, hz: 1567.98, gain: 0.07, decay: 700 },                     // G6
+];
+const BEATS = [...new Set(VOICES.filter((v) => v.tick !== false).map((v) => v.t))];   // the ticks under the waveform
+
+function voice(v, tau) {                                                 // one voice at tau seconds after it begins
+  if (tau < 0) return 0;
+  if (v.glide) {                                                         // a pitch glide under a sin-squared bell, v.ms long
+    if (tau > v.ms / 1000) return 0;
+    const [f0, f1] = v.glide, d = v.ms / 1000, bell = Math.pow(Math.sin(Math.PI * tau / d), 2);
+    return v.gain * bell * Math.sin(2 * Math.PI * (f0 * tau + (f1 - f0) * tau * tau / (2 * d)));
+  }
+  const env = Math.min(1, tau / 0.006) * Math.exp(-Math.max(0, tau - 0.006) / (v.decay / 1000 / 3.45));
+  if (env < 1e-4) return 0;
+  if (v.sweep) {
+    const [f0, f1, tp] = v.sweep;
+    return v.gain * env * Math.sin(2 * Math.PI * (f1 * tau + (f0 - f1) * tp * (1 - Math.exp(-tau / tp))));
+  }
+  const w = 2 * Math.PI * v.hz * tau;
+  return v.gain * env * (Math.sin(w) + 0.16 * Math.sin(2 * w)) / 1.16;
+}
+
+/** The whole sting as mono samples, normalized to a 0.8 peak, the last 60 ms faded. Pure: the same every time. */
+function synth() {
+  const n = Math.round(SR * TIME.dur / 1000), pcm = new Float32Array(n);
+  let peak = 0;
+  for (let i = 0; i < n; i++) {
+    let x = 0;
+    for (const v of VOICES) x += voice(v, i / SR - v.t / 1000);
+    pcm[i] = x;
+    peak = Math.max(peak, Math.abs(x));
+  }
+  const fade = Math.round(SR * 0.06);
+  for (let i = 0; i < n; i++) pcm[i] *= (0.8 / peak) * (i > n - fade ? (n - i) / fade : 1);
+  return pcm;
+}
+const PCM = synth();
+
+/** The level of each column of the samples (root mean square x 1.414, the peak of a sine of that energy): the waveform the scrubber draws. */
+function peaks(pcm, cols) {
+  const out = [], size = pcm.length / cols;
+  for (let c = 0; c < cols; c++) {
+    let sum = 0, n = 0;
+    for (let i = Math.floor(c * size), e = Math.floor((c + 1) * size); i < e; i++, n++) sum += pcm[i] * pcm[i];
+    out.push(Math.SQRT2 * Math.sqrt(sum / Math.max(1, n)));
+  }
+  return out;
+}
+
+/** The sound engine. Nothing is created until the first start() (which a user gesture makes); without WebAudio it quietly reports false. */
+function soundEngine() {
+  let ctx = null, buf = null, src = null, gain = null, failed = false;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  const ensure = () => {
+    if (ctx || failed || !AC) { failed = failed || !AC; return ctx; }
+    try { ctx = new AC(); buf = ctx.createBuffer(1, PCM.length, SR); buf.copyToChannel(PCM, 0); } catch (e) { ctx = null; failed = true; }
+    return ctx;
+  };
+  return {
+    get available() { return !!AC && !failed; },
+    prime() { const c = ensure(); if (c && c.state === 'suspended') c.resume().catch(() => {}); return !!c; },   // called from the toggle's own gesture
+    start(ms) {                                                          // from ms into the sting
+      const c = ensure();
+      if (!c) return false;
+      this.stop();
+      try {
+        if (c.state === 'suspended') c.resume().catch(() => {});
+        src = c.createBufferSource(); src.buffer = buf;
+        gain = c.createGain(); gain.gain.value = 0.9;
+        src.connect(gain); gain.connect(c.destination);
+        src.start(0, Math.min(ms, TIME.dur - 1) / 1000);
+        return true;
+      } catch (e) { src = null; return false; }
+    },
+    stop() {                                                             // an 8 ms ramp to nothing, so a stop never clicks
+      if (!src) return;
+      const s = src, g = gain; src = null;
+      try { g.gain.setTargetAtTime(0, ctx.currentTime, 0.008); s.stop(ctx.currentTime + 0.06); } catch (e) { /* already ended */ }
+    },
+  };
+}
+</script>
+<script data-code>
+/* ========== 3 · The player: play, a waveform that is the scrubber, the sound toggle, the keys ========== */
+
+const TRACK_W = 456, FRAME = 1000 / 30;                                  // 90 frames of 1/30 s
+const $ = (id) => document.getElementById(id);
+const els = { card: $('ls'), stage: $('ls-stage'), play: $('ls-play'), scrub: $('ls-scrub'), knob: $('ls-knob'), w0: $('ls-w0'), w1: $('ls-w1'), time: $('ls-time'), snd: $('ls-snd'), say: $('ls-say') };
+
+/* the waveform: two copies of one drawing, light underneath and ink on top (clipped to the knob), with a tick under each beat */
+(function drawWave() {
+  const pk = peaks(PCM, COLS), top = Math.max(...pk), ns = 'http://www.w3.org/2000/svg';
+  const rect = (cls, x, y, w, h, r) => { const e = document.createElementNS(ns, 'rect'); e.setAttribute('class', cls); e.setAttribute('x', fx(x)); e.setAttribute('y', fx(y)); e.setAttribute('width', w); e.setAttribute('height', fx(h)); e.setAttribute('rx', r); return e; };
+  [els.w0, els.w1].forEach((svg) => {
+    pk.forEach((p, i) => { const h = 2 + 34 * Math.pow(p / top, 0.6); svg.appendChild(rect('b', i * 4 + 1, 19 - h / 2, 2, h, 1)); });
+    BEATS.forEach((ms) => svg.appendChild(rect('k', TRACK_W * ms / TIME.dur - 1, 39, 2, 5, 1)));
+  });
+})();
+
+const audio = soundEngine();
+const player = { t: TIME.dur, playing: false, dragging: false, sound: false, quiet: false, onPos: null };
+let base = 0, t0 = 0, raf = 0, drag = null, wasPlaying = false, lastSay = 0;
+
+const label = (ms) => (ms / 1000).toFixed(2);
+const state = () => (player.playing ? 'playing' : player.t >= TIME.dur ? 'ended' : 'paused');
+const audible = () => player.sound && !player.quiet;                      // the tile, the film and the ghost are quiet
+function say(msg) { els.say.textContent = msg; }
+
+/** Show time t: the stage, the knob, the played part, the time, the button. The only place t is turned into pixels. */
+function show(ms) {
+  const t = Math.min(TIME.dur, Math.max(0, ms));
+  player.t = t;
+  drawSting(stingFrame(t));
+  const x = TRACK_W * t / TIME.dur;
+  els.knob.style.translate = `${fx(x)}px 0`;                              // the translate property, not transform: transform would be scaled by the grab's scale
+  els.w1.style.clipPath = `inset(0 ${fx(TRACK_W - x)}px 0 0)`;
+  els.time.textContent = `${label(t)} s`;
+  const s = state();
+  if (els.play.dataset.s !== s) { els.play.dataset.s = s; els.play.setAttribute('aria-label', s === 'playing' ? 'Pause' : s === 'ended' ? 'Replay' : 'Play'); }
+  if (!player.playing || performance.now() - lastSay > 120) {
+    lastSay = performance.now();
+    els.scrub.setAttribute('aria-valuenow', Math.round(t));
+    els.scrub.setAttribute('aria-valuetext', `${label(t)} seconds of 3`);
+  }
+  if (player.onPos) player.onPos(t / TIME.dur);
+}
+
+function play() {
+  if (player.playing) return;
+  if (player.t >= TIME.dur - 0.5) show(0);
+  player.playing = true;
+  base = player.t; t0 = performance.now();
+  if (audible()) audio.start(player.t);
+  raf = requestAnimationFrame(tick);
+  show(player.t);
+}
+function pause() {
+  if (!player.playing) return;
+  player.playing = false;
+  cancelAnimationFrame(raf); raf = 0;
+  audio.stop();
+  show(player.t);
+}
+function tick(now) {
+  raf = 0;
+  if (!player.playing) return;
+  const t = base + (now - t0);
+  if (t >= TIME.dur) { player.playing = false; show(TIME.dur); return; }
+  show(t);
+  raf = requestAnimationFrame(tick);
+}
+const toggle = () => { if (player.playing) { pause(); say(`Paused at ${label(player.t)} seconds`); } else { play(); say('Playing'); } };
+/** Seek (the knob, the arrow keys, the gallery's scrub): the same t, whatever way it was asked for. */
+function seek(ms) { const was = player.playing; if (was) pause(); show(ms); return was; }
+const step = (n) => { pause(); show((Math.round(player.t / FRAME) + n) * FRAME); say(`${label(player.t)} seconds`); };
+
+/* the sound toggle: a user gesture (a real click, key or tap) is what creates the AudioContext, so nothing sounds before one */
+function setSound(on) {
+  if (on && !audio.available) { els.snd.setAttribute('aria-disabled', 'true'); els.snd.title = 'Sound is not available here'; say('Sound is not available'); return; }
+  if (on && !audio.prime()) { els.snd.setAttribute('aria-disabled', 'true'); els.snd.title = 'Sound is not available here'; say('Sound is not available'); return; }
+  player.sound = on;
+  els.snd.setAttribute('aria-pressed', on ? 'true' : 'false');
+  els.snd.title = on ? 'Sound on' : 'Sound off';
+  if (on && player.playing && audible()) audio.start(player.t);
+  if (!on) audio.stop();
+  say(on ? 'Sound on' : 'Sound off');
+}
+
+/* the scrubber: 1:1 from where the knob was taken (a 5 px slop for a mouse, no jump when it commits); a press on the track seeks there and goes on dragging */
+const along = (e) => { const r = els.scrub.getBoundingClientRect(); return (e.clientX - r.left) / (r.width / TRACK_W); };
+els.scrub.addEventListener('pointerdown', (e) => {
+  if (e.button !== 0) return;
+  const x = along(e), knobX = TRACK_W * player.t / TIME.dur, onKnob = Math.abs(x - knobX) <= 12;
+  wasPlaying = player.playing; pause();
+  drag = { id: e.pointerId, x0: x, off: onKnob ? knobX - x : 0, committed: !onKnob };
+  player.dragging = true;
+  els.scrub.classList.add('is-grab');
+  if (e.isTrusted) els.scrub.focus({ preventScroll: true });             // the ghost never moves focus
+  try { els.scrub.setPointerCapture(e.pointerId); } catch (err) { /* the ghost's pointer is not a real one: its events come to the window */ }
+  if (!onKnob) show(Math.min(TRACK_W, Math.max(0, x)) / TRACK_W * TIME.dur);
+  e.preventDefault();
+});
+window.addEventListener('pointermove', (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const x = along(e);
+  if (!drag.committed) {
+    if (Math.abs(x - drag.x0) < (e.pointerType === 'touch' ? 9 : 5)) return;
+    drag.committed = true; drag.off = TRACK_W * player.t / TIME.dur - x;   // rebased: the knob does not jump by the slop
+  }
+  show(Math.min(TRACK_W, Math.max(0, x + drag.off)) / TRACK_W * TIME.dur);
+});
+const release = (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  drag = null; player.dragging = false;
+  els.scrub.classList.remove('is-grab');
+  say(`${label(player.t)} seconds`);
+  if (wasPlaying && player.t < TIME.dur) play();
+};
+window.addEventListener('pointerup', release);
+window.addEventListener('pointercancel', release);
+
+/* buttons: hover and press are classes set from the pointer, so a synthetic pointer shows exactly what a real one does */
+const buttons = [els.play, els.snd];
+window.addEventListener('pointermove', (e) => {
+  if (e.pointerType === 'touch') return;
+  const b = e.target.closest ? e.target.closest('.ls-btn') : null;
+  buttons.forEach((el) => el.classList.toggle('is-hot', el === b));
+}, { passive: true });
+document.documentElement.addEventListener('pointerleave', () => buttons.forEach((el) => el.classList.remove('is-hot')));
+buttons.forEach((el) => {
+  el.addEventListener('pointerdown', () => el.classList.add('is-down'));
+  ['pointerup', 'pointercancel'].forEach((ev) => window.addEventListener(ev, () => el.classList.remove('is-down')));
+});
+els.play.addEventListener('click', toggle);
+els.snd.addEventListener('click', (e) => { if (e.isTrusted) setSound(!player.sound); });
+els.stage.addEventListener('click', toggle);
+
+/* keys: Space plays and pauses, the arrows step 1/30 s (Shift: 10 frames), Home and End, M for the sound; rings only from real key input */
+window.addEventListener('keydown', (e) => {
+  if (e.isTrusted && !['Shift', 'Control', 'Alt', 'Meta'].includes(e.key)) els.card.classList.add('is-kb');
+  if (e.altKey || e.ctrlKey || e.metaKey) return;
+  const onButton = e.target.closest && e.target.closest('button');
+  let used = true;
+  if (e.key === ' ' && !onButton) { if (!e.repeat) toggle(); }
+  else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') step(e.shiftKey ? 10 : 1);
+  else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') step(e.shiftKey ? -10 : -1);
+  else if (e.key === 'PageUp') step(10);
+  else if (e.key === 'PageDown') step(-10);
+  else if (e.key === 'Home') { pause(); show(0); say('0.00 seconds'); }
+  else if (e.key === 'End') { pause(); show(TIME.dur); say('3.00 seconds'); }
+  else if ((e.key === 'm' || e.key === 'M') && e.isTrusted) setSound(!player.sound);
+  else used = false;
+  if (used) e.preventDefault();
+});
+window.addEventListener('pointerdown', (e) => { if (e.isTrusted) els.card.classList.remove('is-kb'); }, true);
+
+show(TIME.dur);                                                          // rests on the last frame
+</script>
+<script>
+/* ---------- harness glue: the window's size, the ghost and its script, the gallery's messages ---------- */
+(() => {
+  const reduced = QM.reduced, fit = document.getElementById('ls-fit'), card = els.card;
+  const NOG = /[?&]nog\b/.test(location.search);                             // test switch: no ghost
+  player.quiet = QM.tile;                                                    // a tile, its thumbnail and its film never make a sound
+  // the window is drawn 720 x 462 and scaled to the room it is given
+  function size() {
+    const st = getComputedStyle(fit.parentElement), px = (k) => parseFloat(st[k]) || 0;
+    const aw = innerWidth - px('paddingLeft') - px('paddingRight'), ah = innerHeight - px('paddingTop') - px('paddingBottom');
+    const s = Math.max(0.4, Math.min(aw / 720, ah / 462, 1.7));
+    card.style.setProperty('--s', s.toFixed(5)); fit.style.setProperty('--s', s.toFixed(5));
+  }
+  size();
+  new ResizeObserver(size).observe(fit.parentElement);
+  const toClient = (p) => { const r = fit.getBoundingClientRect(), s = r.width / 720 || 1; return { x: r.left + p.x * s, y: r.top + p.y * s }; };
+
+  const post = (m) => { if (window.parent !== window) { try { window.parent.postMessage(Object.assign({ qm: 1, id: QM.id }, m), '*'); } catch (e) { /* detached */ } } };
+  let sentV = -1;
+  player.onPos = (v) => { if (Math.abs(v - sentV) > 0.002 || v === 0 || v === 1) { sentV = v; post({ type: 'pos', v }); } };
+
+  /* ---- the ghost: an arrow cursor (a hand over the scrubber) that fires real pointer events at whatever is under it ---- */
+  const PID = 77, ease = QM.bezier(0.65, 0, 0.35, 1), soft = QM.bezier(0.45, 0, 0.55, 1);
+  const ARROW = '<svg class="ls-a" width="22" height="28" viewBox="0 0 22 28"><path d="M1.5 1.5 L1.5 21.2 L6.3 16.6 L9.6 24.4 L13.2 22.9 L9.9 15.2 L16.4 15.2 Z" fill="#0b0c0e" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>';
+  const HAND = (cls, body, extra) => `<svg class="${cls}" viewBox="0 0 26 26"><g fill="#fff" stroke="#fff" stroke-width="3" stroke-linejoin="round">${body}</g><g fill="#0b0c0e">${body}</g>${extra || ''}</svg>`;
+  const OPEN = '<rect x="7.800" y="3.200" width="3" height="12.800" rx="1.500"/><rect x="11.700" y="1.800" width="3" height="14.200" rx="1.500"/><rect x="15.600" y="3.200" width="3" height="12.800" rx="1.500"/><rect x="19.500" y="6" width="3" height="10.400" rx="1.500"/>' +
+    '<path d="M7.800 13 V20 C7.800 23.500 10.300 25 13.500 25 H16.500 C20.400 25 22.500 22.500 22.500 19 V13 Z"/><path d="M8 14.500 5.400 10.800 C4.700 9.800 3.300 10.200 3.300 11.400 C3.300 12 3.500 12.500 3.800 13 L7 19.500 Z"/>';
+  const CLOSED = '<circle cx="9.800" cy="11.200" r="2.100"/><circle cx="13.300" cy="10.400" r="2.100"/><circle cx="16.800" cy="10.800" r="2.100"/><circle cx="20" cy="12.200" r="1.900"/>' +
+    '<rect x="7.500" y="11" width="14.500" height="12.500" rx="5.500"/><path d="M8 14 5.600 12.600 C4.800 12.200 3.700 12.800 4 13.800 L6.200 18.500 Z"/>';
+  const CLOSED_GAPS = '<path d="M11.550 9.300 V13 M15.050 9 V13 M18.400 10 V13.500" fill="none" stroke="#fff" stroke-width=".9" stroke-linecap="round"/>';
+  QM.ghostAt(0, 0);
+  const gEl = document.querySelector('.qm-ghost');
+  if (gEl) gEl.innerHTML = ARROW + HAND('ls-ho', OPEN) + HAND('ls-hc', CLOSED, CLOSED_GAPS);
+
+  /* places, in window px (.ls, 720 x 462): the stage is at (56, 46), the controls row at y 418 (centre): the play button at x 74, the track from 104 to 560 */
+  const PLAY = { x: 74, y: 418 };
+  const trackAt = (ms) => ({ x: 104 + 456 * ms / TIME.dur, y: 418 });
+  const REST = { x: 604, y: 352 };                                           // low right on the stage, far from the lockup: the arrow covers nothing
+  const REST2 = { x: 130, y: 336 };                                          // low left on the stage, while the sting plays: nothing of it is ever there
+
+  let PP = { x: REST.x, y: REST.y }, down = false;
+  function fire(type, c, extra) {
+    const el = document.elementFromPoint(c.x, c.y) || document.body;
+    el.dispatchEvent(new PointerEvent(type, Object.assign({ bubbles: true, cancelable: true, composed: true, clientX: c.x, clientY: c.y, pointerType: 'mouse', pointerId: PID, isPrimary: true, button: -1, buttons: 0, view: window }, extra)));
+    return el;
+  }
+  function put(p) {
+    const c = toClient(p);
+    PP = { x: p.x, y: p.y };
+    const over = document.elementFromPoint(c.x, c.y), onScrub = !!(over && over.closest && over.closest('.ls-scrub'));
+    if (gEl) { gEl.classList.toggle('is-grab', down && onScrub || (down && player.dragging)); gEl.classList.toggle('is-hand', onScrub && !(down && player.dragging)); }
+    const hand = onScrub || player.dragging;
+    QM.ghostAt(c.x + (hand ? -5 : 0), c.y + (hand ? -9 : 0));              // a hand is drawn with its centre on the point
+    fire('pointermove', c);
+  }
+  const press = (p) => { down = true; fire('pointerdown', toClient(p), { button: 0, buttons: 1 }); };
+  const lift = (p, click) => {
+    const c = toClient(p);
+    const el = fire('pointerup', c, { button: 0, buttons: 0 });
+    down = false;
+    if (click) el.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, clientX: c.x, clientY: c.y, view: window }));
+  };
+
+  /* the script: moves and presses on the page's clock (rAF and performance.now, so a stepped film runs it too). ms from the ghost's start */
+  let SEG = [], ACT = [], TOTAL = 0, live = false, ghostOn = false, gStart = 0, raf = 0, resumeT = 0, holdPose = false, loops = 0, ai = 0;
+  function build() {
+    SEG = []; ACT = []; let t0 = 0, cur = { x: PP.x, y: PP.y };
+    const seg = (ms, fn) => { SEG.push({ a: t0, b: t0 + ms, fn }); t0 += ms; };
+    const go = (p, ms, e = ease) => { const f = cur; seg(ms, (k) => ({ x: f.x + (p.x - f.x) * e(k), y: f.y + (p.y - f.y) * e(k) })); cur = { x: p.x, y: p.y }; };
+    const hold = (ms) => { const f = cur; seg(ms, () => f); };
+    const arc = (p, via, ms, e = ease) => { const f = cur; seg(ms, (k) => { const u = e(k), a = (1 - u) * (1 - u), b = 2 * (1 - u) * u, c = u * u; return { x: a * f.x + b * via.x + c * p.x, y: a * f.y + b * via.y + c * p.y }; }); cur = { x: p.x, y: p.y }; };
+    const act = (fn, at = t0) => ACT.push({ at, fn });
+    const tap = () => { const p = { x: cur.x, y: cur.y }; act(() => press(p), t0); hold(80); act(() => lift(p, true), t0); };
+    const sting = (from) => (TIME.dur - from);
+    // 1. the play button: replay the sting while the arrow waits low left on the stage
+    arc(PLAY, { x: 74, y: 350 }, 700, soft); hold(60); tap();
+    go(REST2, 600); hold(sting(0) - 600 + 200);
+    // 2. take the knob at the end, drag it back to the compress beat (the stage runs backwards through the lime and the word), let go
+    go(trackAt(TIME.dur), 600, soft); hold(60);
+    const end = { x: cur.x, y: cur.y }, beat = trackAt(TIME.compress);
+    act(() => press(end), t0); hold(80);
+    go({ x: beat.x - 7.5, y: beat.y }, 850, soft); hold(280);
+    act(() => lift(beat, false), t0); hold(120);
+    // 3. play from there: the compress, the slide, the word, the lime
+    arc(PLAY, { x: 200, y: 360 }, 560); hold(60); tap();
+    arc(REST, { x: 74, y: 352 }, 700); hold(sting(TIME.compress) - 700 + 1400);
+    TOTAL = t0;
+  }
+  const frameAt = (g) => { for (let i = 0; i < SEG.length; i++) if (g < SEG[i].b || i === SEG.length - 1) { const s = SEG[i]; return s.fn(Math.max(0, Math.min(1, (g - s.a) / (s.b - s.a)))); } };
+  function playAt(g) { put(frameAt(g)); while (ai < ACT.length && ACT[ai].at <= g) ACT[ai++].fn(); }
+  function tick(now) {
+    raf = 0;
+    if (!ghostOn && now < gStart) { raf = requestAnimationFrame(tick); return; }
+    if (!ghostOn) start();
+    const g = now - gStart;
+    if (g >= TOTAL) { again(); return; }
+    playAt(g);
+    raf = requestAnimationFrame(tick);
+  }
+  function start() { ghostOn = true; holdPose = false; ai = 0; build(); QM.ghostShow(); }
+  function again() { loops++; begin(performance.now() + 100); }
+  function begin(startAt) { live = true; player.quiet = true; gStart = startAt; ghostOn = false; cancelAnimationFrame(raf); raf = requestAnimationFrame(tick); }
+
+  /* the pose the page loads in, built at once through the same seek the knob uses, and held: the last frame, Replay on the button, the arrow resting low right */
+  function pose() {
+    const pending = live && !ghostOn ? gStart : 0;                           // a film that has not started yet keeps its start time
+    stopScript();
+    pause(); seek(TIME.dur);
+    PP = { x: REST.x, y: REST.y };
+    if (gEl) gEl.classList.remove('is-hand', 'is-grab');
+    QM.ghostAt(toClient(REST).x, toClient(REST).y);
+    if (!reduced) QM.ghostShow();
+    holdPose = true;
+    if (pending) begin(pending);
+  }
+  function script(first) {
+    if (reduced || NOG) return;
+    begin(performance.now() + (first ? (QM.tile ? 5000 : 3600) : 900));
+  }
+  function stopScript() {
+    live = false; player.quiet = QM.tile; cancelAnimationFrame(raf); raf = 0; ghostOn = false; holdPose = false; down = false;
+    if (gEl) gEl.classList.remove('is-hand', 'is-grab');
+    QM.ghostHide();
+  }
+  // a real mouse, finger or key takes over; the ghost comes back after 4.5 s of quiet, unless a sting the visitor started is playing or the knob is held
+  if (!QM.tile && !reduced && !NOG) {
+    const touch = (e) => {
+      if (e && e.isTrusted === false) return;                                // the ghost's own events do not count
+      if (live || holdPose) stopScript();
+      clearTimeout(resumeT);
+      resumeT = setTimeout(function again2() { if (!player.playing && !player.dragging) { pose(); script(false); } else resumeT = setTimeout(again2, 1500); }, 4500);
+    };
+    addEventListener('pointermove', touch, { passive: true, capture: true });
+    addEventListener('pointerdown', touch, { passive: true, capture: true });
+    addEventListener('keydown', touch, true);
+  }
+  // the harness hides the ghost when it starts, which can come after the pose on a slow machine: while the pose is held the cursor stays where it is
+  const hideGhost = QM.ghostHide;
+  QM.ghostHide = () => { if (!holdPose) hideGhost(); };
+
+  // the gallery's Pause stops the ghost and the sting; its scrub sets t = v x 3 s; Replay (the harness calls restart) starts the ghost's script again
+  addEventListener('message', (e) => { const m = e.data; if (m && m.qm === 'cmd' && m.cmd === 'pause') { stopScript(); pause(); } });
+  if (reduced) { pose(); }
+
+  // for tests: the script on a virtual clock
+  window.__ls = { player, show, seek, play, pause, step, stingFrame, stingFrameAt: (t) => { show(t); }, pose, build, playAt, stopScript, begin, put, fire, size, toClient, PCM, BEATS, VOICES, TIME, LOCK, BAR, HOME,
+    get TOTAL() { return TOTAL; }, get holdPose() { return holdPose; }, get live() { return live; }, get loops() { return loops; }, get gEl() { return gEl; },
+    hold() { clearTimeout(resumeT); stopScript(); } };
+  QM.demo({
+    kind: 'loop',
+    restart() { stopScript(); pose(); script(false); },
+    seekPlay(v) { stopScript(); pause(); seek(v * TIME.dur); },
+  });
+  pose();
+  script(true);
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => { size(); if (holdPose || reduced) pose(); });
+})();
+</script>
+</body>
+</html>
