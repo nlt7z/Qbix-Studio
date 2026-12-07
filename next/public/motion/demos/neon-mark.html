@@ -1,0 +1,782 @@
+<!doctype html>
+<html lang="en" data-tone="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Neon mark · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "neon-mark",
+  "title": "Neon mark",
+  "group": "studio",
+  "added": "2026-12-07",
+  "cat": "brand",
+  "order": 50,
+  "kind": "loop",
+  "tone": "dark",
+  "line": "Willow leaf + wordmark in bent glass tube · 21 runs · 5-radius bloom pyramid · plaster lit by the tubes · glossy floor streak",
+  "summary": "Willow Counseling's leaf as a neon sign on a dark plaster wall, the words under it in white tube. Every tube is a real cylinder: a glass body with a phosphor coat and a specular streak on the side that faces the room light, a gas core that overexposes to white, small metal electrode cups at the free ends, and black-painted blockouts where a tube passes behind another. Switched on, each run of tube flickers on its own for about 600 ms before it holds (the leaf first, the white words second); the light then spills on the wall as a soft pool shaped by the tubes' distance field, a faint plaster grain that only shows where the glow reaches, and a streaked reflection on a glossy floor strip. Near the sign the glow rises 20% on a spring; a click or Space switches it off and on again, and every few seconds one run stutters for 120 ms, as real neon does. The one lime is the lit leaf tube; the words are white.",
+  "spec": [
+    ["Mark", "the Willow leaf, copied from demos/mark-pattern.html (the WL block): chord 100, belly sagitta 19 (radius 75.3), back sagitta -7 (radius 182.1), midline an arc of radius 211.3, midrib from 0.18 to 0.76 of the way, stem 0.15 behind the base. Drawn 2.8 px a unit, turned -36 degrees about the leaf's visual centre. Bent as a bender would: run 0 is one tube, the stem running on into the midrib, with an electrode at each end; run 1 is the outline, one closed loop whose seam passes behind the stem at the base (11 px of black blockout each side) and whose tip is rounded to the smallest bend a tube can make (smoothing sigma 4.5 px)"],
+    ["Words", "'Willow Counseling' as a monoline, upright with a 6 degree slant, drawn from circles, arcs and short lines (x-height 10 u, capitals 17 u, 2.62 px a unit, 520 px wide): 19 runs, one for each stroke, so each letter lights on its own; the dots of the i are two-pixel tubes. Corners are rounded by smoothing the dense polyline (sigma 1.4 to 2.4 px), never by hand. A clean monoline rather than a script: a connected script needs loops and crossings that a 2.5 px tube cannot show at tile size"],
+    ["Technique", "WebGL 2, no 3D: the tube geometry is baked once on the CPU into a field at canvas resolution (for every pixel within 10 px of a tube: the vector to the nearest point on the centreline, the run, the kind (lit glass, blockout, electrode) and the distance along the run), then four passes a frame: (1) the light each tube emits, into a half-size buffer in design pixels; (2) a pyramid of five separable 9-tap Gaussians (sigma about 3.4, 6.8, 13.5, 27 and 54 px, each level fed from the one before, so the radii add up to about 4, 8, 16, 31 and 62 px); (3) the wall, floor and tubes at full size from the field and the pyramid; the radii are in design pixels, so the glow looks the same at any size. Built in WebGL rather than 2D canvas because the cylinder shading (a highlight whose side follows the tube's direction), the bloom sum and the plaster lit by the glow's own gradient are per-pixel work"],
+    ["Tube", "radius 3.0 px (leaf) and 2.35 px (words). Across the tube the lateral coordinate r = d / R gives a cylinder normal (r along the side direction, sqrt(1 - r^2) toward the viewer). Unlit: grey glass with a faint white phosphor (diffuse from the room, a 0.15 grey), a narrow specular streak at r = 0.56 on the side facing the upper-left room light, a dimmer return on the other side, darker glass at the rim. Lit: the glass dims, the gas shows as colour x (0.55 + 1.9 n_z^1.2) plus a white-hot core 0.32 R wide, tube ends dim over 26 px (the cathode's dark space), a 5% shimmer along the length"],
+    ["Bloom and wall", "emission is a 3 px Gaussian of the distance to the tube; the pyramid's five levels are summed twice with different weights: as lens bloom added over everything (weights 1.4, 1.6, 1.6, 1.5, 1.2: a hot halo, a soft glow, a wide faint veil) and as light on the wall (0, 0.6, 1.5, 1.8, 1.4: broader and heavier in the tail, like 1 / (r^2 + h^2) from a tube standing off the wall) multiplied by a plaster albedo. The plaster is a 512 px tileable noise (four octaves) lit as a bump map from the direction of the glow's own gradient, so it shows only where light arrives. The result is tone-mapped as 1 - (1 - base) exp(-light), so the dark wall is exactly #0b0c0d and hot cores clip toward white"],
+    ["Floor", "a strip under the sign (the last 21% of the 800 x 500 design frame, the wall's foot at y 396). A reflection is the sign mirrored about the foot: nine taps of the soft bloom and of the tube field itself, spread vertically by (1.5 + 0.2 d) px at d px below the foot (a rough floor stretches highlights into streaks), faded by exp(-d / 75) for the crisp part and exp(-d / 150) for the pool, plus a thin lit line at the wall's foot"],
+    ["Switch-on", "per run, an irregular flicker: three to five bursts, each 20 to 70 ms long (growing), 20 to 90 ms apart, at a level of 0.45 to 1, then it holds, over about 550 ms; the leaf's two runs start within 110 ms of the click, the 19 word runs at 0.72 to 1.22 s in random order, so the words light second. The schedule is drawn from a seeded generator, a different one for every switch-on. Switch-off: each run decays in 35 ms (e^-t/0.035), with up to 50 ms between runs"],
+    ["Stutter", "from 3.8 s and then every 3.2 to 6.6 s, one run (the leaf 30%, otherwise a letter) dips for 120 ms: down to 15% in 15 ms, a blip back to 60% at 62 to 75 ms, down again, up by 120 ms. Never during a switch-on"],
+    ["Pointer", "the distance from the pointer to the nearest tube sets a target, 1 within 70 px and 0 beyond 240 px; the glow amount is a critically damped spring to it (response 0.4 s) and scales the emission by 1 + 0.2 x spring, so the halo grows with the tube. A click or tap anywhere on the frame (down and up within 8 px) toggles the sign; Space too. The frame is a switch (role, aria-checked)"],
+    ["Quality", "four steps: the canvas at 1, 0.85, 0.7, 0.55 of DPR (capped 2 in the detail view, 1 in a tile) and the pyramid at 5, 5, 4, 3 levels; if the median of 40 frames is over 26 ms the next step is taken, never back up. A frame whose light has not changed (steady, no hover motion) is not redrawn. Without WebGL 2 (or with ?flat) a 2D canvas draws the same runs: stacked wide strokes in low alpha for the glow, grey glass, colour, a white core and a highlight stroke, and the sign flipped into a faded floor"],
+    ["Ghost", "from 4.3 s a drawn arrow comes in over the floor to the empty wall at the right of the leaf (1.1 s), rests (the glow rises), clicks (the sign goes off), clicks again 1.8 s later (it flickers back on) and leaves; every 17 s. A real pointer, touch or key takes over at once (and if the ghost had the sign off, it is switched back on); the ghost returns after 4.5 s of quiet"],
+    ["Reduced motion", "one still frame, the sign lit: no flicker, no stutter, no hover glow, no ghost. A click or Space still switches it off and on, instantly, without a flicker"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-07"],
+  "where": "A brand reel's title card or a launch page's hero: the mark as a sign in a window at night.",
+  "rules": [
+    "Exactly one lime: the lit leaf tube (and the light it throws). The words are white tube, never lime; the wall and floor are neutral.",
+    "The leaf is Willow's, from the same numbers as mark-pattern's WL block; the tubes follow its outline and midrib; never redrawn by eye.",
+    "Light comes from one place: every glow, pool and reflection is built from the tubes' own emission, so they always agree.",
+    "No sound, no hum shown as anything but a brighter glow; the flicker is irregular, brief, and per run, and reduced motion removes it.",
+    "The thumbnail is the sign fully lit, built at load, before the first stutter.",
+    "Falls back to a 2D drawing where WebGL 2 is missing."
+  ],
+  "tags": ["webgl", "neon", "glow", "bloom", "reflection", "tube", "brand", "mark", "Willow"],
+  "preview": { "secs": 9, "skip": 4000 },
+  "shot": 600
+}
+</script>
+<style data-code>
+/* Neon mark. One full-frame canvas on a near-black wall: the plaster, the tubes, their light and the floor are all drawn by the shader. */
+.nm { position: absolute; inset: 0; background: #0b0c0d; overflow: hidden; user-select: none; -webkit-user-select: none; outline: none; touch-action: manipulation; cursor: pointer; }
+.nm canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* the keyboard ring appears only after real key input (set by script), never from :focus-visible */
+.nm.is-kb:focus { box-shadow: inset 0 0 0 2px #f5f5f7; }
+</style>
+<style>
+  .qm-stage { padding: 0; display: block; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="nm" id="nm" role="switch" aria-checked="true" aria-label="Willow Counseling neon sign" tabindex="0">
+  <canvas id="nm-canvas" aria-hidden="true"></canvas>
+  <p class="sr-only">A neon sign of the Willow leaf and the words Willow Counseling on a dark wall. Click it, or press Space, to switch it off and on; move near it and the glow rises.</p>
+</div>
+<!-- /code -->
+</main>
+<script src="../kit/stage.js"></script>
+
+<script data-code>
+/* ---------------------------------------------------------------------------------------------
+   1. The sign, as tube.
+
+   Everything is drawn in a design frame of 800 x 500 px (x right, y down); the piece fits it to the frame it is given.
+   A "run" is one piece of glass tube: a polyline of dense points (1 px apart), its colour group, whether it is a closed loop,
+   the stretches of it painted black (blockouts: where it passes behind another tube), and the electrode stubs at its free ends.
+   Runs 0 and 1 are the leaf (lime); runs 2 and up are the words (white).
+   --------------------------------------------------------------------------------------------- */
+const NEON = (() => {
+  const DW = 800, DH = 500, FLOOR = 396;                  // the design frame; the wall meets the floor at y = FLOOR
+  const R_LEAF = 3.0, R_TEXT = 2.35;                       // tube radii, px
+  const NR_MAX = 32;                                       // the shader's run table
+  /** a seeded generator (mulberry32) */
+  const rng = (seed) => { let s = seed | 0; return () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; };
+
+  // ---- polyline tools ----
+  const arcPts = (cx, cy, rx, ry, a0, a1) => {              // degrees, y down: 0 = right, -90 = top, 90 = bottom
+    const n = Math.max(6, Math.ceil(Math.abs(a1 - a0) / 4)), out = [];
+    for (let i = 0; i <= n; i++) { const a = ((a0 + (a1 - a0) * i / n) * Math.PI) / 180; out.push([cx + rx * Math.cos(a), cy + ry * Math.sin(a)]); }
+    return out;
+  };
+  /** points spaced `step` apart along P (a closed loop wraps) */
+  function resample(P, step, closed) {
+    const Q = closed ? P.concat([P[0]]) : P, out = [Q[0].slice()];
+    let acc = 0;
+    for (let i = 1; i < Q.length; i++) {
+      const a = Q[i - 1], b = Q[i], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy);
+      if (l < 1e-9) continue;
+      let pos = 0;
+      while (acc + (l - pos) >= step) { pos += step - acc; acc = 0; out.push([a[0] + (dx * pos) / l, a[1] + (dy * pos) / l]); }
+      acc += l - pos;
+    }
+    if (closed) { const f = out[0], l = out[out.length - 1]; if (Math.hypot(f[0] - l[0], f[1] - l[1]) < step * 0.5) out.pop(); }
+    else { const e = Q[Q.length - 1], l = out[out.length - 1]; if (Math.hypot(e[0] - l[0], e[1] - l[1]) > step * 0.3) out.push(e.slice()); else out[out.length - 1] = e.slice(); }
+    return out;
+  }
+  /** Gaussian smoothing of an evenly spaced polyline: this is how a corner gets the bend radius a tube can make. Open ends are reflected through the end point, so they stay put */
+  function smooth(P, sigma, closed) {
+    if (sigma < 0.2 || P.length < 3) return P;
+    const J = Math.ceil(3 * sigma), n = P.length, w = [];
+    let sum = 0; for (let j = -J; j <= J; j++) { const k = Math.exp(-(j * j) / (2 * sigma * sigma)); w.push(k); sum += k; }
+    const at = (i) => {
+      if (closed) return P[((i % n) + n) % n];
+      if (i < 0) { const q = P[Math.min(-i, n - 1)]; return [2 * P[0][0] - q[0], 2 * P[0][1] - q[1]]; }
+      if (i >= n) { const q = P[Math.max(2 * (n - 1) - i, 0)]; return [2 * P[n - 1][0] - q[0], 2 * P[n - 1][1] - q[1]]; }
+      return P[i];
+    };
+    return P.map((_, i) => { let x = 0, y = 0; for (let j = -J; j <= J; j++) { const q = at(i + j); x += w[j + J] * q[0]; y += w[j + J] * q[1]; } return [x / sum, y / sum]; });
+  }
+  const lengthOf = (P, closed) => { let l = 0; for (let i = 1; i < P.length; i++) l += Math.hypot(P[i][0] - P[i - 1][0], P[i][1] - P[i - 1][1]); if (closed) l += Math.hypot(P[0][0] - P[P.length - 1][0], P[0][1] - P[P.length - 1][1]); return l; };
+
+  const RUNS = [];
+  const addRun = (o) => { o.id = RUNS.length; o.L = lengthOf(o.pts, o.closed); RUNS.push(o); return o; };
+
+  // ---- the leaf: the WL block of demos/mark-pattern.html, unit chord 100, x right, y down, belly towards -y ----
+  (() => {
+    const A = { x: -50, y: 0 }, B = { x: 50, y: 0 }, CHORD = 100, H_OUT = 19, H_IN = -7, RIB = { t0: 0.18, t1: 0.76 }, STEM = { t1: -0.15 };
+    const radius = (c, h) => (c * c / 4 + h * h) / (2 * Math.abs(h));
+    const SM = (H_OUT + H_IN) / 2, RM = radius(CHORD, SM), CYM = RM - SM;                 // the midline: an arc of radius RM about (0, CYM)
+    const a0 = Math.atan2(-CYM, A.x), a1 = Math.atan2(-CYM, B.x);
+    const mid = (t) => { const a = a0 + (a1 - a0) * t; return [RM * Math.cos(a), CYM + RM * Math.sin(a)]; };
+    const R1 = radius(CHORD, H_OUT), R2 = radius(CHORD, H_IN);
+    const belly = (x) => (-H_OUT + R1) - Math.sqrt(R1 * R1 - x * x);                       // the outer arc, from A to B
+    const back = (x) => (-H_IN - R2) + Math.sqrt(R2 * R2 - x * x);                          // the inner arc, from B back to A
+    const KS = 2.8, ANG = (-36 * Math.PI) / 180, PIV = [-7, -3], CX = 392, CY = 132;      // px a unit, the turn, the visual centre, where it sits in the frame
+    const T = (p) => { const dx = p[0] - PIV[0], dy = p[1] - PIV[1], c = Math.cos(ANG), s = Math.sin(ANG); return [CX + (dx * c - dy * s) * KS, CY + (dx * s + dy * c) * KS]; };
+
+    // run 0: the stem running on into the midrib, one tube, an electrode at each end
+    const line = []; for (let i = 0; i <= 160; i++) line.push(T(mid(STEM.t1 + ((RIB.t1 - STEM.t1) * i) / 160)));
+    addRun({ pts: smooth(resample(line, 1, false), 2, false), closed: false, grp: 0, R: R_LEAF, blocks: [], stubs: [7, 7] });
+
+    // run 1: the outline, a closed loop; its seam is at the base, under the stem
+    const loop = [];
+    for (let i = 0; i <= 120; i++) { const x = -50 + (100 * i) / 120; loop.push(T([x, belly(x)])); }
+    for (let i = 1; i < 120; i++) { const x = 50 - (100 * i) / 120; loop.push(T([x, back(x)])); }
+    let pts = smooth(resample(loop, 1, true), 4.5, true);
+    const base = T(mid(0));                                                                // re-root the loop at the point nearest the base
+    let k0 = 0, best = 1e9; pts.forEach((p, i) => { const d = Math.hypot(p[0] - base[0], p[1] - base[1]); if (d < best) { best = d; k0 = i; } });
+    pts = pts.slice(k0).concat(pts.slice(0, k0));
+    const run = addRun({ pts, closed: true, grp: 0, R: R_LEAF, blocks: [], stubs: [0, 0] });
+    run.blocks = [[0, 11], [run.L - 11, run.L + 1]];
+  })();
+
+  // ---- the words: a monoline, x-height 10 u, capitals 17 u, y down, baseline 0 ----
+  (() => {
+    const SH = 0.10, GAP = 4.2, SPACE = 9, BASE_Y = 332, TEXT_W = 520;
+    const G = {   // w = the letter's width in units; each stroke: p = pen points (units), sg = corner smoothing (px), st = electrode stubs (px) at the start and end, dot = a ball of tube
+      W: { w: 22, s: [{ p: [[0, -17], [5.4, 0], [11, -12], [16.6, 0], [22, -17]], sg: 2.4, st: [3.2, 3.2] }] },
+      i: { w: 1, s: [{ p: [[0, -10], [0, 0]], sg: 0, st: [3, 3] }, { p: [[0, -14.9], [0, -14.4]], sg: 0, st: [0, 0], dot: 1 }] },
+      l: { w: 1, s: [{ p: [[0, -17.5], [0, 0]], sg: 0, st: [3, 3] }] },
+      o: { w: 10, s: [{ p: arcPts(5, -5, 5, 5, -66, 246), sg: 0.6, st: [2.4, 2.4] }] },
+      w: { w: 12, s: [{ p: [[0, -10], [3, 0], [6, -7.6], [9, 0], [12, -10]], sg: 1.9, st: [3.2, 3.2] }] },
+      C: { w: 15, s: [{ p: arcPts(7.5, -8.5, 7.2, 8.5, -42, -318), sg: 0.6, st: [3.2, 3.2] }] },
+      u: { w: 10, s: [{ p: [[0, -10], [0, -5]].concat(arcPts(5, -5, 5, 5, 180, 0), [[10, -10]]), sg: 0.6, st: [3.2, 3.2] }] },
+      n: { w: 10, s: [{ p: [[0, 0], [0, -5]].concat(arcPts(5, -5, 5, 5, 180, 360), [[10, 0]]), sg: 0.6, st: [3.2, 3.2] }] },
+      s: { w: 7, s: [{ p: arcPts(3.5, -7.5, 3.5, 2.5, -28, -270).concat(arcPts(3.5, -2.5, 3.5, 2.5, -90, 152).slice(1)), sg: 0.6, st: [3.2, 3.2] }] },
+      e: { w: 10, s: [{ p: [[0.6, -5], [10, -5]].concat(arcPts(5, -5, 5, 5, 0, -315).slice(1)), sg: 2.0, st: [0, 3.2] }] },
+      g: { w: 10, s: [{ p: arcPts(5, -5, 5, 5, -115, 215), sg: 0.6, st: [2.4, 2.4] }, { p: [[10, -10], [10, 2]].concat(arcPts(5.4, 2, 4.6, 4.6, 0, 104).slice(1)), sg: 0.6, st: [3.2, 3.2] }] },
+    };
+    const text = 'Willow Counseling';
+    // advance widths: a letter's width plus a gap; narrow stems sit a little closer to their neighbours
+    const place = []; let x = 0;
+    for (const ch of text) {
+      if (ch === ' ') { x += SPACE - GAP; continue; }
+      place.push([ch, x]); x += G[ch].w + (ch === 'i' || ch === 'l' ? GAP - 0.5 : ch === 'C' ? GAP - 3 : GAP);
+    }
+    const total = x - GAP, S = TEXT_W / total, X0 = DW / 2 - TEXT_W / 2 + 4;
+    place.forEach(([ch, ux]) => {
+      G[ch].s.forEach((st) => {
+        const P = st.p.map(([px, py]) => [X0 + (ux + px - SH * py) * S, BASE_Y + py * S]);
+        const pts = st.dot ? [P[0], P[1]] : smooth(resample(P, 1, false), st.sg, false);
+        addRun({ pts, closed: false, grp: 1, R: R_TEXT, blocks: [], stubs: st.st, dot: !!st.dot });
+      });
+    });
+  })();
+
+  /** arc length of each point of a run, from its start (design px) */
+  RUNS.forEach((r) => { r.s = [0]; for (let i = 1; i < r.pts.length; i++) r.s.push(r.s[i - 1] + Math.hypot(r.pts[i][0] - r.pts[i - 1][0], r.pts[i][1] - r.pts[i - 1][1])); });
+
+  // ---- the electrode stubs: straight, along the tangent, beyond each free end ----
+  RUNS.forEach((r) => {
+    r.stubPts = [null, null];
+    if (r.closed) return;
+    const n = r.pts.length, k = Math.min(4, n - 1);
+    const dir = (a, b) => { const dx = a[0] - b[0], dy = a[1] - b[1], l = Math.hypot(dx, dy) || 1; return [dx / l, dy / l]; };
+    if (r.stubs[0] > 0) { const d = dir(r.pts[0], r.pts[k]); r.stubPts[0] = [[r.pts[0][0] + d[0] * r.stubs[0], r.pts[0][1] + d[1] * r.stubs[0]], r.pts[0]]; }
+    if (r.stubs[1] > 0) { const d = dir(r.pts[n - 1], r.pts[n - 1 - k]); r.stubPts[1] = [r.pts[n - 1], [r.pts[n - 1][0] + d[0] * r.stubs[1], r.pts[n - 1][1] + d[1] * r.stubs[1]]]; }
+  });
+
+  const NR = RUNS.length;
+  const inBlock = (r, s) => r.blocks.some((b) => s >= b[0] && s < b[1]);
+
+  /** The field: for every canvas pixel within RM design px of a tube, [dx, dy] from the nearest point of a centreline to the pixel (canvas px),
+      code = run * 4 + kind (0 lit glass, 1 blockout, 2 electrode), and the distance along the run (canvas px; negative on the start stub). None: code -1. */
+  const RM = 10;
+  function bake(W, H, k, ox, oy) {
+    const F = new Float32Array(W * H * 4), D2 = new Float32Array(W * H).fill(1e9);
+    for (let i = 2; i < F.length; i += 4) F[i] = -1;
+    const rr = RM * k + 1, rr2 = rr * rr;
+    const splat = (x0, y0, x1, y1, code, s0, s1) => {
+      const vx = x1 - x0, vy = y1 - y0, vv = vx * vx + vy * vy || 1e-9;
+      const ax = Math.max(0, Math.floor(Math.min(x0, x1) - rr)), bx = Math.min(W - 1, Math.ceil(Math.max(x0, x1) + rr));
+      const ay = Math.max(0, Math.floor(Math.min(y0, y1) - rr)), by = Math.min(H - 1, Math.ceil(Math.max(y0, y1) + rr));
+      for (let py = ay; py <= by; py++) for (let px = ax; px <= bx; px++) {
+        const cx = px + 0.5, cy = py + 0.5;
+        let t = ((cx - x0) * vx + (cy - y0) * vy) / vv; t = t < 0 ? 0 : t > 1 ? 1 : t;
+        const dx = cx - (x0 + vx * t), dy = cy - (y0 + vy * t), d2 = dx * dx + dy * dy, i = py * W + px;
+        if (d2 > rr2 || d2 > D2[i]) continue;
+        D2[i] = d2; const o = i * 4; F[o] = dx; F[o + 1] = dy; F[o + 2] = code; F[o + 3] = (s0 + (s1 - s0) * t) * k;
+      }
+    };
+    const X = (p) => ox + p[0] * k, Y = (p) => oy + p[1] * k;
+    // blockouts first, so that where a lit tube lies over one (equal distance) the lit tube wins; then the lit glass; then the electrodes
+    for (const pass of [1, 0, 2]) {
+      for (const r of RUNS) {
+        if (pass === 2) {
+          for (let e = 0; e < 2; e++) { const q = r.stubPts[e]; if (q) splat(X(q[0]), Y(q[0]), X(q[1]), Y(q[1]), r.id * 4 + 2, e === 0 ? -r.stubs[0] : r.L, e === 0 ? 0 : r.L + r.stubs[1]); }
+          continue;
+        }
+        const n = r.pts.length, m = r.closed ? n : n - 1;
+        for (let i = 0; i < m; i++) {
+          const a = r.pts[i], b = r.pts[(i + 1) % n], s0 = r.s[i], s1 = i + 1 < n ? r.s[i + 1] : r.L;
+          const blocked = inBlock(r, (s0 + s1) / 2) ? 1 : 0;
+          if (blocked !== (pass === 1 ? 1 : 0)) continue;
+          splat(X(a), Y(a), X(b), Y(b), r.id * 4 + blocked, s0, s1);
+        }
+      }
+    }
+    return F;
+  }
+
+  /** a tileable plaster height map, 512 x 512 (four octaves of periodic value noise), values 0..1 */
+  function plaster(N) {
+    const r = rng(0x51a57e), out = new Float32Array(N * N);
+    [[6, 0.38], [16, 0.27], [48, 0.2], [128, 0.09]].forEach(([per, wt]) => {
+      const lat = new Float32Array(per * per); for (let i = 0; i < lat.length; i++) lat[i] = r();
+      for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+        const fx = (x / N) * per, fy = (y / N) * per, ix = Math.floor(fx), iy = Math.floor(fy);
+        let tx = fx - ix, ty = fy - iy; tx = tx * tx * (3 - 2 * tx); ty = ty * ty * (3 - 2 * ty);
+        const a = lat[(iy % per) * per + (ix % per)], b = lat[(iy % per) * per + ((ix + 1) % per)], c = lat[(((iy + 1) % per)) * per + (ix % per)], d = lat[((iy + 1) % per) * per + ((ix + 1) % per)];
+        out[y * N + x] += wt * (a + (b - a) * tx + (c - a) * ty + (a - b - c + d) * tx * ty);
+      }
+    });
+    let lo = 1e9, hi = -1e9; for (const v of out) { if (v < lo) lo = v; if (v > hi) hi = v; }
+    for (let i = 0; i < out.length; i++) out[i] = (out[i] - lo) / (hi - lo);
+    return out;
+  }
+  return { DW, DH, FLOOR, RUNS, NR, NR_MAX, RM, R_LEAF, R_TEXT, rng, bake, plaster };
+})();
+</script>
+
+<script data-code>
+/* ---------------------------------------------------------------------------------------------
+   2. The shaders.
+
+   field   RGBA16F, canvas size, read texel by texel: (dx, dy, code, t) as baked above
+   emit    each tube's light, a 3 px Gaussian of the distance to it, into a half-size buffer (design pixels), coloured and scaled by the run's intensity
+   pyramid five levels of separable Gaussians (each fed from the one before)
+   main    wall, floor and tubes at full size
+   --------------------------------------------------------------------------------------------- */
+const NM_QV = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }';
+const NM_HEAD = `#version 300 es
+precision highp float; precision highp sampler2D; precision highp int;
+const vec3 LIME = vec3(0.722, 1.0, 0.0), WHITE = vec3(0.92, 0.95, 1.0);
+`;
+
+// 2.1 the light each run gives off
+const NM_EMIT = NM_HEAD + `
+uniform sampler2D u_field; uniform vec2 u_fres, u_eres; uniform float u_px, u_es, u_boost;
+uniform float u_I[32], u_len[32];
+out vec4 o;
+vec3 emitAt(vec2 pc) {
+  vec4 f = texelFetch(u_field, ivec2(clamp(pc, vec2(0.0), u_fres - 1.0)), 0);
+  if (f.b < 0.0) return vec3(0.0);
+  int code = int(f.b + 0.5), id = code >> 2, ty = code & 3;
+  if (ty != 0) return vec3(0.0);
+  float d = length(f.xy) / u_px;
+  float amp = id < 2 ? 1.15 : 0.65, dim = 1.0, Lr = u_len[id];
+  if (Lr > 40.0) { float tt = f.a / u_px; dim = mix(0.55, 1.0, smoothstep(0.0, 26.0, min(tt, Lr - tt))); }
+  return (id < 2 ? LIME : WHITE) * (u_I[id] * u_boost * amp * dim * exp(-0.5 * d * d / 9.0));
+}
+void main() {
+  vec2 uv = gl_FragCoord.xy / u_eres, pc = vec2(uv.x, 1.0 - uv.y) * u_fres, q = 0.25 * u_fres / u_eres;
+  vec3 s = emitAt(pc + vec2(-q.x, -q.y)) + emitAt(pc + vec2(q.x, -q.y)) + emitAt(pc + vec2(-q.x, q.y)) + emitAt(pc + vec2(q.x, q.y));
+  o = vec4(s * 0.25 * u_es, 1.0);
+}`;
+
+// 2.2 the pyramid: a separable 9-tap Gaussian, and a 4-tap reduction between levels
+const NM_BLUR = NM_HEAD + `
+uniform sampler2D u_src; uniform vec2 u_dir;
+out vec4 o;
+void main() {
+  vec2 uv = gl_FragCoord.xy / vec2(textureSize(u_src, 0));
+  vec3 s = texture(u_src, uv).rgb * 0.2270270;
+  s += (texture(u_src, uv + u_dir).rgb + texture(u_src, uv - u_dir).rgb) * 0.1945946;
+  s += (texture(u_src, uv + 2.0 * u_dir).rgb + texture(u_src, uv - 2.0 * u_dir).rgb) * 0.1216216;
+  s += (texture(u_src, uv + 3.0 * u_dir).rgb + texture(u_src, uv - 3.0 * u_dir).rgb) * 0.0540541;
+  s += (texture(u_src, uv + 4.0 * u_dir).rgb + texture(u_src, uv - 4.0 * u_dir).rgb) * 0.0162162;
+  o = vec4(s, 1.0);
+}`;
+const NM_DOWN = NM_HEAD + `
+uniform sampler2D u_src;
+out vec4 o;
+void main() {
+  vec2 sz = vec2(textureSize(u_src, 0)), uv = gl_FragCoord.xy / (sz * 0.5), e = 0.5 / sz;
+  o = vec4(0.25 * (texture(u_src, uv + vec2(-e.x, -e.y)).rgb + texture(u_src, uv + vec2(e.x, -e.y)).rgb + texture(u_src, uv + vec2(-e.x, e.y)).rgb + texture(u_src, uv + vec2(e.x, e.y)).rgb), 1.0);
+}`;
+
+// 2.3 the picture
+const NM_MAIN = NM_HEAD + `
+uniform sampler2D u_field, u_B0, u_B1, u_B2, u_B3, u_B4, u_pl;
+uniform vec2 u_res; uniform float u_px, u_floorY, u_boost, u_es, u_plen;
+uniform float u_I[32], u_len[32], u_w[5], u_ww[5];
+out vec4 o;
+const vec3 WALL = vec3(0.0431, 0.0471, 0.0510);     // #0b0c0d
+const vec3 LW = vec3(0.3, 0.6, 0.1);
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+void main() {
+  vec2 fc = gl_FragCoord.xy, p = vec2(fc.x, u_res.y - fc.y), uv = p / u_res;
+  float ies = 1.0 / u_es, dfl = (p.y - u_floorY) / u_px;
+  vec2 g = vec2(uv.x, 1.0 - uv.y);                           // the pyramid is stored bottom-up      // dfl: design px below the wall's foot (negative on the wall)
+  vec3 add, base;
+  float cover = 0.0;
+  if (dfl < 0.0) {
+    // ---- the wall: bloom over everything, light on the plaster ----
+    base = WALL;
+    vec3 b0 = texture(u_B0, g).rgb, b1 = texture(u_B1, g).rgb, b2 = texture(u_B2, g).rgb, b3 = texture(u_B3, g).rgb, b4 = texture(u_B4, g).rgb;
+    vec3 bloom = (b0 * u_w[0] + b1 * u_w[1] + b2 * u_w[2] + b3 * u_w[3] + b4 * u_w[4]) * ies;
+    vec2 tc = p / u_plen;
+    float h = texture(u_pl, tc).r, te = 2.0 / 512.0;
+    float hx = (texture(u_pl, tc + vec2(te, 0.0)).r - texture(u_pl, tc - vec2(te, 0.0)).r) * 0.25;   // height change a texel
+    float hy = (texture(u_pl, tc + vec2(0.0, te)).r - texture(u_pl, tc - vec2(0.0, te)).r) * 0.25;
+    vec2 gd = vec2(10.0 * u_px) / u_res;
+    float lx = dot(texture(u_B2, g + vec2(gd.x, 0.0)).rgb - texture(u_B2, g - vec2(gd.x, 0.0)).rgb, LW) * ies;
+    float ly = -dot(texture(u_B2, g + vec2(0.0, gd.y)).rgb - texture(u_B2, g - vec2(0.0, gd.y)).rgb, LW) * ies;   // (screen y points down)
+    vec2 gdir = vec2(lx, ly) / (length(vec2(lx, ly)) + 0.003);       // toward the brighter side: where the light comes from
+    vec3 L = normalize(vec3(gdir * 0.9, 0.5)), N = normalize(vec3(-hx * 4.0, -hy * 4.0, 1.0));   // plaster kept quiet: a texture you notice, not smoke
+    float shade = dot(N, L) / L.z, alb = mix(0.86, 1.14, smoothstep(0.2, 0.85, h));
+    vec3 wallPart = (b0 * u_ww[0] + b1 * u_ww[1] + b2 * u_ww[2] + b3 * u_ww[3] + b4 * u_ww[4]) * ies * alb * clamp(shade, 0.6, 1.5);
+    add = bloom + wallPart;
+    float ej = exp(-(-dfl) / 1.4); base *= 1.0 - 0.35 * ej;
+  } else {
+    // ---- the floor: a rough mirror, a pool of the wide light, the foot of the wall ----
+    base = WALL * 1.4 * (1.0 - 0.5 * smoothstep(0.0, 130.0, dfl));
+    float ym = u_floorY - (p.y - u_floorY), spread = (1.5 + 0.2 * dfl) * u_px;
+    vec3 soft = vec3(0.0), sharp = vec3(0.0); float ws = 0.0;
+    float jit = fract(52.9829189 * fract(dot(fc, vec2(0.06711056, 0.00583715)))) - 0.5;
+    for (int i = -7; i <= 7; i++) {
+      float q = (float(i) + jit) / 7.0, w = exp(-1.6 * q * q), yy = ym + q * spread * 1.6;
+      vec2 uvm = vec2(p.x, u_res.y - yy) / u_res;
+      soft += w * (texture(u_B0, uvm).rgb + 0.8 * texture(u_B1, uvm).rgb);
+      vec4 f = texelFetch(u_field, ivec2(int(p.x), int(clamp(yy, 0.0, u_res.y - 1.0))), 0);
+      if (f.b >= 0.0 && (int(f.b + 0.5) & 3) == 0) {
+        int id = int(f.b + 0.5) >> 2; float dd = length(f.xy) / u_px;
+        sharp += w * (id < 2 ? LIME : WHITE) * u_I[id] * u_boost * (1.0 - smoothstep(0.0, id < 2 ? 3.4 : 2.7, dd));
+      }
+      ws += w;
+    }
+    soft /= ws; sharp /= ws;
+    vec2 uvc = vec2(p.x, u_res.y - ym) / u_res;
+    vec3 pool = (texture(u_B2, uvc).rgb * 0.5 + texture(u_B3, uvc).rgb * 0.9 + texture(u_B4, uvc).rgb * 0.7) * ies;
+    add = soft * ies * 0.6 * exp(-dfl / 80.0) + sharp * 1.5 * exp(-dfl / 62.0) + pool * 0.8 * exp(-dfl / 150.0);
+    float ej = exp(-dfl / 1.2); add += pool * ej * 0.9; base *= 1.0 - 0.35 * ej;
+  }
+
+  // ---- the tubes ----
+  vec4 f = dfl < 0.0 ? texelFetch(u_field, ivec2(p), 0) : vec4(0.0, 0.0, -1.0, 0.0);
+  if (f.b >= 0.0) {
+    int code = int(f.b + 0.5), id = code >> 2, ty = code & 3;
+    bool leaf = id < 2;
+    float R = (leaf ? 3.0 : 2.35) * u_px * (ty == 2 ? 0.78 : 1.0);
+    float d = length(f.xy);
+    cover = clamp(R + 0.5 - d, 0.0, 1.0);
+    if (cover > 0.0) {
+      float r = min(d / R, 1.0), nz = sqrt(max(1.0 - r * r, 0.0));
+      vec2 nxy = d > 1e-3 ? f.xy / d : vec2(0.0), ld = normalize(vec2(-0.55, -0.83));
+      float facing = dot(nxy, ld), I = u_I[id] * u_boost, litK = clamp(u_I[id], 0.0, 1.0);
+      vec3 N = vec3(nxy * r, nz);
+      float diff = 0.5 + 0.5 * dot(N, normalize(vec3(ld * 0.6, 0.7)));
+      float hl = exp(-pow((r - 0.56) / 0.15, 2.0)) * smoothstep(-0.15, 0.45, facing);
+      float hl2 = exp(-pow((r - 0.78) / 0.12, 2.0)) * (1.0 - smoothstep(-0.5, 0.15, facing));
+      float rimD = 1.0 - 0.5 * smoothstep(0.76, 1.0, r);
+      vec3 tubeE;
+      float opacity = 0.62;
+      if (ty == 1) {
+        // painted black: opaque, a trace of gloss
+        tubeE = vec3(0.004) + vec3(0.05) * (hl + 0.5 * hl2);
+        opacity = 0.93;
+      } else if (ty == 2) {
+        // electrode cup: metal, a dark ring where it meets the glass
+        float tt = f.a / u_px, jn = tt < 0.0 ? -tt : tt - u_len[id];
+        float collar = smoothstep(0.0, 1.8, jn);
+        tubeE = vec3(0.30, 0.29, 0.27) * (0.28 + 0.72 * diff) * (0.4 + 0.6 * collar) + vec3(0.8) * hl * 0.55 + vec3(0.2) * hl2;
+        tubeE *= rimD; opacity = 0.97;
+      } else {
+        vec3 glass = vec3(0.21, 0.22, 0.235) * diff * rimD * (1.0 - 0.8 * litK);
+        vec3 spec = vec3(1.0) * (0.62 * hl + 0.14 * hl2) * (1.0 - 0.5 * litK);
+        float dim = 1.0, Lr = u_len[id];
+        if (Lr > 40.0) { float tt = f.a / u_px; dim = mix(0.5, 1.0, smoothstep(0.0, 26.0, min(tt, Lr - tt))); }
+        float shimmer = 1.0 + 0.05 * sin(f.a / u_px * 0.13 + float(id) * 2.3);
+        float prof = pow(nz, 1.2), hot = exp(-pow(d / (0.32 * R), 2.0));
+        vec3 col = leaf ? LIME : WHITE;
+        vec3 em = (col * (0.5 + 2.2 * prof) + vec3(1.0, 1.0, 0.9) * (hot * 2.4)) * (I * dim * shimmer);
+        tubeE = glass + spec + em;
+      }
+      add = add * (1.0 - cover * 0.25) + cover * tubeE * (ty == 0 ? 1.0 : opacity);
+      if (ty != 0) base *= 1.0 - cover * opacity;
+    }
+  }
+  vec3 col = 1.0 - (1.0 - base) * exp(-add);
+  float vg = length((uv - 0.5) * vec2(1.0, 0.85));
+  col *= 1.0 - 0.38 * smoothstep(0.35, 0.9, vg);
+  col += (hash(fc) - 0.5) * (1.8 / 255.0);
+  o = vec4(col, 1.0);
+}`;
+</script>
+
+<script data-code>
+/* ---------------------------------------------------------------------------------------------
+   3. The piece: layout, the sign's state (switch-on flicker, off, stutter, hover glow), the render passes, quality, pause.
+   --------------------------------------------------------------------------------------------- */
+function NeonMark(box, canvas0) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const qs = location.search;
+  const small = /[?&](tile|live)\b/.test(qs), flat = /[?&]flat\b/.test(qs), lock = /[?&]q=(\d)/.exec(qs);
+  const { RUNS, NR, DW, DH, FLOOR } = NEON;
+  const QUAL = [{ dpr: 1, lv: 5 }, { dpr: 0.85, lv: 5 }, { dpr: 0.7, lv: 4 }, { dpr: 0.55, lv: 3 }];
+  const BLOOM = [1.2, 1.3, 1.2, 1.0, 0.8], WALLW = [0, 0.3, 0.8, 1.1, 0.9];           // the pyramid's weights: lens bloom, light on the wall
+  const api = { lastReal: -1e9, clock: 0, qIndex: lock ? +lock[1] : 0, webgl: false, on: true };
+  let canvas = canvas0;
+
+  // ---- layout: the 800 x 500 design frame fitted, centred, in the frame ----
+  let cssW = 800, cssH = 500, u = 1, ox = 0, oy = 0;
+  const measure = () => {
+    const r = box.getBoundingClientRect();
+    cssW = Math.max(1, r.width); cssH = Math.max(1, r.height);
+    u = Math.min(cssW / DW, cssH / DH); ox = cssW / 2 - (DW / 2) * u; oy = cssH / 2 - (DH / 2) * u;
+  };
+  api.toFrame = (cx, cy) => { const r = box.getBoundingClientRect(); return [(cx - r.left) / r.width, (cy - r.top) / r.height]; };
+  api.toClient = (fx, fy) => { const r = box.getBoundingClientRect(); return [r.left + fx * r.width, r.top + fy * r.height]; };
+
+  // ---------------------------------------------------------------------------------------
+  // The sign's state. Per run an intensity I (0 off, 1 lit, a little over for the hover glow).
+  // ---------------------------------------------------------------------------------------
+  const I = new Float32Array(32), CUR = new Float32Array(32);
+  const ev = { t0: -1e3, on: true, from: new Float32Array(32), delay: new Float32Array(32), bursts: [] };
+  let seedN = 0, boost = 0, boostV = 0, boostT = 0;
+  const trap = (x, a, b, rise, fall) => (x < a ? 0 : x < a + rise ? (x - a) / rise : x < b ? 1 : x < b + fall ? 1 - (x - b) / fall : 0);
+  const sstep = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+
+  /** an irregular flicker: three to five bursts of growing length at random levels, then it holds */
+  function makeBursts(rnd, span) {
+    const out = [], n = 3 + ((rnd() * 3) | 0); let t = 0;
+    for (let i = 0; i < n; i++) { t += 0.02 + rnd() * 0.07; const dur = 0.02 + rnd() * 0.05 + i * 0.015; out.push([t, t + dur, 0.45 + rnd() * 0.55]); t += dur; }
+    return { list: out, steady: Math.min(span, Math.max(t + 0.03, span * 0.8)) };
+  }
+  function ignite(now) {
+    const rnd = NEON.rng(0x9e3779b9 + 7919 * ++seedN);
+    ev.on = true; ev.t0 = now;
+    for (let r = 0; r < NR; r++) {
+      ev.from[r] = CUR[r];
+      ev.delay[r] = r < 2 ? rnd() * 0.11 : 0.72 + rnd() * 0.5;
+      ev.bursts[r] = makeBursts(rnd, 0.5 + rnd() * 0.1);
+    }
+  }
+  function extinguish(now) {
+    const rnd = NEON.rng(0x7f4a7c15 + 7919 * ++seedN);
+    ev.on = false; ev.t0 = now;
+    for (let r = 0; r < NR; r++) { ev.from[r] = CUR[r]; ev.delay[r] = rnd() * 0.05; }
+  }
+  /** the run's intensity at `now`, before any stutter */
+  function baseI(r, now) {
+    if (ev.t0 < -100) return ev.on ? 1 : 0;
+    const tau = now - ev.t0 - ev.delay[r];
+    if (ev.on) {
+      if (tau < 0) return ev.from[r] * (1 - sstep(0, 0.05, now - ev.t0));
+      const b = ev.bursts[r]; let v = sstep(b.steady, b.steady + 0.05, tau);
+      for (const [a, z, lv] of b.list) v = Math.max(v, lv * trap(tau, a, z, 0.012, 0.02));
+      return Math.max(v, ev.from[r] * Math.exp(-tau / 0.05));
+    }
+    if (tau < 0) return ev.from[r];
+    const v = ev.from[r] * Math.exp(-tau / 0.035); return v < 0.004 ? 0 : v;
+  }
+  // stutters: one run dips for 120 ms, from 3.8 s on, every 3.2 to 6.6 s (a seeded list)
+  const STUT = []; { const rnd = NEON.rng(0x2b1d5e); let t = 3.8; for (let i = 0; i < 400; i++) { STUT.push({ t, r: rnd() < 0.3 ? (rnd() < 0.5 ? 0 : 1) : 2 + ((rnd() * (NR - 2)) | 0) }); t += 3.2 + rnd() * 3.4; } }
+  const DIP = [[0, 1], [0.015, 0.15], [0.05, 0.15], [0.062, 0.65], [0.075, 0.55], [0.088, 0.15], [0.1, 0.15], [0.12, 1]];
+  const dipAt = (tau) => { if (tau < 0 || tau >= 0.12) return 1; for (let i = 1; i < DIP.length; i++) if (tau < DIP[i][0]) { const a = DIP[i - 1], b = DIP[i]; return a[1] + ((b[1] - a[1]) * (tau - a[0])) / (b[0] - a[0]); } return 1; };
+  function compute(now) {
+    for (let r = 0; r < NR; r++) CUR[r] = baseI(r, now);
+    for (let r = 0; r < NR; r++) I[r] = CUR[r];
+    if (!reduced && ev.on && now - ev.t0 > 2.4) for (const s of STUT) { if (s.t > now) break; if (now - s.t < 0.12) I[s.r] *= dipAt(now - s.t); }
+  }
+  const OMEGA = (2 * Math.PI) / 0.4;                       // the hover glow's spring: response 0.4 s
+  function stepBoost(dt) {
+    const d = boost - boostT, c = boostV + OMEGA * d, e = Math.exp(-OMEGA * dt);
+    boost = boostT + (d + c * dt) * e; boostV = (boostV - OMEGA * c * dt) * e;
+    if (Math.abs(boost - boostT) < 0.0005 && Math.abs(boostV) < 0.002) { boost = boostT; boostV = 0; }
+  }
+  api.toggle = () => {
+    api.on = !api.on; box.setAttribute('aria-checked', String(api.on));
+    if (reduced) { ev.t0 = -1e3; ev.on = api.on; compute(0); dirty = true; draw(); return; }
+    if (api.on) ignite(api.clock); else extinguish(api.clock);
+    dirty = true;
+  };
+  api.setOn = (on) => { if (api.on !== on) api.toggle(); };
+  api.isOn = () => api.on;
+
+  // ---- input ----
+  const real = (e) => { if (e.isTrusted) api.lastReal = api.clock; };
+  const pts = []; RUNS.forEach((r) => { for (let i = 0; i < r.pts.length; i += 3) pts.push(r.pts[i]); });
+  const aimBoost = (e) => {                                  // distance from the pointer to the nearest tube sets the glow target
+    const x = (e.clientX - box.getBoundingClientRect().left - ox) / u, y = (e.clientY - box.getBoundingClientRect().top - oy) / u;
+    let best = 1e9; for (const p of pts) { const d = (p[0] - x) * (p[0] - x) + (p[1] - y) * (p[1] - y); if (d < best) best = d; }
+    boostT = 1 - sstep(70, 240, Math.sqrt(best));
+  };
+  let down = null;
+  if (!reduced) {
+    box.addEventListener('pointermove', (e) => { real(e); aimBoost(e); });
+    box.addEventListener('pointerleave', (e) => { real(e); boostT = 0; down = null; });
+  }
+  box.addEventListener('pointerdown', (e) => { real(e); box.classList.remove('is-kb'); down = [e.clientX, e.clientY, e.pointerId]; if (!reduced) aimBoost(e); });
+  box.addEventListener('pointerup', (e) => {
+    real(e); if (!down) return;
+    const moved = Math.hypot(e.clientX - down[0], e.clientY - down[1]); down = null;
+    if (moved <= 8) api.toggle();
+    if (e.pointerType !== 'mouse') boostT = 0;
+  });
+  box.addEventListener('pointercancel', () => { down = null; boostT = 0; });
+  box.addEventListener('keydown', (e) => {
+    if (!e.isTrusted || (e.key !== ' ' && e.key !== 'Spacebar')) return;
+    e.preventDefault(); box.classList.add('is-kb'); real(e); api.toggle();
+  });
+  box.addEventListener('blur', () => box.classList.remove('is-kb'));
+
+  // ---------------------------------------------------------------------------------------
+  // WebGL 2
+  // ---------------------------------------------------------------------------------------
+  let gl = null, scale = 1, W = 1, H = 1, vao = null, floatRT = true, ES = 1, NL = 5;
+  const P = {}, tex = {}, RT = { E: [], Hh: [], B: [] };
+  let dirty = true, lastSig = '';
+  const build = (vsSrc, fsSrc, names) => {
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); return null; } return s; };
+    const vs = sh(gl.VERTEX_SHADER, vsSrc), fs = sh(gl.FRAGMENT_SHADER, fsSrc); if (!vs || !fs) return null;
+    const p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(p)); return null; }
+    const un = {}; names.forEach((n) => (un[n] = gl.getUniformLocation(p, n)));
+    return { p, u: un };
+  };
+  const setTex = (unit, t, target = gl.TEXTURE_2D) => { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(target, t); };
+  const param = (wrap) => [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
+  function makeRT(w, h) {
+    const t = gl.createTexture(); setTex(7, t);
+    if (floatRT) gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, w, h, 0, gl.RGBA, gl.HALF_FLOAT, null); else gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, w, h, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+    param(gl.CLAMP_TO_EDGE);
+    const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0);
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { t, f, w, h, ok };
+  }
+  const freeRT = (a) => a.forEach((r) => { if (r) { gl.deleteTexture(r.t); gl.deleteFramebuffer(r.f); } });
+  function initGL() {
+    gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+    if (!gl) return false;
+    floatRT = !!(gl.getExtension('EXT_color_buffer_float') || gl.getExtension('EXT_color_buffer_half_float'));
+    const U = ['u_field', 'u_fres', 'u_eres', 'u_px', 'u_es', 'u_boost', 'u_I', 'u_len'];
+    P.emit = build(NM_QV, NM_EMIT, U);
+    P.blur = build(NM_QV, NM_BLUR, ['u_src', 'u_dir']);
+    P.down = build(NM_QV, NM_DOWN, ['u_src']);
+    P.main = build(NM_QV, NM_MAIN, ['u_field', 'u_B0', 'u_B1', 'u_B2', 'u_B3', 'u_B4', 'u_pl', 'u_res', 'u_px', 'u_floorY', 'u_boost', 'u_es', 'u_plen', 'u_I', 'u_len', 'u_w', 'u_ww']);
+    if (!P.emit || !P.blur || !P.down || !P.main) return false;
+    vao = gl.createVertexArray(); gl.bindVertexArray(vao);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    tex.pl = gl.createTexture(); setTex(6, tex.pl); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R16F, 512, 512, 0, gl.RED, gl.FLOAT, NEON.plaster(512)); param(gl.REPEAT);
+    tex.field = gl.createTexture(); setTex(0, tex.field); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.NEAREST); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    return true;
+  }
+  api.webgl = !flat && initGL();
+  if (!api.webgl) { if (gl) { const c = document.createElement('canvas'); canvas.replaceWith(c); canvas = c; } gl = null; }
+
+  // ---------------------------------------------------------------------------------------
+  // The flat drawing, where there is no WebGL 2: the same runs, strokes in layers
+  // ---------------------------------------------------------------------------------------
+  let tmp = null;
+  function drawFlat() {
+    const g = canvas.getContext('2d'); if (!g) return;
+    const s = canvas.width / cssW, k = s * u, X0 = ox * s, Y0 = oy * s, fy = Y0 + FLOOR * k;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+    g.fillStyle = '#0b0c0d'; g.fillRect(0, 0, canvas.width, canvas.height);
+    g.setTransform(k, 0, 0, k, X0, Y0); g.lineCap = 'round'; g.lineJoin = 'round';
+    const path = (r, a, b) => { g.beginPath(); g.moveTo(r.pts[a][0], r.pts[a][1]); for (let i = a + 1; i <= b; i++) g.lineTo(r.pts[i][0], r.pts[i][1]); };
+    const col = (r, a) => (r.grp === 0 ? `rgba(184,255,0,${a})` : `rgba(235,242,255,${a})`);
+    const split = (r) => {      // [from, to, blocked] index ranges
+      const out = []; let a = 0, cur = r.blocks.length && r.blocks.some((b) => 0.5 >= b[0] && 0.5 < b[1]);
+      for (let i = 1; i < r.pts.length; i++) { const bl = r.blocks.some((b) => r.s[i] >= b[0] && r.s[i] < b[1]); if (bl !== cur) { out.push([a, i, cur]); a = i; cur = bl; } }
+      out.push([a, r.pts.length - 1, cur]); return out;
+    };
+    g.globalCompositeOperation = 'lighter';
+    RUNS.forEach((r) => { const v = I[r.id] * (1 + 0.2 * boost); if (v < 0.02) return; [[46, 0.022], [28, 0.045], [16, 0.08], [9, 0.14]].forEach(([w, a]) => { g.lineWidth = w; g.strokeStyle = col(r, a * v * (r.grp ? 0.8 : 1)); path(r, 0, r.pts.length - 1); g.stroke(); }); });
+    g.globalCompositeOperation = 'source-over';
+    RUNS.forEach((r) => {
+      const v = I[r.id] * (1 + 0.2 * boost);
+      split(r).forEach(([a, b, bl]) => {
+        path(r, a, b);
+        g.lineWidth = r.R * 2; g.strokeStyle = bl ? '#050606' : `rgb(${Math.round(44 * (1 - Math.min(v, 1)))},${Math.round(46 * (1 - Math.min(v, 1)))},${Math.round(49 * (1 - Math.min(v, 1)))})`; g.stroke();
+        if (!bl && v > 0.02) { g.lineWidth = r.R * 1.5; g.strokeStyle = col(r, Math.min(1, v)); g.stroke(); g.lineWidth = r.R * 0.6; g.strokeStyle = `rgba(255,255,235,${Math.min(1, v)})`; g.stroke(); }
+      });
+      if (!bl0(r)) { g.save(); g.translate(-r.R * 0.35, -r.R * 0.45); path(r, 0, r.pts.length - 1); g.lineWidth = r.R * 0.22; g.strokeStyle = `rgba(255,255,255,${0.5 - 0.3 * Math.min(v, 1)})`; g.stroke(); g.restore(); }
+      for (let e = 0; e < 2; e++) { const q = r.stubPts[e]; if (!q) continue; g.beginPath(); g.moveTo(q[0][0], q[0][1]); g.lineTo(q[1][0], q[1][1]); g.lineWidth = r.R * 1.5; g.strokeStyle = '#4a4a48'; g.stroke(); }
+    });
+    // the floor: the sign flipped about the wall's foot, faded out downwards
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    if (!tmp) tmp = document.createElement('canvas');
+    if (tmp.width !== canvas.width || tmp.height !== canvas.height) { tmp.width = canvas.width; tmp.height = canvas.height; }
+    const h = tmp.getContext('2d'); h.setTransform(1, 0, 0, 1, 0, 0); h.clearRect(0, 0, tmp.width, tmp.height);
+    const fh = Math.max(1, canvas.height - fy);
+    h.save(); h.beginPath(); h.rect(0, fy, tmp.width, fh); h.clip(); h.translate(0, 2 * fy); h.scale(1, -1); h.drawImage(canvas, 0, 0); h.restore();
+    h.globalCompositeOperation = 'destination-in'; const gr = h.createLinearGradient(0, fy, 0, fy + Math.min(fh, 110 * k)); gr.addColorStop(0, 'rgba(0,0,0,0.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); h.fillStyle = gr; h.fillRect(0, fy, tmp.width, fh); h.globalCompositeOperation = 'source-over';
+    g.fillStyle = '#0e0f11'; g.fillRect(0, fy, canvas.width, fh);
+    g.globalCompositeOperation = 'lighter'; g.drawImage(tmp, 0, 0); g.globalCompositeOperation = 'source-over';
+  }
+  const bl0 = (r) => r.dot;
+
+  // ---------------------------------------------------------------------------------------
+  // Size, quality, the render
+  // ---------------------------------------------------------------------------------------
+  let scaleK = 1;
+  function resize() {
+    measure();
+    const q = QUAL[api.qIndex];
+    scale = Math.min(devicePixelRatio || 1, small ? 1 : 2) * q.dpr;
+    scale = Math.min(scale, Math.sqrt(2.6e6 / (cssW * cssH)));
+    canvas.width = Math.max(1, Math.round(cssW * scale)); canvas.height = Math.max(1, Math.round(cssH * scale));
+    W = canvas.width; H = canvas.height; scaleK = (W / cssW) * u;        // canvas px per design px
+    dirty = true; lastSig = '';
+    if (!gl) return;
+    NL = q.lv;
+    // the field, at canvas size
+    const F = NEON.bake(W, H, scaleK, (ox * W) / cssW, (oy * H) / cssH);
+    setTex(0, tex.field); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, W, H, 0, gl.RGBA, gl.FLOAT, F);
+    // the pyramid, in design pixels: level 0 is half the design frame's size as the frame shows it
+    freeRT(RT.E); freeRT(RT.Hh); freeRT(RT.B); RT.E = []; RT.Hh = []; RT.B = [];
+    const ew = Math.max(8, Math.round(cssW / u / 2)), eh = Math.max(8, Math.round(cssH / u / 2));
+    for (let k = 0; k < 5; k++) {
+      const w = Math.max(2, ew >> k), h = Math.max(2, eh >> k);
+      RT.E.push(makeRT(w, h)); RT.Hh.push(makeRT(w, h)); RT.B.push(makeRT(w, h));
+    }
+    if (floatRT && !RT.E.every((r) => r.ok) ) { floatRT = false; freeRT(RT.E); freeRT(RT.Hh); freeRT(RT.B); RT.E = []; RT.Hh = []; RT.B = []; for (let k = 0; k < 5; k++) { const w = Math.max(2, ew >> k), h = Math.max(2, eh >> k); RT.E.push(makeRT(w, h)); RT.Hh.push(makeRT(w, h)); RT.B.push(makeRT(w, h)); } }
+    ES = floatRT ? 1 : 0.25;
+  }
+  const LEN = new Float32Array(32); RUNS.forEach((r) => { LEN[r.id] = r.closed ? 0 : r.L; });
+  const wB = new Float32Array(5), wW = new Float32Array(5);
+  function pass(prog, rt) { gl.useProgram(prog.p); gl.bindFramebuffer(gl.FRAMEBUFFER, rt ? rt.f : null); gl.viewport(0, 0, rt ? rt.w : W, rt ? rt.h : H); }
+  function draw() {
+    if (!api.webgl) { drawFlat(); return; }
+    const bo = 1 + 0.2 * boost;
+    gl.disable(gl.BLEND); gl.bindVertexArray(vao);
+    setTex(0, tex.field);
+    // 1. the light each run gives off
+    pass(P.emit, RT.E[0]); const e = P.emit.u;
+    gl.uniform1i(e.u_field, 0); gl.uniform2f(e.u_fres, W, H); gl.uniform2f(e.u_eres, RT.E[0].w, RT.E[0].h); gl.uniform1f(e.u_px, scaleK); gl.uniform1f(e.u_es, ES); gl.uniform1f(e.u_boost, bo);
+    gl.uniform1fv(e.u_I, I); gl.uniform1fv(e.u_len, LEN); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    // 2. the pyramid
+    for (let k = 0; k < NL; k++) {
+      if (k > 0) { pass(P.down, RT.E[k]); setTex(7, RT.B[k - 1].t); gl.uniform1i(P.down.u.u_src, 7); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+      const w = RT.E[k].w, h = RT.E[k].h;
+      pass(P.blur, RT.Hh[k]); setTex(7, RT.E[k].t); gl.uniform1i(P.blur.u.u_src, 7); gl.uniform2f(P.blur.u.u_dir, 1 / w, 0); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      pass(P.blur, RT.B[k]); setTex(7, RT.Hh[k].t); gl.uniform1i(P.blur.u.u_src, 7); gl.uniform2f(P.blur.u.u_dir, 0, 1 / h); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    }
+    // 3. wall, floor and tubes
+    pass(P.main, null); const m = P.main.u;
+    for (let k = 0; k < 5; k++) { setTex(1 + k, RT.B[Math.min(k, NL - 1)].t); gl.uniform1i(m['u_B' + k], 1 + k); wB[k] = k < NL ? BLOOM[k] : 0; wW[k] = k < NL ? WALLW[k] : 0; }
+    gl.uniform1i(m.u_field, 0); gl.uniform1i(m.u_pl, 6);
+    gl.uniform2f(m.u_res, W, H); gl.uniform1f(m.u_px, scaleK); gl.uniform1f(m.u_floorY, ((oy + FLOOR * u) * H) / cssH); gl.uniform1f(m.u_boost, bo); gl.uniform1f(m.u_es, ES); gl.uniform1f(m.u_plen, 460 * scaleK);
+    gl.uniform1fv(m.u_I, I); gl.uniform1fv(m.u_len, LEN); gl.uniform1fv(m.u_w, wB); gl.uniform1fv(m.u_ww, wW);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  const deltas = [];
+  const watch = (ms) => {
+    if (lock) return;
+    if (ms > 250) { deltas.length = 0; return; }
+    deltas.push(ms);
+    if (deltas.length < 40) return;
+    const med = deltas.slice().sort((a, b) => a - b)[20]; deltas.length = 0;
+    if (med > 26 && api.qIndex < QUAL.length - 1) { api.qIndex++; resize(); }
+  };
+  api.stats = () => ({ qIndex: api.qIndex, scale: +scale.toFixed(2), canvas: [W, H], clock: +api.clock.toFixed(2), webgl: api.webgl, on: api.on, floatRT, I: Array.from(I.slice(0, NR)).map((v) => +v.toFixed(2)), boost: +boost.toFixed(3) });
+
+  // ---- the loop: real elapsed time in; stopped when off screen or hidden; a frame is redrawn only when the light changed ----
+  let raf = 0, last = 0, onScreen = true, frames = 0, manual = false;
+  api.onFrame = null;
+  function advance(ms) {
+    const dt = Math.min(0.1, ms / 1000);
+    api.clock += dt; stepBoost(dt);
+    compute(api.clock);
+    if (api.onFrame) api.onFrame(api.clock);
+    const sig = Array.from(I.subarray(0, NR), (v) => v.toFixed(3)).join() + boost.toFixed(4);
+    if (dirty || sig !== lastSig) { lastSig = sig; dirty = false; draw(); }
+  }
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const ms = now - last; last = now;
+    if (++frames > 12) watch(ms);
+    advance(ms);
+  }
+  const run = () => { if (raf || reduced || manual || !onScreen || document.hidden) return; last = performance.now(); raf = requestAnimationFrame(frame); };
+  const halt = () => { cancelAnimationFrame(raf); raf = 0; };
+  const sync = () => (onScreen && !document.hidden ? run() : halt());
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) new IntersectionObserver((en) => { onScreen = en[en.length - 1].isIntersecting; sync(); }).observe(box);
+  if ('ResizeObserver' in window) new ResizeObserver(() => { resize(); compute(api.clock); if (reduced || !raf) draw(); }).observe(box);
+  else addEventListener('resize', () => { resize(); compute(api.clock); if (reduced || !raf) draw(); });
+  api.restart = () => { api.clock = 0; ev.t0 = -1e3; ev.on = true; api.on = true; box.setAttribute('aria-checked', 'true'); boost = boostT = boostV = 0; compute(0); dirty = true; draw(); };
+  api.manual = (on) => { manual = on; if (on) halt(); else run(); };
+  api.tick = (ms) => advance(ms);
+
+  resize(); compute(0); draw();                          // the thumbnail: fully lit, drawn at once, before the first stutter (3.8 s)
+  if (!reduced) run();
+  return api;
+}
+</script>
+
+<script>
+/* harness glue: the ghost, and the loop registration. The ghost is a drawn arrow that dispatches real pointer events at the frame. */
+(() => {
+  const box = document.getElementById('nm'), canvas = document.getElementById('nm-canvas');
+  const nm = (window.__nm = NeonMark(box, canvas));
+  const reduced = QM.reduced;
+
+  // frame fractions: it waits over the floor at the lower right, comes in to the empty wall right of the leaf, clicks off, clicks on, leaves
+  const REST_G = [0.9, 0.93], HOVER = [0.76, 0.3];
+  const ease = QM.bezier(0.65, 0, 0.35, 1);
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const T = { arrive: 1.1, off: 2.2, on: 4.0, leave: 5.4, leaveDur: 1.0 };
+  const END_T = T.leave + T.leaveDur, START_T = 4.3, PERIOD = 17;
+  function pose(tau) {
+    if (tau < T.arrive) return mix(REST_G, HOVER, ease(tau / T.arrive));
+    if (tau < T.leave) return HOVER;
+    return mix(HOVER, REST_G, ease(Math.min(1, (tau - T.leave) / T.leaveDur)));
+  }
+  let ghostOn = false, hovering = false, t0 = START_T, did = { off: false, on: false }, ghostOff = false;
+  const fire = (type, x, y) => box.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: 71 }));
+  const click = (x, y) => { fire('pointerdown', x, y); fire('pointerup', x, y); };
+  const stop = (leave = true) => {
+    if (!ghostOn) return;
+    ghostOn = false; if (hovering && leave) fire('pointerleave', 0, 0); hovering = false; QM.ghostHide();
+    if (ghostOff) { ghostOff = false; nm.setOn(true); }                   // it had the sign off: it switches it back on
+    did = { off: false, on: false };
+  };
+  nm.onFrame = (t) => {
+    if (reduced) return;
+    const idle = t - nm.lastReal;
+    if (idle < 4.5) { stop(false); t0 = Math.max(START_T, t + 4.5 - idle); return; }
+    let tau = t - t0; if (tau < 0) return;
+    if (tau >= PERIOD) { t0 += Math.floor(tau / PERIOD) * PERIOD; tau = t - t0; }
+    if (tau >= END_T) { stop(); return; }
+    const [x, y] = pose(tau), [cx, cy] = nm.toClient(x, y);
+    if (!ghostOn) { ghostOn = true; const r = nm.toClient(...REST_G); QM.ghostAt(r[0] - 1.5, r[1] - 1.5); QM.ghostShow(); }
+    QM.ghostAt(cx - 1.5, cy - 1.5);
+    if (tau >= 0.6 && tau < T.leave) { fire('pointermove', cx, cy); hovering = true; } else if (hovering) { fire('pointerleave', cx, cy); hovering = false; }
+    if (tau >= T.off && !did.off) { did.off = true; if (nm.isOn()) { click(cx, cy); ghostOff = true; } }
+    if (tau >= T.on && !did.on) { did.on = true; if (!nm.isOn()) { click(cx, cy); ghostOff = false; } }
+  };
+  QM.demo({ kind: 'loop', restart() { stop(); did = { off: false, on: false }; ghostOff = false; t0 = START_T; nm.restart(); } });
+})();
+</script>
+</body>
+</html>

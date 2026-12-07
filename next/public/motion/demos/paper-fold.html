@@ -1,0 +1,768 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paper fold · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "paper-fold",
+  "title": "Paper fold",
+  "group": "studio",
+  "added": "2026-12-07",
+  "cat": "brand",
+  "order": 40,
+  "kind": "loop",
+  "tone": "paper",
+  "shot": 9000,
+  "line": "1 sheet · 9 folds · 50 panels on 85 creases · F 3 × 4",
+  "summary": "Forma's F folded out of one square sheet of paper, with nothing cut. A flat sheet with its creases showing as soft lines is pleated into a strip, the strip is turned on 45 degree creases and doubled back at both ends of the stem, and the result, flat-folded, is the F: three bars on the 3 x 4 grid. Every fold is a hinge rotation of the panels beyond a crease about a real axis, in nine staged moves that start quick and end in a slow press. The paper is a duplex board, white on both faces with a lime core, so lime is only a hairline: the cut ends of the stacked layers and the spiral inside each rolled bend. Real thickness (every layer is a slab of its own, with a hair of air between layers), a soft studio with a long soft shadow, visible fibre, and a low three-quarter camera that that orbits about 25 degrees and tilts a little with the pointer. Fold, hold, unfold, repeat.",
+  "spec": [
+    ["Mark", "Forma's F from demos/clear-space.html, three bars on a 3 x 4 grid in units of x: stem 1 x wide and 4 x tall, top arm 3 x long, middle arm 2 x long, bars 1 x thick, gaps 1 x. Here the bars are strips of paper 1 x wide, so the F is drawn exactly in whole cells; the pill ends are not rounded: the tips of the two arms are the paper's cut edge (square), the top and the foot of the stem are fold edges (a rounded edge of paper, the stack of bends)"],
+    ["Honest folding", "no cuts, no stretch. The strip is 1 x wide and 10 x long (the F's centre line: from the middle arm's tip west 1.5, south 1.5 to the foot, back up 4 to the top, down 0.5, east 2.5 to the top arm's tip; the stem is covered by a straight pass so its edge has no notch). A 10 x 10 sheet pleats into that strip: 10 layers. I checked the folded result in a plain script: the union of the 50 panels is the F's 7 cells exactly (0 left over, 0 missing), and no two panels share space"],
+    ["Crease pattern", "10 x 10 sheet, u to the right, v up, one column per unit. Vertical creases at u = 1 to 9 (the pleats, valley and mountain alternate on the white face). In every column four more creases: v = 3 and v = 7 straight across (the two hair-pins, the foot and the top of the stem), and two 45 degree creases, v from 1 to 2 and v from 7 to 8, which run opposite ways in neighbouring columns because the pleats mirror the column. 45 columns of panels, split by the creases into 50 panels, 85 hinges"],
+    ["Folds (9)", "1 the right half goes over the left (u = 5), 2 to 5 the four pleats that make it a 1 x 10 strip of 10 layers (x = 1, 0, 1, 0 of the stack), 6 the free end turns east on a 45 degree crease (the top arm), 7 the hair-pin at the top of the stem, 8 the hair-pin at the foot, 9 the first turn, which carries everything folded so far up over the middle arm. 1.8 s, 1.3, 1.1, 0.95, 0.85, 0.95, 1.0, 1.2, 1.5, 80 ms apart"],
+    ["Kinematics", "fold i rotates every panel beyond its crease by pi about a fixed world axis (a line above the stack, found from the folded flat state before it), so all layers of a pleat nest like concentric loops; the axis sits above every layer it crosses plus a bend radius, and high enough that the flap lands above whatever it lands on. A panel's pose is the product of the rotations of the folds it moves with, so the whole piece is one function of one number t, the creases cannot tear (checked at build: every hinge joins a fixed panel to a moving one, no other hinge does), and the bend of each hinge is drawn as a half cylinder of its own radius (a shell that grows with the angle)"],
+    ["Motion", "each fold's angle follows cubic-bezier(.22, .32, .10, 1): a quick move, then a long slow press that never overshoots. The folds run in sequence (a fold's axis is defined on the folded state before it, so they do not overlap); the unfold runs the same nine in reverse order at half the time, with an ease in and out"],
+    ["Paper", "MeshPhysicalMaterial, a duplex board: white on both faces, a lime core. Each layer is a slab 0.0105 thick (about 0.5 mm on a 21 cm sheet; thick enough for the core to read), drawn 8 % thinner than its pitch so stacked layers never share a plane. The cut edge of every slab and the ends of every bend are three bands, skin, lime core (84 % of the thickness), skin, so the core shows as a thin lime line on the stacked ends of the arms and as a spiral in each roll. Fibre and mottling in the colour map, a bump map of 24 000 fibres, and every crease from the real crease list as a soft dark valley with a lit ridge beside it; a little emissive and a back fill so a standing leaf keeps its paper tone"],
+    ["Render", "studio environment from emissive panels (PMREM), one wide spot key whose cone follows the paper (a gradient across the sheet) with a soft shadow, GTAO for the seams between layers, SMAA, the luminance-preserving tone map of demos/lens-teardown.html (lime stays lime, the page is exactly white); a long soft key shadow (PCF with a wide radius) plus neutral grey contact AO drawn each frame from the paper's real footprint (tight and wide blur, weighted by height), and a warm back fill for the light a thin sheet lets through"],
+    ["Camera", "a long lens (22 degrees) at a low three-quarter angle (36 degrees above the table, rising to 44 when the F is held so the mark reads). The orbit is 26 degrees (from -11 to +15) and follows how far the paper is folded, back again on the unfold; the target and the distance are a smoothed table of the loop (the bounding box of the paper at every tenth of a second, with the flaps in flight inside the frame), so the camera pushes in as the sheet shrinks to the F. The pointer tilts it up to 7 degrees (critically damped spring, 0.7 s); arrow keys do the same"],
+    ["Ghost", "from about 5 s a drawn arrow lazily draws a figure across the frame and tilts the camera with real pointer events; a real mouse, touch or key takes over at once, and the ghost resumes after 4.5 s"],
+    ["Quality", "the loop clock advances by at most 0.12 s a frame, so a slow machine slows the fold, never skips it; if the median frame is over 26 ms the next step is taken, never back up: smaller AO, no AO, pixel ratio 1. Paused off screen and in a hidden tab. Without WebGL a still drawing of the folded F"],
+    ["Reduced motion", "the folded F, still, no loop, no ghost; arrow keys still tilt it"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-07"],
+  "where": "A brand launch page's hero or a reel's mid-point: the mark as one sheet of paper that folds itself into the logo.",
+  "rules": [
+    "Needs three.js r160 and the extras bundle (kit/three-plus.js, global THREE: EffectComposer, GTAOPass, OutputPass, SMAAPass, ShaderPass); classic script, nothing else. Falls back to a plain render if a pass fails, and to a drawing without WebGL.",
+    "One sheet, no cuts: every fold rotates whole panels about a crease, and the build refuses a pattern in which a hinge would tear. The F is made of the strip's own layers; nothing is added.",
+    "Lime is a hairline: the board is white on both faces with a lime core, so lime shows only on the cut ends of stacked layers and inside the rolled bends, never as a surface.",
+    "The F's geometry is Forma's (3 x 4, bars 1 x, gaps 1 x), with square tips where the strip is cut.",
+    "Every pose is a function of the loop clock t; the thumbnail is built at load by setting t, not by waiting for a timer."
+  ],
+  "tags": ["three.js", "3D", "paper", "origami", "fold", "brand", "mark", "hinge"],
+  "preview": { "secs": 12, "speed": 2.2, "skip": 1800 }
+}
+</script>
+<style data-code>
+/* Paper fold. One canvas fills the frame; the page is exactly white. */
+.pf { position: absolute; inset: 0; background: #fff; overflow: hidden; user-select: none; -webkit-user-select: none; outline: none; }
+.pf canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: pan-y; cursor: grab; }
+/* the keyboard ring appears only after real key input (set by script), never from :focus-visible */
+.pf.is-kb:focus { box-shadow: inset 0 0 0 2px #121417; }
+</style>
+<style>
+  html, body { height: 100%; background: #fff; }
+  .qm-stage { padding: 0; display: block; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="pf" id="pf" role="img" aria-label="One square sheet of white paper with a lime core folds itself, crease by crease, into Forma's F, holds, and unfolds again" tabindex="0">
+  <canvas id="pf-cv"></canvas>
+</div>
+<!-- /code -->
+</main>
+<script src="../kit/three-plus.js"></script>
+<script src="../kit/stage.js"></script>
+<script data-code>
+/* ===== Paper fold: the sheet, its creases and the nine folds (pure maths, no DOM) ==========================================================================
+   THE MARK. Forma's F (demos/clear-space.html), in units of x, bars 1 x thick: stem 1 x wide and 4 x tall, top arm 3 x long, middle arm 2 x long, gaps 1 x.
+   Here the bars are strips of paper 1 x wide, so the F is exact in whole cells. Its pill ends are squared: the tips of the arms are the strip's cut end.
+
+        F (x right, y up)              the strip's centre line, 10 long, starting at the middle arm's tip A
+        +---+---+---+  y 4                 A (2, 1.5) --west 1.5--> J (0.5, 1.5) --south 1.5--> foot (0.5, 0)   fold edge: the foot is a hair-pin
+        |   top arm  |                      foot --north 4--> top (0.5, 4)                                       fold edge: the top is a hair-pin
+        +---+---+---+  y 3                 top --south 0.5--> corner (0.5, 3.5) --east 2.5--> B (3, 3.5)         the top arm's tip is the cut end
+        |   |                           The stem is a straight pass, so its left edge has no notch where the middle arm leaves it.
+        +---+---+      y 2                Total 10: the sheet is 10 x 10, pleated into 10 layers.
+        |  mid arm |
+        +---+---+      y 1
+        |   |
+        +---+          y 0
+        x 0   1   2   3
+
+   THE CREASE PATTERN (sheet coordinates u right, v up, 10 x 10, one column per unit; a column of the sheet is a layer of the strip):
+     verticals   u = 1 ... 9        full height: the pleats (valley and mountain alternate on the white face)
+     in column c, along the strip (stack frame x across 0..1, y along 0..10; column c maps to the sheet by u = c + x for even c, c + 1 - x for odd c):
+        y = 3          straight across      hair-pin at the foot      (the strip folds back on itself)
+        y = 7          straight across      hair-pin at the top
+        y = 1 .. 2     45 degrees           the first turn            (north-west to south-east in the stack frame)
+        y = 7 .. 8     45 degrees           the turn of the top arm   (south-west to north-east)
+     Because odd columns are mirrored by the pleats, the 45 degree creases run opposite ways in neighbouring columns: a zigzag across the sheet.
+     50 panels (10 columns x 5 bands), 85 creases.
+
+   THE FOLDS. Everything is a rotation by pi about a fixed world axis, applied to every panel beyond a crease, in this order:
+     1  u = 5          the right half goes over the left            (2 layers, 5 wide)
+     2  x = 1          pleat                                        (the remaining flap goes over, 4 layers)
+     3  x = 0          pleat                                        (10 layers across 5, then 3, then 1 ...)
+     4  x = 1          pleat
+     5  x = 0          pleat                                        (a 1 x 10 strip, 10 layers)
+     6  the 45 degree crease at y = 7.5       the free end turns east: the top arm
+     7  the hair-pin at y = 7                 the top of the stem
+     8  the hair-pin at y = 3                 the foot of the stem
+     9  the 45 degree crease at y = 1.5       the first turn: all folded so far goes over onto the middle arm
+   The strip is folded from its free end inwards, so each flap is small when it moves. Order is free for the end result; this one keeps every flap compact. */
+function makeOrigami(opt) {
+  const D = opt.thick, RB = opt.bend, GAPZ = 0.0015;
+  /* ---- 4 x 4 matrices (row major) ---- */
+  const mul = (a, b) => { const o = new Array(16).fill(0); for (let r = 0; r < 4; r++) for (let c = 0; c < 4; c++) { let s = 0; for (let k = 0; k < 4; k++) s += a[r*4+k] * b[k*4+c]; o[r*4+c] = s; } return o; };
+  const ap = (m, p) => [m[0]*p[0]+m[1]*p[1]+m[2]*p[2]+m[3], m[4]*p[0]+m[5]*p[1]+m[6]*p[2]+m[7], m[8]*p[0]+m[9]*p[1]+m[10]*p[2]+m[11]];
+  const trans = (x, y, z) => [1,0,0,x, 0,1,0,y, 0,0,1,z, 0,0,0,1];
+  // rotation by ang about the line through p with unit direction d
+  const rot = (p, d, ang) => {
+    const c = Math.cos(ang), s = Math.sin(ang), C = 1 - c, [x, y, z] = d;
+    const R = [c+x*x*C, x*y*C-z*s, x*z*C+y*s, y*x*C+z*s, c+y*y*C, y*z*C-x*s, z*x*C-y*s, z*y*C+x*s, c+z*z*C];
+    return [R[0],R[1],R[2], p[0]-(R[0]*p[0]+R[1]*p[1]+R[2]*p[2]), R[3],R[4],R[5], p[1]-(R[3]*p[0]+R[4]*p[1]+R[5]*p[2]), R[6],R[7],R[8], p[2]-(R[6]*p[0]+R[7]*p[1]+R[8]*p[2]), 0,0,0,1];
+  };
+  /* ---- convex polygons ---- */
+  const area2 = (P) => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i+1) % P.length]; a += p[0]*q[1] - q[0]*p[1]; } return a / 2; };
+  const ccw = (P) => (area2(P) < 0 ? P.slice().reverse() : P);
+  const clipPoly = (S, C) => {
+    let out = S;
+    for (let i = 0; i < C.length && out.length; i++) {
+      const a = C[i], b = C[(i+1) % C.length], inp = out; out = [];
+      const side = (p) => (b[0]-a[0])*(p[1]-a[1]) - (b[1]-a[1])*(p[0]-a[0]);
+      for (let j = 0; j < inp.length; j++) {
+        const p = inp[j], q = inp[(j+1) % inp.length], sp = side(p), sq = side(q);
+        if (sp >= 0) out.push(p);
+        if ((sp >= 0) !== (sq >= 0)) { const t = sp / (sp - sq); out.push([p[0]+(q[0]-p[0])*t, p[1]+(q[1]-p[1])*t]); }
+      }
+    }
+    return out;
+  };
+  const overlap = (P, Q) => { const c = clipPoly(P, Q); return c.length > 2 ? Math.abs(area2(c)) : 0; };
+  const len = (a, b) => Math.hypot(b[0]-a[0], b[1]-a[1]);
+  const unit = (a, b) => { const l = len(a, b); return [(b[0]-a[0])/l, (b[1]-a[1])/l]; };
+
+  /* ---- the strip's centre line in the F's frame, and its creases unrolled into the straight strip's own frame ---- */
+  const PATH = opt.path, PLEAT = opt.pleat, NPL = PLEAT.length;
+  const NC = Math.round(PATH.slice(1).reduce((a, p, i) => a + len(PATH[i], p), 0));
+  const turns = []; let TROOT;
+  { const A = (T, p) => [T[0]*p[0]+T[1]*p[1]+T[2], T[3]*p[0]+T[4]*p[1]+T[5]];
+    const AV = (T, v) => [T[0]*v[0]+T[1]*v[1], T[3]*v[0]+T[4]*v[1]];
+    const M2 = (X, Y) => [X[0]*Y[0]+X[1]*Y[3], X[0]*Y[1]+X[1]*Y[4], X[0]*Y[2]+X[1]*Y[5]+X[2], X[3]*Y[0]+X[4]*Y[3], X[3]*Y[1]+X[4]*Y[4], X[3]*Y[2]+X[4]*Y[5]+X[5]];
+    const inv = (T) => { const det = T[0]*T[4]-T[1]*T[3], a = T[4]/det, b = -T[1]/det, c = -T[3]/det, d = T[0]/det; return [a, b, -(a*T[2]+b*T[5]), c, d, -(c*T[2]+d*T[5])]; };
+    const d0 = unit(PATH[0], PATH[1]), r0 = [d0[1], -d0[0]];
+    TROOT = [r0[0], d0[0], PATH[0][0] - 0.5 * r0[0], r0[1], d0[1], PATH[0][1] - 0.5 * r0[1]];   // the strip's own frame -> the F's frame
+    let T = TROOT, s = 0;
+    for (let i = 1; i < PATH.length - 1; i++) {
+      const V = PATH[i], dIn = unit(PATH[i-1], V), dOut = unit(V, PATH[i+1]);
+      s += len(PATH[i-1], V);
+      const hair = dIn[0]*dOut[0] + dIn[1]*dOut[1] < -0.5;
+      const e = hair ? [-dIn[1], dIn[0]] : (() => { const x = dIn[0]+dOut[0], y = dIn[1]+dOut[1], l = Math.hypot(x, y); return [x/l, y/l]; })();
+      const Ti = inv(T), q = A(Ti, V), qe = AV(Ti, e);
+      turns.push({ s, q, e: qe, hair });
+      const ex = qe[0], ey = qe[1], Rt = [2*ex*ex-1, 2*ex*ey, 0, 2*ex*ey, 2*ey*ey-1, 0];
+      Rt[2] = q[0] - (Rt[0]*q[0] + Rt[1]*q[1]); Rt[5] = q[1] - (Rt[3]*q[0] + Rt[4]*q[1]);
+      T = M2(T, Rt);
+    }
+  }
+  const SEG = turns.map((t) => { const [qx, qy] = t.q, [ex, ey] = t.e; if (Math.abs(ey) < 1e-9) return [[0, qy], [1, qy]]; const k0 = -qx / ex, k1 = (1 - qx) / ex; return [[0, qy + ey * k0], [1, qy + ey * k1]]; });
+
+  /* ---- panels: column c is a layer of the strip (x = u - c for even c, c + 1 - u for odd c); four more creases cut each column into 5 bands ---- */
+  const toSheet = (c, x) => (c % 2 === 0 ? x + c : c + 1 - x);
+  const NB = SEG.length + 1, pieces = [], edges = [], pid = (c, k) => c * NB + k;
+  const bandLo = (k) => (k === 0 ? [[0, 0], [1, 0]] : SEG[k-1]), bandHi = (k) => (k === NB - 1 ? [[0, NC], [1, NC]] : SEG[k]);
+  for (let c = 0; c < NC; c++) for (let k = 0; k < NB; k++) {
+    const lo = bandLo(k), hi = bandHi(k);
+    const poly = ccw([lo[0], lo[1], hi[1], hi[0]].map(([x, y]) => [toSheet(c, x), y]));
+    pieces.push({ id: pid(c, k), c, k, poly, centroid: poly.reduce((a, p) => [a[0] + p[0] / poly.length, a[1] + p[1] / poly.length], [0, 0]) });
+  }
+  for (let c = 0; c < NC; c++) for (let k = 0; k < NB; k++) {
+    if (k < NB - 1) edges.push({ a: pid(c, k), b: pid(c, k + 1), seg: SEG[k].map(([x, y]) => [toSheet(c, x), y]), fold: NPL + NB - 1 - k, type: 'd' });
+    if (c < NC - 1) { const lo = bandLo(k), hi = bandHi(k), xs = c % 2 === 0 ? 1 : 0, u = c + 1; edges.push({ a: pid(c, k), b: pid(c + 1, k), seg: [[u, lo[xs][1]], [u, hi[xs][1]]], fold: 0, type: 'v', u }); }
+  }
+  const ROOT = pid(0, 0);
+
+  /* ---- the folds: each a rotation by pi about a world axis, found on the flat-folded state left by the folds before it ---- */
+  const FOLDS = [], base = trans(0, 0, D / 2), state = pieces.map(() => base);
+  const worldPoly = (m, P) => P.poly.map(([u, v]) => ap(m, [u, v, 0]).slice(0, 2));
+  function addFold(i, spec) {
+    if (spec.x != null) edges.forEach((e) => { if (e.type === 'v' && !e.fold) { const wa = ap(state[e.a], [e.seg[0][0], e.seg[0][1], 0]), wb = ap(state[e.a], [e.seg[1][0], e.seg[1][1], 0]); if (Math.abs(wa[0] - spec.x) < 1e-6 && Math.abs(wb[0] - spec.x) < 1e-6) e.fold = i; } });
+    const es = edges.filter((e) => e.fold === i), f = { i, edges: es };
+    const e0 = es[0], wa = e0.seg.map(([u, v]) => ap(state[e0.a], [u, v, 0]));
+    const p = [wa[0][0], wa[0][1]], dl = Math.hypot(wa[1][0]-wa[0][0], wa[1][1]-wa[0][1]), d = [(wa[1][0]-wa[0][0])/dl, (wa[1][1]-wa[0][1])/dl];
+    const side = (w) => (w[0]-p[0])*(-d[1]) + (w[1]-p[1])*d[0];
+    es.forEach((e) => [state[e.a], state[e.b]].forEach((M) => e.seg.forEach(([u, v]) => { if (Math.abs(side(ap(M, [u, v, 0]))) > 1e-6) throw new Error('fold ' + i + ': a crease is off the line'); })));
+    let moving;
+    if (spec.graph) {                                                 // the strip's turns: everything not joined to the root once these creases are cut
+      const cut = new Set(es), adj = pieces.map(() => []);
+      edges.forEach((e) => { if (!cut.has(e)) { adj[e.a].push(e.b); adj[e.b].push(e.a); } });
+      const seen = new Set([ROOT]), q = [ROOT];
+      while (q.length) { const x = q.pop(); adj[x].forEach((y) => { if (!seen.has(y)) { seen.add(y); q.push(y); } }); }
+      moving = new Set(pieces.filter((P) => !seen.has(P.id)).map((P) => P.id));
+    } else {                                                          // a pleat: the side of the line the hint points to
+      moving = new Set(pieces.filter((P) => { const w = ap(state[P.id], [P.centroid[0], P.centroid[1], 0]); return (w[0]-p[0])*spec.dir[0] + (w[1]-p[1])*spec.dir[1] > 0; }).map((P) => P.id));
+    }
+    let nsum = 0; moving.forEach((id) => { nsum += side(ap(state[id], [pieces[id].centroid[0], pieces[id].centroid[1], 0])); });
+    const nS = nsum > 0 ? 1 : -1, n = [-d[1] * nS, d[0] * nS];
+    // no hinge may tear: the creases of this fold join a fixed panel to a moving one, no other hinge does
+    edges.forEach((e) => { const cut = es.includes(e), cross = moving.has(e.a) !== moving.has(e.b); if (cut !== cross) throw new Error('fold ' + i + ': hinge ' + e.a + '-' + e.b + (cut ? ' does not cross' : ' would tear')); });
+    // the axis: above the top of every layer the crease crosses, and high enough that each flap lands above what it lands on
+    const zOf = (id) => ap(state[id], [0, 0, 0])[2];
+    let zax = -1e9;
+    es.forEach((e) => { const fx = moving.has(e.a) ? e.b : e.a; zax = Math.max(zax, zOf(fx) + D / 2 + RB); });
+    const mir = (w) => { const s = side(w); return [w[0] - 2 * s * (-d[1]), w[1] - 2 * s * d[0]]; };
+    const fixedIds = pieces.filter((P) => !moving.has(P.id)).map((P) => P.id);
+    moving.forEach((mid) => {
+      const mp = ccw(worldPoly(state[mid], pieces[mid]).map(mir));
+      fixedIds.forEach((fid) => { if (overlap(mp, ccw(worldPoly(state[fid], pieces[fid]))) > 1e-5) zax = Math.max(zax, (zOf(mid) + zOf(fid) + D + GAPZ) / 2); });
+    });
+    const dz = d[0] * n[1] - d[1] * n[0];                             // the moving side lifts toward +z
+    f.axis = { p: [p[0], p[1], zax], d: [d[0], d[1], 0], s: dz > 0 ? 1 : -1 };
+    f.moving = moving;
+    f.shells = es.map((e) => {                                         // one bend per crease, in the frame of the panel that stays
+      const fx = moving.has(e.a) ? e.b : e.a, M = state[fx];
+      const Rt = [M[0], M[4], M[8], M[1], M[5], M[9], M[2], M[6], M[10]];      // the transpose of M's rotation
+      const toLocal = (q) => { const v = [q[0]-M[3], q[1]-M[7], q[2]-M[11]]; return [Rt[0]*v[0]+Rt[1]*v[1]+Rt[2]*v[2], Rt[3]*v[0]+Rt[4]*v[1]+Rt[5]*v[2], Rt[6]*v[0]+Rt[7]*v[1]+Rt[8]*v[2]]; };
+      const dv = f.axis.d, dL = [Rt[0]*dv[0]+Rt[1]*dv[1]+Rt[2]*dv[2], Rt[3]*dv[0]+Rt[4]*dv[1]+Rt[5]*dv[2], Rt[6]*dv[0]+Rt[7]*dv[1]+Rt[8]*dv[2]];
+      return { fold: i, fixed: fx, E0: e.seg[0], E1: e.seg[1], A: toLocal(f.axis.p), d: dL, s: f.axis.s, last: -1 };
+    });
+    const R = rot(f.axis.p, f.axis.d, f.axis.s * Math.PI);
+    moving.forEach((id) => { state[id] = mul(R, state[id]); });
+    FOLDS.push(f);
+  }
+  PLEAT.forEach((p, k) => addFold(k + 1, { x: p.x, dir: [p.dir, 0] }));
+  for (let i = 1; i < NB; i++) addFold(NPL + i, { graph: true });
+  return { D, RB, NC, NB, NPL, TROOT, pieces, edges, FOLDS, state, base, mul, ap, rot, worldPoly, overlap, ccw };
+}
+</script>
+<script data-code>
+/* ===== Paper fold: the render, the timeline and the camera ==================================================================================================
+   One number, the loop clock t (seconds), gives every fold's angle, therefore every panel's pose, the camera and the light. The loop is: sheet 1.5 s, nine folds
+   (quick move, slow press), the folded F held 3.3 s, the nine folds undone in reverse at half the time, a rest. */
+const PF = (() => {
+  const T = THREE, qs = new URLSearchParams(location.search);
+  const host = document.getElementById('pf'), canvas = document.getElementById('pf-cv');
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const deg = Math.PI / 180;
+
+  /* ---------------------------------------------------------------- the paper */
+  const THICK = 0.0105;
+  const O = makeOrigami({
+    thick: THICK, bend: 0.009,
+    path: [[2, 1.5], [0.5, 1.5], [0.5, 0], [0.5, 4], [0.5, 3.5], [3, 3.5]],      // the strip's centre line in the F's frame
+    pleat: [{ x: 5, dir: 1 }, { x: 1, dir: 1 }, { x: 0, dir: -1 }, { x: 1, dir: 1 }, { x: 0, dir: -1 }]
+  });
+  const NC = O.NC, NF = O.FOLDS.length, NP = O.pieces.length;
+
+  /* ---------------------------------------------------------------- the timeline */
+  const DUR = [1.8, 1.3, 1.1, 0.95, 0.85, 0.95, 1.0, 1.2, 1.5], GAP = 0.08, FLAT = 1.5, HOLD = 3.3, UNF = 0.52, REST = 1.0;
+  const fA = [], fB = [], uA = [], uB = [];
+  let tc = FLAT;
+  for (let i = 0; i < NF; i++) { fA[i] = tc; tc += DUR[i]; fB[i] = tc; tc += GAP; }
+  const T_FOLDED = tc - GAP;
+  tc = T_FOLDED + HOLD;
+  for (let i = NF - 1; i >= 0; i--) { uA[i] = tc; tc += DUR[i] * UNF; uB[i] = tc; tc += GAP * 0.6; }
+  const LOOP = tc + REST;
+  const fp = QM.bezier(0.22, 0.32, 0.10, 1);        // a quick move, then a long slow press
+  const up = QM.bezier(0.5, 0, 0.25, 1);
+  const T_POSTER = fA[8] + DUR[8] * 0.5;              // the thumbnail: the last turn half done, one flap mid-roll, showing its lime core
+  const angles = new Array(NF).fill(0);
+  function setAngles(t) {
+    for (let i = 0; i < NF; i++) {
+      let a;
+      if (t < fA[i]) a = 0;
+      else if (t < fB[i]) a = fp((t - fA[i]) / DUR[i]);
+      else if (t < uA[i]) a = 1;
+      else if (t < uB[i]) a = 1 - up((t - uA[i]) / (uB[i] - uA[i]));
+      else a = 0;
+      angles[i] = a * Math.PI;
+    }
+    return angles;
+  }
+  const progress = (t) => { let s = 0; setAngles(t); for (let i = 0; i < NF; i++) s += angles[i] / Math.PI; return s / NF; };
+
+  /* ---------------------------------------------------------------- poses */
+  const poses = O.pieces.map(() => O.base.slice());
+  function solve(t) {
+    setAngles(t);
+    for (let p = 0; p < NP; p++) poses[p] = O.base;
+    for (let i = 0; i < NF; i++) {
+      if (angles[i] < 1e-7) continue;
+      const f = O.FOLDS[i], R = O.rot(f.axis.p, f.axis.d, f.axis.s * angles[i]);
+      f.moving.forEach((id) => { poses[id] = O.mul(R, poses[id]); });
+    }
+    return poses;
+  }
+  // the paper's frame to the scene: the F upright (the strip's frame -> the F's frame), then paper (x right, y up the page, z up) -> scene (x, z, -y)
+  const Tr = O.TROOT;
+  const PAPER = new T.Matrix4().set(1, 0, 0, 0,  0, 0, 1, 0,  0, -1, 0, 0,  0, 0, 0, 1).multiply(new T.Matrix4().set(Tr[0], Tr[1], 0, Tr[2],  Tr[3], Tr[4], 0, Tr[5],  0, 0, 1, 0,  0, 0, 0, 1));
+
+  /* ---------------------------------------------------------------- renderer, scene, studio (the setup of demos/lens-teardown.html) */
+  let SOFT = false;                       // software GL only (SwiftShader, llvmpipe): lighter settings unless ?hq. A headless browser on a real GPU gets the full path.
+  let gl2 = null; try { gl2 = document.createElement('canvas').getContext('webgl2'); } catch (e) { gl2 = null; }
+  let renderer = null;
+  if (gl2) { try { renderer = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, powerPreference: 'high-performance' }); } catch (e) { renderer = null; } }
+  if (renderer && navigator.webdriver && !qs.has('hq')) { try { const gl = renderer.getContext(), x = gl.getExtension('WEBGL_debug_renderer_info'); SOFT = !x || /swiftshader|llvmpipe|software|basic render/i.test(String(gl.getParameter(x.UNMASKED_RENDERER_WEBGL))); } catch (e) { SOFT = true; } }
+  const api = { webgl: !!renderer, clock: 0, idleT: 0, lastReal: -1e9 };
+
+  const EXPO = 0.78, BG = 1.0;
+  let PR = SOFT ? 1 : Math.min(window.devicePixelRatio || 1, qs.has('hq') ? 2 : 1.5);
+  const scene = new T.Scene(), cam = new T.PerspectiveCamera(22, 1.6, 0.5, 400);
+  const paper = new T.Group(); paper.matrixAutoUpdate = false; paper.matrix.copy(PAPER); scene.add(paper);
+  let key = null, fill = null, camFill = null, floor = null, contact = null, composer = null, gtao = null, wpPass = null, smaa = null;
+  const meshes = [];
+  let CS = null, csTex = null;
+
+  if (renderer) {
+    renderer.outputColorSpace = T.SRGBColorSpace;
+    renderer.toneMapping = T.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = EXPO;
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = T.PCFShadowMap;     // (shadow.radius blurs it; VSM left combing streaks on the thin slabs)
+    renderer.setClearColor(new T.Color(BG, BG, BG), 1);
+    renderer.setPixelRatio(PR);
+
+    const envScene = new T.Scene();
+    envScene.add(new T.Mesh(new T.SphereGeometry(60, 32, 16), new T.MeshBasicMaterial({ color: new T.Color(0.35, 0.35, 0.35), side: T.BackSide })));
+    const panel = (w, h, x, y, z, k, tint) => {
+      const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(tint || 0xffffff).multiplyScalar(k), side: T.DoubleSide }));
+      m.position.set(x, y, z); m.lookAt(0, 0, 0); envScene.add(m);
+    };
+    panel(40, 16, -14, 30, 22, 7.5);            // the key softbox, high front left
+    panel(60, 5, 0, 26, -18, 9);                // a long strip behind and above
+    panel(6, 34, 38, 8, 10, 5.2);               // a tall strip right
+    panel(6, 30, -40, 6, -6, 3.2);              // a tall strip left rim
+    panel(50, 26, 0, -22, 14, 0.5, 0xEEEEEA);   // low neutral fill (the floor bounce)
+    panel(30, 30, 0, 44, 0, 2.2);               // overhead
+    panel(34, 26, 34, -4, 28, 0.015, 0x000000); // flags: the edges of a stack need something dark to reflect
+    panel(34, 26, -36, -2, 24, 0.015, 0x000000);
+    panel(60, 14, 0, 0, -40, 0.02, 0x000000);
+    const pm = new T.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(envScene, 0.035).texture;
+
+    key = new T.SpotLight(0xffffff, 0.72, 0, 0.5, 0.75, 0);
+    key.position.set(-14, 26, 20); key.castShadow = true;
+    key.shadow.mapSize.set(SOFT ? 1024 : 2048, SOFT ? 1024 : 2048); key.shadow.bias = -0.0003; key.shadow.normalBias = 0.01; key.shadow.radius = SOFT ? 3 : 5;
+    Object.assign(key.shadow.camera, { near: 5, far: 90 });
+    scene.add(key); scene.add(key.target);
+    scene.add(new T.HemisphereLight(0xffffff, 0xE6E6E2, 0.22));
+    fill = new T.DirectionalLight(0xFFF3E4, 0.42); scene.add(fill); scene.add(fill.target);
+    camFill = new T.DirectionalLight(0xFFFFFF, 0.78); scene.add(camFill); scene.add(camFill.target);     // a soft light from the camera's side: a leaf standing square to the lens (the env is dark in front of it) keeps its paper tone     // from behind: the light a thin sheet lets through, so a standing leaf keeps paper tones
+
+    floor = new T.Mesh(new T.PlaneGeometry(400, 400), new T.ShadowMaterial({ color: 0x18181A, opacity: 0.30 }));
+    floor.rotation.x = -Math.PI / 2; floor.position.y = -0.0005; floor.receiveShadow = true; scene.add(floor);
+    // contact AO: neutral grey, drawn from the paper's real footprint each frame (see updateContact)
+    CS = document.createElement('canvas'); CS.width = CS.height = 256;
+    csTex = new T.CanvasTexture(CS); csTex.colorSpace = T.SRGBColorSpace;
+    contact = new T.Mesh(new T.PlaneGeometry(1, 1), new T.MeshBasicMaterial({ map: csTex, transparent: true, depthWrite: false, toneMapped: false }));
+    contact.rotation.x = -Math.PI / 2; contact.position.y = 0.002; contact.renderOrder = -1; scene.add(contact);
+  }
+
+  /* ---------------------------------------------------------------- the paper's surface: fibre, mottling and the creases, drawn in sheet coordinates (one texture for the whole sheet) */
+  function paperTextures() {
+    const S = 2048, k = S / NC;
+    const mk = () => { const c = document.createElement('canvas'); c.width = c.height = S; return c; };
+    const cm = mk(), cb = mk(), g = cm.getContext('2d'), h = cb.getContext('2d');
+    let seed = 1234567;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 4294967296; };
+    g.fillStyle = '#f4f4f1'; g.fillRect(0, 0, S, S); h.fillStyle = 'rgb(128,128,128)'; h.fillRect(0, 0, S, S);
+    for (let i = 0; i < 520; i++) {                                // formation: slow mottling
+      const x = rnd() * S, y = rnd() * S, r = 40 + rnd() * 150, v = rnd() < 0.5 ? 0 : 255, a = 0.006 + rnd() * 0.012;
+      const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, `rgba(${v},${v},${v},${a})`); gr.addColorStop(1, `rgba(${v},${v},${v},0)`);
+      g.fillStyle = gr; g.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    g.lineCap = h.lineCap = 'round';
+    for (let i = 0; i < 24000; i++) {                              // fibres
+      const x = rnd() * S, y = rnd() * S, a = rnd() * Math.PI * 2, l = 6 + rnd() * 34, bend = (rnd() - 0.5) * 0.9;
+      const light = rnd() < 0.45, al = 0.06 + rnd() * 0.09;
+      const x1 = x + Math.cos(a) * l, y1 = y + Math.sin(a) * l, cx = x + Math.cos(a + bend) * l * 0.5, cy = y + Math.sin(a + bend) * l * 0.5;
+      g.strokeStyle = light ? `rgba(255,255,255,${al})` : `rgba(120,118,108,${al * 0.8})`; g.lineWidth = 0.7 + rnd() * 0.7;
+      g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(cx, cy, x1, y1); g.stroke();
+      h.strokeStyle = light ? `rgba(255,255,255,${al * 1.6})` : `rgba(0,0,0,${al * 1.4})`; h.lineWidth = 0.8;
+      h.beginPath(); h.moveTo(x, y); h.quadraticCurveTo(cx, cy, x1, y1); h.stroke();
+    }
+    const line = (ctx, e, w, col) => { ctx.strokeStyle = col; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(e.seg[0][0] * k, S - e.seg[0][1] * k); ctx.lineTo(e.seg[1][0] * k, S - e.seg[1][1] * k); ctx.stroke(); };
+    g.lineCap = h.lineCap = 'butt';
+    O.edges.forEach((e) => {                                       // the creases, from the real crease list: soft shading lines
+      line(g, e, 26, 'rgba(60,62,58,.035)'); line(g, e, 11, 'rgba(60,62,58,.06)'); line(g, e, 2.4, 'rgba(60,62,58,.13)');
+      line(h, e, 20, 'rgba(0,0,0,.14)'); line(h, e, 6, 'rgba(0,0,0,.45)');
+      const nx = e.seg[1][1] - e.seg[0][1], ny = -(e.seg[1][0] - e.seg[0][0]), nl = Math.hypot(nx, ny) || 1, ox = nx / nl * 5, oy = -ny / nl * 5;
+      h.strokeStyle = 'rgba(255,255,255,.55)'; h.lineWidth = 5; h.beginPath(); h.moveTo(e.seg[0][0] * k + ox, S - e.seg[0][1] * k + oy); h.lineTo(e.seg[1][0] * k + ox, S - e.seg[1][1] * k + oy); h.stroke();
+    });
+    const tm = new T.CanvasTexture(cm), tb = new T.CanvasTexture(cb);
+    tm.colorSpace = T.SRGBColorSpace; tm.anisotropy = 4; tb.anisotropy = 4;
+    return { map: tm, bump: tb };
+  }
+  const TEX = renderer ? paperTextures() : null;
+  /* duplex board: white on both faces, a lime core. The cut edge is three bands (skin, core, skin) so the core shows as a thin lime line where layers stack and as a sliver inside a bend.
+     Each layer is drawn 8 % thinner than its pitch, so stacked layers never share a plane (no z-fighting, a hairline of shadow between them). */
+  const WHITE = new T.Color(0xffffff), SKIN = new T.Color(0xF4F3EF), LIME = new T.Color(0x9CE600), BAND = [SKIN, LIME, SKIN];
+  const h = THICK * 0.46, SKINF = 0.08, ZB = [h, h - 2 * h * SKINF, -h + 2 * h * SKINF, -h];
+  const paperMat = renderer ? new T.MeshPhysicalMaterial({ vertexColors: true, map: TEX.map, bumpMap: TEX.bump, bumpScale: 2.6, roughness: 0.72, metalness: 0, sheen: 0.12, sheenRoughness: 0.6, sheenColor: new T.Color(0xffffff), envMapIntensity: 0.40, emissive: new T.Color(0xffffff), emissiveIntensity: 0.035 }) : null;
+
+  if (paperMat) paperMat.onBeforeCompile = (sh) => {               // the core glows a little by itself, so a thin lime line stays lime in shade and under a bright wall
+    // the cut edge bands carry no paper texture: the fibre and bump maps, read along a line, broke a thin edge into dashes
+    sh.fragmentShader = sh.fragmentShader.replace('#include <color_fragment>', '#include <color_fragment>\n    float pfBand = 1.0 - step(0.985, vColor.b); diffuseColor.rgb = mix(diffuseColor.rgb, diffuse * vColor, pfBand);');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <normal_fragment_maps>', 'vec3 pfN0 = normal;\n#include <normal_fragment_maps>\n    normal = normalize(mix(normal, pfN0, pfBand));');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <opaque_fragment>', '#include <opaque_fragment>\n    gl_FragColor.a = 1.0 - pfBand;');
+    sh.fragmentShader = sh.fragmentShader.replace('#include <emissivemap_fragment>', '#include <emissivemap_fragment>\n    { float lm = smoothstep(0.12, 0.35, vColor.g - vColor.b); totalEmissiveRadiance += vColor * lm * 0.34; diffuseColor.rgb = mix(diffuseColor.rgb, vColor, lm); }');
+  };
+  /* ---------------------------------------------------------------- the panels: a slab (white faces, a lime core in the cut edge) and the bends that hang from it */
+  const SHN = 14;                                                  // steps along a bend
+  const rod = (out, o, p, A, d, ang) => {                          // out[o..o+2] = A + R(d, ang) (p - A)
+    const c = Math.cos(ang), s = Math.sin(ang), C = 1 - c, x = d[0], y = d[1], z = d[2], v0 = p[0]-A[0], v1 = p[1]-A[1], v2 = p[2]-A[2];
+    out[o]   = A[0] + (c+x*x*C)*v0 + (x*y*C-z*s)*v1 + (x*z*C+y*s)*v2;
+    out[o+1] = A[1] + (y*x*C+z*s)*v0 + (c+y*y*C)*v1 + (y*z*C-x*s)*v2;
+    out[o+2] = A[2] + (z*x*C-y*s)*v0 + (z*y*C+x*s)*v1 + (c+z*z*C)*v2;
+  };
+  const rotv = (d, ang, v) => { const o = [0, 0, 0]; rod(o, 0, v, [0, 0, 0], d, ang); return o; };
+  const PRE = [];                                                 // every panel's pose just before each fold
+  { const st = O.pieces.map(() => O.base); O.FOLDS.forEach((f) => { PRE.push(st.slice()); const R = O.rot(f.axis.p, f.axis.d, f.axis.s * Math.PI); f.moving.forEach((id) => { st[id] = O.mul(R, st[id]); }); }); }
+  O.pieces.forEach((P) => {
+    const sh = []; O.FOLDS.forEach((f) => f.shells.forEach((s) => { if (s.fixed === P.id) sh.push(s); }));
+    const n = P.poly.length;
+    const slabV = n * 14;                                          // top n, bottom n, then 3 bands x 4 per edge
+    const total = slabV + sh.length * 16 * (SHN + 1);
+    const pos = new Float32Array(total * 3), nor = new Float32Array(total * 3), uv = new Float32Array(total * 2), col = new Float32Array(total * 3), idx = [];
+    const setV = (i, p, nn, c, u, v) => { pos.set(p, i * 3); nor.set(nn, i * 3); col.set([c.r, c.g, c.b], i * 3); uv.set([u / NC, v / NC], i * 2); };
+    for (let i = 0; i < n; i++) { const [u, v] = P.poly[i]; setV(i, [u, v, h], [0, 0, 1], WHITE, u, v); setV(n + i, [u, v, -h], [0, 0, -1], WHITE, u, v); }
+    for (let i = 1; i < n - 1; i++) { idx.push(0, i, i + 1); idx.push(n, n + i + 1, n + i); }
+    const hinges = O.edges.filter((e) => e.a === P.id || e.b === P.id);
+    const onHinge = (a, b) => hinges.some((e) => e.seg.every((w) => Math.abs((w[0] - a[0]) * (b[1] - a[1]) - (w[1] - a[1]) * (b[0] - a[0])) < 1e-6 * (Math.hypot(b[0] - a[0], b[1] - a[1]) || 1)) && Math.hypot(e.seg[1][0] - e.seg[0][0], e.seg[1][1] - e.seg[0][1]) > 1e-9);
+    for (let i = 0; i < n; i++) {                                  // the cut edge: skin, lime core, skin (only a real cut edge; an edge on a hinge is inside the bend's solid, so it gets no wall)
+      const a = P.poly[i], b = P.poly[(i + 1) % n], dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy) || 1, nn = [dy / l, -dx / l, 0];
+      if (l < 1e-6 || onHinge(a, b)) continue;
+      for (let q = 0; q < 3; q++) {
+        const o = 2 * n + 12 * i + 4 * q, c = BAND[q];
+        setV(o, [a[0], a[1], ZB[q + 1]], nn, c, a[0], a[1]); setV(o + 1, [b[0], b[1], ZB[q + 1]], nn, c, b[0], b[1]); setV(o + 2, [b[0], b[1], ZB[q]], nn, c, b[0], b[1]); setV(o + 3, [a[0], a[1], ZB[q]], nn, c, a[0], a[1]);
+        idx.push(o, o + 1, o + 2, o, o + 2, o + 3);
+      }
+    }
+    // the bends
+    sh.forEach((s, j) => {
+      const W = SHN + 1, base = slabV + j * 16 * W; s.base = base;
+      const e = [s.E1[0] - s.E0[0], s.E1[1] - s.E0[1]], el = Math.hypot(e[0], e[1]) || 1;
+      const topV = (k, c) => base + k * 2 + c, botV = (k, c) => base + W * 2 + k * 2 + c, e0V = (q, k, c) => base + W * 4 + q * W * 2 + k * 2 + c, e1V = (q, k, c) => base + W * 10 + q * W * 2 + k * 2 + c;
+      for (let k = 0; k < W; k++) for (let c = 0; c < 2; c++) {
+        const E = c ? s.E1 : s.E0;
+        setV(topV(k, c), [E[0], E[1], h], [0, 0, 1], WHITE, E[0], E[1]);
+        setV(botV(k, c), [E[0], E[1], -h], [0, 0, -1], WHITE, E[0], E[1]);
+        for (let q = 0; q < 3; q++) {
+          setV(e0V(q, k, c), [s.E0[0], s.E0[1], ZB[q + c]], [0, 0, 1], BAND[q], s.E0[0], s.E0[1]);
+          setV(e1V(q, k, c), [s.E1[0], s.E1[1], ZB[q + c]], [0, 0, 1], BAND[q], s.E1[0], s.E1[1]);
+        }
+      }
+      // winding: build the geometry at a quarter turn and make every quad face its normal
+      const test = new Float32Array(total * 3), tn = new Float32Array(total * 3);
+      s.write = (arr, narr, th) => {
+        for (let k = 0; k < W; k++) {
+          const ph = th * k / SHN, zt = rotv(s.d, s.s * ph, [0, 0, 1]);
+          for (let c = 0; c < 2; c++) {
+            const E = c ? s.E1 : s.E0;
+            rod(arr, topV(k, c) * 3, [E[0], E[1], h], s.A, s.d, s.s * ph); narr.set(zt, topV(k, c) * 3);
+            rod(arr, botV(k, c) * 3, [E[0], E[1], -h], s.A, s.d, s.s * ph); narr.set([-zt[0], -zt[1], -zt[2]], botV(k, c) * 3);
+            for (let q = 0; q < 3; q++) {
+              rod(arr, e0V(q, k, c) * 3, [s.E0[0], s.E0[1], ZB[q + c]], s.A, s.d, s.s * ph); narr.set([-e[0] / el, -e[1] / el, 0], e0V(q, k, c) * 3);
+              rod(arr, e1V(q, k, c) * 3, [s.E1[0], s.E1[1], ZB[q + c]], s.A, s.d, s.s * ph); narr.set([e[0] / el, e[1] / el, 0], e1V(q, k, c) * 3);
+            }
+          }
+        }
+      };
+      s.write(test, tn, Math.PI / 2);
+      const quad = (vs, nv) => {                                    // a, b, c, d in order; flip if the first triangle faces away from nv
+        const P0 = [0, 1, 2].map((q) => test[vs[0] * 3 + q]), P1 = [0, 1, 2].map((q) => test[vs[1] * 3 + q]), P2 = [0, 1, 2].map((q) => test[vs[2] * 3 + q]);
+        const u = [P1[0]-P0[0], P1[1]-P0[1], P1[2]-P0[2]], v = [P2[0]-P0[0], P2[1]-P0[1], P2[2]-P0[2]];
+        const cr = [u[1]*v[2]-u[2]*v[1], u[2]*v[0]-u[0]*v[2], u[0]*v[1]-u[1]*v[0]];
+        const dt = cr[0]*nv[0] + cr[1]*nv[1] + cr[2]*nv[2];
+        if (dt >= 0) idx.push(vs[0], vs[1], vs[2], vs[0], vs[2], vs[3]); else idx.push(vs[0], vs[2], vs[1], vs[0], vs[3], vs[2]);
+      };
+      // the end of a bend where the next bend of the same fold carries on is inside the roll: no wall there
+      // a bend's end meets the next bend of the same fold, in the same layer and the same roll, when both ends are at one point of space just before the fold: no wall there.
+      // (Collinear creases of neighbouring columns, or the V of two 45 degree creases, are in different layers once the sheet is pleated: those rolls end, and the lime core shows.)
+      const wp = (sx, E) => { const q = O.ap(PRE[sx.fold - 1][sx.fixed], [E[0], E[1], 0]); return q; };
+      const sibs = O.FOLDS[s.fold - 1].shells.filter((t) => t !== s);
+      const carries = (Pt) => { const a = wp(s, Pt); return sibs.some((t) => [t.E0, t.E1].some((Q) => { const c = wp(t, Q); return Math.hypot(a[0] - c[0], a[1] - c[1], a[2] - c[2]) < 1e-6; })); };
+      const open0 = !carries(s.E0), open1 = !carries(s.E1);
+      for (let k = 0; k < SHN; k++) {
+        const nT = [tn[topV(k, 0) * 3], tn[topV(k, 0) * 3 + 1], tn[topV(k, 0) * 3 + 2]];
+        quad([topV(k, 0), topV(k, 1), topV(k + 1, 1), topV(k + 1, 0)], nT);
+        quad([botV(k, 0), botV(k, 1), botV(k + 1, 1), botV(k + 1, 0)], [-nT[0], -nT[1], -nT[2]]);
+        for (let q = 0; q < 3; q++) {
+          if (open0) quad([e0V(q, k, 0), e0V(q, k, 1), e0V(q, k + 1, 1), e0V(q, k + 1, 0)], [-e[0] / el, -e[1] / el, 0]);
+          if (open1) quad([e1V(q, k, 0), e1V(q, k, 1), e1V(q, k + 1, 1), e1V(q, k + 1, 0)], [e[0] / el, e[1] / el, 0]);
+        }
+      }
+    });
+    P.sh = sh; P.pos = pos; P.nor = nor;
+    if (!renderer) return;
+    const geo = new T.BufferGeometry();
+    geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(nor, 3));
+    geo.setAttribute('uv', new T.BufferAttribute(uv, 2)); geo.setAttribute('color', new T.BufferAttribute(col, 3)); geo.setIndex(idx);
+    sh.forEach((s) => s.write(pos, nor, 0));
+    const mesh = new T.Mesh(geo, paperMat);
+    mesh.matrixAutoUpdate = false; mesh.castShadow = true; mesh.receiveShadow = true; mesh.frustumCulled = false;
+    paper.add(mesh); meshes[P.id] = mesh;
+  });
+  const m4 = new T.Matrix4();
+  function placePanels(t, force) {
+    solve(t);
+    for (let p = 0; p < NP; p++) {
+      const a = poses[p]; m4.set(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], 0, 0, 0, 1);
+      meshes[p].matrix.copy(m4);
+      const P = O.pieces[p];
+      let dirty = false;
+      P.sh.forEach((s) => { const th = angles[s.fold - 1]; if (force || Math.abs(th - s.last) > 1e-5) { s.write(P.pos, P.nor, th); s.last = th; dirty = true; } });
+      if (dirty) { const g = meshes[p].geometry; g.attributes.position.needsUpdate = true; g.attributes.normal.needsUpdate = true; }
+    }
+    paper.updateMatrixWorld(true);
+  }
+
+  /* ---------------------------------------------------------------- the camera: a smoothed table of the loop (where the paper is, how far to stand), sampled every 0.1 s */
+  const STEP = 0.1, NS = Math.ceil(LOOP / STEP);
+  const camAz = (t) => (-11 + 26 * clamp(progress(t)) ) * deg + 0 * t;
+  const camEl = (t) => (36 + 8 * smoothHold(t)) * deg;
+  function smoothHold(t) { const a = QM.smooth(T_FOLDED - 0.6, T_FOLDED + 0.7, t) - QM.smooth(T_FOLDED + HOLD - 0.4, T_FOLDED + HOLD + 0.8, t); return a; }
+  const FOV = 22, FILL = 0.72;
+  let TRACK = null, W = 2, H = 2;
+  const pt = new T.Vector3();
+  function buildTrack() {
+    const asp = W / H, tanV = Math.tan(FOV / 2 * deg), tanH = tanV * asp;
+    const raw = [];
+    for (let k = 0; k < NS; k++) {
+      const t = k * STEP; solve(t);
+      const pts = [];
+      for (let p = 0; p < NP; p++) for (const [u, v] of O.pieces[p].poly) { const q = O.ap(poses[p], [u, v, 0]); pt.set(q[0], q[1], q[2]).applyMatrix4(PAPER); pts.push(pt.x, pt.y, pt.z); }
+      let mn = [1e9, 1e9, 1e9], mx = [-1e9, -1e9, -1e9];
+      for (let i = 0; i < pts.length; i += 3) for (let c = 0; c < 3; c++) { mn[c] = Math.min(mn[c], pts[i + c]); mx[c] = Math.max(mx[c], pts[i + c]); }
+      const c = [(mn[0] + mx[0]) / 2, (mn[1] + mx[1]) / 2, (mn[2] + mx[2]) / 2];
+      const az = camAz(t), el = camEl(t);
+      const dir = new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), Math.cos(az) * Math.cos(el)), f = dir.clone().negate();
+      const right = new T.Vector3().crossVectors(f, new T.Vector3(0, 1, 0)).normalize(), upv = new T.Vector3().crossVectors(right, f).normalize();
+      let need = 0;
+      for (let i = 0; i < pts.length; i += 3) {
+        const vx = pts[i] - c[0], vy = pts[i + 1] - c[1], vz = pts[i + 2] - c[2];
+        const xr = vx * right.x + vy * right.y + vz * right.z, yu = vx * upv.x + vy * upv.y + vz * upv.z, zf = vx * f.x + vy * f.y + vz * f.z;
+        need = Math.max(need, Math.abs(xr) / (FILL * tanH) - zf, Math.abs(yu) / (FILL * tanV) - zf);
+      }
+      raw.push({ c, need, rad: Math.hypot(mx[0] - mn[0], mx[2] - mn[2]) / 2 + 0.5 });
+    }
+    // flaps in flight must stay inside the frame (a running maximum), then smooth (circular, so the loop closes)
+    const sm = (arr, sigma) => { const r = Math.ceil(sigma * 3 / STEP), w = []; let ws = 0; for (let j = -r; j <= r; j++) { const x = Math.exp(-0.5 * (j * STEP / sigma) ** 2); w.push(x); ws += x; } return arr.map((_, k) => { let s = 0; for (let j = -r; j <= r; j++) s += arr[(k + j + NS * 4) % NS] * w[j + r]; return s / ws; }); };
+    const win = 6, mxN = raw.map((_, k) => { let m = 0; for (let j = -win; j <= win; j++) m = Math.max(m, raw[(k + j + NS) % NS].need); return m; });
+    const Dn = sm(mxN, 0.45), cx = sm(raw.map((r) => r.c[0]), 0.5), cy = sm(raw.map((r) => r.c[1]), 0.5), cz = sm(raw.map((r) => r.c[2]), 0.5), rd = sm(raw.map((r) => r.rad), 0.5);
+    TRACK = { D: Dn, cx, cy, cz, rad: rd };
+  }
+  const at = (arr, t) => { const x = ((t / STEP) % NS + NS) % NS, i = Math.floor(x), f = x - i; return arr[i % NS] * (1 - f) + arr[(i + 1) % NS] * f; };
+
+  const rig = { ox: 0, oy: 0, vx: 0, vy: 0, tx: 0, ty: 0 };
+  const camPos = new T.Vector3(), tgt = new T.Vector3();
+  function placeCamera(t, dt) {
+    // the pointer's tilt is a critically damped spring (response 0.7 s)
+    const w = 2 * Math.PI / 0.7, h = Math.min(dt, 0.05);
+    for (const [o, v, g] of [['ox', 'vx', 'tx'], ['oy', 'vy', 'ty']]) {
+      const a = w * w * (rig[g] - rig[o]) - 2 * w * rig[v];
+      rig[v] += a * h; rig[o] += rig[v] * h;
+    }
+    let az = camAz(t) + rig.ox * 7 * deg, el = camEl(t) + rig.oy * 4 * deg, D = at(TRACK.D, t);
+    if (qs.has('cam')) { const o = qs.get('cam').split(',').map(Number); az = o[0] * deg; el = o[1] * deg; if (o[2]) D = o[2]; }
+    tgt.set(at(TRACK.cx, t), at(TRACK.cy, t), at(TRACK.cz, t));
+    camPos.set(tgt.x + Math.sin(az) * Math.cos(el) * D, tgt.y + Math.sin(el) * D, tgt.z + Math.cos(az) * Math.cos(el) * D);
+    cam.position.copy(camPos); cam.up.set(0, 1, 0); cam.lookAt(tgt); cam.updateMatrixWorld();
+    cam.near = Math.max(0.5, D - 14); cam.far = D + 30; cam.updateProjectionMatrix();
+    if (key) {
+      const R = at(TRACK.rad, t) * 1.15 + 1;
+      key.position.set(tgt.x - 1.5 * R - 3, 0.85 * R + 3, tgt.z + 1.0 * R + 2);
+      camFill.position.set(tgt.x + (camPos.x - tgt.x) - 0.25 * R, tgt.y + 0.12 * D, tgt.z + (camPos.z - tgt.z)); camFill.target.position.copy(tgt); camFill.target.updateMatrixWorld();
+      fill.position.set(tgt.x + 1.5 * R + 2, 0.5 * R + 2, tgt.z - 0.2 * R); fill.target.position.copy(tgt); fill.target.updateMatrixWorld(); key.target.position.copy(tgt); key.target.updateMatrixWorld();
+      { const dist = key.position.distanceTo(tgt); key.angle = Math.min(1.2, Math.atan2(R * 1.25, dist)); }
+      key.shadow.camera.near = 1; key.shadow.camera.far = 5 * R + 40; key.shadow.camera.updateProjectionMatrix();
+    }
+  }
+
+  /* contact AO: the paper's footprint, blurred twice (tight and wide), weighted by height so a flap in the air only breathes on the table; neutral grey, no colour */
+  const CT = renderer ? [document.createElement('canvas'), document.createElement('canvas'), document.createElement('canvas')] : [];
+  CT.forEach((c) => { c.width = c.height = 256; });
+  function updateContact() {
+    if (!renderer) return;
+    let mnx = 1e9, mxx = -1e9, mnz = 1e9, mxz = -1e9; const polys = [];
+    for (let p = 0; p < NP; p++) {
+      const pl = []; let ym = 0;
+      for (const [u, v] of O.pieces[p].poly) { const q = O.ap(poses[p], [u, v, 0]); pt.set(q[0], q[1], q[2]).applyMatrix4(PAPER); pl.push(pt.x, pt.z); ym += pt.y; mnx = Math.min(mnx, pt.x); mxx = Math.max(mxx, pt.x); mnz = Math.min(mnz, pt.z); mxz = Math.max(mxz, pt.z); }
+      polys.push([pl, ym / O.pieces[p].poly.length]);
+    }
+    const ext = Math.max(mxx - mnx, mxz - mnz) + 3, cx = (mnx + mxx) / 2, cz = (mnz + mxz) / 2, CSZ = 256;
+    const g = CS.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, CSZ, CSZ);
+    const classes = [[0, 0.12, 1], [0.12, 0.5, 0.45], [0.5, 99, 0.2]];
+    classes.forEach(([lo, hi, w], ci) => {
+      const c = CT[ci].getContext('2d'); c.clearRect(0, 0, CSZ, CSZ); c.fillStyle = '#000'; let any = false;
+      polys.forEach(([pl, y]) => {
+        if (y < lo || y >= hi) return; any = true; c.beginPath();
+        for (let i = 0; i < pl.length; i += 2) { const x = ((pl[i] - cx) / ext + 0.5) * CSZ, yy = ((pl[i + 1] - cz) / ext + 0.5) * CSZ; i ? c.lineTo(x, yy) : c.moveTo(x, yy); }
+        c.closePath(); c.fill();
+      });
+      if (!any) return;
+      g.save(); g.shadowColor = 'rgba(24,24,26,1)'; g.shadowOffsetX = 4000; g.shadowOffsetY = 0;
+      const k = CSZ / ext;                                                  // blur in pixels from world units
+      g.globalAlpha = 0.34 * w; g.shadowBlur = Math.max(2, 0.10 * k * 2); g.drawImage(CT[ci], -4000, 0);
+      g.globalAlpha = 0.20 * w; g.shadowBlur = Math.max(4, 0.55 * k * 2); g.drawImage(CT[ci], -4000, 0);
+      g.restore();
+    });
+    csTex.needsUpdate = true; contact.position.set(cx, 0.002, cz); contact.scale.set(ext, ext, 1);
+  }
+
+  /* ---------------------------------------------------------------- post (as lens-teardown): AO for the seams, the luminance-preserving tone map, SMAA */
+  const fitS = (x) => (x * (x + 0.0245786) - 0.000090537) / (x * (0.983729 * x + 0.432951) + 0.238081);
+  const srgb = (v) => (v <= 0.0031308 ? 12.92 * v : 1.055 * Math.pow(v, 1 / 2.4) - 0.055);
+  const WP = srgb(clamp(fitS(BG * EXPO / 0.6)));
+  function buildPost() {
+    if (!renderer) return;
+    try {
+      const rt = new T.WebGLRenderTarget(W * PR, H * PR, { type: T.HalfFloatType, samples: 4 });
+      composer = new T.EffectComposer(renderer, rt);
+      composer.setPixelRatio(PR); composer.setSize(W, H);
+      composer.addPass(new T.RenderPass(scene, cam));
+      if (!qs.has('noao')) {
+        gtao = new T.GTAOPass(scene, cam, W, H);
+        gtao.output = T.GTAOPass.OUTPUT.Diffuse; gtao.blendIntensity = 0.85;     // the AO is applied in wpPass (below), where the board's cut edge can be left out of it
+        gtao.updateGtaoMaterial({ radius: 0.16, distanceExponent: 1.4, thickness: 0.5, scale: 1.2, samples: 16, distanceFallOff: 1.0, screenSpaceRadius: false });
+        gtao.updatePdMaterial({ lumaPhi: 10, depthPhi: 4, normalPhi: 6, radius: 8, rings: 2, samples: 16 });
+        const hide = [];
+        gtao.overrideVisibility = function () { scene.traverse((o) => { hide.push([o, o.visible]); if (o.isPoints || o.isLine || o === floor || o === contact) o.visible = false; }); };
+        gtao.restoreVisibility = function () { hide.forEach(([o, v]) => { o.visible = v; }); hide.length = 0; };
+        composer.addPass(gtao);
+      }
+      wpPass = new T.ShaderPass({ uniforms: { tDiffuse: { value: null }, tAO: { value: null }, aoInt: { value: gtao ? 0.85 : 0 }, wp: { value: WP }, expo: { value: EXPO } }, vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }', fragmentShader: `uniform sampler2D tDiffuse; uniform sampler2D tAO; uniform float aoInt; uniform float wp; uniform float expo; varying vec2 vUv;
+        float fitS(float x){ return (x * (x + 0.0245786) - 0.000090537) / (x * (0.983729 * x + 0.4329510) + 0.238081); }
+        void main(){
+          vec4 px = texture2D(tDiffuse, vUv);
+          // AO, except on the board's cut edge (its alpha is 0 there): a one-pixel line takes no AO, which would only break it into dashes
+          float ao = mix(1.0, texture2D(tAO, vUv).r, aoInt * clamp(px.a, 0.0, 1.0));
+          vec3 c = max(px.rgb, vec3(0.0)) * ao * expo / 0.6;
+          float l = dot(c, vec3(0.2126, 0.7152, 0.0722));
+          vec3 r = c * (fitS(l) / max(l, 1e-4));
+          float m = max(r.r, max(r.g, r.b)); if (m > 1.0) r /= m;
+          r = mix(r * 12.92, 1.055 * pow(r, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, r)) / wp;
+          gl_FragColor = vec4(min(r, vec3(1.0)), 1.0);
+        }` });
+      if (gtao) wpPass.uniforms.tAO.value = gtao.pdRenderTarget.texture;      // (ShaderPass clones its uniforms, and a render target's texture cannot be cloned)
+      composer.addPass(wpPass);
+      if (!SOFT && !qs.has('nosmaa')) { smaa = new T.SMAAPass(W * PR, H * PR); composer.addPass(smaa); }
+    } catch (err) { console.warn('post stack off:', err && err.message); composer = null; }
+  }
+  function size() {
+    W = Math.max(2, host.clientWidth); H = Math.max(2, host.clientHeight);
+    if (renderer) { renderer.setSize(W, H, false); cam.aspect = W / H; cam.updateProjectionMatrix(); }
+    if (composer) { composer.setPixelRatio(PR); composer.setSize(W, H); if (gtao) gtao.setSize(W * PR, H * PR); if (smaa) smaa.setSize(W * PR, H * PR); }
+    if (renderer) buildTrack();
+  }
+
+  /* ---------------------------------------------------------------- the flat drawing for a browser without WebGL: the folded F */
+  function drawFlat() {
+    const g = canvas.getContext('2d'); if (!g) return;
+    const w = canvas.width = Math.max(2, host.clientWidth), h = canvas.height = Math.max(2, host.clientHeight);
+    g.fillStyle = '#fff'; g.fillRect(0, 0, w, h);
+    const u = Math.min(w / 4.6, h / 5.4), ox = w / 2 - 1.5 * u, oy = h / 2 + 2 * u;     // the F's cell grid, 3 x 4
+    const path = () => { g.beginPath(); [[0, 4, 3, 4, 3, 3, 1, 3, 1, 2, 2, 2, 2, 1, 1, 1, 1, 0, 0, 0]].forEach((p) => { for (let i = 0; i < p.length; i += 2) { const x = ox + p[i] * u, y = oy - p[i + 1] * u; i ? g.lineTo(x, y) : g.moveTo(x, y); } }); g.closePath(); };
+    g.save(); g.translate(0.10 * u, 0.12 * u); g.filter = 'blur(' + (0.14 * u) + 'px)'; g.fillStyle = 'rgba(79,122,34,.26)'; path(); g.fill(); g.restore();
+    g.fillStyle = '#f4f3ee'; path(); g.fill();
+    g.strokeStyle = 'rgba(70,74,60,.16)'; g.lineWidth = 1; path(); g.stroke();
+    g.fillStyle = '#B8FF00'; for (let i = 0; i < 5; i++) g.fillRect(ox + 2.97 * u, oy - 4 * u + 0.06 * u + i * 0.18 * u, 0.03 * u, 0.1 * u);       // the lime core of the board, a hairline at the cut end
+  }
+
+  /* ---------------------------------------------------------------- run: the loop clock advances by at most 0.12 s a frame (a slow machine slows the fold, never skips it) */
+  let clock = T_POSTER, simT = 0, last = 0, raf = 0, visible = true, lost = 0, pausedAt = 0, frozen = null;
+  const POSTER_HOLD = 0.9;
+  const now = () => (performance.now() - lost) / 1000;
+  function render(t, dt) {
+    placePanels(t, false); updateContact(); placeCamera(t, dt);
+    if (composer) composer.render(); else renderer.render(scene, cam);
+  }
+  let slow = 0, level = 0, prevMs = 0;
+  function adapt(ms) {
+    if (SOFT || !composer || ms > 0.25 || ms <= 0) return;
+    slow = ms * 1000 > 26 ? slow + 1 : Math.max(0, slow - 1);
+    if (slow < 20 || level >= 3) return;
+    slow = 0; level++;
+    if (level === 1 && gtao) gtao.updateGtaoMaterial({ radius: 0.16, distanceExponent: 1.4, thickness: 0.5, scale: 1.2, samples: 8, distanceFallOff: 1.0, screenSpaceRadius: false });
+    else if (level === 2 && gtao) { gtao.enabled = false; wpPass.uniforms.aoInt.value = 0; }
+    else if (level === 3 && PR > 1) { PR = 1; renderer.setPixelRatio(1); size(); }
+  }
+  function loop() {
+    raf = 0; if (!visible || document.hidden) return;
+    const n = now(), dt = Math.min(0.12, Math.max(0.001, n - last)); last = n;
+    adapt(n - (prevMs || n)); prevMs = n;
+    simT += dt;
+    if (simT > POSTER_HOLD) clock = (clock + dt) % LOOP;
+    api.clock = simT; api.idleT += dt;
+    render(clock, dt);
+    onFrame(simT);
+    raf = requestAnimationFrame(loop);
+  }
+  const play = () => { if (!renderer || reduced || frozen != null || raf || !visible || document.hidden) return; if (pausedAt) { lost += performance.now() - pausedAt; pausedAt = 0; } last = now(); prevMs = 0; raf = requestAnimationFrame(loop); };
+  const halt = () => { if (raf) { cancelAnimationFrame(raf); raf = 0; } if (!pausedAt) pausedAt = performance.now(); };
+  let onFrame = () => {};
+
+  /* ---------------------------------------------------------------- input: the pointer tilts the camera; the arrows do the same */
+  const real = (e) => { if (e.isTrusted) api.lastReal = simT; };
+  if (!reduced || true) {
+    canvas.addEventListener('pointermove', (e) => {
+      real(e); if (e.pointerType === 'touch' && !e.buttons && !e.isTrusted) return;
+      const r = canvas.getBoundingClientRect(); rig.tx = ((e.clientX - r.left) / r.width - 0.5) * 2; rig.ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
+    });
+    canvas.addEventListener('pointerleave', (e) => { real(e); rig.tx = rig.ty = 0; });
+    canvas.addEventListener('pointerdown', (e) => { real(e); host.classList.remove('is-kb'); });
+    host.addEventListener('keydown', (e) => {
+      if (!e.isTrusted) return;
+      const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!mv && e.key !== 'Home') return;
+      e.preventDefault(); host.classList.add('is-kb'); real(e);
+      if (e.key === 'Home') { rig.tx = rig.ty = 0; } else { rig.tx = clamp(rig.tx + mv[0] * 0.5, -1, 1); rig.ty = clamp(rig.ty + mv[1] * 0.5, -1, 1); }
+      if (reduced || !raf) { for (let i = 0; i < 40; i++) placeCamera(clock, 0.03); draw(); }
+    });
+    host.addEventListener('blur', () => host.classList.remove('is-kb'));
+  }
+  function draw() { if (!renderer) { drawFlat(); return; } render(clock, 0.016); }
+
+  new ResizeObserver(() => { size(); if (!raf) draw(); }).observe(host);
+  new IntersectionObserver((e) => { visible = e[e.length - 1].isIntersecting; visible ? play() : halt(); }).observe(host);
+  document.addEventListener('visibilitychange', () => { document.hidden ? halt() : play(); });
+
+  /* ---------------------------------------------------------------- start */
+  if (qs.has('t')) frozen = parseFloat(qs.get('t'));
+  if (renderer) { size(); buildPost(); size(); }
+  api.restart = () => { simT = POSTER_HOLD + 1; clock = 0; rig.tx = rig.ty = 0; };
+  api.setOnFrame = (fn) => { onFrame = fn; };
+  api.toClient = (nx, ny) => { const r = canvas.getBoundingClientRect(); return [r.left + nx * r.width, r.top + ny * r.height]; };
+  api.info = () => ({ loop: LOOP, poster: T_POSTER, folded: T_FOLDED, fA, fB, uA, uB, webgl: !!renderer, soft: SOFT, composer: !!composer, gtao: !!gtao, tris: renderer ? renderer.info.render.triangles : 0, calls: renderer ? renderer.info.render.calls : 0, pieces: NP, hinges: O.edges.length, tex: TEX ? 1 : 0 });
+  api.at = (t) => { clock = t; frozen = t; if (raf) halt(); if (renderer) { size(); draw(); } return t; };
+  api.O = O; api.size = size;
+  if (reduced) { clock = T_FOLDED + 0.6; draw(); }
+  else if (frozen != null) { clock = frozen; draw(); }
+  else { if (renderer) draw(); else drawFlat(); play(); }
+  return api;
+})();
+
+/* the ghost: a drawn arrow that lazily draws a figure across the frame and tilts the camera with real pointer events; a real pointer, touch or key makes it yield, and it resumes 4.5 s later */
+(() => {
+  const reduced = QM.reduced, START = 5.2, PERIOD = 16, RUN = 11;
+  let on = false, t0 = START, touching = false;
+  const cv = document.getElementById('pf-cv');
+  const fire = (type, x, y) => cv.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: 71 }));
+  const stop = (leave = true) => { if (!on) return; on = false; if (touching && leave) fire('pointerleave', 0, 0); touching = false; QM.ghostHide(); };
+  const ease = QM.bezier(0.65, 0, 0.35, 1);
+  const pose = (tau) => {                                            // normalised frame coordinates; a slow figure, in and out
+    const s = ease(Math.min(1, tau / RUN)), a = s * Math.PI * 2;
+    return [0.5 + 0.30 * Math.sin(a), 0.5 + 0.27 * Math.sin(a * 2 + 0.6) * (0.4 + 0.6 * Math.sin(Math.PI * s))];
+  };
+  PF.setOnFrame((t) => {
+    if (reduced) return;
+    const idle = t - PF.lastReal;
+    if (idle < 4.5) { stop(false); t0 = Math.max(START, t + 4.5 - idle); return; }
+    let tau = t - t0; if (tau < 0) return;
+    if (tau >= PERIOD) { t0 += Math.floor(tau / PERIOD) * PERIOD; tau = t - t0; }
+    if (tau >= RUN) { stop(); return; }
+    const [nx, ny] = pose(tau), [cx, cy] = PF.toClient(nx, ny);
+    if (!on) { on = true; const r = PF.toClient(0.5, 0.5); QM.ghostAt(r[0] - 1.5, r[1] - 1.5); QM.ghostShow(); }
+    QM.ghostAt(cx - 1.5, cy - 1.5);
+    fire('pointermove', cx, cy); touching = true;
+  });
+  QM.demo({ kind: 'loop', restart() { stop(); t0 = START; PF.restart(); } });
+})();
+</script>
+</body>
+</html>

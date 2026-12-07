@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en" data-tone="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light rays · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "light-rays",
+  "title": "Light rays",
+  "group": "studio",
+  "added": "2026-12-07",
+  "cat": "brand",
+  "order": 20,
+  "kind": "loop",
+  "tone": "dark",
+  "line": "K cut-out · ray-marched shafts 36 steps · 380 motes · light spring 0.6 s",
+  "summary": "Kova's K is cut out of a near-black panel that fills the frame, with a warm white light behind it. The light pours through the K as real volumetric shafts: every pixel marches a ray through the haze in front of the panel and asks, at each step, whether the light behind could reach that point through the K. Shafts fall across a glossy floor where they pool in the K's shape, stretched and softened by the geometry, and a few hundred dust motes drift in the air, bright only where they cross a shaft. The pointer is the light: a spring (response 0.6 s) carries it behind the panel, so the shafts swing and the pool slides and stretches. The one lime is a thin rim on the cut's lit side.",
+  "spec": [
+    ["Mark", "Kova's K, copied from demos/construction-lines.html: stem x 0 to 1/3; arm between the lines x + y = 2/3 and x + y = 1 right of the stem, cut by the circle (centre 1/2, 1/2, r = 1/2), so each tip is a short arc between (0.645, 0.022) and (0.854, 0.146); the leg is its mirror; the notch's point is the centre. 1 u tall, 52% of the frame's height, its foot 0.1 u above the floor"],
+    ["Technique", "WebGL 2, three passes. (1) The volume at 0.5 scale: each pixel marches 36 steps along its view ray from 3.2 u in front of the panel to the panel or the floor, jittered per pixel; (2) the surfaces at full resolution: panel, the K, glossy floor, pool, rim; the volume is added on top; (3) 380 dust points. Ray marching in 3D, not a radial blur of the K's picture, because it keeps parallax right (the shafts end on the floor, the pool is the K's real projection, motes are lit by the same test) and it costs one texture read a step"],
+    ["Light test", "a point P is lit when the ray from the light through P crosses the panel plane inside the K: Q = L + (P - L) k, k = -Lz / (Pz - Lz), and the K's signed distance at Q (a 512 x 512 half-float texture baked on load from the exact outline) is below zero. Penumbra radius = light radius 0.13 u x (1 - k), so the edges are sharp at the panel and soften with distance, as with a real lamp"],
+    ["Falloff", "exp(-0.6 d) along the shaft with d the distance from the panel; a forward-scattering phase (Henyey-Greenstein, g = 0.45) so shafts running toward the viewer shine most; haze density is a slowly drifting 3D noise (32^3 texture, two octaves) so the air is thin and thick like smoke; and gaps in the light, a noise of the direction from the lamp only (so constant along each ray), break the beams into streaks that run out of the cut like light through cloud"],
+    ["Floor", "a plane under the panel (the camera sits 6.5 u away, 1.5 u up); a floor point is lit when its ray to the light passes through the K, exactly the same test, plus a soft skirt; a faint mirror image of the K (Fresnel 0.06 at the normal rising to 1 at grazing, rough 0.015 u + 0.05 u per u of distance) lies in the floor under the mark"],
+    ["Motes", "380 points, positions a function of one clock (a slow rise that wraps, plus a 0.1 to 0.2 u wander on three periods of 27 to 40 s), lit by the same test, so a mote glows only inside a shaft; sizes 2.2 to 8.7 px (the near ones larger and fainter, like out-of-focus dust)"],
+    ["Light", "a critically damped spring (response 0.6 s, omega = 2 pi / 0.6) in the pointer's frame coordinates, stepped at 120 Hz from real elapsed time; the frame's x gives the light's x (4.2 u across), its y the light's height (2.6 u at the top, 0.2 u at the bottom, never below the floor); the light sits 1.6 u behind the panel. At rest it breathes 1.2% on periods of 13 s and 9 s"],
+    ["Window", "the K's face is the source seen through the cut: hottest (overexposed white) at the lamp's projected position on screen, held at the letter's edge when the lamp is off the frame, falling off exponentially (0.4 u) to a warm light grey; the bloom past the cut is stronger on the side toward the lamp; the air in front adds less over the cut so its gradient shows. It moves with the light spring"],
+    ["Rim", "the one lime #B8FF00: a band 3.4 px wide inside the K along each edge whose inward normal faces the light (the cut's reveal catching the light), weighted by how squarely it faces. It moves round the K as the light moves, always on one side"],
+    ["Quality", "four steps: volume scale 0.5, 0.42, 0.34, 0.27 with 36, 30, 24, 18 steps, and the canvas at 1, 0.85, 0.7, 0.55 of DPR (capped 2 in the detail view, 1 in a tile); if the median frame is over 26 ms the next step is taken, never back up. No WebGL 2: a 2D canvas drawing (the K, a zoom-blur of it from the light's position for the shafts, a sheared K on the floor, the same rim)"],
+    ["Ghost", "from 4.8 s a drawn arrow takes the light slowly from the upper left over the top to the upper right (5.6 s, rising to straight above the K in the middle) and back (5.2 s), then leaves; every 16.5 s. A real pointer, touch or key takes over, and the ghost comes back after 4.5 s of quiet. Arrow keys move the light, Home returns it"],
+    ["Reduced motion", "one still frame: the light up and left, motes where they are at 3.2 s, no ghost, no input"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-07"],
+  "where": "A brand launch page's hero or a reel's title frame: the mark as a window of light that answers the pointer.",
+  "rules": [
+    "Exactly one lime: the rim on the cut's lit side. The light, the shafts, the pool and the motes are warm white.",
+    "The K's geometry is Kova's, drawn from the same numbers as the construction page; never redrawn by eye.",
+    "Shafts, pool and motes all come from one light test (is the ray from the lamp through this point inside the K?), so they always agree.",
+    "The light is a spring on a fixed step from real elapsed time: a slow frame takes more steps, never a different speed.",
+    "The thumbnail is the rest pose built at load on the stepped clock: the light high left, the shafts long across the floor.",
+    "Falls back to a 2D drawing where WebGL 2 is missing."
+  ],
+  "tags": ["webgl", "light", "volumetric", "god rays", "ray marching", "dust", "brand", "mark", "Kova"],
+  "preview": { "secs": 9, "skip": 4600 },
+  "shot": 900
+}
+</script>
+<style data-code>
+/* Light rays. One full-frame canvas on near-black: the panel, the K cut out of it, the floor and the air in front are all drawn by the shader. */
+.lr { position: absolute; inset: 0; background: #0b0c0d; overflow: hidden; user-select: none; -webkit-user-select: none; outline: none; touch-action: none; cursor: crosshair; }
+.lr canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* the keyboard ring appears only after real key input (set by script), never from :focus-visible */
+.lr.is-kb:focus { box-shadow: inset 0 0 0 2px #f5f5f7; }
+</style>
+<style>
+  .qm-stage { padding: 0; display: block; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="lr" id="lr" role="group" aria-label="The Kova K cut out of a dark panel, with light pouring through it" tabindex="0">
+  <canvas id="lr-canvas" aria-hidden="true"></canvas>
+  <p class="sr-only">Move the pointer to move the light behind the panel; the shafts through the K swing across the floor. With the keyboard, arrow keys move the light and Home puts it back.</p>
+</div>
+<!-- /code -->
+</main>
+<script src="../kit/stage.js"></script>
+
+<script data-code>
+/* ---------------------------------------------------------------------------------------------
+   1. The mark, and its signed distance.
+
+   Kova's K, copied from demos/construction-lines.html. In that file's unit square (u right, v down):
+     stem  u in [0, 1/3]
+     arm   between x + y = 2/3 and x + y = 1, right of the stem, cut by the circle (centre 1/2, 1/2, r = 1/2)
+     leg   the mirror of the arm
+   The outline, point by point (the same path as that file's KPATH):
+     A(0,0) B(1/3,0) C(1/3,1/3) P1 arc P2 O(1/2,1/2) P3 arc P4 D(1/3,2/3) E(1/3,1) F(0,1)
+   with P1 = (0.645, 0.022), P2 = (0.854, 0.146), P3 and P4 their mirrors in v = 1/2.
+
+   World units here: u = the K's height, x right, y up, z toward the viewer; the K spans x -0.5..0.5 and
+   y HB..HB + 1 (its foot HB above the floor y = 0); the panel is the plane z = 0.
+   --------------------------------------------------------------------------------------------- */
+const KMARK = (() => {
+  const HB = 0.10, TH = 1 / 3, ARM = 2 / 3, H2 = Math.SQRT1_2;
+  const kk = ARM - 1, px1 = 0.5 + (kk + Math.sqrt(0.5 - kk * kk)) / 2;
+  const P1 = [px1, ARM - px1], P2 = [0.5 + 0.5 * H2, 0.5 - 0.5 * H2], P3 = [P2[0], 1 - P2[1]], P4 = [P1[0], 1 - P1[1]];
+  const A = [0, 0], B = [TH, 0], C = [TH, TH], O = [0.5, 0.5], D = [TH, 1 - TH], E = [TH, 1], F = [0, 1];
+  const toW = (p) => [p[0] - 0.5, HB + 1 - p[1]];                                   // (u, v down) -> world (x, y up)
+  const SEG = [[A, B], [B, C], [C, P1], [P2, O], [O, P3], [P4, D], [D, E], [E, F], [F, A]].map(([a, b]) => [toW(a), toW(b)]);
+  const CY = HB + 0.5, R = 0.5;                                                      // the circle's centre height and radius, world
+  const aHi = Math.atan2(0.5 - P1[1], P1[0] - 0.5), aLo = Math.atan2(0.5 - P2[1], P2[0] - 0.5);   // the upper tip's arc: 45 to 73.1 degrees
+  const ARC = [[aLo, aHi], [-aHi, -aLo]];                                            // the upper tip and its mirror, the leg's
+
+  const inside = (x, y) => {
+    const u = x + 0.5, v = HB + 1 - y;
+    if (u >= 0 && u <= TH && v >= 0 && v <= 1) return true;
+    const arm = (uu, vv) => uu >= TH && vv <= 0.5 && uu + vv >= ARM && uu + vv <= 1 && Math.hypot(uu - 0.5, vv - 0.5) <= 0.5;
+    return arm(u, v) || arm(u, 1 - v);
+  };
+  /** signed distance to the outline (negative inside) and its outward gradient, written to out[0..2] */
+  const sdf = (x, y, out) => {
+    let best = 1e9, nx = 0, ny = 0;
+    for (let i = 0; i < SEG.length; i++) {
+      const a = SEG[i][0], b = SEG[i][1], ex = b[0] - a[0], ey = b[1] - a[1];
+      const t = Math.max(0, Math.min(1, ((x - a[0]) * ex + (y - a[1]) * ey) / (ex * ex + ey * ey)));
+      const qx = a[0] + ex * t, qy = a[1] + ey * t, d = (x - qx) * (x - qx) + (y - qy) * (y - qy);
+      if (d < best) { best = d; nx = qx; ny = qy; }
+    }
+    for (let i = 0; i < 2; i++) {
+      const dx = x, dy = y - CY, ang = Math.atan2(dy, dx), l = Math.hypot(dx, dy) || 1e-9;
+      let qx, qy;
+      if (ang >= ARC[i][0] && ang <= ARC[i][1]) { qx = dx / l * R; qy = CY + dy / l * R; }
+      else {   // the nearer end of the arc
+        const e0 = [Math.cos(ARC[i][0]) * R, CY + Math.sin(ARC[i][0]) * R], e1 = [Math.cos(ARC[i][1]) * R, CY + Math.sin(ARC[i][1]) * R];
+        const d0 = (x - e0[0]) ** 2 + (y - e0[1]) ** 2, d1 = (x - e1[0]) ** 2 + (y - e1[1]) ** 2;
+        [qx, qy] = d0 < d1 ? e0 : e1;
+      }
+      const d = (x - qx) * (x - qx) + (y - qy) * (y - qy);
+      if (d < best) { best = d; nx = qx; ny = qy; }
+    }
+    const dist = Math.sqrt(best), ins = inside(x, y), g = dist > 1e-6 ? 1 / dist : 0;
+    out[0] = ins ? -dist : dist;
+    out[1] = (ins ? nx - x : x - nx) * g; out[2] = (ins ? ny - y : y - ny) * g;
+    return out;
+  };
+  /** 512 x 512 texels over a 3 u square centred on the K: R = signed distance, G and B = its gradient. */
+  const SPAN = 3, N = 512, X0 = -SPAN / 2, Y0 = HB + 0.5 - SPAN / 2;
+  const bake = () => {
+    const d = new Float32Array(N * N * 4), o = [0, 0, 0];
+    for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+      sdf(X0 + ((i + 0.5) / N) * SPAN, Y0 + ((j + 0.5) / N) * SPAN, o);
+      const p = (j * N + i) * 4; d[p] = o[0]; d[p + 1] = o[1]; d[p + 2] = o[2];
+    }
+    return d;
+  };
+  /** the outline as a canvas path in the unit square, scaled by ks, its top left at (ox, oy): the 2D fallback uses it */
+  const path2d = (g, ox, oy, ks) => {
+    const X = (u) => ox + u * ks, Y = (v) => oy + v * ks;
+    g.beginPath(); g.moveTo(X(0), Y(0)); g.lineTo(X(TH), Y(0)); g.lineTo(X(TH), Y(TH)); g.lineTo(X(P1[0]), Y(P1[1]));
+    g.arc(X(0.5), Y(0.5), 0.5 * ks, Math.atan2(P1[1] - 0.5, P1[0] - 0.5), Math.atan2(P2[1] - 0.5, P2[0] - 0.5), false);
+    g.lineTo(X(0.5), Y(0.5)); g.lineTo(X(P3[0]), Y(P3[1]));
+    g.arc(X(0.5), Y(0.5), 0.5 * ks, Math.atan2(P3[1] - 0.5, P3[0] - 0.5), Math.atan2(P4[1] - 0.5, P4[0] - 0.5), false);
+    g.lineTo(X(TH), Y(1 - TH)); g.lineTo(X(TH), Y(1)); g.lineTo(X(0), Y(1)); g.closePath();
+  };
+  return { HB, SPAN, N, X0, Y0, bake, path2d, sdf, inside };
+})();
+</script>
+
+<script data-code>
+/* ---------------------------------------------------------------------------------------------
+   2. The shaders.
+
+   The scene, in world units (u = the K's height): the panel is the plane z = 0 with the K cut out of it,
+   the floor is y = 0 in front of it (z > 0), the camera is 6.5 u in front and 1.5 u up, looking straight
+   at the panel (a shifted lens, so the panel stays square and more of the floor shows), and the light is a small disc behind the panel.
+   A point P in front of the panel is lit when the ray from the light through P crosses the panel inside the K.
+   --------------------------------------------------------------------------------------------- */
+const LR = {
+  CZ: 6.5, YE: 1.5,        // the camera: distance from the panel, height
+  ZMAX: 3.2,               // the haze volume reaches this far in front of the panel
+  LZ: 1.6,                 // the light's distance behind the panel
+  RL: 0.13,                // the light's radius (the penumbra at distance z from the panel is RL z / (z + LZ) wide)
+  AT: 0.6,                 // falloff of the shafts with distance from the panel: exp(-AT d)
+  AF: 1.1,                 // the same for the pool on the floor
+  MOTES: 380,
+};
+
+const LR_HEAD = `#version 300 es
+precision highp float; precision highp sampler2D; precision highp sampler3D;
+const float CZ = ${LR.CZ.toFixed(3)}, YE = ${LR.YE.toFixed(3)}, ZMAX = ${LR.ZMAX.toFixed(3)};
+const float RL = ${LR.RL.toFixed(3)}, AT = ${LR.AT.toFixed(3)}, AF = ${LR.AF.toFixed(3)};
+uniform vec2 u_res;        // this pass's pixels
+uniform vec3 u_cam;        // pixels per u at the panel, the picture's centre column, the horizon row (rows down from the top)
+uniform vec3 u_L;          // the light, world
+uniform float u_t;         // the clock, seconds
+uniform sampler2D u_sdf;   // the K's signed distance (R) and its gradient (GB), over u_box = x0, y0, span
+uniform vec4 u_box;
+uniform sampler3D u_noise; // the haze's grain
+// the view ray through a pixel, as a direction with dz = -1, so that P = camera + D t has z = CZ - t
+vec3 rayDir(vec2 fc) {
+  float f = u_cam.x * CZ, row = u_res.y - fc.y;
+  return vec3((fc.x - u_cam.y) / f, -(row - u_cam.z) / f, -1.0);
+}
+vec3 sdfAt(vec2 q) { return texture(u_sdf, (q - u_box.xy) / u_box.z).rgb; }
+// gaps in the light: a function of the direction from the lamp only, so it is constant along each ray: streaks that run out of the cut
+float gaps(vec3 PL) { vec2 d = PL.xy / length(PL); return 0.5 + 0.95 * smoothstep(0.22, 0.7, texture(u_noise, vec3(d * 6.0, 0.5 + 0.015 * u_t)).r); }
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+`;
+
+// 2.1 the volume: the air in front of the panel, at reduced size. One ray per pixel, 36 steps.
+const LR_VOL = LR_HEAD + `
+uniform int u_n;
+out vec4 o;
+float hg(float c) { const float g = 0.45; return (1.0 - g * g) / pow(1.0 + g * g - 2.0 * g * c, 1.5); }
+void main() {
+  vec3 D = rayDir(gl_FragCoord.xy), C = vec3(0.0, YE, CZ);
+  float tf = D.y < -1e-4 ? -YE / D.y : 1e9;            // where the ray meets the floor
+  float t1 = min(CZ, tf), t0 = CZ - ZMAX;              // it ends at the panel or the floor
+  if (t1 <= t0) { o = vec4(0.0, 0.0, 0.0, 1.0); return; }
+  float dt = (t1 - t0) / float(u_n);
+  float jit = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));   // interleaved gradient noise: grain, not bands
+  vec3 dn = normalize(D);
+  float sum = 0.0;
+  for (int i = 0; i < 48; i++) {
+    if (i >= u_n) break;
+    float t = t0 + (float(i) + jit) * dt;
+    vec3 P = C + D * t;
+    vec3 PL = P - u_L;                                 // from the light to the sample
+    float k = -u_L.z / PL.z;                           // where that ray crosses the panel: L + PL k
+    float s = sdfAt(u_L.xy + PL.xy * k).r;             // inside the K when negative
+    float rq = RL * (1.0 - k) + 0.006;                 // the penumbra: the lamp's disc seen through the cut
+    float lit = 1.0 - smoothstep(-rq, rq, s);
+    if (lit < 0.002) continue;
+    lit *= gaps(PL);
+    float att = exp(-AT * length(PL) * (1.0 - k));     // distance from the panel along the shaft
+    float ph = hg(dot(normalize(PL), -dn));            // light travelling toward the viewer shines most
+    vec3 q = P * 0.55 + vec3(0.011, -0.017, 0.007) * u_t;
+    float nz = 0.6 * texture(u_noise, q).r + 0.4 * texture(u_noise, q * 2.3 + 0.37).r;
+    float rho = 0.30 + 1.25 * clamp((nz - 0.22) * 1.4, 0.0, 1.0);   // smoke: thin and thick air
+    sum += lit * att * ph * rho;
+  }
+  sum *= dt * 1.3;
+  o = vec4(1.0 - exp(-sum), 0.0, 0.0, 1.0);
+}`;
+
+// 2.2 the surfaces at full size: the panel with the K cut out, the floor, the pool, the rim; the volume goes on top.
+const LR_MAIN = LR_HEAD + `
+uniform sampler2D u_vol;
+out vec4 o;
+const vec3 WARM = vec3(1.0, 0.945, 0.85);
+const vec3 LIME = vec3(0.722, 1.0, 0.0);
+const vec3 PANEL = vec3(0.04408, 0.04819, 0.0523);    // -ln(1 - c) of #0b0c0d, so the tone curve gives it back exactly
+vec3 tm(vec3 x) { return 1.0 - exp(-x); }
+void main() {
+  vec2 fc = gl_FragCoord.xy;
+  vec3 D = rayDir(fc);
+  float ks = u_cam.x;
+  float tf = D.y < -1e-4 ? -YE / D.y : 1e9;
+  vec3 res; float inK = 0.0;
+  if (tf < CZ) {
+    // ---- the floor ----
+    float Fz = CZ - tf;
+    vec3 F = vec3(D.x * tf, 0.0, Fz), PL = F - u_L;
+    float k = -u_L.z / PL.z;
+    float s = sdfAt(u_L.xy + PL.xy * k).r;
+    float rq = RL * (1.0 - k) + 0.006;
+    float lit = 1.0 - smoothstep(-rq, rq, s);
+    float skirt = 1.0 - smoothstep(-0.25 - 2.0 * rq, 0.25 + 2.0 * rq, s);
+    float len = length(PL), att = exp(-AF * len * (1.0 - k));
+    float lam = mix(0.42, 1.0, clamp(-PL.y / len, 0.0, 1.0));   // light at a graze lights the floor less
+    float pool = (lit * mix(1.0, gaps(PL), 0.3) + 0.22 * skirt) * att * lam;    // the gaps barely show on the floor: the K's shape matters more there
+    // a faint mirror image of the K in the glossy floor
+    vec2 Qr = vec2(F.x + D.x * Fz, -D.y * Fz);
+    float rb = 0.015 + 0.05 * Fz, sr = sdfAt(Qr).r;
+    float fres = 0.06 + 0.94 * pow(1.0 - clamp(-D.y / length(D), 0.0, 1.0), 5.0);
+    float refl = (1.0 - smoothstep(-rb, rb, sr)) * fres * exp(-0.45 * Fz) * 0.55;
+    res = tm(vec3(0.0520, 0.0560, 0.0620) + WARM * (pool * 2.3 + refl * 3.0));
+  } else {
+    // ---- the panel, and the K cut in it ----
+    vec2 Q = vec2(D.x * CZ, YE + D.y * CZ);
+    vec3 sd = sdfAt(Q);
+    float aa = 0.9 / ks, s = sd.x;
+    float cov = 1.0 - smoothstep(-aa, aa, s);               // inside the K
+    // the window behind: the lamp's glow, brightest toward its position on screen
+    float tl = CZ - u_L.z;
+    vec2 lp = vec2(u_cam.y + ks * CZ * u_L.x / tl, u_cam.z - ks * CZ * (u_L.y - YE) / tl);
+    // the source seen through the cut: hottest where the lamp sits on screen (held at the letter's edge when it is off the frame), falling off to a warm light grey
+    vec2 kc = vec2(u_cam.y, u_cam.z - ks * (0.6 - YE));
+    vec2 hp = clamp(lp, kc - vec2(0.44, 0.47) * ks, kc + vec2(0.44, 0.47) * ks);
+    float gd = length(vec2(fc.x, u_res.y - fc.y) - hp) / ks;
+    float cl = texture(u_noise, vec3(Q * 0.9, 0.3) + vec3(0.006, 0.004, 0.0) * u_t).r;   // haze behind the cut: a little structure in the white
+    vec3 back = WARM * ((0.62 + 6.2 * exp(-gd / 0.40)) * (0.97 + 0.06 * cl));
+    // the rim: the cut's reveal on the side the light grazes, 3.4 px wide
+    float w = 3.4 / ks;
+    vec2 nIn = -sd.yz / max(length(sd.yz), 1e-4);
+    float face = dot(nIn, normalize(u_L.xy - Q + vec2(1e-4)));
+    float rim = (1.0 - smoothstep(0.55 * w, w, -s)) * smoothstep(0.12, 0.6, face) * step(s, 0.0);
+    vec3 hole = mix(tm(back), LIME, rim);
+    // glare on the panel around the cut
+    float so = max(s, 0.0);
+    float toward = smoothstep(-0.2, 0.9, dot(normalize(Q - vec2(0.0, 0.6) + vec2(1e-4)), normalize(u_L.xy - vec2(0.0, 0.6))));   // bloom spills most on the side toward the lamp (smooth: no seams)
+    float hot = exp(-gd / 0.9);
+    vec3 wall = tm(PANEL + WARM * ((0.13 + 0.20 * toward * (0.5 + hot)) * exp(-so / 0.045) + (0.08 + 0.06 * toward) * exp(-so / 0.30)));
+    res = mix(wall, hole, cov); inK = cov;
+  }
+  // the air in front, on top (a screen blend, so it can never pass white)
+  vec2 e = 0.75 / vec2(textureSize(u_vol, 0));                 // five taps: the march's grain is smoothed out
+  float v = 0.4 * texture(u_vol, fc / u_res).r + 0.15 * (texture(u_vol, fc / u_res + e).r + texture(u_vol, fc / u_res - e).r + texture(u_vol, fc / u_res + vec2(e.x, -e.y)).r + texture(u_vol, fc / u_res + vec2(-e.x, e.y)).r);
+  res = 1.0 - (1.0 - res) * (1.0 - WARM * v * 0.92 * (1.0 - 0.6 * inK));   // (less over the cut, so its own gradient shows)
+  res += (hash(fc) - 0.5) * (1.6 / 255.0);
+  o = vec4(res, 1.0);
+}`;
+
+// 2.3 the dust: 380 points, lit by the same test, so they glow only inside a shaft.
+const LR_MOTE_VS = LR_HEAD + `
+uniform float u_dpx;        // canvas pixels per CSS pixel
+in vec4 a_s;                // four random numbers per mote
+out float v_a;
+void main() {
+  float t = u_t;
+  float rise = t * (0.010 + 0.018 * a_s.w);
+  float y = mod(mix(0.05, 2.6, a_s.y) + rise, 2.6);
+  vec3 P = vec3(mix(-2.6, 2.6, a_s.x) + 0.20 * sin(t * 0.158 + 6.283 * a_s.w),
+                y + 0.08 * sin(t * 0.231 + a_s.x * 40.0),
+                mix(0.05, 2.7, a_s.z) + 0.18 * cos(t * 0.147 + a_s.y * 30.0));
+  float tt = CZ - P.z;
+  vec2 pix = vec2(u_cam.y + u_cam.x * CZ * P.x / tt, u_cam.z - u_cam.x * CZ * (P.y - YE) / tt);
+  gl_Position = vec4(pix.x / u_res.x * 2.0 - 1.0, 1.0 - pix.y / u_res.y * 2.0, 0.0, 1.0);
+  vec3 PL = P - u_L;
+  float k = -u_L.z / PL.z;
+  float s = sdfAt(u_L.xy + PL.xy * k).r;
+  float rq = RL * (1.0 - k) + 0.02;
+  float lit = (1.0 - smoothstep(-rq, rq, s)) * gaps(PL);
+  float att = exp(-AT * length(PL) * (1.0 - k));
+  float tw = 0.6 + 0.4 * sin(t * (0.9 + 2.0 * a_s.z) + a_s.x * 50.0);
+  float fade = smoothstep(0.0, 0.25, y) * (1.0 - smoothstep(2.3, 2.6, y));
+  float near = smoothstep(1.2, 2.7, P.z);                // near dust is out of focus: bigger, fainter
+  float size = 2.2 + 5.5 * near * near + 1.0 * a_s.w;
+  gl_PointSize = size * u_dpx;
+  v_a = lit * att * tw * fade * (1.0 - 0.6 * near) * (0.4 + 0.6 * a_s.y) * (a_s.w > 0.9 ? 9.0 : 4.8);
+}`;
+const LR_MOTE_FS = `#version 300 es
+precision highp float;
+in float v_a;
+out vec4 o;
+void main() {
+  vec2 c = gl_PointCoord * 2.0 - 1.0;
+  float a = smoothstep(1.0, 0.0, dot(c, c));
+  o = vec4(vec3(1.0, 0.95, 0.86) * a * v_a, 1.0);
+}`;
+</script>
+
+<script data-code>
+/* ---------------------------------------------------------------------------------------------
+   3. The piece: layout, the light spring, input, quality, pause.
+   --------------------------------------------------------------------------------------------- */
+function LightRays(box, canvas0) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const qs = location.search;
+  const small = /[?&](tile|live)\b/.test(qs), flat = /[?&]flat\b/.test(qs), lock = /[?&]q=(\d)/.exec(qs);
+  const STEP = 1 / 120;                  // the spring's fixed step, seconds
+  const INTRO = 3.2;                     // the stepped clock starts here: the dust is already spread out at load
+  const REST = [0.19, 0.16];             // the light's rest, as fractions of the frame: high left
+  const QUAL = [{ vs: 0.5, n: 36, dpr: 1 }, { vs: 0.42, n: 30, dpr: 0.85 }, { vs: 0.34, n: 24, dpr: 0.7 }, { vs: 0.27, n: 18, dpr: 0.55 }];
+  const api = { lastReal: -1e9, clock: INTRO, qIndex: lock ? +lock[1] : 0, webgl: false };
+  let canvas = canvas0;
+
+  // ---- layout: the K is 52% of the frame's height (or 50% of its width); its centre sits at 37% of the height ----
+  let cssW = 800, cssH = 500, ks = 280, cx = 400, py = 228;
+  const measure = () => {
+    const r = box.getBoundingClientRect();
+    cssW = Math.max(1, r.width); cssH = Math.max(1, r.height);
+    ks = Math.min(cssH * 0.52, cssW * 0.5);
+    const base = cssH * 0.37 + ks * (KMARK.HB + 0.5);          // the floor line
+    cx = cssW / 2; py = base - ks * LR.YE;                     // the horizon: the camera's eye height above the floor line
+  };
+  /** world point to CSS pixels in the frame */
+  const proj = (x, y, z) => { const t = LR.CZ - z; return [cx + ks * LR.CZ * x / t, py - ks * LR.CZ * (y - LR.YE) / t]; };
+  api.toFrame = (clientX, clientY) => { const r = box.getBoundingClientRect(); return [(clientX - r.left) / r.width, (clientY - r.top) / r.height]; };
+  api.toClient = (fx, fy) => { const r = box.getBoundingClientRect(); return [r.left + fx * r.width, r.top + fy * r.height]; };
+
+  // ---- the light: a critically damped spring (response 0.6 s) in frame coordinates, behind the panel ----
+  const OMEGA = (2 * Math.PI) / 0.6;
+  const L = { x: REST[0], y: REST[1], vx: 0, vy: 0 };
+  let tx = REST[0], ty = REST[1], mode = 'rest';          // rest | pointer | key
+  const restAt = (c) => [REST[0] + 0.012 * Math.sin(c * 0.483), REST[1] + 0.012 * Math.sin(c * 0.698 + 1.3)];   // 13 s and 9 s
+  const stepOnce = () => {
+    if (mode === 'key' && api.now() - api.lastReal > 4.5) mode = 'rest';
+    if (mode === 'rest') [tx, ty] = restAt(api.clock);
+    const ax = OMEGA * OMEGA * (tx - L.x) - 2 * OMEGA * L.vx, ay = OMEGA * OMEGA * (ty - L.y) - 2 * OMEGA * L.vy;
+    L.vx += ax * STEP; L.vy += ay * STEP; L.x += L.vx * STEP; L.y += L.vy * STEP;
+    api.clock += STEP;
+  };
+  /** the lamp in the world: x across 4.2 u, height from 2.6 u (top of the frame) to 0.2 u (bottom), 1.6 u behind the panel */
+  const lampWorld = () => [(L.x - 0.5) * 4.2, Math.max(0.2, Math.min(2.6, 2.6 - 2.4 * L.y)), -LR.LZ];
+  api.light = () => ({ x: L.x, y: L.y, world: lampWorld() });
+  api.now = () => api.clock - INTRO;                       // seconds since load, on the stepped clock
+  function rewind() { [tx, ty] = REST; L.x = REST[0]; L.y = REST[1]; L.vx = L.vy = 0; mode = 'rest'; api.clock = INTRO; }
+
+  // ---- input: the pointer is the light ----
+  const real = (e) => { if (e.isTrusted) api.lastReal = api.now(); };
+  const aim = (e) => { const [fx, fy] = api.toFrame(e.clientX, e.clientY); tx = Math.max(0, Math.min(1, fx)); ty = Math.max(0, Math.min(1, fy)); mode = 'pointer'; };
+  if (!reduced) {
+    box.addEventListener('pointermove', (e) => { real(e); aim(e); });
+    box.addEventListener('pointerleave', (e) => { real(e); if (mode === 'pointer') mode = 'rest'; });
+    box.addEventListener('pointerdown', (e) => {
+      real(e); aim(e); box.classList.remove('is-kb');
+      if (e.pointerType !== 'mouse') { try { box.setPointerCapture(e.pointerId); } catch (_) { /* untrusted */ } }
+    });
+    box.addEventListener('pointerup', (e) => { real(e); if (e.pointerType !== 'mouse') mode = 'rest'; });
+    box.addEventListener('pointercancel', () => { mode = 'rest'; });
+    // the keyboard twin: arrows move the light, Home puts it back
+    box.addEventListener('keydown', (e) => {
+      if (!e.isTrusted) return;
+      const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+      if (!mv && e.key !== 'Home') return;
+      e.preventDefault(); box.classList.add('is-kb'); real(e);
+      if (e.key === 'Home') { mode = 'rest'; return; }
+      if (mode !== 'key') { tx = L.x; ty = L.y; }
+      tx = Math.max(0.02, Math.min(0.98, tx + mv[0] * 0.07)); ty = Math.max(0.02, Math.min(0.98, ty + mv[1] * 0.07)); mode = 'key';
+    });
+    box.addEventListener('blur', () => box.classList.remove('is-kb'));
+  }
+
+  // ---- WebGL 2, or a flat drawing ----
+  let gl = null, scale = 1, vw = 1, vh = 1, fbo = null, vaoQuad = null, vaoMotes = null;
+  const P = {}, tex = {};
+  const build = (vsSrc, fsSrc, names, attr) => {
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); return null; } return s; };
+    const vs = sh(gl.VERTEX_SHADER, vsSrc), fs = sh(gl.FRAGMENT_SHADER, fsSrc); if (!vs || !fs) return null;
+    const p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.bindAttribLocation(p, 0, attr); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(p)); return null; }
+    const u = {}; names.forEach((n) => (u[n] = gl.getUniformLocation(p, n)));
+    return { p, u };
+  };
+  const COMMON = ['u_res', 'u_cam', 'u_L', 'u_t', 'u_sdf', 'u_box', 'u_noise'];
+  function initGL() {
+    gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+    if (!gl) return false;
+    const QV = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }';
+    P.vol = build(QV, LR_VOL, COMMON.concat(['u_n']), 'a');
+    P.main = build(QV, LR_MAIN, COMMON.concat(['u_vol']), 'a');
+    P.mote = build(LR_MOTE_VS, LR_MOTE_FS, COMMON.concat(['u_dpx']), 'a_s');
+    if (!P.vol || !P.main || !P.mote) return false;
+    // geometry: one full-frame strip, and the dust's random seeds (mulberry32, so every load has the same sky of dust)
+    vaoQuad = gl.createVertexArray(); gl.bindVertexArray(vaoQuad);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    let s = 0x1d1f3a; const rnd = () => { s = (s + 0x6d2b79f5) | 0; let t = Math.imul(s ^ (s >>> 15), 1 | s); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const seeds = new Float32Array(LR.MOTES * 4); for (let i = 0; i < seeds.length; i++) seeds[i] = rnd();
+    vaoMotes = gl.createVertexArray(); gl.bindVertexArray(vaoMotes);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, seeds, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 4, gl.FLOAT, false, 0, 0);
+    const lin = (t, wrap) => [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, wrap], [gl.TEXTURE_WRAP_T, wrap]].forEach(([a, b]) => gl.texParameteri(t, a, b));
+    // the K's distance field
+    tex.sdf = gl.createTexture(); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.sdf);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, KMARK.N, KMARK.N, 0, gl.RGBA, gl.FLOAT, KMARK.bake()); lin(gl.TEXTURE_2D, gl.CLAMP_TO_EDGE);
+    // the haze's grain: a 32^3 tileable noise, softened once
+    const n3 = 32, raw = new Float32Array(n3 ** 3).map(() => rnd()), soft = new Uint8Array(n3 ** 3);
+    const at = (x, y, z) => raw[(((z + n3) % n3) * n3 + ((y + n3) % n3)) * n3 + ((x + n3) % n3)];
+    for (let z = 0; z < n3; z++) for (let y = 0; y < n3; y++) for (let x = 0; x < n3; x++) {
+      let a = 0; for (let k = -1; k <= 1; k++) for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) a += at(x + i, y + j, z + k);
+      soft[(z * n3 + y) * n3 + x] = Math.max(0, Math.min(255, ((a / 27 - 0.5) * 3.2 + 0.5) * 255));
+    }
+    tex.noise = gl.createTexture(); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_3D, tex.noise);
+    gl.texImage3D(gl.TEXTURE_3D, 0, gl.R8, n3, n3, n3, 0, gl.RED, gl.UNSIGNED_BYTE, soft); lin(gl.TEXTURE_3D, gl.REPEAT); gl.texParameteri(gl.TEXTURE_3D, gl.TEXTURE_WRAP_R, gl.REPEAT);
+    tex.vol = gl.createTexture(); fbo = gl.createFramebuffer();
+    return true;
+  }
+  api.webgl = !flat && initGL();
+  if (!api.webgl) {   // a canvas that has had a WebGL context cannot give a 2D one: use a fresh canvas
+    if (gl) { const c = document.createElement('canvas'); canvas.replaceWith(c); canvas = c; }
+    gl = null;
+  }
+
+  // ---- the flat drawing: where there is no WebGL 2 ----
+  let shaft = null;
+  function drawFlat() {
+    const g = canvas.getContext('2d'); if (!g) return;
+    const s = canvas.width / cssW, K = ks * s, X0 = (cx - ks / 2) * s, base = (py + ks * LR.YE) * s, Y0 = base - K * (KMARK.HB + 1);
+    const [lx, ly, lz] = lampWorld(), lp = proj(lx, ly, lz).map((v) => v * s);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1; g.filter = 'none';
+    g.fillStyle = '#0b0c0d'; g.fillRect(0, 0, canvas.width, canvas.height);
+    g.fillStyle = '#0d0e10'; g.fillRect(0, base, canvas.width, canvas.height - base);
+    // the K lit white, on its own half-size layer; the shafts are zoom-blurred copies of it, growing away from the light
+    if (!shaft) shaft = document.createElement('canvas');
+    shaft.width = Math.max(1, canvas.width >> 1); shaft.height = Math.max(1, canvas.height >> 1);
+    const h = shaft.getContext('2d'); h.fillStyle = '#fff6e6'; KMARK.path2d(h, X0 / 2, Y0 / 2, K / 2); h.fill();
+    g.globalCompositeOperation = 'lighter';
+    for (let i = 1; i <= 90; i++) {
+      const z = 1 + i * 0.0175; g.globalAlpha = 0.043 * Math.exp(-i * 0.032);
+      g.setTransform(z, 0, 0, z, lp[0] * (1 - z), lp[1] * (1 - z)); g.drawImage(shaft, 0, 0, canvas.width, canvas.height);
+    }
+    // the pool: the K laid flat on the floor, leaning away from the light
+    g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+    g.save(); g.beginPath(); g.rect(0, base, canvas.width, canvas.height - base); g.clip();
+    const lean = Math.max(-1.2, Math.min(1.2, (X0 + K / 2 - lp[0]) / (K * 1.6))), flatten = 0.2;
+    g.setTransform(1, 0, -lean, -flatten, lean * base, base * (1 + flatten)); g.filter = `blur(${Math.round(4 * s)}px)`;
+    g.fillStyle = 'rgba(255,240,214,.4)'; KMARK.path2d(g, X0, Y0, K); g.fill(); g.restore();
+    // the window, with the lime rim on the side facing the light: lime first, then the glow, shifted a rim's width toward the light
+    g.globalCompositeOperation = 'source-over'; g.filter = 'none'; g.setTransform(1, 0, 0, 1, 0, 0);
+    g.save(); KMARK.path2d(g, X0, Y0, K); g.clip();
+    g.fillStyle = '#b8ff00'; g.fillRect(0, 0, canvas.width, canvas.height);
+    const gr = g.createRadialGradient(lp[0], lp[1], 0, lp[0], lp[1], K * 1.6); gr.addColorStop(0, '#fffdf7'); gr.addColorStop(1, '#f6e7c8');
+    g.save(); g.translate(Math.sign(lp[0] - (X0 + K / 2)) * 3.4 * s, Math.sign(lp[1] - (Y0 + K / 2)) * 3.4 * s);
+    KMARK.path2d(g, X0, Y0, K); g.clip(); g.setTransform(1, 0, 0, 1, 0, 0);      // the K shifted toward the light, inside the K: what is left is the rim
+    g.fillStyle = gr; g.fillRect(0, 0, canvas.width, canvas.height); g.restore(); g.restore();
+  }
+
+  // ---- canvas size and adaptive quality ----
+  function resize() {
+    measure();
+    const q = QUAL[api.qIndex];
+    scale = Math.min(devicePixelRatio || 1, small ? 1 : 2) * q.dpr;
+    scale = Math.min(scale, Math.sqrt(2.6e6 / (cssW * cssH)));                    // never more than ~2.6 M pixels
+    canvas.width = Math.max(1, Math.round(cssW * scale)); canvas.height = Math.max(1, Math.round(cssH * scale));
+    if (gl) {
+      vw = Math.max(1, Math.round(canvas.width * q.vs)); vh = Math.max(1, Math.round(canvas.height * q.vs));
+      gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex.vol);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA8, vw, vh, 0, gl.RGBA, gl.UNSIGNED_BYTE, null);
+      [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
+      gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex.vol, 0); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    }
+  }
+  const common = (p, w, h) => {
+    const k = w / cssW;                                                           // pixels of this pass per CSS pixel
+    gl.uniform2f(p.u.u_res, w, h); gl.uniform3f(p.u.u_cam, ks * k, cx * k, py * k);
+    const l = lampWorld(); gl.uniform3f(p.u.u_L, l[0], l[1], l[2]); gl.uniform1f(p.u.u_t, reduced ? INTRO : api.clock);
+    gl.uniform1i(p.u.u_sdf, 0); gl.uniform1i(p.u.u_noise, 2); gl.uniform4f(p.u.u_box, KMARK.X0, KMARK.Y0, KMARK.SPAN, 0);
+  };
+  function draw() {
+    if (!api.webgl) { drawFlat(); return; }
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex.sdf);
+    gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_3D, tex.noise);
+    gl.disable(gl.BLEND); gl.bindVertexArray(vaoQuad);
+    // 1. the air, at reduced size
+    gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.viewport(0, 0, vw, vh); gl.useProgram(P.vol.p); common(P.vol, vw, vh);
+    gl.uniform1i(P.vol.u.u_n, QUAL[api.qIndex].n);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    // 2. the surfaces, at full size, with the air on top
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, canvas.width, canvas.height); gl.useProgram(P.main.p); common(P.main, canvas.width, canvas.height);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, tex.vol); gl.uniform1i(P.main.u.u_vol, 1);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+    // 3. the dust, added
+    gl.useProgram(P.mote.p); common(P.mote, canvas.width, canvas.height); gl.uniform1f(P.mote.u.u_dpx, scale);
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.bindVertexArray(vaoMotes); gl.drawArrays(gl.POINTS, 0, LR.MOTES); gl.disable(gl.BLEND);
+  }
+  const deltas = [];
+  const watch = (ms) => {
+    if (lock) return;
+    if (ms > 250) { deltas.length = 0; return; }       // a hidden tab, a long task: not the render's cost
+    deltas.push(ms);
+    if (deltas.length < 40) return;
+    const med = deltas.slice().sort((a, b) => a - b)[20]; deltas.length = 0;
+    if (med > 26 && api.qIndex < QUAL.length - 1) { api.qIndex++; resize(); }
+  };
+  api.stats = () => ({ qIndex: api.qIndex, scale: +scale.toFixed(2), canvas: [canvas.width, canvas.height], volume: [vw, vh], clock: +api.now().toFixed(2), webgl: api.webgl, mode });
+
+  // ---- the loop: real elapsed time in, fixed steps out; stopped when off screen or hidden ----
+  let raf = 0, last = 0, acc = 0, onScreen = true, frames = 0, manual = false;
+  api.onFrame = null;
+  function advance(ms) {
+    acc += Math.min(0.1, ms / 1000);
+    let n = 0;
+    while (acc >= STEP && n < 14) { stepOnce(); acc -= STEP; n++; }
+    if (acc >= STEP) acc = 0;                          // behind by more than the cap: drop the rest
+    if (api.onFrame) api.onFrame(api.now());
+    draw();
+  }
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const ms = now - last; last = now;
+    if (++frames > 12) watch(ms);                       // the first frames pay for shader compilation
+    advance(ms);
+  }
+  const run = () => { if (raf || reduced || manual || !onScreen || document.hidden) return; last = performance.now(); raf = requestAnimationFrame(frame); };
+  const halt = () => { cancelAnimationFrame(raf); raf = 0; };
+  const sync = () => (onScreen && !document.hidden ? run() : halt());
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) new IntersectionObserver((e) => { onScreen = e[e.length - 1].isIntersecting; sync(); }).observe(box);
+  if ('ResizeObserver' in window) new ResizeObserver(() => { resize(); if (reduced || !raf) draw(); }).observe(box);
+  else addEventListener('resize', () => { resize(); if (reduced || !raf) draw(); });
+  api.restart = () => { rewind(); acc = 0; draw(); };
+  api.manual = (on) => { manual = on; if (on) halt(); else run(); };   // for tests: step the clock by hand with tick()
+  api.tick = (ms) => advance(ms);
+
+  resize(); rewind(); draw();                          // the thumbnail's pose, drawn at once
+  if (!reduced) run();
+  return api;
+}
+</script>
+
+<script>
+/* harness glue: the ghost, and the loop registration. The ghost is a drawn arrow that dispatches real pointer events at the frame. */
+(() => {
+  const box = document.getElementById('lr'), canvas = document.getElementById('lr-canvas');
+  const lr = (window.__lr = LightRays(box, canvas));
+  const reduced = QM.reduced;
+
+  // the light's path, in frame fractions: from the upper left, over the top (highest above the K in the middle), to the upper right, and back
+  const REST_G = [0.93, 0.92];                                         // where the arrow waits: lower right, over the floor, clear of the K
+  const START = [0.19, 0.17], END = [0.82, 0.17];
+  const ease = QM.bezier(0.65, 0, 0.35, 1);
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const arc = (s) => { const p = mix(START, END, s); return [p[0], p[1] - 0.075 * Math.sin(Math.PI * s)]; };
+  // seconds: arrive 0.9, out 5.6, back 5.2, leave 1.0, then a pause to the 16.5 s period
+  const T = { arrive: 0.9, out: 5.6, back: 5.2, leave: 1.0 };
+  const END_T = T.arrive + T.out + T.back + T.leave, START_T = 4.8, PERIOD = 16.5;
+  function pose(tau) {   // [x, y, touching]
+    let t = tau;
+    if (t < T.arrive) return [...mix(REST_G, START, ease(t / T.arrive)), 0];
+    t -= T.arrive; if (t < T.out) return [...arc(ease(t / T.out)), 1];
+    t -= T.out; if (t < T.back) return [...arc(1 - ease(t / T.back)), 1];
+    t -= T.back; return [...mix(START, REST_G, ease(Math.min(1, t / T.leave))), 0];
+  }
+  let ghostOn = false, touching = false, t0 = START_T;
+  const fire = (type, x, y) => box.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: 71 }));
+  const stop = (leave = true) => { if (!ghostOn) return; ghostOn = false; if (touching && leave) fire('pointerleave', 0, 0); touching = false; QM.ghostHide(); };
+  lr.onFrame = (t) => {
+    if (reduced) return;
+    const idle = t - lr.lastReal;
+    // a real pointer, touch or key: the ghost yields at once, and starts a fresh run when the input has been idle 4.5 s
+    if (idle < 4.5) { stop(false); t0 = Math.max(START_T, t + 4.5 - idle); return; }
+    let tau = t - t0; if (tau < 0) return;
+    if (tau >= PERIOD) { t0 += Math.floor(tau / PERIOD) * PERIOD; tau = t - t0; }
+    if (tau >= END_T) { stop(); return; }
+    const [x, y, on] = pose(tau), [cx, cy] = lr.toClient(x, y);
+    if (!ghostOn) { ghostOn = true; const r = lr.toClient(...REST_G); QM.ghostAt(r[0] - 1.5, r[1] - 1.5); QM.ghostShow(); }
+    QM.ghostAt(cx - 1.5, cy - 1.5);
+    if (on) { fire('pointermove', cx, cy); touching = true; } else if (touching) { fire('pointerleave', cx, cy); touching = false; }
+  };
+  QM.demo({ kind: 'loop', restart() { stop(); t0 = START_T; lr.restart(); } });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,827 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ink bloom · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "ink-bloom",
+  "title": "Ink bloom",
+  "group": "studio",
+  "added": "2026-12-07",
+  "cat": "brand",
+  "order": 30,
+  "kind": "loop",
+  "tone": "paper",
+  "line": "2D stable fluids · 258 × 161 grid · 20 Jacobi · MacCormack ink 515 × 322 · 60 Hz",
+  "summary": "Willow Counseling's leaf appears out of ink in water. A bead of ink falls through a still surface and blooms: a real 2D fluid simulation (semi-Lagrangian advection, a pressure projection with a fixed number of Jacobi passes, vorticity confinement for the curling tendrils) carries an ink density on its own finer grid, rendered with Beer-Lambert absorption so the cores go deep near-black and the thin veils stay grey and translucent. Then the water is drawn toward the leaf: a gentle force field toward its mask, a drift that carries the ink, density sharpening inside the leaf and dissipation outside, until the true leaf, drawn from the exact geometry, takes over from the simulated one. The pointer stirs the water; once it stops the leaf gathers itself again in about two seconds. The one lime is a drop that falls last through the surface and runs along the leaf's midrib.",
+  "spec": [
+    ["Mark", "Willow Counseling's leaf, copied from demos/mark-pattern.html (the WL block): two arcs on a 100-unit chord (sagitta +19 and -7), a midrib cut out as a lune from 0.18 to 0.76 of the midline, a round-capped 4.2 stem; turned 32 degrees so the tip is up and to the right, 60% of the frame's height. The same Path2D fills the crisp mask and the force field, so the simulated leaf and the final one agree to a pixel"],
+    ["Fluid", "stable fluids on a half-float grid (EXT_color_buffer_float): velocity advected semi-Lagrangian with a midpoint trace, forces (vorticity confinement 16, buoyancy of heavy ink 0.3, the gather, brush splats, two Lamb-Oseen vortices at the impact), a pressure projection of 20 Jacobi iterations warm-started from the last step, drag 0.5 per second, a rigid lid at the water line (Neumann pressure) and walls at the edges. Fixed step 1/60 s from real elapsed time, at most 4 steps a frame"],
+    ["Ink", "a density field at twice the velocity grid, advected by a MacCormack scheme (forward, backward, error-corrected, limited to the neighbours' min and max) so tendrils stay sharp; the drop is injected as noise-modulated blobs, so density varies inside the plume and is carried with it. Rendered as ink #1d1d1f + (paper - ink) * exp(-1.15 d * (1, .97, .9)), a blend of the sharp field and two rings of taps so edges are feathered in layers, with a cool shift in the thin veils"],
+    ["Gather", "a target field baked at load from the leaf's mask: an exact Euclidean distance transform (Felzenszwalb) gives the signed distance, its smoothed gradient gives the direction toward the leaf, strongest near it. It acts three ways: an acceleration on the velocity (so ink curls in), a drift added to the ink's advection velocity only (so it can pile up, which incompressible water cannot), and density sharpening inside the mask with dissipation outside. Starts 1.8 s after the impact, full by 3.4 s"],
+    ["Settle", "when the gather is full and the water is quiet, a settle value rises over 0.9 s and the crisp leaf, drawn straight from the geometry at device resolution, takes over from the simulated one; the rest state is the true mark. With nothing moving the simulation sleeps"],
+    ["The lime", "a lime drop, not a ring: after the leaf has settled a bead falls from the top through the water line (the ripple runs along it) and lands on the midrib's upper end, then fills the cut-out groove downhill to the stem in 0.8 s. The midrib is the one place on the mark where paper shows through, so lime there reads as part of the mark rather than a mark on it; a ring on the surface would be a second shape competing with the leaf"],
+    ["Pointer", "velocity splats along the pointer's path (radius 0.06 of the height, drag toward the pointer's velocity, up to 4 per step); while it moves the gather drops to 12% and the settle falls in 0.25 s, so the crisp leaf lets go into the water; 0.28 s after it stops the gather returns (a first-order lag of 0.35 s) and the leaf is back in about two seconds"],
+    ["Keys", "Space drops a new bead at the keyboard cursor (the first press puts it in the middle); the arrows move the cursor (a small ink ring, only after a real key press) and stir the water along the way"],
+    ["Quality", "four steps from a 258 x 161 grid (one cell about 3 px) with 20 Jacobi passes and the canvas at DPR (1 in a tile), down to 124 x 77 with 8 passes and the canvas at 0.55; if the median frame is over 26 ms the next step is taken, never back up. Drawing stops off screen and in a hidden tab. No WebGL 2 or float targets: a 2D canvas with the crisp leaf and a soft ink halo"],
+    ["Ghost", "after the leaf and its lime have settled, a drawn arrow crosses the leaf from lower right to upper left, stirring once, and leaves; the leaf gathers itself again and a second lime drop falls. A real pointer, touch or key takes over; the ghost returns after 4.5 s of quiet. The cycle: the bead hits at 0.3 s, bloom, gather 2.1 to 3.7 s, settled at about 5.5 s, lime at 6 s, ghost stir at about 8 s, regather and a second lime, then the release (the leaf lets go and the ink thins away over 1.25 s) and a new bead at about 14 s"],
+    ["Reduced motion", "the crisp leaf with its lime midrib, still; no ghost, no input"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-07"],
+  "where": "A brand launch page's reveal or a reel's opening frame: the mark appearing out of ink, then something you can still stir.",
+  "rules": [
+    "Exactly one lime: the drop that falls last and fills the midrib. The ink is #1d1d1f, the water line #d2d2d7 (shown only where a drop has just broken the surface, fading with its ripple), the ground #f5f5f7.",
+    "The leaf's geometry is Willow's, copied from the WL block of the mark pattern; the crisp mark is drawn from it, never traced.",
+    "The fluid is a real simulation on a fixed step from real elapsed time: a slow frame takes more steps, never a different speed.",
+    "The gather is not a morph: the water is pulled toward the leaf and the ink thickens inside it, so tendrils curl in before the mark appears.",
+    "The thumbnail is built at load by running the simulation on a stepped clock to the middle of the gather, never by a timer.",
+    "Falls back to a still crisp leaf with a soft halo where WebGL 2 or float targets are missing."
+  ],
+  "tags": ["webgl", "fluid", "ink", "stable fluids", "vorticity", "simulation", "brand", "mark", "Willow Counseling"],
+  "preview": { "secs": 9, "skip": 10600 },
+  "shot": 150
+}
+</script>
+<style data-code>
+/* Ink bloom. One full-frame canvas on paper: the water, the ink, the crisp leaf and the lime are all drawn by the shader. */
+.ib { position: absolute; inset: 0; background: #f5f5f7; overflow: hidden; user-select: none; -webkit-user-select: none; outline: none; touch-action: none; cursor: crosshair; }
+.ib canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+/* the keyboard ring appears only after real key input (set by script), never from :focus-visible */
+.ib.is-kb:focus { box-shadow: inset 0 0 0 2px #1d1d1f; }
+</style>
+<style>
+  .qm-stage { padding: 0; display: block; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="ib" id="ib" role="group" aria-label="Willow Counseling's leaf appearing out of ink dropped in water" tabindex="0">
+  <canvas id="ib-canvas" aria-hidden="true"></canvas>
+  <p class="sr-only">An ink drop falls into water, blooms, and is drawn together into the Willow Counseling leaf. Move the pointer to stir the water; the leaf gathers itself again. With the keyboard, Space drops a new bead and the arrow keys stir.</p>
+</div>
+<!-- /code -->
+</main>
+<script src="../kit/stage.js"></script>
+
+<script data-code>
+/* ---------------------------------------------------------------------------------------------
+   1. The mark, and the masks made from it.
+
+   The Willow leaf, copied from demos/mark-pattern.html (its WL block, the same numbers and the same paths):
+     the chord is 100 long, x to the right, y down; base A = (-50, 0), tip B = (50, 0); two circular arcs join them
+       (outer sagitta +19, inner sagitta -7); the midrib is a thin lune cut out along the midline from 0.18 to 0.76 of the way,
+       3 wide at most; the stem is a 4.2 wide round-capped stroke continuing the midline 0.15 backwards from A.
+   Here it is turned 32 degrees (the tip up and to the right) and fitted to 60% of the frame's height.
+   --------------------------------------------------------------------------------------------- */
+const WL = (() => {
+  const A = { x: -50, y: 0 }, B = { x: 50, y: 0 }, CHORD = 100, H_OUT = 19, H_IN = -7, RIB = { t0: 0.18, t1: 0.76, w: 3.0 }, STEM = { t0: 0.08, t1: -0.15, w: 4.2 };
+  const r2 = (n) => Math.round(n * 100) / 100;
+  const radius = (c, h) => (c * c / 4 + h * h) / (2 * Math.abs(h));
+  /* a crescent from P to Q: the outer arc bulges h1 to the left of P to Q, the inner arc h2 (h1 > h2). SVG: sweep 1 turns clockwise, which is a bulge to the left of the way you travel */
+  function lune(P, Q, h1, h2) {
+    const c = Math.hypot(Q.x - P.x, Q.y - P.y), R1 = r2(radius(c, h1)), R2 = r2(radius(c, h2));
+    return `M${r2(P.x)} ${r2(P.y)}A${R1} ${R1} 0 0 ${h1 > 0 ? 1 : 0} ${r2(Q.x)} ${r2(Q.y)}A${R2} ${R2} 0 0 ${-h2 > 0 ? 1 : 0} ${r2(P.x)} ${r2(P.y)}Z`;
+  }
+  const SM = (H_OUT + H_IN) / 2, RM = radius(CHORD, SM), CY = RM - SM;                 // the midline: an arc of radius RM about (0, CY)
+  const a0 = Math.atan2(-CY, A.x), a1 = Math.atan2(-CY, B.x);
+  const mid = (t) => { const a = a0 + (a1 - a0) * t; return { x: RM * Math.cos(a), y: CY + RM * Math.sin(a) }; };
+  const P0 = mid(RIB.t0), P1 = mid(RIB.t1), cr = Math.hypot(P1.x - P0.x, P1.y - P0.y), smr = RM - Math.sqrt(RM * RM - cr * cr / 4);
+  const leaf = lune(A, B, H_OUT, H_IN), rib = lune(P0, P1, smr + RIB.w / 2, smr - RIB.w / 2);
+  const s0 = mid(STEM.t0), s1 = mid(STEM.t1);
+  return {
+    body: new Path2D(leaf + rib),                                                     // fill it even-odd and the rib is a hole
+    rib: new Path2D(rib),                                                             // the rib on its own: where the lime runs
+    stem: new Path2D(`M${r2(s0.x)} ${r2(s0.y)}A${r2(RM)} ${r2(RM)} 0 0 0 ${r2(s1.x)} ${r2(s1.y)}`),   // stroke it, round caps, STEM.w wide
+    stemW: STEM.w,
+    pivot: { x: -7, y: -3 },                                                          // the leaf turns about its visual centre (body and stem together)
+    ribEnds: [P0, P1],                                                                // the rib's two ends, stem side first
+    svg: { leaf, rib },
+  };
+})();
+
+/** the leaf in the frame: turned, measured once at 4 px a unit, then fitted */
+const LEAF = (() => {
+  const ANGLE = -32 * Math.PI / 180, S = 4, N = 560, pv = WL.pivot;
+  const c = document.createElement('canvas'); c.width = c.height = N;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.translate(N / 2, N / 2); g.rotate(ANGLE); g.scale(S, S); g.translate(-pv.x, -pv.y);
+  g.fillStyle = g.strokeStyle = '#fff'; g.fill(WL.body, 'evenodd'); g.lineWidth = WL.stemW; g.lineCap = 'round'; g.stroke(WL.stem);
+  const d = g.getImageData(0, 0, N, N).data;
+  let x0 = N, x1 = 0, y0 = N, y1 = 0;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (d[(y * N + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const ext = { x0: (x0 - N / 2) / S, x1: (x1 + 1 - N / 2) / S, y0: (y0 - N / 2) / S, y1: (y1 + 1 - N / 2) / S };   // units, from the pivot, after the turn
+  const co = Math.cos(ANGLE), si = Math.sin(ANGLE);
+  /** where the leaf sits in a w x h frame: scale (css px a unit) and the pivot's place */
+  const place = (w, h) => {
+    const ls = Math.min(0.6 * h / (ext.y1 - ext.y0), 0.66 * w / (ext.x1 - ext.x0));
+    return { ls, cx: 0.5 * w - ls * (ext.x0 + ext.x1) / 2, cy: 0.6 * h - ls * (ext.y0 + ext.y1) / 2 };
+  };
+  const toFrame = (p, pl) => { const x = p.x - pv.x, y = p.y - pv.y; return [pl.cx + pl.ls * (co * x - si * y), pl.cy + pl.ls * (si * x + co * y)]; };
+  /** a context's transform for the leaf, at k device px per css px */
+  const setup = (g2, pl, k, ox, oy) => { g2.setTransform(1, 0, 0, 1, 0, 0); g2.translate(pl.cx * k - ox, pl.cy * k - oy); g2.rotate(ANGLE); g2.scale(pl.ls * k, pl.ls * k); g2.translate(-pv.x, -pv.y); };
+  return { ANGLE, ext, place, toFrame, setup };
+})();
+
+/** a squared Euclidean distance transform in place (Felzenszwalb and Huttenlocher): f is 0 at sources, 1e20 elsewhere */
+function edt2(f, w, h) {
+  const n = Math.max(w, h), v = new Int32Array(n), z = new Float64Array(n + 1), col = new Float64Array(n), out = new Float64Array(n);
+  const line = (len) => {
+    let k = 0; v[0] = 0; z[0] = -1e30; z[1] = 1e30;
+    for (let q = 1; q < len; q++) {
+      let s;
+      for (;;) { s = ((col[q] + q * q) - (col[v[k]] + v[k] * v[k])) / (2 * q - 2 * v[k]); if (s <= z[k]) k--; else break; }
+      k++; v[k] = q; z[k] = s; z[k + 1] = 1e30;
+    }
+    k = 0;
+    for (let q = 0; q < len; q++) { while (z[k + 1] < q) k++; out[q] = (q - v[k]) * (q - v[k]) + col[v[k]]; }
+  };
+  for (let x = 0; x < w; x++) { for (let y = 0; y < h; y++) col[y] = f[y * w + x]; line(h); for (let y = 0; y < h; y++) f[y * w + x] = out[y]; }
+  for (let y = 0; y < h; y++) { for (let x = 0; x < w; x++) col[x] = f[y * w + x]; line(w); for (let x = 0; x < w; x++) f[y * w + x] = out[x]; }
+}
+
+/** the target field for the gather, at the ink's resolution, rows bottom first (as the textures are): R, G the direction toward the leaf times a strength that is
+    greatest near it, B the signed distance (heights, positive outside), A the mask, 1 inside with a feather of one and a half cells */
+function targetField(w, h, cssW, cssH) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = g.strokeStyle = '#fff';
+  const pl = LEAF.place(cssW, cssH); LEAF.setup(g, pl, h / cssH, 0, 0);
+  g.fill(WL.body, 'evenodd'); g.lineWidth = WL.stemW; g.lineCap = 'round'; g.stroke(WL.stem);
+  const px = g.getImageData(0, 0, w, h).data, n = w * h;
+  const toIn = new Float64Array(n), toOut = new Float64Array(n);
+  for (let i = 0; i < n; i++) { const inside = px[i * 4] > 127; toIn[i] = inside ? 1e20 : 0; toOut[i] = inside ? 0 : 1e20; }   // toOut: distance to the nearest inside pixel
+  edt2(toIn, w, h); edt2(toOut, w, h);
+  let phi = new Float32Array(n);
+  for (let i = 0; i < n; i++) phi[i] = Math.sqrt(toOut[i]) - Math.sqrt(toIn[i]) + (toOut[i] > 0 ? -0.5 : 0.5);   // cells, positive outside
+  const sm = new Float32Array(n);
+  for (let pass = 0; pass < 2; pass++) {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      let a = 0, k = 0; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) { const xx = Math.min(w - 1, Math.max(0, x + i)), yy = Math.min(h - 1, Math.max(0, y + j)); a += phi[yy * w + xx]; k++; }
+      sm[y * w + x] = a / k;
+    }
+    phi = Float32Array.from(sm);
+  }
+  const out = new Float32Array(n * 4), at = (x, y) => phi[Math.min(h - 1, Math.max(0, y)) * w + Math.min(w - 1, Math.max(0, x))];
+  const smooth = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const ph = at(x, y), gx = (at(x + 1, y) - at(x - 1, y)) * 0.5, gy = (at(x, y + 1) - at(x, y - 1)) * 0.5, gl = Math.hypot(gx, gy) || 1;
+    const ph_h = ph / h, mag = ph > 0 ? (0.3 + 0.7 * Math.exp(-ph_h / 0.14)) * smooth(0, 0.035, ph_h) : 0;
+    const o = ((h - 1 - y) * w + x) * 4;                                   // the texture's rows run bottom first, the canvas's top first
+    out[o] = -gx / gl * mag; out[o + 1] = gy / gl * mag; out[o + 2] = ph_h; out[o + 3] = smooth(1.2, -1.2, ph);
+  }
+  return out;
+}
+</script>
+<script data-code>
+/* ---------------------------------------------------------------------------------------------
+   2. The shaders. Every pass is one full-screen triangle strip into a half-float target.
+   Units: heights. A velocity of 1 crosses the frame's height in a second; x runs 0 to the aspect ratio. Textures are y up.
+   --------------------------------------------------------------------------------------------- */
+const IB = {
+  STEP: 1 / 60,          // the fixed step, seconds
+  VORT: 16,              // vorticity confinement
+  BUOY: 0.3,            // acceleration of ink density downward (h / s^2), heavy ink sinks, and where it is not level it curls
+  GATHER_A: 3.2,         // the gather as an acceleration (h / s^2)
+  GATHER_D: 0.55,         // the gather as a drift of the ink only (h / s)
+  DRAG: 0.5,             // per second
+  SPREAD: 0.9,           // inside the leaf, how fast ink creeps in from what is near it (per second)
+  FILL: 1.6, DTAR: 3.0,  // inside the leaf the density is pushed toward 3 where there is ink (per second)
+  DISS: 3.2,             // outside the leaf, per second, once the gather is on
+  K_INK: 1.3,            // absorption: alpha = 1 - exp(-K d)
+  SURF: 0.21,            // the water line, as a fraction of the height from the top
+  FALL: 5.2,             // gravity of a bead in air (h / s^2)
+};
+const IB_HEAD = `#version 300 es
+precision highp float; precision highp sampler2D;
+uniform vec2 u_tx;           // one texel of this pass's target
+out vec4 o;
+vec2 UV() { return gl_FragCoord.xy * u_tx; }
+float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float vn(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f); return mix(mix(h21(i), h21(i + vec2(1, 0)), f.x), mix(h21(i + vec2(0, 1)), h21(i + vec2(1, 1)), f.x), f.y); }
+float fbm(vec2 p) { return 0.5 * vn(p) + 0.3 * vn(p * 2.03 + 7.1) + 0.2 * vn(p * 4.1 + 3.3); }
+`;
+const IB_QV = '#version 300 es\nin vec2 a; void main() { gl_Position = vec4(a, 0.0, 1.0); }';
+
+// 2.1 velocity: carried by itself, a midpoint trace
+const IB_ADV_V = IB_HEAD + `
+uniform sampler2D u_v; uniform vec2 u_asp; uniform float u_dt;
+void main() {
+  vec2 uv = UV(); vec2 v = texture(u_v, uv).xy;
+  vec2 v1 = texture(u_v, uv - 0.5 * u_dt * v / u_asp).xy;
+  o = vec4(texture(u_v, uv - u_dt * v1 / u_asp).xy, 0.0, 1.0);
+}`;
+// 2.2 the curl of the velocity, 1 / s
+const IB_CURL = IB_HEAD + `
+uniform sampler2D u_v; uniform float u_ny;
+void main() {
+  vec2 uv = UV(); vec2 e = vec2(u_tx.x, 0.0), f = vec2(0.0, u_tx.y);
+  float c = ((texture(u_v, uv + e).y - texture(u_v, uv - e).y) - (texture(u_v, uv + f).x - texture(u_v, uv - f).x)) * 0.5 * u_ny;
+  o = vec4(c, 0.0, 0.0, 1.0);
+}`;
+// 2.3 forces: vorticity confinement (curls stay curled), the weight of the ink, the gather, the brush, the impact's vortices, drag, the lid
+const IB_FORCE = IB_HEAD + `
+uniform sampler2D u_v, u_curl, u_dye, u_T;
+uniform vec2 u_asp; uniform float u_dt, u_ny, u_vort, u_buoy, u_gather, u_drag, u_surf;
+uniform vec4 u_sp[4];        // brush: x, y (uv), velocity (heights / s)
+uniform vec4 u_sq[4];        // brush: radius (heights), how hard it drags the water toward its velocity
+uniform vec4 u_sw[2];        // vortex: x, y (uv), circulation, core radius (heights)
+void main() {
+  vec2 uv = UV(); vec2 v = texture(u_v, uv).xy;
+  vec2 e = vec2(u_tx.x, 0.0), f = vec2(0.0, u_tx.y);
+  float cc = texture(u_curl, uv).x, cl = texture(u_curl, uv - e).x, cr = texture(u_curl, uv + e).x, cb = texture(u_curl, uv - f).x, ct = texture(u_curl, uv + f).x;
+  vec2 g = vec2(abs(cr) - abs(cl), abs(ct) - abs(cb));
+  vec2 N = g / (length(g) + 1e-5);
+  vec2 a = u_vort / u_ny * vec2(N.y, -N.x) * cc;
+  float dn = (texture(u_dye, uv).r + texture(u_dye, uv + e * 1.5).r + texture(u_dye, uv - e * 1.5).r + texture(u_dye, uv + f * 1.5).r + texture(u_dye, uv - f * 1.5).r) * 0.2;
+  a.y -= u_buoy * min(dn, 1.4);
+  a += u_gather * texture(u_T, uv).xy;
+  v += a * u_dt;
+  for (int i = 0; i < 4; i++) {
+    vec2 dp = (uv - u_sp[i].xy) * u_asp; float r = u_sq[i].x;
+    float w = r > 0.0 ? exp(-dot(dp, dp) / (r * r)) * u_sq[i].y : 0.0;
+    v = mix(v, u_sp[i].zw, clamp(w, 0.0, 1.0));
+  }
+  for (int i = 0; i < 2; i++) {
+    vec2 dp = (uv - u_sw[i].xy) * u_asp; float r2 = dot(dp, dp) + 1e-6, rc = u_sw[i].w;
+    if (rc > 0.0) v += u_sw[i].z / 6.2832 * vec2(-dp.y, dp.x) / r2 * (1.0 - exp(-r2 / (rc * rc)));
+  }
+  v *= exp(-u_dt * u_drag);
+  v *= min(1.0, 3.0 / (length(v) + 1e-5));
+  o = vec4(v, 0.0, 1.0);
+}`;
+// 2.4 divergence, with a rigid lid at the water line (air is above: u_surf is the line's height in uv)
+const IB_DIV = IB_HEAD + `
+uniform sampler2D u_v; uniform float u_ny, u_surf;
+void main() {
+  vec2 uv = UV(); vec2 e = vec2(u_tx.x, 0.0), f = vec2(0.0, u_tx.y);
+  vec2 vc = texture(u_v, uv).xy;
+  float vr = texture(u_v, uv + e).x, vl = texture(u_v, uv - e).x, vt = (uv + f).y > u_surf ? 0.0 : texture(u_v, uv + f).y, vb = texture(u_v, uv - f).y;
+  if (uv.x + e.x > 1.0) vr = 0.0; if (uv.x - e.x < 0.0) vl = 0.0; if (uv.y - f.y < 0.0) vb = 0.0;
+  o = vec4(((vr - vl) + (vt - vb)) * 0.5 * u_ny, 0.0, 0.0, 1.0);
+}`;
+// 2.5 one Jacobi iteration of the pressure: p = (sum of neighbours - h^2 div / dt) / 4; a neighbour across the lid or the wall counts as this cell
+const IB_JAC = IB_HEAD + `
+uniform sampler2D u_p, u_div; uniform float u_alpha, u_surf;
+void main() {
+  vec2 uv = UV(); vec2 e = vec2(u_tx.x, 0.0), f = vec2(0.0, u_tx.y);
+  float pc = texture(u_p, uv).x;
+  float pl = texture(u_p, uv - e).x, pr = texture(u_p, uv + e).x, pb = texture(u_p, uv - f).x, pt = (uv + f).y > u_surf ? pc : texture(u_p, uv + f).x;
+  o = vec4((pl + pr + pb + pt + u_alpha * texture(u_div, uv).x) * 0.25, 0.0, 0.0, 1.0);
+}`;
+// 2.6 subtract the pressure's gradient; no flow through the walls, none in the air
+const IB_GRAD = IB_HEAD + `
+uniform sampler2D u_p, u_v; uniform float u_dt, u_ny, u_surf;
+void main() {
+  vec2 uv = UV(); vec2 e = vec2(u_tx.x, 0.0), f = vec2(0.0, u_tx.y);
+  float pc = texture(u_p, uv).x;
+  float pl = texture(u_p, uv - e).x, pr = texture(u_p, uv + e).x, pb = texture(u_p, uv - f).x, pt = (uv + f).y > u_surf ? pc : texture(u_p, uv + f).x;
+  vec2 v = texture(u_v, uv).xy - u_dt * vec2(pr - pl, pt - pb) * 0.5 * u_ny;
+  if (uv.x < 1.5 * u_tx.x || uv.x > 1.0 - 1.5 * u_tx.x) v.x = 0.0;
+  if (uv.y < 1.5 * u_tx.y) v.y = 0.0;
+  v *= 1.0 - smoothstep(u_surf - 0.006, u_surf + 0.004, uv.y);
+  o = vec4(v, 0.0, 1.0);
+}`;
+// 2.7 the ink. The velocity that carries it is the water's plus the gather's drift (u_drift), so it can pile up where incompressible water could not
+const IB_DYE_HEAD = IB_HEAD + `
+uniform sampler2D u_v, u_T; uniform vec2 u_asp; uniform float u_dt, u_drift;
+vec2 U(vec2 uv) { return (texture(u_v, uv).xy + u_drift * texture(u_T, uv).xy) / u_asp; }
+vec2 trace(vec2 uv, float s) { vec2 m = uv - 0.5 * s * u_dt * U(uv); return uv - s * u_dt * U(m); }
+`;
+const IB_DYE_A = IB_DYE_HEAD + `uniform sampler2D u_q; void main() { vec2 uv = UV(); o = vec4(texture(u_q, trace(uv, 1.0)).r, 0.0, 0.0, 1.0); }`;
+const IB_DYE_B = IB_DYE_HEAD + `uniform sampler2D u_q; void main() { vec2 uv = UV(); o = vec4(texture(u_q, trace(uv, -1.0)).r, 0.0, 0.0, 1.0); }`;
+// 2.8 MacCormack: the forward result plus half the error the round trip found, held between the four old values it came from, then the drop,
+//     the sharpening inside the leaf, the dissipation outside, the lid
+const IB_DYE_C = IB_DYE_HEAD + `
+uniform sampler2D u_q0, u_f, u_b;
+uniform vec4 u_ds[4];        // ink blobs: x, y (uv), radius (heights), density
+uniform vec4 u_dn;           // the noise's seed, and the 3 blobs' own offsets
+uniform float u_lid, u_fill, u_spread, u_dtar, u_bg, u_diss, u_surf, u_soft;
+void main() {
+  vec2 uv = UV(); vec2 p = trace(uv, 1.0);
+  float q0 = texture(u_q0, uv).r, qf = texture(u_f, uv).r, qb = texture(u_b, uv).r;
+  float r = qf + 0.5 * (q0 - qb);
+  vec2 pc = p / u_tx - 0.5; ivec2 i0 = ivec2(floor(pc)); ivec2 sz = textureSize(u_q0, 0);
+  float a = texelFetch(u_q0, clamp(i0, ivec2(0), sz - 1), 0).r, b = texelFetch(u_q0, clamp(i0 + ivec2(1, 0), ivec2(0), sz - 1), 0).r;
+  float c = texelFetch(u_q0, clamp(i0 + ivec2(0, 1), ivec2(0), sz - 1), 0).r, d = texelFetch(u_q0, clamp(i0 + ivec2(1, 1), ivec2(0), sz - 1), 0).r;
+  r = clamp(r, min(min(a, b), min(c, d)), max(max(a, b), max(c, d)));
+  r = mix(r, qf, u_soft);                                      // a little diffusion: veils
+  for (int i = 0; i < 4; i++) {
+    vec2 dp = (uv - u_ds[i].xy) * u_asp; float rr = u_ds[i].z;
+    if (rr > 0.0) { float w = smoothstep(1.0, 0.45, length(dp) / rr); float n = fbm(dp * 38.0 + u_dn.x * 17.3 + float(i) * 5.1); r = max(r, u_ds[i].w * w * (0.2 + 1.6 * n)); }
+  }
+  float m = texture(u_T, uv).a;
+  float mx = 0.0;                                              // inside the leaf, ink creeps in from what is near it
+  for (int i = 0; i < 8; i++) { float an = 0.785 * float(i) + 0.3; vec2 dir = vec2(cos(an), sin(an)) / u_asp; mx = max(mx, max(texture(u_q0, uv + dir * 0.022).r, texture(u_q0, uv + dir * 0.05).r * 0.85)); }
+  r = mix(r, max(r, m * min(mx, u_dtar)), clamp(u_dt * u_spread, 0.0, 1.0));
+  r += u_dt * u_fill * m * clamp(r * 6.0, 0.0, 1.0) * (u_dtar - r);
+  r *= exp(-u_dt * (u_bg + u_diss * (1.0 - m)));
+  r *= exp(-u_dt * u_lid * smoothstep(u_surf - 0.06, u_surf, uv.y));   // the tail the drop leaves at the surface thins away
+  r *= 1.0 - smoothstep(u_surf - 0.004, u_surf + 0.002, uv.y);
+  o = vec4(clamp(r, 0.0, 8.0), 0.0, 0.0, 1.0);
+}`;
+// 2.9 a straight copy, for a change of grid; and a fill of the leaf's own mask, for a still start
+const IB_COPY = IB_HEAD + `uniform sampler2D u_s; void main() { o = texture(u_s, UV()); }`;
+const IB_FILL = IB_HEAD + `uniform sampler2D u_T; uniform float u_dtar; void main() { o = vec4(texture(u_T, UV()).a * u_dtar, 0.0, 0.0, 1.0); }`;
+// 2.10 the picture: water line and its ripple, the ink (Beer-Lambert, feathered in layers), the crisp leaf, the lime, the beads
+const IB_VIEW = `#version 300 es
+precision highp float; precision highp sampler2D;
+uniform sampler2D u_dye, u_leaf;
+uniform vec2 u_res; uniform float u_sc;
+uniform vec4 u_lbox;         // the crisp leaf's texture: x, y, w, h in device px, y down
+uniform vec4 u_rib;          // the rib's ends, stem side first, device px
+uniform vec4 u_k;            // settle, lime run, water line (device px from the top), key ring alpha
+uniform vec4 u_ib, u_lb;     // the beads: x, y, radius (device px, 0 for none), stretch
+uniform vec3 u_rip[3];       // ripples on the line: x (device px), age (s), amplitude (device px)
+uniform vec3 u_kb;           // the key ring: x, y, alpha
+const vec3 PAPER = vec3(0.9608, 0.9608, 0.9686), INK = vec3(0.1137, 0.1137, 0.1216), LIME = vec3(0.7216, 1.0, 0.0), LINE = vec3(0.8235, 0.8235, 0.8431);
+out vec4 o;
+float h21(vec2 p) { p = fract(p * vec2(123.34, 456.21)); p += dot(p, p + 45.32); return fract(p.x * p.y); }
+float ink(vec2 uv) {
+  vec2 t = u_sc / u_res;
+  float d0 = texture(u_dye, uv).r, a = 0.0, b = 0.0;
+  for (int i = 0; i < 4; i++) {
+    float an = 0.7854 + 1.5708 * float(i);
+    a += texture(u_dye, uv + vec2(cos(an), sin(an)) * 2.6 * t).r;
+    b += texture(u_dye, uv + vec2(cos(an + 0.4), sin(an + 0.4)) * 7.5 * t).r;
+  }
+  return d0 * 0.62 + a * 0.095 + b * 0.05;
+}
+void main() {
+  vec2 fc = vec2(gl_FragCoord.x, u_res.y - gl_FragCoord.y), uv = gl_FragCoord.xy / u_res;
+  // the water line, with the ripples travelling along it
+  float wy = 0.0, vis = 0.0;
+  for (int i = 0; i < 3; i++) {
+    vec3 r = u_rip[i];
+    if (r.z > 0.0) {
+      float dx = abs(fc.x - r.x), fr = 0.42 * u_res.y * r.y, wl = 0.05 * u_res.y; float e = exp(-pow((dx - fr) / wl, 2.0)); wy += r.z * exp(-r.y * 1.3) * e * cos((dx - fr) * 6.2832 / (wl * 1.7));
+      float spread = (0.06 + 0.5 * r.y) * u_res.y;         // the surface shows only where a drop has just broken it, and fades as the ripple dies
+      vis += exp(-r.y * 1.4) * exp(-pow(dx / spread, 2.0));
+    }
+  }
+  float line = clamp(vis, 0.0, 1.0) * smoothstep(0.55 * u_sc + 0.9, 0.55 * u_sc - 0.2, abs(fc.y - (u_k.z + wy)));
+  vec3 bg = mix(PAPER, LINE, line);
+  // the ink in the water
+  float dd = ink(uv);
+  vec3 T = exp(-${IB.K_INK.toFixed(2)} * dd * vec3(1.0, 0.985, 0.96));
+  vec3 col = INK + (bg - INK) * T;
+  // the crisp leaf, from the exact geometry, once it has settled
+  vec2 lt = (fc - u_lbox.xy) / u_lbox.zw; vec2 m = vec2(0.0);
+  if (lt.x > 0.0 && lt.x < 1.0 && lt.y > 0.0 && lt.y < 1.0) m = texture(u_leaf, lt).rg;
+  float kk = smoothstep(0.0, 1.0, u_k.x);
+  vec2 ro = 5.0 * u_sc / u_lbox.zw;                         // the cut-out rib is thin: near it the crisp leaf takes over sooner
+  float rz = max(max(m.g, texture(u_leaf, lt + vec2(ro.x, 0.0)).g), max(max(texture(u_leaf, lt - vec2(ro.x, 0.0)).g, texture(u_leaf, lt + vec2(0.0, ro.y)).g), texture(u_leaf, lt - vec2(0.0, ro.y)).g));
+  col = mix(col, mix(bg, INK, m.r), max(kk, rz * smoothstep(0.0, 0.4, u_k.x)));
+  // the lime, filling the midrib from its tip end toward the stem
+  vec2 pr = u_rib.zw - u_rib.xy; float L2 = dot(pr, pr), tp = dot(fc - u_rib.xy, pr) / L2;
+  float front = mix(1.03, -0.03, u_k.y), aa = 1.3 / sqrt(L2);
+  float lime = m.g * smoothstep(front - aa, front + aa, tp);
+  if (lime > 0.0) {
+    vec2 off = vec2(-1.6, -1.6) * u_sc / u_lbox.zw;
+    float hl = m.g * (1.0 - texture(u_leaf, lt + off).g), sh = m.g * (1.0 - texture(u_leaf, lt - off).g);
+    vec3 lc = mix(LIME, vec3(0.93, 1.0, 0.6), hl * 0.7); lc = mix(lc, LIME * vec3(0.82, 0.9, 1.0), sh * 0.55);
+    col = mix(col, lc, lime);
+  }
+  // the beads
+  if (u_ib.z > 0.0) { vec2 q = fc - u_ib.xy; q.y /= u_ib.w; float a = smoothstep(1.0, -0.6, length(q) - u_ib.z); vec2 ps = q - vec2(-0.3, -0.38) * u_ib.z; col = mix(col, INK, a); col += a * smoothstep(0.36 * u_ib.z, 0.0, length(ps)) * 0.32; }
+  if (u_lb.z > 0.0) { vec2 q = fc - u_lb.xy; q.y /= u_lb.w; float a = smoothstep(1.0, -0.6, length(q) - u_lb.z); vec2 ps = q - vec2(-0.3, -0.38) * u_lb.z; col = mix(col, LIME, a); col = mix(col, vec3(0.97, 1.0, 0.8), a * smoothstep(0.34 * u_lb.z, 0.0, length(ps)) * 0.8); }
+  if (u_kb.z > 0.0) { float rr = abs(length(fc - u_kb.xy) - 9.0 * u_sc); col = mix(col, INK, u_kb.z * smoothstep(1.2 * u_sc, 0.4 * u_sc, rr)); }
+  col += (h21(fc) - 0.5) / 255.0;
+  o = vec4(col, 1.0);
+}`;
+</script>
+
+<script data-code>
+/* ---------------------------------------------------------------------------------------------
+   3. The piece: layout, the fluid, the cycle (drop, bloom, gather, settle, lime, release), input, quality, pause.
+   --------------------------------------------------------------------------------------------- */
+function InkBloom(box, canvas0) {
+  const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const qs = location.search;
+  const small = /[?&](tile|live)\b/.test(qs), flat = /[?&]flat\b/.test(qs), lock = /[?&]q=(\d)/.exec(qs);
+  const STEP = IB.STEP;
+  const BUILD = 3.05;                     // the stepped clock runs this far at load: the middle of the gather
+  const QUAL = [{ f: 1, dm: 2, it: 20, dpr: 1 }, { f: 0.8, dm: 2, it: 16, dpr: 0.85 }, { f: 0.62, dm: 1.75, it: 12, dpr: 0.7 }, { f: 0.48, dm: 1.5, it: 8, dpr: 0.55 }];
+  const api = { lastReal: -1e9, clock: 0, qIndex: lock ? +lock[1] : 0, webgl: false };
+  let canvas = canvas0;
+  const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
+  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
+
+  // ---- layout ----
+  let cssW = 800, cssH = 500, asp = 1.6, pl = LEAF.place(800, 500), rib = [[0, 0], [1, 1]];
+  const measure = () => {
+    const r = box.getBoundingClientRect();
+    cssW = Math.max(1, r.width); cssH = Math.max(1, r.height); asp = cssW / cssH;
+    pl = LEAF.place(cssW, cssH);
+    rib = [LEAF.toFrame(WL.ribEnds[0], pl), LEAF.toFrame(WL.ribEnds[1], pl)];
+  };
+  api.toFrame = (clientX, clientY) => { const r = box.getBoundingClientRect(); return [(clientX - r.left) / r.width, (clientY - r.top) / r.height]; };
+  api.toClient = (fx, fy) => { const r = box.getBoundingClientRect(); return [r.left + fx * r.width, r.top + fy * r.height]; };
+  const SURF_V = 1 - IB.SURF;                                  // the water line in uv (y up)
+
+  // ---- the state of the cycle ----
+  const S = {
+    b: -1,                 // seconds since a bead hit the water; -1 before
+    g: 0,                  // the gather, 0 to 1
+    kappa: 0,              // the settle: the crisp leaf's weight
+    lam: 0,                // the lime's run along the rib
+    settled: 0,            // seconds the leaf has been settled with its lime
+    rel: -1,               // the release: seconds since the leaf let go, -1 when not
+    pa: false,             // the water is being stirred
+    stirT: -9, seed: 1,
+    ink: null, lime: null, // the beads in flight
+    rip: [],               // ripples on the water line
+    burst: false, ghostDone: false,
+  };
+  const ptr = { has: false, u: 0.5, v: 0.5, pu: 0.5, pv: 0.5, kb: false, vx: 0, vy: 0 };
+  const kb = { u: 0.5, v: 0.5, tu: 0.5, tv: 0.5, a: 0, last: -9 };
+  api.state = S;
+
+  function dropInk(u) {
+    S.ink = { x: u * asp, y: 1.07, v: 0, hitU: u };
+    S.b = -1; S.burst = false;
+  }
+  api.drop = dropInk;
+  function rewind() {
+    S.b = -1; S.g = 0; S.kappa = 0; S.lam = 0; S.settled = 0; S.rel = -1; S.pa = false; S.stirT = -9; S.ink = S.lime = null; S.rip.length = 0; S.burst = false; S.ghostDone = false;
+    S.seed = (S.seed * 7 + 3) % 97;
+  }
+
+  // ---- input: the pointer stirs; keys: Space drops, arrows stir ----
+  const real = (e) => { if (e.isTrusted) api.lastReal = api.now(); };
+  const aim = (e) => { const [fx, fy] = api.toFrame(e.clientX, e.clientY); ptr.u = clamp(fx, 0, 1); ptr.v = 1 - clamp(fy, 0, 1); ptr.has = true; ptr.kb = false; };
+  if (!reduced) {
+    box.addEventListener('pointermove', (e) => { real(e); aim(e); });
+    box.addEventListener('pointerleave', (e) => { real(e); ptr.has = false; });
+    box.addEventListener('pointerdown', (e) => {
+      real(e); aim(e); ptr.pu = ptr.u; ptr.pv = ptr.v; box.classList.remove('is-kb');
+      if (e.pointerType !== 'mouse') { try { box.setPointerCapture(e.pointerId); } catch (_) { /* untrusted */ } }
+    });
+    box.addEventListener('pointerup', (e) => { real(e); if (e.pointerType !== 'mouse') ptr.has = false; });
+    box.addEventListener('pointercancel', () => { ptr.has = false; });
+    box.addEventListener('keydown', (e) => {
+      if (!e.isTrusted) return;
+      const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+      if (!mv && e.key !== ' ' && e.key !== 'Spacebar') return;
+      e.preventDefault(); box.classList.add('is-kb'); real(e); kb.last = api.now();
+      if (e.key === ' ' || e.key === 'Spacebar') { dropInk(kb.u); return; }
+      kb.tu = clamp(kb.tu + mv[0] * 0.09, 0.04, 0.96); kb.tv = clamp(kb.tv + mv[1] * 0.09 * asp, 0.04, 0.78);
+    });
+    box.addEventListener('blur', () => { box.classList.remove('is-kb'); kb.a = 0; });
+  }
+
+  // ---- WebGL 2 with half-float targets, or a still drawing ----
+  let gl = null, scale = 1, vw = 1, vh = 1, dw = 1, dh = 1, vaoQuad = null;
+  const P = {}, RT = {};
+  let leafTex = null, tgtTex = null, lbox = [0, 0, 1, 1];
+  const build = (fsSrc, vsSrc = IB_QV) => {
+    const sh = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) { console.warn(gl.getShaderInfoLog(s)); return null; } return s; };
+    const vs = sh(gl.VERTEX_SHADER, vsSrc), fs = sh(gl.FRAGMENT_SHADER, fsSrc); if (!vs || !fs) return null;
+    const p = gl.createProgram(); gl.attachShader(p, vs); gl.attachShader(p, fs); gl.bindAttribLocation(p, 0, 'a'); gl.linkProgram(p);
+    if (!gl.getProgramParameter(p, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(p)); return null; }
+    const u = {}, t = {}; let m; const re = /uniform\s+(?:highp\s+|mediump\s+|lowp\s+)?(\w+)\s+([^;]+);/g;
+    while ((m = re.exec(fsSrc))) for (const nm of m[2].split(',')) { const mm = /^\s*(\w+)\s*(\[\d+\])?/.exec(nm); if (mm) { t[mm[1]] = m[1]; u[mm[1]] = gl.getUniformLocation(p, mm[1]); } }
+    u_tx_(u, p); return { p, u, t };
+  };
+  const u_tx_ = (u, p) => { u.u_tx = gl.getUniformLocation(p, 'u_tx'); };
+  const mkRT = (w, h, ifmt, fmt) => {
+    const tex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, ifmt, w, h, 0, fmt, gl.HALF_FLOAT, null);
+    [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
+    const fbo = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, fbo); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, tex, 0);
+    const ok = gl.checkFramebufferStatus(gl.FRAMEBUFFER) === gl.FRAMEBUFFER_COMPLETE;
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    return { tex, fbo, w, h, ok };
+  };
+  const freeRT = (r) => { if (r) { gl.deleteTexture(r.tex); gl.deleteFramebuffer(r.fbo); } };
+  const pair = (w, h, ifmt, fmt) => { const p = { a: mkRT(w, h, ifmt, fmt), b: mkRT(w, h, ifmt, fmt), swap() { const t = this.a; this.a = this.b; this.b = t; } }; return p; };
+  const freePair = (p) => { if (p) { freeRT(p.a); freeRT(p.b); } };
+  /** run one pass into a target (null = the canvas): textures by sampler name, uniforms by name */
+  function pass(pr, rt, tex, uni) {
+    gl.useProgram(pr.p);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, rt ? rt.fbo : null);
+    const w = rt ? rt.w : canvas.width, h = rt ? rt.h : canvas.height;
+    gl.viewport(0, 0, w, h);
+    let unit = 0;
+    for (const k in tex) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(gl.TEXTURE_2D, tex[k]); gl.uniform1i(pr.u[k], unit++); }
+    if (pr.u.u_tx) gl.uniform2f(pr.u.u_tx, 1 / w, 1 / h);
+    for (const k in uni) {
+      const loc = pr.u[k]; if (loc === undefined || loc === null) continue;
+      const v = uni[k], ty = pr.t[k];
+      if (ty === 'float') gl.uniform1f(loc, v); else if (ty === 'vec2') gl.uniform2f(loc, v[0], v[1]); else if (ty === 'vec3') gl.uniform3fv(loc, v); else if (ty === 'vec4') gl.uniform4fv(loc, v);
+    }
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  function initGL() {
+    gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+    if (!gl || !gl.getExtension('EXT_color_buffer_float')) return false;
+    const src = { advV: IB_ADV_V, curl: IB_CURL, force: IB_FORCE, div: IB_DIV, jac: IB_JAC, grad: IB_GRAD, dyeA: IB_DYE_A, dyeB: IB_DYE_B, dyeC: IB_DYE_C, copy: IB_COPY, fill: IB_FILL, view: IB_VIEW };
+    for (const k in src) { P[k] = build(src[k]); if (!P[k]) return false; }
+    vaoQuad = gl.createVertexArray(); gl.bindVertexArray(vaoQuad);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+    gl.disable(gl.BLEND);
+    return true;
+  }
+  api.webgl = !flat && initGL();
+  if (!api.webgl) {   // a canvas that has had a WebGL context cannot give a 2D one: use a fresh canvas
+    if (gl) { const c = document.createElement('canvas'); canvas.replaceWith(c); canvas = c; }
+    gl = null;
+  }
+
+  // ---- the grids: velocity, pressure and the ink, rebuilt when the frame or the quality changes ----
+  let vel = null, prs = null, div = null, curl = null, dye = null, tmp1 = null, tmp2 = null, iters = 20, ny = 100, hadSim = false;
+  function buildGrids(keep) {
+    const q = QUAL[api.qIndex];
+    ny = clamp(Math.round(cssH / 3.1 * q.f), 40, 200); const nx = Math.round(ny * asp);
+    const dny = Math.round(ny * q.dm), dnx = Math.round(dny * asp);
+    iters = q.it;
+    const old = { vel, dye };
+    vel = pair(nx, ny, gl.RG16F, gl.RG); prs = pair(nx, ny, gl.R16F, gl.RED); div = mkRT(nx, ny, gl.R16F, gl.RED); curl = mkRT(nx, ny, gl.R16F, gl.RED);
+    dye = pair(dnx, dny, gl.R16F, gl.RED); tmp1 = mkRT(dnx, dny, gl.R16F, gl.RED); tmp2 = mkRT(dnx, dny, gl.R16F, gl.RED);
+    for (const r of [vel.a, vel.b, prs.a, prs.b, div, curl, dye.a, dye.b, tmp1, tmp2]) if (!r.ok) throw new Error('float targets unavailable');
+    for (const r of [vel.a, vel.b, prs.a, prs.b, dye.a, dye.b]) { gl.bindFramebuffer(gl.FRAMEBUFFER, r.fbo); gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]); }
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    vw = nx; vh = ny; dw = dnx; dh = dny;
+    // the gather's target field, at the ink's resolution
+    if (tgtTex) gl.deleteTexture(tgtTex);
+    tgtTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, tgtTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, dnx, dny, 0, gl.RGBA, gl.FLOAT, targetField(dnx, dny, cssW, cssH));
+    [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
+    if (keep && old.vel) { pass(P.copy, vel.a, { u_s: old.vel.a.tex }, {}); pass(P.copy, dye.a, { u_s: old.dye.a.tex }, {}); }
+    if (old.vel) { freePair(old.vel); freePair(old.dye); }
+  }
+  /** the crisp leaf: the same paths at device resolution, red = the leaf, green = the rib */
+  function buildLeaf() {
+    const k = scale, pad = 8, e = LEAF.ext;
+    const x0 = Math.floor((pl.cx + pl.ls * e.x0) * k) - pad, y0 = Math.floor((pl.cy + pl.ls * e.y0) * k) - pad;
+    const x1 = Math.ceil((pl.cx + pl.ls * e.x1) * k) + pad, y1 = Math.ceil((pl.cy + pl.ls * e.y1) * k) + pad;
+    const w = x1 - x0, h = y1 - y0;
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d', { willReadFrequently: true });
+    const grab = (draw) => { g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#000'; g.fillRect(0, 0, w, h); g.fillStyle = g.strokeStyle = '#fff'; LEAF.setup(g, pl, k, x0, y0); draw(); return g.getImageData(0, 0, w, h).data; };
+    const a = grab(() => { g.fill(WL.body, 'evenodd'); g.lineWidth = WL.stemW; g.lineCap = 'round'; g.stroke(WL.stem); });
+    const r = grab(() => { g.fill(WL.rib); });
+    const px = new Uint8Array(w * h * 2);
+    for (let i = 0; i < w * h; i++) { px[i * 2] = a[i * 4]; px[i * 2 + 1] = r[i * 4]; }
+    if (leafTex) gl.deleteTexture(leafTex);
+    leafTex = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, leafTex); gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, w, h, 0, gl.RG, gl.UNSIGNED_BYTE, px);
+    [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]].forEach(([p, v]) => gl.texParameteri(gl.TEXTURE_2D, p, v));
+    lbox = [x0, y0, w, h];
+  }
+
+  // ---- one step of the water, on the fixed clock ----
+  const spA = new Float32Array(16), sqA = new Float32Array(16), swA = new Float32Array(8), dsA = new Float32Array(16);
+  function simStep(dt, f) {
+    const asp2 = [asp, 1];
+    pass(P.advV, vel.b, { u_v: vel.a.tex }, { u_dt: dt, u_asp: asp2 }); vel.swap();
+    pass(P.curl, curl, { u_v: vel.a.tex }, { u_ny: ny });
+    pass(P.force, vel.b, { u_v: vel.a.tex, u_curl: curl.tex, u_dye: dye.a.tex, u_T: tgtTex }, { u_dt: dt, u_asp: asp2, u_ny: ny, u_vort: f.vort, u_buoy: f.buoy, u_gather: f.gatherA, u_drag: IB.DRAG, u_surf: SURF_V, u_sp: spA, u_sq: sqA, u_sw: swA }); vel.swap();
+    pass(P.div, div, { u_v: vel.a.tex }, { u_ny: ny, u_surf: SURF_V });
+    for (let i = 0; i < iters; i++) { pass(P.jac, prs.b, { u_p: prs.a.tex, u_div: div.tex }, { u_alpha: -1 / (ny * ny * dt), u_surf: SURF_V }); prs.swap(); }
+    pass(P.grad, vel.b, { u_p: prs.a.tex, u_v: vel.a.tex }, { u_dt: dt, u_ny: ny, u_surf: SURF_V }); vel.swap();
+    const dyeU = { u_dt: dt, u_asp: asp2, u_drift: f.drift };
+    pass(P.dyeA, tmp1, { u_q: dye.a.tex, u_v: vel.a.tex, u_T: tgtTex }, dyeU);
+    pass(P.dyeB, tmp2, { u_q: tmp1.tex, u_v: vel.a.tex, u_T: tgtTex }, dyeU);
+    pass(P.dyeC, dye.b, { u_q0: dye.a.tex, u_f: tmp1.tex, u_b: tmp2.tex, u_v: vel.a.tex, u_T: tgtTex },
+      { ...dyeU, u_ds: dsA, u_dn: [S.seed, 0, 0, 0], u_lid: f.lid, u_fill: f.fill, u_spread: f.spread, u_dtar: IB.DTAR, u_bg: f.bg, u_diss: f.diss, u_surf: SURF_V, u_soft: 0.06 }); dye.swap();
+  }
+
+  // ---- the cycle: what each step asks of the water ----
+  function stepOnce(sim) {
+    const t = STEP; api.clock += t;
+    const idleKb = api.now() - kb.last > 2.2;
+    spA.fill(0); sqA.fill(0); swA.fill(0); dsA.fill(0);
+    let ns = 0, nd = 0;
+    const splat = (u, v, vx, vy, r, k) => { if (ns >= 4) return; spA.set([u, v, vx, vy], ns * 4); sqA.set([r, k, 0, 0], ns * 4); ns++; };
+    const blob = (u, v, r, amt) => { if (nd >= 4) return; dsA.set([u, v, r, amt], nd * 4); nd++; };
+
+    // the keyboard cursor glides to its target, stirring on the way
+    if (!reduced) {
+      const du = kb.tu - kb.u, dv = kb.tv - kb.v, dl = Math.hypot(du * asp, dv);
+      if (dl > 1e-4) {
+        const mv = Math.min(dl, 1.5 * t), k = mv / dl; kb.u += du * k; kb.v += dv * k; ptr.kb = true; ptr.has = true; ptr.u = kb.u; ptr.v = kb.v;
+      } else if (ptr.kb) { ptr.has = false; ptr.kb = false; }
+      kb.a = idleKb ? Math.max(0, kb.a - t / 0.5) : Math.min(1, kb.a + t / 0.15);
+    }
+    // the pointer's path, as brush splats
+    if (ptr.has) {
+      const dx = (ptr.u - ptr.pu) * asp, dy = ptr.v - ptr.pv, dl = Math.hypot(dx, dy), sp = dl / t;
+      if (sp > 0.05) {
+        const vx = clamp(dx / t, -2.6, 2.6), vy = clamp(dy / t, -2.6, 2.6);
+        ptr.vx += (vx - ptr.vx) * 0.6; ptr.vy += (vy - ptr.vy) * 0.6;
+        const n = Math.min(4, Math.max(1, Math.ceil(dl / 0.03)));
+        for (let i = 1; i <= n; i++) splat(ptr.pu + (ptr.u - ptr.pu) * i / n, ptr.pv + (ptr.v - ptr.pv) * i / n, ptr.vx, ptr.vy, 0.06, 0.5);
+        S.stirT = api.clock;
+      }
+      ptr.pu = ptr.u; ptr.pv = ptr.v;
+    }
+    S.pa = api.clock - S.stirT < 0.28;
+
+    // the beads
+    if (S.ink) {
+      const b = S.ink; b.v += IB.FALL * t * (b.y > SURF_V ? 1 : 0); b.y -= b.v * t;
+      if (b.y <= SURF_V + 0.004) {                       // it meets the water
+        const u = b.x / asp; S.ink = null; S.b = 0; S.burst = true; S.hit = { u, v: SURF_V, vy: b.v };
+        S.rip.push({ x: u, t0: api.clock, a: 3.6 }); if (S.rip.length > 3) S.rip.shift();
+        S.kappa = Math.min(S.kappa, 0.0); S.lam = 0; S.lime = null; S.settled = 0;
+      }
+    }
+    if (S.b >= 0) S.b += t;
+    if (S.hit && S.b >= 0 && S.b < 0.13) {                // the impact: a noisy cap, two lobes, a push down, one pair of vortices
+      const h = S.hit, ax = 1 / asp;
+      if (S.b < 0.1) { blob(h.u, h.v - 0.062, 0.06, 4.4); blob(h.u - 0.055 * ax, h.v - 0.055, 0.036, 4.0); blob(h.u + 0.055 * ax, h.v - 0.055, 0.036, 4.0); blob(h.u, h.v - 0.11, 0.12, 0.55); }
+      splat(h.u, h.v - 0.06, 0, -0.95, 0.06, 0.8);
+      if (S.b < STEP * 1.5) { swA.set([h.u - 0.07 * ax, h.v - 0.06, -0.62, 0.06], 0); swA.set([h.u + 0.07 * ax, h.v - 0.06, 0.62, 0.06], 4); }
+    }
+    if (S.lime) {
+      const b = S.lime;
+      if (!b.land) { b.v += (b.y > SURF_V ? IB.FALL : (1.1 - b.v) * 9) * t; b.y -= b.v * t; }
+      if (!b.crossed && b.y <= SURF_V) { b.crossed = true; S.rip.push({ x: b.x / asp, t0: api.clock, a: 1.6 }); if (S.rip.length > 3) S.rip.shift(); }
+      if (!b.land && b.y <= b.y1) { b.land = true; b.y = b.y1; }
+    }
+
+    // the release: the leaf lets go and the ink thins away
+    let bg = 0.04, fillOn = 1;
+    if (S.rel >= 0) {
+      S.rel += t; bg = 3.4; fillOn = 0;
+      if (S.rel < t * 1.5) { const c = LEAF.toFrame({ x: WL.pivot.x, y: WL.pivot.y }, pl), u = c[0] / cssW, v = 1 - c[1] / cssH, ax = 1 / asp; swA.set([u - 0.11 * ax, v + 0.0, 0.5, 0.07], 0); swA.set([u + 0.11 * ax, v + 0.0, -0.5, 0.07], 4); }
+      if (S.rel >= 1.25) { S.rel = -1; rewind(); clearSim(); dropInk(0.47); }
+    }
+
+    // the gather and the settle
+    const sched = S.b < 0 || S.rel >= 0 ? 0 : smooth(1.8, 3.4, S.b);
+    const gT = sched * (S.pa ? 0.12 : 1);
+    S.g += (gT - S.g) * (1 - Math.exp(-t / (gT > S.g ? 0.35 : 0.12)));
+    const calm = S.g > 0.97 && !S.pa && S.rel < 0 && S.b >= 0;
+    if (S.pa || S.rel >= 0) S.kappa = Math.max(0, S.kappa - t / 0.25); else if (calm) S.kappa = Math.min(1, S.kappa + t / 0.9);
+    if (S.kappa < 0.999) { S.lam = Math.max(0, S.lam - t / 0.35); if (S.lime && S.pa) S.lime = null; }
+    if (S.kappa >= 0.999 && S.lam < 1 && !S.lime && S.lam <= 0 && S.rel < 0) S.lime = { x: rib[1][0] / cssH, y: 1.07, y1: 1 - rib[1][1] / cssH, v: 0, crossed: false, land: false };
+    if (S.lime && S.lime.land) { S.lam = Math.min(1, S.lam + t / 0.7); if (S.lam >= 1) S.lime = null; }
+    S.settled = S.kappa >= 0.999 && S.lam >= 1 ? S.settled + t : 0;
+    // after the ghost's turn and a short hold, the leaf is released
+    if (S.ghostDone && S.settled > 0.45 && S.rel < 0 && api.now() - api.lastReal > 4.5) S.rel = 0;
+    S.rip = S.rip.filter((r) => api.clock - r.t0 < 2.6);
+
+    api.asleep = S.settled > 0.4 && !S.pa && !S.ink && !S.lime && S.rel < 0 && !ptr.has;
+    if (!sim || api.asleep) return;
+    simStep(t, {
+      vort: IB.VORT, buoy: IB.BUOY * (S.b < 0 ? 1 : 1 - smooth(1.8, 3.2, S.b)) * (S.rel >= 0 ? 0 : 1),
+      gatherA: IB.GATHER_A * S.g, drift: IB.GATHER_D * S.g, lid: S.b > 0.14 ? 9 : 0, fill: IB.FILL * S.g * fillOn, spread: IB.SPREAD * S.g * fillOn,
+      bg, diss: IB.DISS * smooth(2.4, 3.8, S.b < 0 ? 0 : S.b) * (S.rel >= 0 ? 0 : 1) * (S.pa ? 0.4 : 1),
+    });
+  }
+  api.now = () => api.clock - BUILD;                       // seconds since load, on the stepped clock
+  api.settledFor = () => S.settled;
+
+  // ---- drawing ----
+  function draw() {
+    if (!api.webgl) { drawFlat(); return; }
+    const k = scale, sY = IB.SURF * cssH * k;
+    const rip = [0, 0, 0, 0, 0, 0, 0, 0, 0];
+    S.rip.forEach((r, i) => { rip[i * 3] = r.x * cssW * k; rip[i * 3 + 1] = api.clock - r.t0; rip[i * 3 + 2] = r.a * k; });
+    const ib = S.ink ? [S.ink.x / asp * cssW * k, (1 - S.ink.y) * cssH * k, 0.0155 * cssH * k, 1 + Math.min(0.5, S.ink.v * 0.22)] : [0, 0, 0, 1];
+    const lb = S.lime && !S.lime.land ? [S.lime.x * cssH * k, (1 - S.lime.y) * cssH * k, 0.0125 * cssH * k, 1 + Math.min(0.45, S.lime.v * 0.18)] : [0, 0, 0, 1];
+    pass(P.view, null, { u_dye: dye ? dye.a.tex : null, u_leaf: leafTex }, {
+      u_res: [canvas.width, canvas.height], u_sc: k, u_lbox: lbox,
+      u_rib: [rib[0][0] * k, rib[0][1] * k, rib[1][0] * k, rib[1][1] * k], u_k: [reduced ? 1 : S.kappa, reduced ? 1 : S.lam, sY, 0],
+      u_ib: ib, u_lb: lb, u_rip: rip, u_kb: [kb.u * cssW * k, (1 - kb.v) * cssH * k, kb.a * (box.classList.contains('is-kb') ? 1 : 0)],
+    });
+  }
+  // the flat drawing: the crisp leaf with a soft halo of ink, for where float targets are missing
+  function drawFlat() {
+    const g = canvas.getContext('2d'); if (!g) return;
+    const k = canvas.width / cssW;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#f5f5f7'; g.fillRect(0, 0, canvas.width, canvas.height);
+    g.fillStyle = '#d2d2d7'; g.fillRect(0, Math.round(IB.SURF * canvas.height), canvas.width, Math.max(1, Math.round(k)));
+    g.save(); LEAF.setup(g, pl, k, 0, 0);
+    g.shadowColor = 'rgba(29,29,31,.28)'; g.shadowBlur = 22 * k; g.fillStyle = g.strokeStyle = '#1d1d1f';
+    g.fill(WL.body, 'evenodd'); g.lineWidth = WL.stemW; g.lineCap = 'round'; g.stroke(WL.stem);
+    g.shadowColor = 'transparent'; g.fillStyle = '#B8FF00'; g.fill(WL.rib); g.restore();
+  }
+
+  // ---- canvas size and adaptive quality ----
+  function resize(fresh) {
+    const oldAsp = asp; measure();
+    const q = QUAL[api.qIndex];
+    scale = Math.min(devicePixelRatio || 1, small ? 1 : 2) * q.dpr;
+    scale = Math.min(scale, Math.sqrt(2.8e6 / (cssW * cssH)));
+    canvas.width = Math.max(1, Math.round(cssW * scale)); canvas.height = Math.max(1, Math.round(cssH * scale));
+    if (gl) {
+      buildLeaf();
+      const changed = !hadSim || Math.abs(asp - oldAsp) > 0.02 || fresh;
+      buildGrids(!changed);
+      if (changed && hadSim) restState();
+      hadSim = true;
+    }
+  }
+  function clearSim() { if (!gl) return; for (const r of [dye.a, dye.b, vel.a, vel.b, prs.a, prs.b]) { gl.bindFramebuffer(gl.FRAMEBUFFER, r.fbo); gl.clearBufferfv(gl.COLOR, 0, [0, 0, 0, 0]); } gl.bindFramebuffer(gl.FRAMEBUFFER, null); }
+  /** a still start: the simulated leaf is the mask, the crisp leaf is on, the lime is run */
+  function restState() {
+    pass(P.fill, dye.a, { u_T: tgtTex }, { u_dtar: IB.DTAR });
+    S.b = 9; S.g = 1; S.kappa = 1; S.lam = 1; S.settled = 1; S.rel = -1; S.ink = S.lime = null; S.ghostDone = false;
+  }
+  const deltas = [];
+  const watch = (ms) => {
+    if (lock) return;
+    if (ms > 250) { deltas.length = 0; return; }
+    if (api.asleep) { deltas.length = 0; return; }
+    deltas.push(ms);
+    if (deltas.length < 40) return;
+    const med = deltas.slice().sort((a, b) => a - b)[20]; deltas.length = 0;
+    if (med > 26 && api.qIndex < QUAL.length - 1) { api.qIndex++; resize(); }
+  };
+  api.stats = () => ({ qIndex: api.qIndex, scale: +scale.toFixed(2), canvas: [canvas.width, canvas.height], grid: [vw, vh], ink: [dw, dh], iters, clock: +api.now().toFixed(2), b: +S.b.toFixed(2), g: +S.g.toFixed(2), kappa: +S.kappa.toFixed(2), lam: +S.lam.toFixed(2), asleep: !!api.asleep, webgl: api.webgl });
+  api.finish = () => { if (gl) gl.finish(); };
+
+  // ---- the loop: real elapsed time in, fixed steps out; stopped when off screen or hidden ----
+  let raf = 0, last = 0, acc = 0, onScreen = true, frames = 0, manual = false;
+  api.onFrame = null;
+  function advance(ms, nodraw) {
+    acc += Math.min(0.1, ms / 1000);
+    let n = 0;
+    while (acc >= STEP && n < 4) { stepOnce(true); acc -= STEP; n++; }
+    if (acc >= STEP) acc = 0;
+    if (api.onFrame) api.onFrame(api.now());
+    if (!nodraw) draw();
+  }
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const ms = now - last; last = now;
+    if (++frames > 12) watch(ms);
+    advance(ms);
+  }
+  const run = () => { if (raf || reduced || manual || !api.webgl || !onScreen || document.hidden) return; last = performance.now(); raf = requestAnimationFrame(frame); };
+  const halt = () => { cancelAnimationFrame(raf); raf = 0; };
+  const sync = () => (onScreen && !document.hidden ? run() : halt());
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) new IntersectionObserver((e) => { onScreen = e[e.length - 1].isIntersecting; sync(); }).observe(box);
+  if ('ResizeObserver' in window) new ResizeObserver(() => { resize(); if (reduced || !raf) draw(); }).observe(box);
+  else addEventListener('resize', () => { resize(); if (reduced || !raf) draw(); });
+  api.restart = () => { rewind(); ptr.has = false; acc = 0; clearSim(); dropInk(0.47); draw(); };
+  api.manual = (on) => { manual = on; if (on) halt(); else run(); };   // for tests: step the clock by hand with tick()
+  api.tick = (ms, nodraw) => advance(ms, nodraw);
+
+  // ---- the thumbnail: the stepped clock runs from the first drop to the middle of the gather, here and now ----
+  resize(); rewind();
+  if (reduced || !api.webgl) { if (api.webgl) restState(); draw(); }
+  else {
+    dropInk(0.47);
+    const n = Math.round(BUILD / STEP), keepIters = iters; iters = Math.min(iters, 14);
+    for (let i = 0; i < n; i++) stepOnce(true);
+    iters = keepIters; draw();
+    run();
+  }
+  return api;
+}
+</script>
+
+<script>
+/* harness glue: the ghost, and the loop registration. The ghost is a drawn arrow that dispatches real pointer events at the frame. */
+(() => {
+  const box = document.getElementById('ib'), canvas = document.getElementById('ib-canvas');
+  const ib = (window.__ib = InkBloom(box, canvas));
+  const reduced = QM.reduced;
+
+  // the ghost crosses the leaf from the lower right to the upper left, once, and leaves; it comes when the leaf and its lime have settled
+  const REST_G = [0.93, 0.92];
+  const A = [0.68, 0.82], M = [0.5, 0.58], Z = [0.3, 0.3];
+  const ease = QM.bezier(0.65, 0, 0.35, 1);
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const T = { arrive: 0.9, stir: 1.9, leave: 0.9 };
+  const path = (s) => { const e = ease(s); return s < 0.5 ? mix(A, M, ease(s * 2)) : mix(M, Z, ease(s * 2 - 1)); };
+  function pose(tau) {   // [x, y, touching]
+    let t = tau;
+    if (t < T.arrive) return [...mix(REST_G, A, ease(t / T.arrive)), 0];
+    t -= T.arrive; if (t < T.stir) return [...path(t / T.stir), 1];
+    t -= T.stir; return [...mix(Z, REST_G, ease(Math.min(1, t / T.leave))), 0];
+  }
+  const END_T = T.arrive + T.stir + T.leave;
+  let ghostOn = false, touching = false, t0 = -1;
+  const fire = (type, x, y) => box.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: 71 }));
+  const stop = (leave = true) => { if (!ghostOn) return; ghostOn = false; if (touching && leave) fire('pointerleave', 0, 0); touching = false; QM.ghostHide(); };
+  ib.onFrame = (t) => {
+    if (reduced) return;
+    const idle = t - ib.lastReal;
+    const S = ib.state;
+    // a real pointer, touch or key: the ghost yields at once and starts afresh when the input has been idle 4.5 s
+    if (idle < 4.5) { stop(false); t0 = -1; return; }
+    if (t0 < 0) {
+      if (S.ghostDone || !(S.kappa >= 0.999 && S.lam >= 0.5)) return;
+      t0 = t;
+    }
+    const tau = t - t0;
+    if (tau >= END_T) { stop(); t0 = -1; S.ghostDone = true; return; }
+    const [x, y, on] = pose(tau), [cx, cy] = ib.toClient(x, y);
+    if (!ghostOn) { ghostOn = true; const r = ib.toClient(...REST_G); QM.ghostAt(r[0] - 1.5, r[1] - 1.5); QM.ghostShow(); }
+    QM.ghostAt(cx - 1.5, cy - 1.5);
+    if (on) { fire('pointermove', cx, cy); touching = true; } else if (touching) { fire('pointerleave', cx, cy); touching = false; }
+  };
+  QM.demo({ kind: 'loop', restart() { stop(); t0 = -1; ib.restart(); } });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,590 @@
+<!doctype html>
+<html lang="en" data-tone="paper">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chrome mark · Qbix Motion</title>
+<link rel="stylesheet" href="../kit/qbix.css">
+<script type="application/json" id="qm-meta">
+{
+  "id": "chrome-mark",
+  "title": "Chrome mark",
+  "group": "studio",
+  "added": "2026-12-07",
+  "cat": "brand",
+  "order": 10,
+  "kind": "loop",
+  "tone": "paper",
+  "line": "3 pills · env reflection · 210 × 150 wave grid · 120 Hz",
+  "summary": "Strata's three pills as liquid chrome on white paper, 60% of the frame. Each pill is a fully round dome whose normals reflect a procedural black studio: streaks of white light, a black horizon band and one lime card light, so the metal is banded dark and light from rim to rim. The pointer is a finger in the metal: the surface dents under it and a damped wave equation, stepped at a fixed 120 Hz from real elapsed time, sends ripples outward so the reflections swim. A fast swipe throws a ring through all three pills. At rest the studio turns 6 degrees over 12 s and the lime card's reflection slides along the metal.",
+  "spec": [
+    ["Mark", "Strata's geometry (demos/logo-sting.html): three round pills 11 u by 3 u, 1 u apart, each 3.5 u right of the one above; 18 u wide and 11 u tall, 60% of the frame's width (u = frame width x 0.6 / 18)"],
+    ["Metal", "the pill's signed distance, mapped to a round dome (radius 1.5 u, 0.7 high, a true curve across the whole face, no flat crown); the cap/body join is smoothed for shading so the normal field is C1 and no seam shows in the mirror; normals add the wave grid and a very slow swell; a gentle perspective view vector (camera 28 u above)"],
+    ["Environment", "procedural, no images: a bright paper floor, a black horizon band (z about 0.07, sigma 0.14), a near-black sky with arched Gaussian streaks of light (a long key box, a strip below, a fainter one above, a dim wide fill, a low ring light) and one lime card; all edges are soft and widened by the reflection vector's screen derivative, so no ruler-straight line crosses the metal"],
+    ["Neighbours", "the next pill's flank shades low reflections by distance (a smooth falloff, no ray march)"],
+    ["Ripples", "u'' = c²∇²u − 1.0 u' − 0.9 u on a 210 × 150 grid (10 cells per u), c = 7 u/s, a damping sponge at the grid edge; stepped at 120 Hz from real elapsed time, at most 14 steps a frame"],
+    ["Finger", "Gaussian dent, sigma 1.25 u, 0.6 u deep, following the pointer at 1 − e^(−dt / 0.05 s); a smoothed speed above 28 u/s throws a ring (Gaussian shell, once per 0.45 s); a tap does the same"],
+    ["Rest", "the environment turns 6 degrees over 12 s (24 s round trip); the pointer adds up to 5 degrees"],
+    ["Quality", "render scale = DPR (capped 2 in the detail view, 1 in a tile) x a step from 1 to 0.5: if the median frame is over 26 ms the canvas drops one step (x 0.8), never back up"],
+    ["Ghost", "from 4.8 s a drawn arrow drags a slow S through the three pills, pulls back and flicks once up through all of them, then leaves; every 14.5 s. A real pointer or key takes over; the ghost resumes after 4.5 s idle"],
+    ["Reduced motion", "one still frame, lime on the middle pill, no ripples, no ghost"]
+  ],
+  "source": ["Qbix Motion · Studio · 2026-12-07"],
+  "where": "A launch page's sign-off or a reel's last frame: the brand mark as one object you can touch.",
+  "rules": [
+    "Exactly one lime: the lime card's reflection. The paper, the shadow and the metal are neutral.",
+    "The mark's geometry is Strata's, drawn from the same numbers as the logo sting; never redrawn by eye.",
+    "Ripples run on a fixed step from real elapsed time: a slow frame takes more steps, a fast one fewer, never a different speed.",
+    "The thumbnail is built at load by running the same simulation on a stepped clock, so it never depends on a timer.",
+    "Falls back to a flat chrome-coloured drawing where WebGL 2 is missing."
+  ],
+  "tags": ["webgl", "chrome", "reflection", "ripples", "wave equation", "brand", "mark"],
+  "preview": { "secs": 9, "skip": 4600 },
+  "shot": 900
+}
+</script>
+<style data-code>
+/* Chrome mark. One full-frame canvas on paper; the mark, its metal and its shadow are all drawn by the shader. */
+.cm { position: absolute; inset: 0; background: #f3f4f5; overflow: hidden; user-select: none; -webkit-user-select: none; outline: none; }
+.cm canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
+/* the keyboard ring appears only after real key input (set by script), never from :focus-visible */
+.cm.is-kb:focus { box-shadow: inset 0 0 0 2px #121417; }
+</style>
+<style>
+  .qm-stage { padding: 0; display: block; }
+</style>
+</head>
+<body>
+<main class="qm-stage">
+<!-- code -->
+<div class="cm" id="cm" role="group" aria-label="The Strata mark, three pills, as liquid chrome on white paper" tabindex="0">
+  <canvas id="cm-canvas" aria-hidden="true"></canvas>
+  <p class="sr-only">Move the pointer over the metal to press a dent into it. Fast swipes and taps send a ripple through all three pills. With the keyboard, arrow keys move the finger and Space sends a ripple.</p>
+</div>
+<!-- /code -->
+</main>
+<script src="../kit/stage.js"></script>
+
+<script data-code>
+/* ---------------------------------------------------------------------------------------------
+   1. The mark, and the ripples under it.
+
+   The mark is Strata's, copied from demos/logo-sting.html: one unit u, three round pills 11 u long
+   and 3 u thick, 1 u apart (pitch 4 u), each 3.5 u to the right of the one above. 18 u wide, 11 u
+   tall. Centres below are in u, x right, y up, the mark centred on 0, 0.
+   --------------------------------------------------------------------------------------------- */
+const MARK = {
+  w: 18, h: 11, len: 11, thick: 3, pitch: 4, shift: 3.5,
+  centres: [[-3.5, 4], [0, 0], [3.5, -4]],      // left edges at -9, -5.5, -2 (each 3.5 u right of the one above)
+  fill: 0.6,                                      // of the frame's width
+};
+
+/* A wave on a grid: u'' = c^2 laplacian(u) - gamma u' - kappa u. Semi-implicit Euler at a fixed step.
+   The grid covers the mark and a margin; a sponge at its edge swallows what reaches it. */
+class Ripples {
+  constructor(x0, y0, wu, hu, cell) {
+    this.x0 = x0; this.y0 = y0; this.wu = wu; this.hu = hu; this.cell = cell;
+    this.W = Math.round(wu / cell); this.H = Math.round(hu / cell);
+    const N = this.W * this.H;
+    this.u = new Float32Array(N); this.v = new Float32Array(N);
+    this.sponge = new Float32Array(N);
+    this.tex = new Float32Array(N * 4);           // height, d/dx, d/dy, unused: what the shader samples
+    this.c = 7; this.gamma = 1.3; this.kappa = 14;
+    this.quiet = true;
+    for (let j = 0; j < this.H; j++) for (let i = 0; i < this.W; i++) {
+      const e = Math.min(i, j, this.W - 1 - i, this.H - 1 - j);
+      this.sponge[j * this.W + i] = 1 - 0.16 * Math.pow(Math.max(0, 1 - e / 14), 2);
+    }
+  }
+  clear() { this.u.fill(0); this.v.fill(0); this.quiet = true; }
+  /** One fixed step. The finger (fx, fy in u, presence 0..1) holds a dent in the surface. */
+  step(dt, fx, fy, pres) {
+    const { W, H, u, v, sponge, cell } = this;
+    const k1 = (this.c * this.c * dt) / (cell * cell), gd = 1 - this.gamma * dt, kd = this.kappa * dt;
+    for (let j = 1; j < H - 1; j++) {
+      for (let i = 1, o = j * W + 1; i < W - 1; i++, o++) {
+        const lap = u[o - 1] + u[o + 1] + u[o - W] + u[o + W] - 4 * u[o];
+        v[o] = (v[o] * gd + k1 * lap - kd * u[o]) * sponge[o];
+      }
+    }
+    let peak = 0;
+    for (let o = 0; o < u.length; o++) { const n = u[o] + v[o] * dt; u[o] = n > 2 ? 2 : n < -2 ? -2 : n; peak = Math.max(peak, Math.abs(n), Math.abs(v[o]) * 0.1); }
+    if (pres > 0.003) {
+      const s = 1.25, R = s * 3, cx = (fx - this.x0) / cell, cy = (fy - this.y0) / cell, r = R / cell;
+      const i0 = Math.max(1, Math.floor(cx - r)), i1 = Math.min(W - 2, Math.ceil(cx + r));
+      const j0 = Math.max(1, Math.floor(cy - r)), j1 = Math.min(H - 2, Math.ceil(cy + r));
+      for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
+        const dx = (i + 0.5) * cell - (fx - this.x0), dy = (j + 0.5) * cell - (fy - this.y0);
+        const g = Math.exp(-(dx * dx + dy * dy) / (2 * s * s)), o = j * W + i;
+        u[o] += (-0.4 * g - u[o]) * Math.min(1, pres * g * 0.3 * 3);
+      }
+      peak = 1;
+    }
+    this.quiet = peak < 2e-4;
+  }
+  /** A ring: a Gaussian shell of upward speed, which spreads as a circular wave. */
+  ring(fx, fy, amp = 3.0, r0 = 1.6, wd = 0.75) {
+    const { W, H, v, cell } = this, R = r0 + wd * 3;
+    const cx = (fx - this.x0) / cell, cy = (fy - this.y0) / cell, r = R / cell;
+    for (let j = Math.max(1, Math.floor(cy - r)); j <= Math.min(H - 2, Math.ceil(cy + r)); j++) {
+      for (let i = Math.max(1, Math.floor(cx - r)); i <= Math.min(W - 2, Math.ceil(cx + r)); i++) {
+        const dx = (i + 0.5) * cell - (fx - this.x0), dy = (j + 0.5) * cell - (fy - this.y0);
+        const q = (Math.hypot(dx, dy) - r0) / wd;
+        v[j * W + i] += amp * Math.exp(-q * q);
+      }
+    }
+    this.quiet = false;
+  }
+  /** Height and slope, packed for the shader. */
+  pack() {
+    const { W, H, u, tex, cell } = this, k = 1 / (2 * cell);
+    for (let j = 0; j < H; j++) {
+      const jm = j > 0 ? W : 0, jp = j < H - 1 ? W : 0;
+      for (let i = 0, o = j * W; i < W; i++, o++) {
+        const im = i > 0 ? 1 : 0, ip = i < W - 1 ? 1 : 0, p = o * 4;
+        tex[p] = u[o]; tex[p + 1] = (u[o + ip] - u[o - im]) * k; tex[p + 2] = (u[o + jp] - u[o - jm]) * k;
+      }
+    }
+    return tex;
+  }
+}
+</script>
+
+<script data-code>
+/* ---------------------------------------------------------------------------------------------
+   2. The shader. One full-frame triangle strip; every pixel works out, in u:
+   the paper and the pill's contact shadow, the pill's domed height and normal (plus the ripples'),
+   the reflection of a procedural studio, and one short ray march so the pills mirror each other.
+   --------------------------------------------------------------------------------------------- */
+const CM_VS = `#version 300 es
+in vec2 a;
+void main() { gl_Position = vec4(a, 0.0, 1.0); }`;
+
+const CM_FS = `#version 300 es
+precision highp float;
+precision highp sampler2D;
+uniform vec2  u_res;      // canvas pixels
+uniform float u_px;       // canvas pixels per u
+uniform vec4  u_grid;     // wave grid: x0, y0, width, height (u)
+uniform sampler2D u_wave; // RGBA16F: height, d/dx, d/dy
+uniform float u_yaw;      // the studio's turn, radians
+uniform float u_t;        // the stepped clock, seconds: the slow swell
+out vec4 outColor;
+
+// --- the mark: Strata's three pills (11 u x 3 u, 1 u apart, each 3.5 u right of the one above) ---
+const vec2  C0 = vec2(-3.5, 4.0), C1 = vec2(0.0, 0.0), C2 = vec2(3.5, -4.0);
+const float RAD = 1.5;     // half the thickness
+const float KZ = 0.7;      // dome height over radius: 1 is a true round tube, the whole face curved
+const float FLAT = 1.0;   // 1 = circular section (no flat crown)
+const float CAMH = 28.0;   // the camera, above the mark's centre, in u
+const vec3  PAPER = vec3(0.953, 0.957, 0.961);   // #f3f4f5
+
+float sdPill(vec2 p, vec2 c, out vec2 dir) {
+  vec2 q = p - c;
+  q.x = sign(q.x) * max(abs(q.x) - 4.0, 0.0);    // the segment between the cap centres is 8 u long
+  float l = length(q);
+  dir = l > 1e-4 ? q / l : vec2(0.0, 1.0);
+  return l - RAD;
+}
+// The same pill with its cap/body join rounded off, used only for shading: the exact outline above gives a curvature jump where
+// the round cap meets the straight body, and a mirror shows that as a ruler-straight seam. Here the segment end is a softplus, so the
+// normal field is smooth (C1) everywhere; it is the same pill to within a few percent of a radius.
+float sdPillS(vec2 p, vec2 c, out vec2 dir) {
+  vec2 q = p - c;
+  float a = abs(q.x) - 4.0;
+  float m = 0.5 * (a + sqrt(a * a + 0.81)) - 0.5 * (-4.0 + sqrt(16.81));
+  q.x = sign(q.x) * max(m, 0.0);
+  float l = length(q);
+  dir = l > 1e-4 ? q / l : vec2(0.0, 1.0);
+  return l - RAD;
+}
+float dMarkS(vec2 p, out vec2 dir) {
+  vec2 d0, d1, d2;
+  float a = sdPillS(p, C0, d0), b = sdPillS(p, C1, d1), c = sdPillS(p, C2, d2);
+  float d = a; dir = d0;
+  if (b < d) { d = b; dir = d1; }
+  if (c < d) { d = c; dir = d2; }
+  return d;
+}
+float dMark(vec2 p, out vec2 dir, out int id) {
+  vec2 d0, d1, d2;
+  float a = sdPill(p, C0, d0), b = sdPill(p, C1, d1), c = sdPill(p, C2, d2);
+  float d = a; dir = d0; id = 0;
+  if (b < d) { d = b; dir = d1; id = 1; }
+  if (c < d) { d = c; dir = d2; id = 2; }
+  return d;
+}
+float dMark(vec2 p, out vec2 dir) { int id; return dMark(p, dir, id); }
+// the dome: height, and the slope vector (the negative gradient of the height) at signed distance d
+float dome(float d, vec2 dir, out vec2 slope) {
+  float t = clamp((RAD + d) / RAD, 1e-4, 0.9985);
+  float tt = pow(t, FLAT);
+  float s = sqrt(1.0 - tt * tt);
+  slope = dir * min(KZ * FLAT * pow(t, FLAT - 1.0) * tt / s, 9.0);
+  return KZ * RAD * s;
+}
+// distance to the nearest pill other than the one at the origin
+float dOther(vec2 p, int own) {
+  float best = 1e3; vec2 dir;
+  for (int i = 0; i < 3; i++) {
+    if (i == own) continue;
+    best = min(best, sdPill(p, i == 0 ? C0 : (i == 1 ? C1 : C2), dir));
+  }
+  return best;
+}
+
+// --- the studio: a light box. No images. ---
+// a streak of light: a band across D.y (the short axis of a pill), arched a little so it is never a ruler line, long and soft along x
+float streak(vec2 xy, float y0, float wid, float arch, float len, float w) {
+  float y = xy.y - y0 - arch * xy.x * xy.x;
+  float across = exp(-pow(y / (wid + w), 2.0));
+  return across * (1.0 - smoothstep(len - 0.35, len + 0.2 + w, abs(xy.x)));
+}
+vec3 env(vec3 D, float w) {
+  float cy = cos(u_yaw), sy = sin(u_yaw);
+  vec2 xy = vec2(cy * D.x - sy * D.y, sy * D.x + cy * D.y);
+  float z = D.z;
+  float wz = max(w, 0.02);
+  // below the horizon: the paper itself, falling off toward the horizon like a studio sweep
+  vec3 floorC = PAPER * (0.60 + 0.40 * smoothstep(-0.10, -0.95, z));
+  // above: a black studio with a few lights in it. Streaks, not a floor of white: across a round pill the
+  // black and the light alternate, so the metal is banded from rim to rim.
+  vec3 sky = vec3(0.045, 0.050, 0.066) + 0.05 * z;
+  float ring = smoothstep(0.16 - wz, 0.26 + wz, z) * (1.0 - smoothstep(0.30 - wz, 0.40 + wz, z));
+  sky += vec3(0.80, 0.83, 0.90) * ring * (0.35 + 0.65 * streak(xy, 0.0, 9.0, 0.0, 0.62, w)) * (0.5 + 0.5 * cos(2.6 * xy.x + 0.8));
+  sky += vec3(1.18, 1.19, 1.22) * streak(xy, 0.06, 0.15, 0.22, 1.0, w);        // the key light, a long soft box
+  sky += vec3(0.80, 0.84, 0.92) * streak(xy, -0.42, 0.075, -0.20, 0.8, w);    // a strip below it
+  sky += vec3(0.42, 0.45, 0.52) * streak(xy, -0.72, 0.12, 0.10, 0.9, w);      // a dim wide fill low on the other flank
+  sky += vec3(0.62, 0.66, 0.74) * streak(xy, 0.36, 0.060, -0.14, 0.7, w);     // a fainter one above
+  // the lime card: a slanted soft slot of light on the upper flank
+  vec2 lc = xy - vec2(0.22, 0.68); float la = 0.5;
+  lc = vec2(cos(la) * lc.x + sin(la) * lc.y, -sin(la) * lc.x + cos(la) * lc.y);
+  float lime = exp(-pow(lc.y / (0.105 + w), 2.0)) * (1.0 - smoothstep(0.20, 0.40 + w, abs(lc.x)));
+  sky = mix(sky, vec3(0.72, 1.0, 0.0) * 1.06, clamp(lime * 1.2, 0.0, 1.0));
+  // the horizon: a black band with soft shoulders between the floor and the sky
+  vec3 e = mix(floorC, sky, smoothstep(-0.02 - wz, 0.10 + wz, z));
+  float band = exp(-pow((z - 0.07) / 0.14, 2.0));
+  return mix(e, vec3(0.015), band * 0.97);
+}
+
+// the metal is never quite still: a very slow swell, a few percent of a pill's thickness (periods of 20 s and more)
+vec2 swell(vec2 p) {
+  float a = 0.55 * p.x + 0.9 + 0.26 * u_t, b = 0.8 * p.y - 0.18 * u_t, c = 0.85 * p.x - 1.1 * p.y - 0.21 * u_t + 2.0;
+  return vec2(0.18 * 0.55 * cos(a) * cos(b) + 0.11 * 0.85 * cos(c), -0.18 * 0.8 * sin(a) * sin(b) - 0.11 * 1.1 * cos(c));
+}
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+
+void main() {
+  vec2 p = (gl_FragCoord.xy - 0.5 * u_res) / u_px;      // u, y up
+  float aa = 0.8 / u_px;
+  vec2 dir; int own; float d = dMark(p, dir, own);
+
+  // paper, and the pills' shadow on it: a wide soft one thrown down and right, and a tight contact one
+  vec2 dd;
+  float ds = dMark(p - vec2(0.35, -0.65), dd);
+  float wide = 0.26 * pow(1.0 - smoothstep(-0.2, 2.0, ds), 1.5);
+  float contact = 0.26 * exp(-max(d, 0.0) / 0.2);
+  float sh = clamp(wide + contact, 0.0, 0.62);
+  vec3 col = mix(PAPER, vec3(0.60, 0.63, 0.69), sh);
+
+  float cov = 1.0 - smoothstep(-aa, aa, d);
+  if (cov > 0.0) {
+    // the metal: dome normal plus the ripples'
+    vec2 slope; vec2 dirS; float dS = dMarkS(p, dirS);
+    float h = dome(min(dS, 0.0), dirS, slope);
+    vec2 wuv = (p - u_grid.xy) / u_grid.zw;
+    vec3 wv = texture(u_wave, wuv).rgb;
+    h += wv.r;
+    slope -= (wv.gb * smoothstep(0.0, 0.5, -d)) + swell(p) * smoothstep(0.0, 0.7, -d);   // both fade out at the rim, so the outline stays crisp
+    vec3 n = normalize(vec3(slope, 1.0));
+    vec3 V = normalize(vec3(-p, CAMH - h));            // a camera above the centre: reflections differ along a pill
+    n = normalize(n + V * max(0.06 - dot(n, V), 0.0));   // never face away from the camera, whatever the perspective says
+    vec3 R = reflect(-V, n);
+    float w = min(length(fwidth(R)) * 0.6, 0.22);      // widen panel edges to the pixel, so they never crawl
+
+    vec3 refl = env(R, w);
+
+    // the next pill is a dark flank close by: what a low reflection sees there is shaded, softly, by how near it is
+    float near = exp(-max(dOther(p, own), 0.0) / 1.0);
+    refl *= 1.0 - 0.5 * near * (1.0 - smoothstep(-0.2, 0.55, R.z));
+    // chrome: a high, slightly cool reflectance that rises at grazing angles
+    float nv = clamp(dot(n, V), 0.0, 1.0);
+    vec3 F0 = vec3(0.90, 0.915, 0.945);
+    vec3 F = F0 + (1.0 - F0) * pow(1.0 - nv, 5.0);
+    vec3 chrome = refl * F;
+    // soft shoulder: highlights compress instead of clipping
+    vec3 hi = max(chrome - 0.8, 0.0);
+    chrome = min(chrome, 0.8) + 0.2 * (1.0 - exp(-hi / 0.2));
+    col = mix(col, chrome, cov);
+  }
+  col += (hash(gl_FragCoord.xy) - 0.5) * (1.5 / 255.0);   // a touch of noise against banding
+  outColor = vec4(col, 1.0);
+}`;
+</script>
+
+<script data-code>
+/* ---------------------------------------------------------------------------------------------
+   3. The piece: canvas, simulation clock, finger, quality, pause.
+   --------------------------------------------------------------------------------------------- */
+function ChromeMark(box, canvas, opts = {}) {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const STEP = 1 / 120;                 // the wave's fixed step, seconds
+  const INTRO = 3.2;                    // the stepped lead-in the thumbnail is built from, seconds
+  const small = /[?&](tile|live)\b/.test(location.search);
+  const dprCap = opts.dprCap || (small ? 1 : 2);
+  const Q = [1, 0.8, 0.64, 0.5];        // quality steps: a multiplier on the render scale
+  const rip = new Ripples(-10.5, -7.5, 21, 15, 0.1);   // 210 x 150 cells, 10 per u
+  const api = { lastReal: -1e9, clock: 0, qIndex: 0, scale: 1, webgl: false };
+
+  // ---- layout: the mark is 60% of the frame's width (or what the height allows) ----
+  let cssW = 800, cssH = 500, uCss = 26.7;
+  const measure = () => {
+    const r = box.getBoundingClientRect();
+    cssW = Math.max(1, r.width); cssH = Math.max(1, r.height);
+    uCss = Math.min(cssW * MARK.fill / MARK.w, cssH * 0.6 / MARK.h);
+  };
+  /** client px to u (x right, y up, the mark centred) */
+  api.toU = (cx, cy) => { const r = box.getBoundingClientRect(); return [(cx - r.left - r.width / 2) / uCss, -(cy - r.top - r.height / 2) / uCss]; };
+  api.toClient = (ux, uy) => { const r = box.getBoundingClientRect(); return [r.left + r.width / 2 + ux * uCss, r.top + r.height / 2 - uy * uCss]; };
+
+  // ---- the finger: a target the pointer sets, a smoothed body the simulation reads ----
+  let tx = 0, ty = 0, tp = 0, fx = 0, fy = 0, pres = 0, speed = 0, lastRing = -1, yawExtra = 0;
+  const FLICK = 28;                     // u/s, smoothed
+  const ring = (x, y) => { rip.ring(x, y); lastRing = api.clock; };
+  const stepOnce = () => {
+    const k = 1 - Math.exp(-STEP / 0.05), px = fx, py = fy;
+    fx += (tx - fx) * k; fy += (ty - fy) * k;
+    pres += (tp - pres) * (1 - Math.exp(-STEP / 0.07));
+    speed += (Math.hypot(fx - px, fy - py) / STEP - speed) * (1 - Math.exp(-STEP / 0.06));
+    if (tp > 0 && speed > FLICK && api.clock - lastRing > 0.45) ring(fx, fy);
+    yawExtra += ((pres > 0.05 ? Math.max(-1, Math.min(1, fx / 10)) * 0.087 : 0) - yawExtra) * (1 - Math.exp(-STEP / 0.5));
+    if (!rip.quiet || pres > 0.003) rip.step(STEP, fx, fy, pres);
+    api.clock += STEP;
+  };
+
+  // ---- the studio turns 6 degrees over 12 s (24 s round trip), and the pointer adds up to 5 ----
+  const rad = Math.PI / 180;
+  const yawAt = (t) => (-1.0 + 3 * Math.sin((2 * Math.PI * t) / 24 + 1.1)) * rad + yawExtra;
+
+  // ---- the lead-in the thumbnail is built from: a flick through all three pills, 1.2 s before "load" ----
+  const intro = (c) => {
+    if (c < 1.95 || c > 2.5) return null;
+    const s = Math.min(1, Math.max(0, (c - 2.0) / 0.26)), e = s * s * (3 - 2 * s);
+    return [-0.6 + 2.0 * e, -6.6 + 13.2 * e, c < 2.4 ? 1 : 0];
+  };
+  function rewind() {
+    rip.clear(); fx = fy = tx = ty = pres = tp = speed = yawExtra = 0; api.clock = 0; lastRing = -1;
+    if (reduce) { api.clock = INTRO; return; }
+    for (let i = 0; i < Math.round(INTRO / STEP); i++) {
+      const g = intro(api.clock);
+      if (g) { if (pres < 0.01) { fx = tx = g[0]; fy = ty = g[1]; } tx = g[0]; ty = g[1]; tp = g[2]; } else tp = 0;
+      stepOnce();
+    }
+    api.clock = INTRO;
+  }
+  /** seconds since load, on the stepped clock */
+  api.now = () => api.clock - INTRO;
+
+  // ---- input ----
+  const real = (e) => { if (e.isTrusted) api.lastReal = api.now(); };
+  const point = (e) => { const [x, y] = api.toU(e.clientX, e.clientY); if (tp === 0) { fx = x; fy = y; } tx = x; ty = y; tp = 1; };
+  if (!reduce) {
+    canvas.addEventListener('pointermove', (e) => { real(e); point(e); });
+    canvas.addEventListener('pointerleave', (e) => { real(e); tp = 0; });
+    canvas.addEventListener('pointerdown', (e) => {
+      real(e); point(e);
+      if (e.pointerType !== 'mouse') { try { canvas.setPointerCapture(e.pointerId); } catch (_) { /* untrusted */ } }
+      if (e.isTrusted) ring(fx, fy);
+    });
+    canvas.addEventListener('pointerup', (e) => { real(e); if (e.pointerType !== 'mouse') tp = 0; });
+    canvas.addEventListener('pointercancel', () => { tp = 0; });
+    // the keyboard twin: arrows move the finger, Space or Enter sends a ripple
+    let kbT = 0;
+    box.addEventListener('keydown', (e) => {
+      if (!e.isTrusted) return;
+      const mv = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, 1], ArrowDown: [0, -1] }[e.key];
+      if (!mv && e.key !== ' ' && e.key !== 'Enter') return;
+      e.preventDefault(); box.classList.add('is-kb'); real(e);
+      if (tp === 0) { tx = fx = 0; ty = fy = 0; }
+      if (mv) { tx = Math.max(-9.5, Math.min(9.5, tx + mv[0] * 1.4)); ty = Math.max(-6.5, Math.min(6.5, ty + mv[1] * 1.4)); }
+      else ring(fx, fy);
+      tp = 1; clearTimeout(kbT); kbT = setTimeout(() => { tp = 0; }, 1600);
+    });
+    box.addEventListener('pointerdown', () => box.classList.remove('is-kb'));
+    box.addEventListener('blur', () => box.classList.remove('is-kb'));
+  }
+  api.finger = { ring: () => ring(fx, fy) };
+  api.rip = rip;
+
+  // ---- WebGL 2, or a flat drawing ----
+  const gl = canvas.getContext('webgl2', { alpha: false, antialias: false, powerPreference: 'high-performance' });
+  let prog, U = {}, waveTex;
+  const compile = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return gl.getShaderParameter(s, gl.COMPILE_STATUS) ? s : (console.warn(gl.getShaderInfoLog(s)), null); };
+  if (gl) {
+    const vs = compile(gl.VERTEX_SHADER, CM_VS), fs = compile(gl.FRAGMENT_SHADER, CM_FS);
+    if (vs && fs) {
+      prog = gl.createProgram(); gl.attachShader(prog, vs); gl.attachShader(prog, fs); gl.linkProgram(prog);
+      if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) prog = null;
+    }
+  }
+  if (prog) {
+    api.webgl = true;
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    ['u_res', 'u_px', 'u_grid', 'u_wave', 'u_yaw', 'u_t'].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
+    waveTex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, waveTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, rip.W, rip.H, 0, gl.RGBA, gl.FLOAT, rip.pack());
+    [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]
+      .forEach(([a, b]) => gl.texParameteri(gl.TEXTURE_2D, a, b));
+    gl.uniform1i(U.u_wave, 0);
+    gl.uniform4f(U.u_grid, rip.x0, rip.y0, rip.wu, rip.hu);
+  }
+
+  // ---- the flat drawing: where there is no WebGL 2 ----
+  function drawFlat() {
+    const g = canvas.getContext('2d'); if (!g) return;
+    const s = canvas.width / cssW, u = uCss * s;
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#f3f4f5'; g.fillRect(0, 0, canvas.width, canvas.height);
+    const cx = canvas.width / 2, cy = canvas.height / 2;
+    MARK.centres.forEach(([x, y], i) => {
+      const L = (MARK.len) * u, T = MARK.thick * u, left = cx + x * u - L / 2, top = cy - y * u - T / 2;
+      g.save();
+      g.shadowColor = 'rgba(40,46,60,.30)'; g.shadowBlur = 1.6 * u; g.shadowOffsetX = 0.5 * u; g.shadowOffsetY = 0.8 * u;
+      g.beginPath(); g.roundRect(left, top, L, T, T / 2); g.fillStyle = '#d9dde3'; g.fill(); g.restore();
+      const v = g.createLinearGradient(0, top, 0, top + T);
+      [[0, '#f3f4f5'], [0.1, '#e4e7eb'], [0.24, '#0b0c0e'], [0.38, '#3a3e45'], [0.5, '#ffffff'], [0.62, '#3a3e45'], [0.76, '#0b0c0e'], [0.9, '#e4e7eb'], [1, '#f3f4f5']].forEach(([o, c]) => v.addColorStop(o, c));
+      g.save(); g.beginPath(); g.roundRect(left, top, L, T, T / 2); g.clip();
+      g.fillStyle = v; g.fillRect(left, top, L, T);
+      if (i === 1) {   // the one lime: the card's reflection on the upper flank of the middle pill
+        const l = g.createLinearGradient(left + L * 0.35, 0, left + L * 0.85, 0);
+        l.addColorStop(0, 'rgba(184,255,0,0)'); l.addColorStop(0.5, 'rgba(184,255,0,.95)'); l.addColorStop(1, 'rgba(184,255,0,0)');
+        g.fillStyle = l; g.fillRect(left, top + T * 0.3, L, T * 0.18);
+      }
+      g.restore();
+    });
+  }
+
+  // ---- canvas size and adaptive quality ----
+  let dirty = true;
+  function resize() {
+    measure();
+    api.scale = Math.min(devicePixelRatio || 1, dprCap) * Q[api.qIndex];
+    // never more than ~2.6 M pixels, whatever the screen
+    api.scale = Math.min(api.scale, Math.sqrt(2.6e6 / (cssW * cssH)));
+    canvas.width = Math.max(1, Math.round(cssW * api.scale)); canvas.height = Math.max(1, Math.round(cssH * api.scale));
+    if (gl && prog) gl.viewport(0, 0, canvas.width, canvas.height);
+    dirty = true;
+  }
+  function draw() {
+    if (!api.webgl) { drawFlat(); return; }
+    gl.uniform2f(U.u_res, canvas.width, canvas.height);
+    gl.uniform1f(U.u_px, uCss * canvas.width / cssW);
+    gl.uniform1f(U.u_yaw, yawAt(reduce ? 3.9 : api.clock));
+    gl.uniform1f(U.u_t, reduce ? 3.9 : api.clock);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+  const deltas = []; let drops = 0;
+  const watch = (ms) => {
+    if (ms > 250) { deltas.length = 0; return; }       // a hidden tab, a long task: not the render's cost
+    deltas.push(ms);
+    if (deltas.length < 40) return;
+    const med = deltas.slice().sort((a, b) => a - b)[20]; deltas.length = 0;
+    if (med > 26 && api.qIndex < Q.length - 1) { api.qIndex++; drops++; resize(); }
+  };
+  api.stats = () => ({ qIndex: api.qIndex, scale: +api.scale.toFixed(2), canvas: [canvas.width, canvas.height], clock: +api.now().toFixed(2), webgl: api.webgl });
+
+  // ---- the loop: real elapsed time in, fixed steps out; stopped when off screen or hidden ----
+  let raf = 0, last = 0, acc = 0, onScreen = true, frames = 0;
+  api.onFrame = null;
+  function frame(now) {
+    raf = requestAnimationFrame(frame);
+    const ms = now - last; last = now;
+    if (++frames > 12) watch(ms);                       // the first frames pay for shader compilation
+    acc += Math.min(0.1, ms / 1000);
+    let n = 0;
+    while (acc >= STEP && n < 14) { stepOnce(); acc -= STEP; n++; }
+    if (acc >= STEP) acc = 0;                           // behind by more than the cap: drop the rest
+    if (api.onFrame) api.onFrame(api.now());
+    if (api.webgl && (n || dirty)) {
+      gl.bindTexture(gl.TEXTURE_2D, waveTex);
+      gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, rip.W, rip.H, gl.RGBA, gl.FLOAT, rip.pack());
+    }
+    dirty = false;
+    draw();
+  }
+  const run = () => { if (raf || reduce || !onScreen || document.hidden) return; last = performance.now(); raf = requestAnimationFrame(frame); };
+  const halt = () => { cancelAnimationFrame(raf); raf = 0; };
+  const sync = () => (onScreen && !document.hidden ? run() : halt());
+  document.addEventListener('visibilitychange', sync);
+  if ('IntersectionObserver' in window) new IntersectionObserver((e) => { onScreen = e[e.length - 1].isIntersecting; sync(); }).observe(box);
+
+  function still() {                                    // reduced motion: one frame, lime on the middle pill, no ripples
+    if (api.webgl) { gl.bindTexture(gl.TEXTURE_2D, waveTex); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, rip.W, rip.H, gl.RGBA, gl.FLOAT, rip.pack()); }
+    draw();
+  }
+  if ('ResizeObserver' in window) new ResizeObserver(() => { resize(); if (reduce || !raf) still(); }).observe(box);
+  else addEventListener('resize', () => { resize(); if (reduce || !raf) still(); });
+  api.restart = () => { rewind(); acc = 0; dirty = true; if (reduce) still(); };
+
+  resize(); rewind();
+  if (reduce) still(); else run();
+  return api;
+}
+</script>
+
+<script>
+/* harness glue: the ghost, and the loop registration. The ghost is a drawn arrow that dispatches real pointer events at the canvas. */
+(() => {
+  const box = document.getElementById('cm'), canvas = document.getElementById('cm-canvas');
+  const cm = (window.__cm = ChromeMark(box, canvas));
+  const reduced = QM.reduced;
+
+  // a slow S through the three pills, a pull back, one flick up through all of them, then away (u; y up)
+  const REST = [12.4, -7.0];
+  const S = [[-7.5, 4.1], [-3, 4.15], [3, 3.85], [6.6, 3.1], [5.9, 1.2], [3, 0.1], [-2, -0.1], [-6, -0.8], [-6.4, -2.7], [-3.5, -4.1], [2, -4.0], [7, -3.8]];
+  const cr = (p0, p1, p2, p3, t) => p1.map((_, k) => 0.5 * (2 * p1[k] + (-p0[k] + p2[k]) * t + (2 * p0[k] - 5 * p1[k] + 4 * p2[k] - p3[k]) * t * t + (-p0[k] + 3 * p1[k] - 3 * p2[k] + p3[k]) * t * t * t));
+  const poly = [];
+  for (let i = 0; i < S.length - 1; i++) for (let j = 0; j < 24; j++) poly.push(cr(S[Math.max(0, i - 1)], S[i], S[i + 1], S[Math.min(S.length - 1, i + 2)], j / 24));
+  poly.push(S[S.length - 1]);
+  const cum = [0]; for (let i = 1; i < poly.length; i++) cum.push(cum[i - 1] + Math.hypot(poly[i][0] - poly[i - 1][0], poly[i][1] - poly[i - 1][1]));
+  const along = (f) => { const s = f * cum[cum.length - 1]; let i = 1; while (i < cum.length - 1 && cum[i] < s) i++; const t = (s - cum[i - 1]) / ((cum[i] - cum[i - 1]) || 1); return [poly[i - 1][0] + (poly[i][0] - poly[i - 1][0]) * t, poly[i - 1][1] + (poly[i][1] - poly[i - 1][1]) * t]; };
+  const mix = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+  const ease = QM.bezier(0.65, 0, 0.35, 1), eio = (x) => x * x * (3 - 2 * x);
+  const FLICK_FROM = [-0.6, -6.4], FLICK_TO = [1.5, 6.6];
+  // seconds: arrive 0.7, S 4.8, pull back 0.7 (slower than a flick, so it throws no ring), flick 0.24, rest 0.5, leave 0.9
+  const T = { arrive: 0.7, s: 4.8, pull: 0.7, flick: 0.24, rest: 0.5, leave: 0.9 };
+  const END = T.arrive + T.s + T.pull + T.flick + T.rest + T.leave, START = 4.8, PERIOD = 14.5;
+  function pose(tau) {   // [x, y, touching]
+    let t = tau;
+    if (t < T.arrive) return [...mix(REST, S[0], ease(t / T.arrive)), 0];
+    t -= T.arrive; if (t < T.s) return [...along(ease(t / T.s)), 1];
+    t -= T.s; if (t < T.pull) return [...mix(S[S.length - 1], FLICK_FROM, ease(t / T.pull)), 1];
+    t -= T.pull; if (t < T.flick) return [...mix(FLICK_FROM, FLICK_TO, eio(t / T.flick)), 1];
+    t -= T.flick; if (t < T.rest) return [...FLICK_TO, 0];
+    t -= T.rest; return [...mix(FLICK_TO, REST, ease(Math.min(1, t / T.leave))), 0];
+  }
+  let ghostOn = false, touching = false, t0 = START;
+  const fire = (type, x, y) => canvas.dispatchEvent(new PointerEvent(type, { bubbles: true, clientX: x, clientY: y, pointerType: 'mouse', pointerId: 71 }));
+  const stop = (leave = true) => { if (!ghostOn) return; ghostOn = false; if (touching && leave) fire('pointerleave', 0, 0); touching = false; QM.ghostHide(); };
+  cm.onFrame = (t) => {
+    if (reduced) return;
+    const idle = t - cm.lastReal;
+    // a real pointer or key: the ghost yields at once, and starts a fresh run when the input has been idle 4.5 s
+    if (idle < 4.5) { stop(false); t0 = Math.max(START, t + 4.5 - idle); return; }
+    let tau = t - t0; if (tau < 0) return;
+    if (tau >= PERIOD) { t0 += Math.floor(tau / PERIOD) * PERIOD; tau = t - t0; }
+    if (tau >= END) { stop(); return; }
+    const [x, y, on] = pose(tau), [cx, cy] = cm.toClient(x, y);
+    if (!ghostOn) { ghostOn = true; const r = cm.toClient(...REST); QM.ghostAt(r[0] - 1.5, r[1] - 1.5); QM.ghostShow(); }
+    QM.ghostAt(cx - 1.5, cy - 1.5);
+    if (on) { fire('pointermove', cx, cy); touching = true; } else if (touching) { fire('pointerleave', cx, cy); touching = false; }
+  };
+  QM.demo({ kind: 'loop', restart() { stop(); t0 = START; cm.restart(); } });
+})();
+</script>
+</body>
+</html>
