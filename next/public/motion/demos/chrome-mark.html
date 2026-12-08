@@ -15,37 +15,100 @@
   "order": 10,
   "kind": "loop",
   "tone": "paper",
-  "line": "3 pills · env reflection · 210 × 150 wave grid · 120 Hz",
-  "summary": "Strata's three pills as liquid chrome on white paper, 60% of the frame. Each pill is a fully round dome whose normals reflect a procedural black studio: streaks of white light, a black horizon band and one lime card light, so the metal is banded dark and light from rim to rim. The pointer is a finger in the metal: the surface dents under it and a damped wave equation, stepped at a fixed 120 Hz from real elapsed time, sends ripples outward so the reflections swim. A fast swipe throws a ring through all three pills. At rest the studio turns 6 degrees over 12 s and the lime card's reflection slides along the metal.",
+  "line": "3 steel bars · ray-marched · soft-box studio · 210 × 150 wave grid · 120 Hz",
+  "summary": "Strata's three pills as polished steel bars on white paper, photographed from 19 degrees off straight down in a bright studio, 60% of the frame's width. Each bar is a solid: the pill's plan, 2.2 u high, every edge rounded, ray-marched in the shader, so the flat top, the curved edges and the round ends all catch the light differently. The steel mirrors a calm studio of a few big soft boxes in light grey surroundings, the white paper below it and the neighbouring bars; two deep dark bands give it form, and the silhouette is a light Fresnel rim, never an outline. On the paper: a soft ambient occlusion, a tight contact line and one short cast shadow, no halo. The pointer is a finger in the steel: the surface dents under it, and a damped wave equation, stepped at a fixed 120 Hz from real elapsed time, sends crisp ripples outward that bend the reflections. A fast swipe or a tap throws a ring through all three bars. At rest a tall soft box glides slowly overhead, and its highlight travels along the bars. One small lime gel light throws one compact glint on the middle bar's right end.",
   "spec": [
-    ["Mark", "Strata's geometry (demos/logo-sting.html): three round pills 11 u by 3 u, 1 u apart, each 3.5 u right of the one above; 18 u wide and 11 u tall, 60% of the frame's width (u = frame width x 0.6 / 18)"],
-    ["Metal", "the pill's signed distance, mapped to a round dome (radius 1.5 u, 0.7 high, a true curve across the whole face, no flat crown); the cap/body join is smoothed for shading so the normal field is C1 and no seam shows in the mirror; normals add the wave grid and a very slow swell; a gentle perspective view vector (camera 28 u above)"],
-    ["Environment", "procedural, no images: a bright paper floor, a black horizon band (z about 0.07, sigma 0.14), a near-black sky with arched Gaussian streaks of light (a long key box, a strip below, a fainter one above, a dim wide fill, a low ring light) and one lime card; all edges are soft and widened by the reflection vector's screen derivative, so no ruler-straight line crosses the metal"],
-    ["Neighbours", "the next pill's flank shades low reflections by distance (a smooth falloff, no ray march)"],
-    ["Ripples", "u'' = c²∇²u − 1.0 u' − 0.9 u on a 210 × 150 grid (10 cells per u), c = 7 u/s, a damping sponge at the grid edge; stepped at 120 Hz from real elapsed time, at most 14 steps a frame"],
-    ["Finger", "Gaussian dent, sigma 1.25 u, 0.6 u deep, following the pointer at 1 − e^(−dt / 0.05 s); a smoothed speed above 28 u/s throws a ring (Gaussian shell, once per 0.45 s); a tap does the same"],
-    ["Rest", "the environment turns 6 degrees over 12 s (24 s round trip); the pointer adds up to 5 degrees"],
-    ["Quality", "render scale = DPR (capped 2 in the detail view, 1 in a tile) x a step from 1 to 0.5: if the median frame is over 26 ms the canvas drops one step (x 0.8), never back up"],
-    ["Ghost", "from 4.8 s a drawn arrow drags a slow S through the three pills, pulls back and flicks once up through all of them, then leaves; every 14.5 s. A real pointer or key takes over; the ghost resumes after 4.5 s idle"],
-    ["Reduced motion", "one still frame, lime on the middle pill, no ripples, no ghost"]
+    [
+      "Mark",
+      "Strata's geometry (demos/logo-sting.html): three pills 11 u by 3 u in plan, 1 u apart, each 3.5 u right of the one above; 18 u wide and 11 u tall, 60% of the frame's width (u = frame width x 0.6 / 18). The plan is the exact stadium; the cap/body join is smoothed by 0.05 u only so the mirror shows no seam"
+    ],
+    [
+      "Bars",
+      "a signed-distance solid: the stadium extruded 2.2 u high, every edge rounded with radius 1.1 u (a 0.8 u flat top and bottom, the rest curved), standing on the paper. Ray-marched, 72 steps at most, inside a bounding box so most rays skip the march"
+    ],
+    [
+      "Camera",
+      "a pinhole 34 u from the focus (0, 0, 0.8), tilted 19 degrees from straight down, looking toward +y; the finger is mapped through the same camera onto the top face (z = 2 u) so it lands where the eye sees it"
+    ],
+    [
+      "Steel",
+      "one reflection ray per pixel, with one bounce to the other bars (the next bar's flank is shaded by what it mirrors, about 0.74) and to the paper (shaded by the ambient occlusion at the point it hits, so the bars' feet read grounded); Schlick Fresnel with a neutral warm F0 (0.80, 0.785, 0.76); a luminance shoulder above 0.62 keeps highlights from clipping and keeps their hue; the surface is never tinted blue"
+    ],
+    [
+      "Studio",
+      "procedural, no images, in light-grey surroundings (0.24 to 0.30 linear): a large key box behind the top face, a wide dim fill, a tall narrow strip that glides, two thin slats for the ripples to bend, a long low strip behind the camera, a tall strip on the right; two deep dark bands (a flag overhead across the front half of the sky, and a black flag low behind the camera with a thin second one above it); below the horizon, the paper. All edges are widened to about a pixel by the radius of the edge, so none crawls. The dark bands sit above the horizon, so at grazing angles, which see the paper, the silhouette is bright"
+    ],
+    [
+      "Paper",
+      "white (#f4f4f2, linear 0.905) with a hair of warmth. Ambient occlusion from each bar: a wall of height h blocks 0.5 (1 - d / sqrt(d^2 + h^2)) of the sky at distance d (h^2 = 0.7), plus a contact line, exp(-d / 0.09); one soft cast shadow from a key light high at the upper left and back (24 steps along the signed distance, penumbra 5.5), about 1 u long; the shade leans a hair warm. No halo, no bed"
+    ],
+    [
+      "Lime",
+      "one: a small gel light, a point 3 u off the middle bar's right end, seen only by that bar (a Gaussian on the reflected ray's miss distance, 0.85 u, held to 3 u along the bar). It sits on the cap's front curve as one compact glint and moves with the ripples. Nothing else in the frame is tinted"
+    ],
+    [
+      "Edges",
+      "the pixels on a silhouette (a ray that passes within 1.6 pixels of a bar, or meets one at a grazing angle) take 8 samples on a ring of 0.42 pixel; the rest take one, so the edges are tight and the cost stays low"
+    ],
+    [
+      "Ripples",
+      "u'' = c²∇²u − 1.3 u' − 14 u on a 210 × 150 grid (10 cells per u), c = 7 u/s, a damping sponge at the grid edge; stepped at 120 Hz from real elapsed time, at most 14 steps a frame. The height's slope (x 1.1) tilts the surface where it faces up and fades out down the sides"
+    ],
+    [
+      "Finger",
+      "Gaussian dent, sigma 1.05 u, 0.3 u deep, following the pointer at 1 − e^(−dt / 0.05 s); a smoothed speed above 28 u/s throws a ring (Gaussian shell 0.55 u wide, speed 4, once per 0.45 s); a tap does the same"
+    ],
+    [
+      "Rest",
+      "the strip box glides across the sky plane, ±0.34 over a 20 s round trip, so a soft highlight travels along the bars; the pointer pushes it by up to 0.17"
+    ],
+    [
+      "Quality",
+      "render scale = DPR (capped 2 in the detail view, 1 in a tile) x a step from 1 to 0.5: if the median frame is over 26 ms the canvas drops one step (x 0.8), never back up"
+    ],
+    [
+      "Ghost",
+      "from 4.8 s a drawn arrow drags a slow S through the three bars, pulls back and flicks once up through all of them, then leaves; every 14.5 s. A real pointer or key takes over; the ghost resumes after 4.5 s idle"
+    ],
+    [
+      "Reduced motion",
+      "one still frame, the soft box at rest, the lime glint on the middle bar, no ripples, no ghost"
+    ]
   ],
-  "source": ["Qbix Motion · Studio · 2026-12-07"],
-  "where": "A launch page's sign-off or a reel's last frame: the brand mark as one object you can touch.",
+  "source": [
+    "Qbix Motion · Studio · 2026-12-07"
+  ],
+  "where": "A launch page's sign-off or a reel's last frame: the brand mark as one polished object you can touch.",
   "rules": [
-    "Exactly one lime: the lime card's reflection. The paper, the shadow and the metal are neutral.",
-    "The mark's geometry is Strata's, drawn from the same numbers as the logo sting; never redrawn by eye.",
+    "Exactly one lime: the small gel light's glint on the middle bar. The paper, the shadow, the steel and every other reflection are neutral.",
+    "No outline. The silhouette is Fresnel and the bright studio at grazing angles; the dark bands stay inside the body.",
+    "The paper has contact shadow and occlusion only: no halo ring, no bed, no inset.",
+    "The mark's plan is Strata's, drawn from the same numbers as the logo sting; never redrawn by eye.",
     "Ripples run on a fixed step from real elapsed time: a slow frame takes more steps, a fast one fewer, never a different speed.",
     "The thumbnail is built at load by running the same simulation on a stepped clock, so it never depends on a timer.",
-    "Falls back to a flat chrome-coloured drawing where WebGL 2 is missing."
+    "Falls back to a flat steel drawing where WebGL 2 is missing."
   ],
-  "tags": ["webgl", "chrome", "reflection", "ripples", "wave equation", "brand", "mark"],
-  "preview": { "secs": 9, "skip": 4600 },
+  "tags": [
+    "webgl",
+    "steel",
+    "metal",
+    "raymarching",
+    "reflection",
+    "ripples",
+    "wave equation",
+    "brand",
+    "mark"
+  ],
+  "preview": {
+    "secs": 9,
+    "skip": 4600
+  },
   "shot": 900
 }
 </script>
 <style data-code>
-/* Chrome mark. One full-frame canvas on paper; the mark, its metal and its shadow are all drawn by the shader. */
-.cm { position: absolute; inset: 0; background: #f3f4f5; overflow: hidden; user-select: none; -webkit-user-select: none; outline: none; }
+/* Chrome mark. One full-frame canvas on paper; the bars, their steel and their shadow are all drawn by the shader. */
+.cm { position: absolute; inset: 0; background: #f4f4f2; overflow: hidden; user-select: none; -webkit-user-select: none; outline: none; }
 .cm canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; cursor: crosshair; }
 /* the keyboard ring appears only after real key input (set by script), never from :focus-visible */
 .cm.is-kb:focus { box-shadow: inset 0 0 0 2px #121417; }
@@ -110,20 +173,20 @@ class Ripples {
     let peak = 0;
     for (let o = 0; o < u.length; o++) { const n = u[o] + v[o] * dt; u[o] = n > 2 ? 2 : n < -2 ? -2 : n; peak = Math.max(peak, Math.abs(n), Math.abs(v[o]) * 0.1); }
     if (pres > 0.003) {
-      const s = 1.25, R = s * 3, cx = (fx - this.x0) / cell, cy = (fy - this.y0) / cell, r = R / cell;
+      const s = 1.05, R = s * 3, cx = (fx - this.x0) / cell, cy = (fy - this.y0) / cell, r = R / cell;
       const i0 = Math.max(1, Math.floor(cx - r)), i1 = Math.min(W - 2, Math.ceil(cx + r));
       const j0 = Math.max(1, Math.floor(cy - r)), j1 = Math.min(H - 2, Math.ceil(cy + r));
       for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) {
         const dx = (i + 0.5) * cell - (fx - this.x0), dy = (j + 0.5) * cell - (fy - this.y0);
         const g = Math.exp(-(dx * dx + dy * dy) / (2 * s * s)), o = j * W + i;
-        u[o] += (-0.4 * g - u[o]) * Math.min(1, pres * g * 0.3 * 3);
+        u[o] += (-0.3 * g - u[o]) * Math.min(1, pres * g * 0.3 * 3);
       }
       peak = 1;
     }
     this.quiet = peak < 2e-4;
   }
   /** A ring: a Gaussian shell of upward speed, which spreads as a circular wave. */
-  ring(fx, fy, amp = 3.0, r0 = 1.6, wd = 0.75) {
+  ring(fx, fy, amp = 4.0, r0 = 1.5, wd = 0.55) {
     const { W, H, v, cell } = this, R = r0 + wd * 3;
     const cx = (fx - this.x0) / cell, cy = (fy - this.y0) / cell, r = R / cell;
     for (let j = Math.max(1, Math.floor(cy - r)); j <= Math.min(H - 2, Math.ceil(cy + r)); j++) {
@@ -152,9 +215,10 @@ class Ripples {
 
 <script data-code>
 /* ---------------------------------------------------------------------------------------------
-   2. The shader. One full-frame triangle strip; every pixel works out, in u:
-   the paper and the pill's contact shadow, the pill's domed height and normal (plus the ripples'),
-   the reflection of a procedural studio, and one short ray march so the pills mirror each other.
+   2. The shader. A small ray marcher, one pixel at a time: the camera looks down at the mark through a
+   19 degree tilt, the three bars are signed-distance solids (a stadium extruded 2.2 u high with every edge
+   rounded), and the paper under them takes an analytic ambient occlusion and a soft cast shadow.
+   The steel mirrors a bright studio built from a few big soft boxes, the paper below it, and the other bars.
    --------------------------------------------------------------------------------------------- */
 const CM_VS = `#version 300 es
 in vec2 a;
@@ -164,161 +228,205 @@ const CM_FS = `#version 300 es
 precision highp float;
 precision highp sampler2D;
 uniform vec2  u_res;      // canvas pixels
-uniform float u_px;       // canvas pixels per u
+uniform float u_px;       // canvas pixels per u (at the camera's focus)
 uniform vec4  u_grid;     // wave grid: x0, y0, width, height (u)
 uniform sampler2D u_wave; // RGBA16F: height, d/dx, d/dy
-uniform float u_yaw;      // the studio's turn, radians
-uniform float u_t;        // the stepped clock, seconds: the slow swell
+uniform float u_glide;    // where the soft box hangs over the bars (a slow glide, plus the pointer's push)
+uniform float u_t;        // the stepped clock, seconds
 out vec4 outColor;
 
-// --- the mark: Strata's three pills (11 u x 3 u, 1 u apart, each 3.5 u right of the one above) ---
+// --- the mark: Strata's three pills (11 u x 3 u, 1 u apart, each 3.5 u right of the one above), now solid bars ---
 const vec2  C0 = vec2(-3.5, 4.0), C1 = vec2(0.0, 0.0), C2 = vec2(3.5, -4.0);
-const float RAD = 1.5;     // half the thickness
-const float KZ = 0.7;      // dome height over radius: 1 is a true round tube, the whole face curved
-const float FLAT = 1.0;   // 1 = circular section (no flat crown)
-const float CAMH = 28.0;   // the camera, above the mark's centre, in u
-const vec3  PAPER = vec3(0.953, 0.957, 0.961);   // #f3f4f5
+const float RAD = 1.5;     // half the width: the plan is Strata's stadium, exactly
+const float HT = 2.2;      // the bar's height
+const float RF = 1.1;      // the radius of every edge: top and bottom faces keep a 0.8 u flat
+const float HH = 1.1;      // half the height
+// --- the camera: 34 u from the focus (0, 0, 0.8), tilted 19 degrees from straight down, looking toward +y ---
+const float CAMD = 34.0;
+const vec3  CAM = vec3(0.0, -11.0694, 32.9477);
+const vec3  FWD = vec3(0.0, 0.32557, -0.94552);
+const vec3  UPV = vec3(0.0, 0.94552, 0.32557);
+const vec3  PAPER = vec3(0.905, 0.900, 0.888);    // linear; encodes to #f4f4f2
+const vec3  LDIR = vec3(-0.372, 0.279, 0.885);    // toward the key light: high, from the upper left and back
+const vec3  LIMEP = vec3(7.2, -1.9, 2.8);         // the one lime: a small gel light that only the middle bar sees
+const float LIMEID = 1.0;
 
-float sdPill(vec2 p, vec2 c, out vec2 dir) {
-  vec2 q = p - c;
-  q.x = sign(q.x) * max(abs(q.x) - 4.0, 0.0);    // the segment between the cap centres is 8 u long
-  float l = length(q);
-  dir = l > 1e-4 ? q / l : vec2(0.0, 1.0);
-  return l - RAD;
-}
-// The same pill with its cap/body join rounded off, used only for shading: the exact outline above gives a curvature jump where
-// the round cap meets the straight body, and a mirror shows that as a ruler-straight seam. Here the segment end is a softplus, so the
-// normal field is smooth (C1) everywhere; it is the same pill to within a few percent of a radius.
-float sdPillS(vec2 p, vec2 c, out vec2 dir) {
-  vec2 q = p - c;
+float sq(float x) { return x * x; }
+
+// --- the bar ---
+float stad(vec2 q) {      // plan: the exact stadium (cap centres 8 u apart), its join smoothed a hair (0.05 u) so the mirror shows no seam
   float a = abs(q.x) - 4.0;
-  float m = 0.5 * (a + sqrt(a * a + 0.81)) - 0.5 * (-4.0 + sqrt(16.81));
-  q.x = sign(q.x) * max(m, 0.0);
-  float l = length(q);
-  dir = l > 1e-4 ? q / l : vec2(0.0, 1.0);
-  return l - RAD;
+  float m = max(0.5 * (a + sqrt(a * a + 0.81)) - 0.05, 0.0);
+  return length(vec2(m, q.y)) - RAD;
 }
-float dMarkS(vec2 p, out vec2 dir) {
-  vec2 d0, d1, d2;
-  float a = sdPillS(p, C0, d0), b = sdPillS(p, C1, d1), c = sdPillS(p, C2, d2);
-  float d = a; dir = d0;
-  if (b < d) { d = b; dir = d1; }
-  if (c < d) { d = c; dir = d2; }
-  return d;
+float bar(vec3 p, vec2 c) {
+  float s = stad(p.xy - c) + RF;
+  float b = abs(p.z - HH) - HH + RF;
+  return min(max(s, b), 0.0) + length(max(vec2(s, b), 0.0)) - RF;
 }
-float dMark(vec2 p, out vec2 dir, out int id) {
-  vec2 d0, d1, d2;
-  float a = sdPill(p, C0, d0), b = sdPill(p, C1, d1), c = sdPill(p, C2, d2);
-  float d = a; dir = d0; id = 0;
-  if (b < d) { d = b; dir = d1; id = 1; }
-  if (c < d) { d = c; dir = d2; id = 2; }
-  return d;
+float map(vec3 p) { return min(bar(p, C0), min(bar(p, C1), bar(p, C2))); }
+int nearest(vec3 p) {
+  float a = bar(p, C0), b = bar(p, C1), c = bar(p, C2);
+  return (b < a && b <= c) ? 1 : (c < a && c < b ? 2 : 0);
 }
-float dMark(vec2 p, out vec2 dir) { int id; return dMark(p, dir, id); }
-// the dome: height, and the slope vector (the negative gradient of the height) at signed distance d
-float dome(float d, vec2 dir, out vec2 slope) {
-  float t = clamp((RAD + d) / RAD, 1e-4, 0.9985);
-  float tt = pow(t, FLAT);
-  float s = sqrt(1.0 - tt * tt);
-  slope = dir * min(KZ * FLAT * pow(t, FLAT - 1.0) * tt / s, 9.0);
-  return KZ * RAD * s;
+vec3 nrm(vec3 p) {
+  const vec2 k = vec2(1.0, -1.0); const float e = 0.0025;
+  return normalize(k.xyy * map(p + k.xyy * e) + k.yyx * map(p + k.yyx * e) + k.yxy * map(p + k.yxy * e) + k.xxx * map(p + k.xxx * e));
 }
-// distance to the nearest pill other than the one at the origin
-float dOther(vec2 p, int own) {
-  float best = 1e3; vec2 dir;
+bool box(vec3 ro, vec3 rd, out float t0, out float t1) {
+  vec3 inv = 1.0 / rd, a = (vec3(-9.7, -6.7, -0.1) - ro) * inv, b = (vec3(9.7, 6.7, HT + 0.1) - ro) * inv;
+  vec3 tn = min(a, b), tf = max(a, b);
+  t0 = max(max(tn.x, tn.y), max(tn.z, 0.0)); t1 = min(min(tf.x, tf.y), tf.z);
+  return t1 > t0;
+}
+
+// --- the paper: ambient occlusion from the bars (a wall of height h blocks 0.5 (1 - d / sqrt(d^2 + h^2)) of the sky at distance d),
+//     a tight contact line, and one soft cast shadow from the key light ---
+float aoPaper(vec2 p) {
+  float occ = 0.0;
   for (int i = 0; i < 3; i++) {
-    if (i == own) continue;
-    best = min(best, sdPill(p, i == 0 ? C0 : (i == 1 ? C1 : C2), dir));
+    float d = max(stad(p - (i == 0 ? C0 : (i == 1 ? C1 : C2))), 0.0);
+    occ += 0.5 * (1.0 - d / sqrt(d * d + 0.7)) + 0.30 * exp(-d / 0.09);
   }
-  return best;
+  return 1.0 - clamp(occ * 0.80, 0.0, 0.86);
+}
+float shadowAt(vec3 ro) {
+  if (abs(ro.x) > 13.0 || abs(ro.y) > 9.0) return 1.0;
+  float res = 1.0, t = 0.05;
+  for (int i = 0; i < 24; i++) {
+    float h = map(ro + LDIR * t);
+    res = min(res, 5.5 * h / t);
+    t += clamp(h, 0.05, 0.45);
+    if (res < 0.004 || t > 5.5) break;
+  }
+  res = clamp(res, 0.0, 1.0);
+  return res * res * (3.0 - 2.0 * res);
+}
+vec3 paperAt(vec2 p, bool useSh) {
+  float ao = aoPaper(p), sh = useSh ? shadowAt(vec3(p, 0.03)) : 1.0;
+  vec3 c = PAPER * (0.46 * ao + 0.54 * ao * mix(0.42, 1.0, sh));
+  return c * mix(vec3(1.0), vec3(1.0, 0.985, 0.955), 1.0 - ao);    // the shade leans a hair warm, never blue
 }
 
-// --- the studio: a light box. No images. ---
-// a streak of light: a band across D.y (the short axis of a pill), arched a little so it is never a ruler line, long and soft along x
-float streak(vec2 xy, float y0, float wid, float arch, float len, float w) {
-  float y = xy.y - y0 - arch * xy.x * xy.x;
-  float across = exp(-pow(y / (wid + w), 2.0));
-  return across * (1.0 - smoothstep(len - 0.35, len + 0.2 + w, abs(xy.x)));
+// --- the studio: big soft boxes in grey surroundings. No images. ---
+float rbox(vec2 p, vec2 c, vec2 h, float soft) {
+  vec2 q = abs(p - c) - h;
+  return 1.0 - smoothstep(-soft, soft, length(max(q, 0.0)) + min(max(q.x, q.y), 0.0));
 }
-vec3 env(vec3 D, float w) {
-  float cy = cos(u_yaw), sy = sin(u_yaw);
-  vec2 xy = vec2(cy * D.x - sy * D.y, sy * D.x + cy * D.y);
-  float z = D.z;
-  float wz = max(w, 0.02);
-  // below the horizon: the paper itself, falling off toward the horizon like a studio sweep
-  vec3 floorC = PAPER * (0.60 + 0.40 * smoothstep(-0.10, -0.95, z));
-  // above: a black studio with a few lights in it. Streaks, not a floor of white: across a round pill the
-  // black and the light alternate, so the metal is banded from rim to rim.
-  vec3 sky = vec3(0.045, 0.050, 0.066) + 0.05 * z;
-  float ring = smoothstep(0.16 - wz, 0.26 + wz, z) * (1.0 - smoothstep(0.30 - wz, 0.40 + wz, z));
-  sky += vec3(0.80, 0.83, 0.90) * ring * (0.35 + 0.65 * streak(xy, 0.0, 9.0, 0.0, 0.62, w)) * (0.5 + 0.5 * cos(2.6 * xy.x + 0.8));
-  sky += vec3(1.18, 1.19, 1.22) * streak(xy, 0.06, 0.15, 0.22, 1.0, w);        // the key light, a long soft box
-  sky += vec3(0.80, 0.84, 0.92) * streak(xy, -0.42, 0.075, -0.20, 0.8, w);    // a strip below it
-  sky += vec3(0.42, 0.45, 0.52) * streak(xy, -0.72, 0.12, 0.10, 0.9, w);      // a dim wide fill low on the other flank
-  sky += vec3(0.62, 0.66, 0.74) * streak(xy, 0.36, 0.060, -0.14, 0.7, w);     // a fainter one above
-  // the lime card: a slanted soft slot of light on the upper flank
-  vec2 lc = xy - vec2(0.22, 0.68); float la = 0.5;
-  lc = vec2(cos(la) * lc.x + sin(la) * lc.y, -sin(la) * lc.x + cos(la) * lc.y);
-  float lime = exp(-pow(lc.y / (0.105 + w), 2.0)) * (1.0 - smoothstep(0.20, 0.40 + w, abs(lc.x)));
-  sky = mix(sky, vec3(0.72, 1.0, 0.0) * 1.06, clamp(lime * 1.2, 0.0, 1.0));
-  // the horizon: a black band with soft shoulders between the floor and the sky
-  vec3 e = mix(floorC, sky, smoothstep(-0.02 - wz, 0.10 + wz, z));
-  float band = exp(-pow((z - 0.07) / 0.14, 2.0));
-  return mix(e, vec3(0.015), band * 0.97);
-}
-
-// the metal is never quite still: a very slow swell, a few percent of a pill's thickness (periods of 20 s and more)
-vec2 swell(vec2 p) {
-  float a = 0.55 * p.x + 0.9 + 0.26 * u_t, b = 0.8 * p.y - 0.18 * u_t, c = 0.85 * p.x - 1.1 * p.y - 0.21 * u_t + 2.0;
-  return vec2(0.18 * 0.55 * cos(a) * cos(b) + 0.11 * 0.85 * cos(c), -0.18 * 0.8 * sin(a) * sin(b) - 0.11 * 1.1 * cos(c));
+vec3 envMap(vec3 R, float w) {
+  float z = max(R.z, 0.0);
+  float front = smoothstep(0.30, -0.50, R.y);                                  // 1 behind the camera, 0 on the far side
+  vec3 c = mix(vec3(0.24, 0.236, 0.23), vec3(0.30, 0.296, 0.288), smoothstep(0.0, 0.9, z));   // the room: light grey walls
+  // overhead: one large key box that glides along the bars, a wide dim fill, a cool-free kicker to the right
+  vec2 s = R.xy / (z + 0.28);
+  c += vec3(2.3, 2.28, 2.22) * rbox(s, vec2(0.0, 0.82), vec2(0.60, 0.30), 0.26 + 2.0 * w);
+  // the box that glides: a tall narrow strip overhead, so its reflection is a soft bright band travelling along the bars
+  c += vec3(0.85, 0.84, 0.82) * rbox(s, vec2(u_glide, 0.30), vec2(0.06, 0.9), 0.12 + 2.0 * w);
+  c += vec3(0.16, 0.158, 0.153) * rbox(s, vec2(0.0, 0.50), vec2(1.7, 0.9), 0.55 + 2.0 * w);
+  // two thin light slats overhead: fine detail for the ripples to bend
+  c += vec3(0.80, 0.79, 0.77) * rbox(s, vec2(0.0, 0.13), vec2(1.6, 0.012), 0.025 + 2.0 * w);
+  c += vec3(0.55, 0.54, 0.53) * rbox(s, vec2(0.0, 0.43), vec2(1.6, 0.010), 0.025 + 2.0 * w);
+  // behind the camera: a long low strip box
+  vec2 f = vec2(R.x, R.z) / (max(-R.y, 0.0) + 0.30);
+  c += vec3(2.3, 2.26, 2.2) * rbox(f, vec2(-0.55, 0.66), vec2(0.9, 0.10), 0.10 + w) * front;
+  // right: a tall strip
+  vec2 r = vec2(R.y, R.z) / (max(R.x, 0.0) + 0.30);
+  c += vec3(1.5, 1.48, 1.44) * rbox(r, vec2(0.15, 0.55), vec2(0.18, 0.60), 0.12 + w) * smoothstep(0.1, 0.6, R.x);
+  // overhead: a black flag across the front half of the sky, so the bar's upper front edge falls off to near-black
+  c *= 1.0 - 0.86 * rbox(s, vec2(0.0, -0.26), vec2(4.0, 0.12), 0.10 + 2.0 * w);
+  // two deep dark bands: a black flag low behind the camera, and a thinner one above the strip
+  c *= 1.0 - 0.94 * exp(-sq((z - 0.15) / (0.15 + w))) * front;
+  c *= 1.0 - 0.80 * exp(-sq((z - 0.50) / (0.05 + 0.5 * w))) * front * smoothstep(0.1, 0.6, -R.y);
+  // below the horizon: the paper
+  return mix(c, PAPER, smoothstep(0.02, -0.05, R.z));
 }
 
+// --- the steel ---
+vec3 metal(vec3 p, vec3 n0, vec3 rd, int id) {
+  // the ripples tilt the surface; they ride on up-facing parts and fade out down the sides
+  vec3 wv = texture(u_wave, (p.xy - u_grid.xy) / u_grid.zw).rgb;
+  vec3 n = normalize(n0 + vec3(-wv.gb * 1.1 * smoothstep(0.1, 0.8, n0.z), 0.0));
+  vec3 V = -rd;
+  n = normalize(n + V * max(0.05 - dot(n, V), 0.0));
+  vec3 R = reflect(rd, n);
+  if (dot(R, n0) < 0.0) R = reflect(R, n0);
+  float w = clamp(1.4 / (u_px * RF), 0.025, 0.16);       // widens edges in the mirror to about a pixel, so none crawls
+
+  vec3 refl; bool other = false;
+  vec3 o = p + n0 * 0.02; float t0, t1;
+  if (box(o, R, t0, t1)) {                                // the other bars, one bounce
+    float t = 0.03;
+    for (int i = 0; i < 36; i++) {
+      float d = map(o + R * t);
+      if (d < 0.0015) { other = true; break; }
+      t += d; if (t > t1) break;
+    }
+    if (other) {
+      vec3 q = o + R * t;
+      refl = envMap(reflect(R, nrm(q)), w) * 0.74;
+      refl *= 0.55 + 0.45 * smoothstep(0.0, 1.6, t);
+    }
+  }
+  if (!other) {
+    refl = envMap(R, w);
+    if (R.z < 0.0) { vec3 fp = o + R * (-o.z / R.z); refl *= mix(1.0, aoPaper(fp.xy), smoothstep(0.0, -0.12, R.z)); }
+  }
+
+  float nv = clamp(dot(n, V), 0.0, 1.0);
+  vec3 F0 = vec3(0.80, 0.785, 0.76);
+  vec3 F = F0 + (1.0 - F0) * pow(1.0 - nv, 5.0);
+  vec3 col = refl * F;
+  // a shoulder on luminance, hue kept: highlights roll off instead of clipping
+  float L = dot(col, vec3(0.2126, 0.7152, 0.0722));
+  float L2 = L < 0.62 ? L : 0.62 + 0.38 * (1.0 - exp(-(L - 0.62) / 0.38));
+  col *= L2 / max(L, 1e-4);
+  // the one lime: a small gel light over the middle bar's right end, seen only there
+  if (float(id) == LIMEID) {
+    vec3 q = LIMEP - p; float tl = dot(q, R);
+    float g = tl > 0.0 ? exp(-sq(length(q - R * tl) / 0.85)) : 0.0;
+    g *= exp(-sq((p.x - LIMEP.x) / 3.0));
+    col = mix(col, vec3(0.48, 1.0, 0.0), clamp(g * 1.9, 0.0, 0.97));
+  }
+  return col;
+}
+
+// one ray: rgb, and .a = 1 where the pixel sits on an edge and wants more samples
+vec4 shade(vec2 frag) {
+  vec2 s = (frag - 0.5 * u_res) / u_px;
+  vec3 rd = normalize(FWD * CAMD + vec3(s.x, 0.0, 0.0) + UPV * s.y);
+  float pxw = 1.0 / (u_px * CAMD), mind = 1e3, t0, t1, t = 0.0;
+  bool hit = false;
+  if (box(CAM, rd, t0, t1)) {
+    t = t0;
+    for (int i = 0; i < 72; i++) {
+      float d = map(CAM + rd * t);
+      mind = min(mind, d / (t * pxw));
+      if (d < 0.0006 * t) { hit = true; break; }
+      t += d * 0.92; if (t > t1) break;
+    }
+  }
+  if (!hit) {
+    vec3 fp = CAM + rd * (-CAM.z / rd.z);
+    return vec4(paperAt(fp.xy, true), mind < 1.6 ? 1.0 : 0.0);
+  }
+  vec3 p = CAM + rd * t, n = nrm(p);
+  return vec4(metal(p, n, rd, nearest(p)), dot(n, -rd) < 0.42 ? 1.0 : 0.0);
+}
+
+vec3 enc(vec3 c) { c = clamp(c, 0.0, 1.0); return mix(12.92 * c, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c)); }
 float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
 
 void main() {
-  vec2 p = (gl_FragCoord.xy - 0.5 * u_res) / u_px;      // u, y up
-  float aa = 0.8 / u_px;
-  vec2 dir; int own; float d = dMark(p, dir, own);
-
-  // paper, and the pills' shadow on it: a wide soft one thrown down and right, and a tight contact one
-  vec2 dd;
-  float ds = dMark(p - vec2(0.35, -0.65), dd);
-  float wide = 0.26 * pow(1.0 - smoothstep(-0.2, 2.0, ds), 1.5);
-  float contact = 0.26 * exp(-max(d, 0.0) / 0.2);
-  float sh = clamp(wide + contact, 0.0, 0.62);
-  vec3 col = mix(PAPER, vec3(0.60, 0.63, 0.69), sh);
-
-  float cov = 1.0 - smoothstep(-aa, aa, d);
-  if (cov > 0.0) {
-    // the metal: dome normal plus the ripples'
-    vec2 slope; vec2 dirS; float dS = dMarkS(p, dirS);
-    float h = dome(min(dS, 0.0), dirS, slope);
-    vec2 wuv = (p - u_grid.xy) / u_grid.zw;
-    vec3 wv = texture(u_wave, wuv).rgb;
-    h += wv.r;
-    slope -= (wv.gb * smoothstep(0.0, 0.5, -d)) + swell(p) * smoothstep(0.0, 0.7, -d);   // both fade out at the rim, so the outline stays crisp
-    vec3 n = normalize(vec3(slope, 1.0));
-    vec3 V = normalize(vec3(-p, CAMH - h));            // a camera above the centre: reflections differ along a pill
-    n = normalize(n + V * max(0.06 - dot(n, V), 0.0));   // never face away from the camera, whatever the perspective says
-    vec3 R = reflect(-V, n);
-    float w = min(length(fwidth(R)) * 0.6, 0.22);      // widen panel edges to the pixel, so they never crawl
-
-    vec3 refl = env(R, w);
-
-    // the next pill is a dark flank close by: what a low reflection sees there is shaded, softly, by how near it is
-    float near = exp(-max(dOther(p, own), 0.0) / 1.0);
-    refl *= 1.0 - 0.5 * near * (1.0 - smoothstep(-0.2, 0.55, R.z));
-    // chrome: a high, slightly cool reflectance that rises at grazing angles
-    float nv = clamp(dot(n, V), 0.0, 1.0);
-    vec3 F0 = vec3(0.90, 0.915, 0.945);
-    vec3 F = F0 + (1.0 - F0) * pow(1.0 - nv, 5.0);
-    vec3 chrome = refl * F;
-    // soft shoulder: highlights compress instead of clipping
-    vec3 hi = max(chrome - 0.8, 0.0);
-    chrome = min(chrome, 0.8) + 0.2 * (1.0 - exp(-hi / 0.2));
-    col = mix(col, chrome, cov);
+  vec4 a = shade(gl_FragCoord.xy);
+  vec3 col = a.rgb;
+  if (a.a > 0.5) {         // an edge: seven more taps on a ring, so silhouettes are tight without a blur
+    for (int k = 0; k < 7; k++) {
+      float ang = 6.2831853 * (float(k) + 0.37) / 7.0;
+      col += shade(gl_FragCoord.xy + 0.42 * vec2(cos(ang), sin(ang))).rgb;
+    }
+    col *= 0.125;
   }
-  col += (hash(gl_FragCoord.xy) - 0.5) * (1.5 / 255.0);   // a touch of noise against banding
+  col = enc(col) + (hash(gl_FragCoord.xy) - 0.5) * (1.2 / 255.0);
   outColor = vec4(col, 1.0);
 }`;
 </script>
@@ -345,8 +453,17 @@ function ChromeMark(box, canvas, opts = {}) {
     uCss = Math.min(cssW * MARK.fill / MARK.w, cssH * 0.6 / MARK.h);
   };
   /** client px to u (x right, y up, the mark centred) */
-  api.toU = (cx, cy) => { const r = box.getBoundingClientRect(); return [(cx - r.left - r.width / 2) / uCss, -(cy - r.top - r.height / 2) / uCss]; };
-  api.toClient = (ux, uy) => { const r = box.getBoundingClientRect(); return [r.left + r.width / 2 + ux * uCss, r.top + r.height / 2 - uy * uCss]; };
+  // the camera of the shader: 34 u from the focus, 19 degrees off straight down. The finger lives on the bars' top face (z = ZP).
+  const CD = 34, CS = 0.32557, CC = 0.94552, CZ = 0.8 + CD * CC, CY = -CD * CS, ZP = 2.0;
+  api.toU = (cx, cy) => {
+    const r = box.getBoundingClientRect(), sx = (cx - r.left - r.width / 2) / uCss, sy = -(cy - r.top - r.height / 2) / uCss;
+    const dy = CS * CD + CC * sy, dz = -CC * CD + CS * sy, t = (ZP - CZ) / dz;
+    return [t * sx, CY + t * dy];
+  };
+  api.toClient = (ux, uy) => {
+    const r = box.getBoundingClientRect(), vy = uy - CY, vz = ZP - CZ, depth = CS * vy - CC * vz;
+    return [r.left + r.width / 2 + ux * CD / depth * uCss, r.top + r.height / 2 - (CC * vy + CS * vz) * CD / depth * uCss];
+  };
 
   // ---- the finger: a target the pointer sets, a smoothed body the simulation reads ----
   let tx = 0, ty = 0, tp = 0, fx = 0, fy = 0, pres = 0, speed = 0, lastRing = -1, yawExtra = 0;
@@ -363,9 +480,8 @@ function ChromeMark(box, canvas, opts = {}) {
     api.clock += STEP;
   };
 
-  // ---- the studio turns 6 degrees over 12 s (24 s round trip), and the pointer adds up to 5 ----
-  const rad = Math.PI / 180;
-  const yawAt = (t) => (-1.0 + 3 * Math.sin((2 * Math.PI * t) / 24 + 1.1)) * rad + yawExtra;
+  // ---- at rest the soft box glides along the bars (a 20 s round trip, +-0.42 across the sky plane); the pointer pushes it a little ----
+  const glideAt = (t) => 0.34 * Math.sin((2 * Math.PI * t) / 20 + 0.9) + yawExtra * 2;
 
   // ---- the lead-in the thumbnail is built from: a flick through all three pills, 1.2 s before "load" ----
   const intro = (c) => {
@@ -434,7 +550,7 @@ function ChromeMark(box, canvas, opts = {}) {
     gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
     gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
     const loc = gl.getAttribLocation(prog, 'a'); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
-    ['u_res', 'u_px', 'u_grid', 'u_wave', 'u_yaw', 'u_t'].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
+    ['u_res', 'u_px', 'u_grid', 'u_wave', 'u_glide', 'u_t'].forEach((n) => (U[n] = gl.getUniformLocation(prog, n)));
     waveTex = gl.createTexture();
     gl.bindTexture(gl.TEXTURE_2D, waveTex);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA16F, rip.W, rip.H, 0, gl.RGBA, gl.FLOAT, rip.pack());
@@ -444,25 +560,23 @@ function ChromeMark(box, canvas, opts = {}) {
     gl.uniform4f(U.u_grid, rip.x0, rip.y0, rip.wu, rip.hu);
   }
 
-  // ---- the flat drawing: where there is no WebGL 2 ----
+  // ---- the flat drawing: where there is no WebGL 2. Three steel bars with soft shadows, straight down, and one small lime glint ----
   function drawFlat() {
     const g = canvas.getContext('2d'); if (!g) return;
     const s = canvas.width / cssW, u = uCss * s;
-    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#f3f4f5'; g.fillRect(0, 0, canvas.width, canvas.height);
+    g.setTransform(1, 0, 0, 1, 0, 0); g.fillStyle = '#f4f4f2'; g.fillRect(0, 0, canvas.width, canvas.height);
     const cx = canvas.width / 2, cy = canvas.height / 2;
     MARK.centres.forEach(([x, y], i) => {
-      const L = (MARK.len) * u, T = MARK.thick * u, left = cx + x * u - L / 2, top = cy - y * u - T / 2;
+      const L = MARK.len * u, T = MARK.thick * u, left = cx + x * u - L / 2, top = cy - y * u - T / 2;
       g.save();
-      g.shadowColor = 'rgba(40,46,60,.30)'; g.shadowBlur = 1.6 * u; g.shadowOffsetX = 0.5 * u; g.shadowOffsetY = 0.8 * u;
-      g.beginPath(); g.roundRect(left, top, L, T, T / 2); g.fillStyle = '#d9dde3'; g.fill(); g.restore();
+      g.shadowColor = 'rgba(60,56,50,.30)'; g.shadowBlur = 1.5 * u; g.shadowOffsetX = 0.4 * u; g.shadowOffsetY = 0.7 * u;
+      g.beginPath(); g.roundRect(left, top, L, T, T / 2); g.fillStyle = '#c9c8c5'; g.fill(); g.restore();
       const v = g.createLinearGradient(0, top, 0, top + T);
-      [[0, '#f3f4f5'], [0.1, '#e4e7eb'], [0.24, '#0b0c0e'], [0.38, '#3a3e45'], [0.5, '#ffffff'], [0.62, '#3a3e45'], [0.76, '#0b0c0e'], [0.9, '#e4e7eb'], [1, '#f3f4f5']].forEach(([o, c]) => v.addColorStop(o, c));
+      [[0, '#f1f0ee'], [0.1, '#c6c5c2'], [0.3, '#dcdbd8'], [0.55, '#e9e8e5'], [0.7, '#b4b3b0'], [0.8, '#2f2f30'], [0.9, '#cfcecb'], [1, '#f1f0ee']].forEach(([o, c]) => v.addColorStop(o, c));
       g.save(); g.beginPath(); g.roundRect(left, top, L, T, T / 2); g.clip();
       g.fillStyle = v; g.fillRect(left, top, L, T);
-      if (i === 1) {   // the one lime: the card's reflection on the upper flank of the middle pill
-        const l = g.createLinearGradient(left + L * 0.35, 0, left + L * 0.85, 0);
-        l.addColorStop(0, 'rgba(184,255,0,0)'); l.addColorStop(0.5, 'rgba(184,255,0,.95)'); l.addColorStop(1, 'rgba(184,255,0,0)');
-        g.fillStyle = l; g.fillRect(left, top + T * 0.3, L, T * 0.18);
+      if (i === 1) {   // the one lime: a small glint at the right end of the middle bar
+        g.beginPath(); g.roundRect(left + L - 1.25 * u, top + T * 0.34, 0.9 * u, 0.22 * u, 0.11 * u); g.fillStyle = '#b8ff00'; g.fill();
       }
       g.restore();
     });
@@ -483,7 +597,7 @@ function ChromeMark(box, canvas, opts = {}) {
     if (!api.webgl) { drawFlat(); return; }
     gl.uniform2f(U.u_res, canvas.width, canvas.height);
     gl.uniform1f(U.u_px, uCss * canvas.width / cssW);
-    gl.uniform1f(U.u_yaw, yawAt(reduce ? 3.9 : api.clock));
+    gl.uniform1f(U.u_glide, glideAt(reduce ? 3.9 : api.clock));
     gl.uniform1f(U.u_t, reduce ? 3.9 : api.clock);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   }
