@@ -161,8 +161,8 @@ function Act({ children, onClick, href }: { children: string; onClick?: () => vo
 const [design, brand] = services;
 const DESIGN_STEPS = ['Moodboard', 'Design and code', 'Live on your domain'];
 const BRAND_STEPS = ['The grid', 'Color and type', 'The mark'];
-const KIT_STEPS = ['Print flyer', 'Five social posts', 'A 30-second video'];
-const PRACTICE_STEPS = ['A short questionnaire', 'Your new homepage in 3 days', 'Live in 7 days'];
+const KIT_STEPS = ['A poster', 'A page to share', 'A short video'];
+const PRACTICE_STEPS = ['You pay $79', 'We build your site', 'Live in 7 days'];
 const capsOf = (items: string[]): Cap[] => items.map((k) => ({ k }));
 const [kit, practice] = offers;
 
@@ -289,18 +289,18 @@ function OfferChapters() {
         head={
           <>
             <p className="ch-kicker mono">{kit.title} · {kit.audience}</p>
-            <h2 className="ch-title">Your listing, ready to share in 48 hours.</h2>
-            <p className="ch-lede">{kit.blurb} Made by a designer, delivered as files you own.</p>
+            <h2 className="ch-title">Want videos of your work?</h2>
+            <p className="ch-lede">We make one for every project, ready in 48 hours.</p>
           </>
         }
         body={<Steps items={KIT_STEPS} />}
         foot={
           <>
             <p className="ch-meta">
-              <span><b>{PRICES.listingKit.now}</b> a month, 4 listings</span>
+              <span>From <b>{PRICES.videoStarter.now}</b> a month</span>
               <span>{kit.typical}</span>
             </p>
-            <div className="ch-acts"><Act href={kit.href}>See the kit</Act></div>
+            <div className="ch-acts"><Act href={kit.href}>See the video kit</Act></div>
           </>
         }
       />
@@ -317,18 +317,18 @@ function OfferChapters() {
         head={
           <>
             <p className="ch-kicker mono">{practice.title} · {practice.audience}</p>
-            <h2 className="ch-title">A website that feels as calm as your office.</h2>
-            <p className="ch-lede">{practice.blurb}</p>
+            <h2 className="ch-title">Want a website without the work?</h2>
+            <p className="ch-lede">Pay {PRICES.website.start} and we build it. It’s live in {PRICES.website.live}.</p>
           </>
         }
         body={<Steps items={PRACTICE_STEPS} />}
         foot={
           <>
             <p className="ch-meta">
-              <span><b>{PRICES.practice.now}</b> all in</span>
+              <span><b>{PRICES.website.start}</b> to start, then {PRICES.website.monthly} a month</span>
               <span>{practice.typical}</span>
             </p>
-            <div className="ch-acts"><Act href={practice.href}>See the refresh</Act></div>
+            <div className="ch-acts"><Act href={practice.href}>See the website</Act></div>
           </>
         }
       />

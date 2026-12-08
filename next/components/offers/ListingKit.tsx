@@ -16,8 +16,9 @@ import SplitText from '@/components/SplitText';
 import { LISTING_SAMPLES } from '@/lib/samples';
 import '@/app/samples.css';
 
-const KIT = PRICES.listingKit;
-const VIDEO = PRICES.listingVideo;
+// Not routed since the Blocks rebuild; kept compiling on the Dec 7 keys (lib/data.ts).
+const KIT = { now: PRICES.videoStandard.now, was: '' };
+const VIDEO = { now: '', was: '' };
 const CTA_LABEL = `Start my listing kit, ${KIT.now}`;
 const OFFER = 'Listing Launch Kit';
 const VIDEO_LABEL = `Just the video, ${VIDEO.now}`;
@@ -77,8 +78,8 @@ export default function ListingKit() {
           <div className="lk-hero-act">
             <Reveal className="lk-hero-cta" speed="base" delay={0.45}>
               <span className="lk-hero-ctas" data-cta-zone>
-                <CheckoutButton href={CHECKOUT.listingKit} offer={OFFER} label={CTA_LABEL} className="btn-primary" />
-                <CheckoutButton href={CHECKOUT.listingVideo} offer={VIDEO_OFFER} label={VIDEO_LABEL} className="btn-secondary" />
+                <CheckoutButton href={CHECKOUT.videoStandard} offer={OFFER} label={CTA_LABEL} className="btn-primary" />
+                <CheckoutButton href="" offer={VIDEO_OFFER} label={VIDEO_LABEL} className="btn-secondary" />
               </span>
               <CheckoutNote />
             </Reveal>
@@ -167,7 +168,7 @@ export default function ListingKit() {
             </Reveal>
           </div>
           <div className="offer-close" data-cta-zone>
-            <CheckoutButton href={CHECKOUT.listingKit} offer={OFFER} label={CTA_LABEL} className="btn-primary" />
+            <CheckoutButton href={CHECKOUT.videoStandard} offer={OFFER} label={CTA_LABEL} className="btn-primary" />
             <CheckoutNote />
           </div>
         </div>
@@ -176,7 +177,7 @@ export default function ListingKit() {
       {/* White, like the nav: chrome that rides along on every screen isn't
           lime, so each screen's own lime accent stays the one. */}
       <StickyCta>
-        <CheckoutButton href={CHECKOUT.listingKit} offer={OFFER} label={CTA_LABEL} className="btn-white" />
+        <CheckoutButton href={CHECKOUT.videoStandard} offer={OFFER} label={CTA_LABEL} className="btn-white" />
         <CheckoutNote className="checkout-note--bar" />
       </StickyCta>
     </main>

@@ -11,7 +11,8 @@ import Odometer from './Odometer';
 import AboutPhoto from './AboutPhoto';
 import Marker from '@/components/Marker';
 
-const PRICE = PRICES.practice;
+// Not routed since the Blocks rebuild; kept compiling on the Dec 7 keys (lib/data.ts).
+const PRICE = { now: PRICES.website.start, was: '', deposit: '' };
 const CTA_LABEL = `Start my website, ${PRICE.deposit} deposit`;
 const OFFER = 'Practice Website Refresh';
 
@@ -67,7 +68,7 @@ export default function PracticeWebsites() {
           any phone. You never have to touch the tech.
         </Reveal>
         <Reveal className="pw-cta-row" speed="slow" delay={0.55}>
-          <CheckoutButton href={CHECKOUT.practiceDeposit} offer={OFFER} label={CTA_LABEL} className="pw-btn" />
+          <CheckoutButton href={CHECKOUT.website} offer={OFFER} label={CTA_LABEL} className="pw-btn" />
           <span className="pw-cta-note">
             {PRICE.now} <WasPrice value={PRICE.was} /> flat · live in 7 days <OfferBadge />
           </span>
@@ -131,7 +132,7 @@ export default function PracticeWebsites() {
             </Reveal>
           </div>
           <div className="pw-close">
-            <CheckoutButton href={CHECKOUT.practiceDeposit} offer={OFFER} label={CTA_LABEL} className="pw-btn" />
+            <CheckoutButton href={CHECKOUT.website} offer={OFFER} label={CTA_LABEL} className="pw-btn" />
             <CheckoutNote className="checkout-note--paper" />
           </div>
         </div>

@@ -28,8 +28,8 @@ const SERVICES = [
   {
     group: 'For business',
     items: [
-      { href: '/listing-kit', name: 'Listing Launch Kit', line: 'Ready to share in 48 hours. $350 a month for 4 listings.' },
-      { href: '/practice-websites', name: 'Practice Website Refresh', line: 'A calm website, posters and a business kit. $400 all in.' },
+      { href: '/listing-kit', name: 'Project Video Kit', line: 'Want videos of your work? We make one for every project, ready in 48 hours. From $89 a month.' },
+      { href: '/practice-websites', name: 'Done-for-you Website', line: 'Want a website without the work? Pay $79 and we build it. It’s live in 7 days. Then $29 a month.' },
       { href: '/samples', name: 'Samples', line: 'Short videos and posters we made for local businesses.' },
     ],
   },
@@ -52,8 +52,8 @@ const SHEET: { title: string; href: string; aud: 'ai' | 'business'; items: { nam
     href: '/business',
     aud: 'business',
     items: [
-      { name: 'Listing Launch Kit', note: '$350 a month', href: '/listing-kit' },
-      { name: 'Practice Website Refresh', note: '$400 all in', href: '/practice-websites' },
+      { name: 'Project Video Kit', note: 'From $89 a month', href: '/listing-kit' },
+      { name: 'Done-for-you Website', note: '$79, then $29 a month', href: '/practice-websites' },
       { name: 'Samples', note: '18 local businesses', href: '/samples' },
     ],
   },

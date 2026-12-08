@@ -57,26 +57,29 @@ export const services: Service[] = [
   },
 ];
 
-// ----- FIXED-PRICE OFFERS (own landing pages, Stripe checkout) --------------
+// ----- THE TWO OFFERS (own landing pages, Stripe checkout) ------------------
 
 /**
- * Stripe Payment Links for the fixed-price offers (same-tab checkout).
+ * Stripe Payment Links for the two offers (same-tab checkout).
  * If a link is empty, its "Start" button opens an email to CONTACT_EMAIL with
  * the offer named in the subject (checkoutHref below), so it's never a dead end.
  *
- * Nov 20, 2026: the per-listing kit ($99, video $49) and the $300 deposit were
- * replaced by two plans: $350 a month for 4 listings, and a $400 website, all
- * in. Their Payment Links were made Nov 24 (Stripe products "Monthly Plan" and
- * "Website, All In").
+ * Dec 7, 2026: a small start fee plus a monthly price. The website is $79 today,
+ * then $29 a month (the first $29 is 30 days after the start). The videos are
+ * $89 a month for 1 project (Starter) or $350 a month for 4 (Standard).
+ * The keys were renamed that day: practiceDeposit is now website, listingKit is
+ * now videoStandard, and listingVideo (empty since Nov 20) is gone.
+ *
  * Retired links (left active in Stripe for older emails):
  *   https://buy.stripe.com/14AfZ946b4J11o04zi6Vq00  $99 Listing Launch Kit
  *   https://buy.stripe.com/5kQbIT1Y31wP5Eg3ve6Vq01  $49 listing video only
  *   https://buy.stripe.com/4gMeV5auz4J16Ik6Hq6Vq02  $300 practice deposit
+ *   https://buy.stripe.com/8x25kvauzfnF7Mo2ra6Vq09  $400 one payment, Website, All In (Nov 24 to Dec 7)
  */
 export const CHECKOUT = {
-  listingKit: 'https://buy.stripe.com/cNicMXauz4J1d6I4zi6Vq08',      // $350 a month, Monthly Plan (4 listings)
-  listingVideo: '',     // retired
-  practiceDeposit: 'https://buy.stripe.com/8x25kvauzfnF7Mo2ra6Vq09', // $400 one payment, Website, All In
+  website: 'https://buy.stripe.com/7sY00bbyDfnFd6I5Dm6Vq0a',       // $79 today, then $29 a month
+  videoStarter: 'https://buy.stripe.com/aFadR146b5N52s43ve6Vq0b',  // $89 a month, 1 project
+  videoStandard: 'https://buy.stripe.com/cNicMXauz4J1d6I4zi6Vq08', // $350 a month, 4 projects (unchanged)
 };
 
 /** A checkout link, or an email that names the offer when the link is empty. */
@@ -84,13 +87,14 @@ export const checkoutHref = (href: string, offer: string) =>
   href || `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(`Start: ${offer}`)}`;
 
 /**
- * Plan pricing. One source for both offer pages and the homepage cards.
- * `was` is empty now: no struck-through regular price.
+ * Prices. One source for both offer pages, the homepage cards and the bar.
+ * `build` is the website's full build price: what is left of it is paid by a
+ * client who cancels and takes the site along.
  */
 export const PRICES = {
-  listingKit: { now: '$350', was: '', unit: 'a month', listings: 4 },
-  listingVideo: { now: '', was: '' },
-  practice: { now: '$400', was: '', deposit: '' },
+  website: { start: '$79', monthly: '$29', build: '$400', live: '7 days' },
+  videoStarter: { now: '$89', unit: 'a month', projects: 1 },
+  videoStandard: { now: '$350', unit: 'a month', projects: 4 },
 };
 
 export type Offer = {
@@ -101,7 +105,7 @@ export type Offer = {
   title: string;
   blurb: string;
   tags: string[];
-  priceLead: string;     // "Per listing" — or '' when price is a phrase
+  priceLead: string;     // "From" — or '' when price is a phrase
   price: string;
   wasPrice?: string;     // regular price, shown struck through next to an offer price
   typical: string;
@@ -112,26 +116,26 @@ export const offers: Offer[] = [
     slug: 'listing-kit',
     href: '/listing-kit',
     num: '03',
-    audience: 'Real estate agents · 4 listings a month',
-    title: 'Listing Launch Kit',
+    audience: 'Builders · agents · small businesses',
+    title: 'Project Video Kit',
     blurb:
-      'A print flyer, five social posts, and a 30-second video for each listing, four listings a month. Ready to share in 48 hours.',
-    tags: ['Print flyer', '5 social posts', '30s video'],
-    priceLead: 'Per month',
-    price: PRICES.listingKit.now,
+      'Want videos of your work? We make one for every project, ready in 48 hours.',
+    tags: ['Short video', 'Page to share', 'Poster'],
+    priceLead: 'From',
+    price: `${PRICES.videoStarter.now} a month`,
     typical: '48 hours',
   },
   {
     slug: 'practice-websites',
     href: '/practice-websites',
     num: '04',
-    audience: 'Solo practices · therapists',
-    title: 'Practice Website Refresh',
+    audience: 'Small businesses',
+    title: 'Done-for-you Website',
     blurb:
-      'A calm, clean website for your practice, rebuilt in one week, plus posters and a business kit. Your words, your photos, and it works on any phone.',
-    tags: ['3 to 5 pages', 'Posters', 'Business kit'],
-    priceLead: 'All in',
-    price: PRICES.practice.now,
+      'Want a website without the work? Pay $79 and we build it. It’s live in 7 days.',
+    tags: ['3 to 5 pages', 'Your own domain', 'Hosting included'],
+    priceLead: '',
+    price: `${PRICES.website.start} to start, then ${PRICES.website.monthly} a month`,
     typical: '7 days',
   },
 ];

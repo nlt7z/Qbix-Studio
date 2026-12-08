@@ -17,7 +17,7 @@ export const AUDIENCE_PATH: Record<Audience, string> = { ai: '/', business: '/bu
 
 const TITLES: Record<Audience, string> = {
   ai: 'Qbix — AI-native product design & software · Seattle, WA',
-  business: 'Qbix for local businesses: listing kits and practice websites',
+  business: 'Qbix for local businesses: videos of your work and done-for-you websites',
 };
 
 const Ctx = createContext<{ audience: Audience; setAudience: (a: Audience) => void }>({

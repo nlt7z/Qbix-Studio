@@ -51,8 +51,8 @@ export default function Footer({ v = 1 }: { v?: number }) {
             <div>
               <h2>For business</h2>
               <ul>
-                <li><L wave={v === 4} href="/listing-kit">Listing Launch Kit</L></li>
-                <li><L wave={v === 4} href="/practice-websites">Practice Website Refresh</L></li>
+                <li><L wave={v === 4} href="/listing-kit">Project Video Kit</L></li>
+                <li><L wave={v === 4} href="/practice-websites">Done-for-you Website</L></li>
                 <li><L wave={v === 4} href="/samples">Samples</L></li>
               </ul>
             </div>

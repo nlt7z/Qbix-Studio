@@ -2,15 +2,15 @@ import type { Metadata } from 'next';
 import Home from '@/components/blocks/Home';
 
 const SITE_URL = 'https://qbix.space';
-const TITLE = 'Qbix for local businesses: listing kits and practice websites';
+const TITLE = 'Qbix for local businesses: videos of your work and done-for-you websites';
 const DESC =
-  'Fixed-price design for local businesses, ready in days. A listing launch kit for real estate agents and a calm website for solo practices. Files you own.';
+  'Videos of your work from $89 a month, ready in 48 hours. A full website from $79, live in 7 days. Made for you by a small design team in Seattle.';
 
 export const metadata: Metadata = {
   title: { absolute: TITLE },
   description: DESC,
   alternates: { canonical: '/business' },
-  // Its own share card: this link goes to agents and practices, not startups.
+  // Its own share card: this link goes to local businesses, not startups.
   openGraph: {
     type: 'website',
     siteName: 'Qbix',

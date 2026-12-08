@@ -11,12 +11,12 @@ export const revalidate = false;
 // Real content-update dates (bump when the underlying content actually
 // changes) rather than `new Date()`, which would make every route look
 // "updated today" on each deploy and erode crawl trust.
-const HOME_UPDATED = new Date('2026-10-19');     // homepage: flat scenes
+const HOME_UPDATED = new Date('2026-12-07');     // homepage: the Dec 7 prices
 const CONTENT_UPDATED = new Date('2026-05-20');  // studio / services / work / labs copy
 const STRATA_UPDATED = new Date('2026-10-19');   // Strata product intro page
-const OFFERS_UPDATED = new Date('2026-10-19');   // fixed-price offer pages
-const BUSINESS_UPDATED = new Date('2026-11-03'); // homepage in its local-business mode (the samples strip)
-const SAMPLES_UPDATED = new Date('2026-11-03');  // the samples page
+const OFFERS_UPDATED = new Date('2026-12-07');   // the two offer pages: new prices, names and copy
+const BUSINESS_UPDATED = new Date('2026-12-07'); // homepage in its local-business mode: the Dec 7 prices and names
+const SAMPLES_UPDATED = new Date('2026-12-07');  // the samples page: its sign-off
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticRoutes: MetadataRoute.Sitemap = [

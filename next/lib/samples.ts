@@ -1,5 +1,5 @@
 /**
- * The samples shown on /samples (six of them on /business, the real estate ones on
+ * The samples shown on /samples (six of them on /business, six made for builders and agents on
  * /listing-kit), in Sera's order (Nov 3).
  * Each sample is static, in public/samples/<slug>/: its page is /samples/<slug>, thumb.webp its
  * cover at 540x960 and preview.mp4 the first seconds of its video, small, for the cards.
@@ -66,6 +66,10 @@ export const STRIP_SAMPLES: Sample[] = STRIP_SLUGS.map((slug) => bySlug.get(slug
 
 /** On /listing-kit: the ones made for agents. */
 export const LISTING_SAMPLES: Sample[] = SAMPLE_GROUPS.find((g) => g.title === 'Real estate')!.samples;
+
+/** On /listing-kit (the Project Video Kit): four made for builders, then the two made for agents. */
+const VIDEO_KIT_SLUGS = ['nip-tuck', 'ko-construction', 'epic-design-build', 'edge-homes', 'justin-allen', 'chris-conroy'];
+export const VIDEO_KIT_SAMPLES: Sample[] = VIDEO_KIT_SLUGS.map((slug) => bySlug.get(slug)!);
 
 /** The honest line under the title, on /samples and on the strip. */
 export const SAMPLES_LEDE = 'Short videos and posters we made for local businesses.';

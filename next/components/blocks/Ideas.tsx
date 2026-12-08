@@ -12,8 +12,8 @@ type Idea = { t: string; became: string; img?: string; vid?: string; art?: React
 const IDEAS: Idea[] = [
   { t: 'what if you bid on boxes no one can see into?', became: 'AI Bidding', art: <BidArt />, lime: true },
   { t: 'moodboard in, system out', became: 'Strata', art: <StrataArt /> },
-  { t: 'flyers in 48 hours', became: 'Listing Launch Kit', img: '/samples/justin-allen/thumb.webp', vid: '/samples/justin-allen/preview.mp4' },
-  { t: 'a calmer clinic site', became: 'Practice Website Refresh', img: '/motion/thumbs/practice-story.jpg' },
+  { t: 'videos of my work, in 48 hours', became: 'Project Video Kit', img: '/samples/justin-allen/thumb.webp', vid: '/samples/justin-allen/preview.mp4' },
+  { t: 'a website without the work', became: 'Done-for-you Website', img: '/motion/thumbs/practice-story.jpg' },
   { t: 'my listing, on Instagram', became: 'A listing, cut for Reels', img: '/samples/chris-conroy/thumb.webp', vid: '/samples/chris-conroy/preview.mp4' },
 ];
 const ROWS = [

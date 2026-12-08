@@ -81,22 +81,22 @@ export default function SamplesPage() {
                 Look as good as <Mark>your work.</Mark>
               </Rise>
               <p className="lede" data-up="">
-                Fixed-price design for local businesses, <b>ready in days.</b> A listing kit for real estate agents and a
-                calm website for solo practices.
+                Want videos of your work? <b>We make one for every project,</b> ready in 48 hours. Want a website too? We
+                build it in 7 days.
               </p>
             </div>
             <div className="acts">
-              <Btn href="/listing-kit">See the listing kit</Btn>
+              <Btn href="/listing-kit">See the video kit</Btn>
             </div>
           </div>
           <dl className="figs">
             <div className="fig">
-              <dt>$350</dt>
-              <dd>A month for 4 listings: a print flyer, five social posts, and a 30-second video for each.</dd>
+              <dt>$89</dt>
+              <dd>A month for one project: a short video, a page to share, and a poster.</dd>
             </div>
             <div className="fig">
               <dt>48 hours</dt>
-              <dd>From your listing link to drafts you can share.</dd>
+              <dd>Each video is ready in 48 hours. Free changes.</dd>
             </div>
           </dl>
         </div>

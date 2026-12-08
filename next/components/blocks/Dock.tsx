@@ -11,8 +11,12 @@ import Btn from '@/components/blocks/Btn';
  * (fixed to the same spot, so the block's own clip shows only the part over that block), one in the wipe's
  * cover (the white cut back by the 45° edge), and one under all of them for the gaps between blocks. Where an
  * edge crosses it, it is dark on one side of the edge and white on the other. Not on /start, which is the
- * brief; out of the way while the menu sheet is open (blocks.css: html.menu-open .dock-copy).
+ * brief, nor on the two offer pages (since Dec 7, 2026), where the one thing to do is pay; out of the way
+ * while the menu sheet is open (blocks.css: html.menu-open .dock-copy).
  */
+// the pages without it: the brief itself, and the two offer pages
+const OFF = ['/start', '/practice-websites', '/listing-kit'];
+
 type Host = { el: HTMLElement; tone: string; cover: boolean };
 
 // only the copy under everything is in the tab order and read out; it comes to the front when focused
@@ -28,7 +32,7 @@ function Copy({ tone, base = false }: { tone: string; base?: boolean }) {
 
 export default function Dock() {
   const pathname = usePathname();
-  const off = pathname === '/start';
+  const off = OFF.includes((pathname || '/').replace(/(.)\/$/, '$1'));
   const [hosts, setHosts] = useState<Host[]>([]);
 
   useEffect(() => {

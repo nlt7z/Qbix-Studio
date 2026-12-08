@@ -32,19 +32,27 @@ import '@/app/home.css';
 // the brand upgrade's 3D (three.js), loaded on the page only
 const KovaLayers = dynamic(() => import('@/components/blocks/three/KovaLayers'), { ssr: false });
 
-// Nov 20, 2026: no struck-through regular prices; the price is the price.
-const was = (p: { now: string; was: string }) => <>{p.now}</>;
+// Dec 7, 2026: a start fee plus a monthly price (lib/data.ts PRICES).
+const WEB = PRICES.website;
+const VID = PRICES.videoStarter;
+/** a price and its small unit */
+const per = (n: string, u: string) => (
+  <>
+    {n}
+    <small className="state">{u}</small>
+  </>
+);
 
 // the hero's two services, side by side under the claim: each opens its own part of the page (or its page)
 type Offer = { k: string; name: string; line: string; tl: string; time: string; pl: string; price: ReactNode; href: string; pic: string; vid?: string; board?: boolean; forma?: boolean };
 const OFFERS: Record<Audience, Offer[]> = {
   ai: [
-    { k: 'web', name: 'Design service', line: 'From moodboard to a live domain.', tl: 'Ready in', time: '1 to 3 weeks', pl: 'Starts at', price: '$400', href: '#services', pic: '', forma: true },
+    { k: 'web', name: 'Design service', line: 'From moodboard to a live domain.', tl: 'Ready in', time: '1 to 3 weeks', pl: 'From', price: '$400', href: '#services', pic: '', forma: true },
     { k: 'brand', name: 'Brand upgrade', line: 'From usable to worth sharing.', tl: 'Ready in', time: '5 to 10 weeks', pl: 'Starts at', price: '$5,000', href: '#brand', pic: '', board: true },
   ],
   business: [
-    { k: 'kit', name: 'Listing Launch Kit', line: 'A flyer, five posts and a video, 4 listings a month.', tl: 'Ready in', time: '48 hours', pl: 'Per month', price: was(PRICES.listingKit), href: '/listing-kit', pic: '/samples/justin-allen/thumb.webp', vid: '/samples/justin-allen/preview.mp4' },
-    { k: 'practice', name: 'Practice Website Refresh', line: 'A calm website, posters and a business kit.', tl: 'Live in', time: '7 days', pl: 'All in', price: was(PRICES.practice), href: '/practice-websites', pic: '/motion/thumbs/practice-story.jpg' },
+    { k: 'kit', name: 'Project Video Kit', line: 'Want videos of your work? We make one for every project, ready in 48 hours.', tl: 'Ready in', time: '48 hours', pl: 'From', price: `${VID.now} a month`, href: '/listing-kit', pic: '/samples/justin-allen/thumb.webp', vid: '/samples/justin-allen/preview.mp4' },
+    { k: 'practice', name: 'Done-for-you Website', line: 'Want a website without the work? Pay $79 and we build it. It’s live in 7 days.', tl: 'To start', time: WEB.start, pl: 'Then', price: `${WEB.monthly} a month`, href: '/practice-websites', pic: '/motion/thumbs/practice-story.jpg' },
   ],
 };
 
@@ -348,7 +356,7 @@ function Page() {
               <span className="nb">From moodboard</span> <span className="nb">to a <Mark>live domain.</Mark></span>
             </Rise>
             <div className="acts">
-              <Meta items={[['Starts at', '$400'], ['Takes', '1 to 3 weeks']]} />
+              <Meta items={[['From', '$400'], ['Takes', '1 to 3 weeks']]} />
             </div>
           </>
         }
@@ -434,52 +442,58 @@ function Page() {
         </div>
       </section>
 
-      {/* 03 · white: the listing kit, 1428 Alder Street's flyer, posts and video */}
+      {/* 03 · white: the video kit (the scene is one invented project: its video, its page, its poster) */}
       <Chapter
         id="services-biz"
         tone="white"
         side="right"
         moves={2}
         steps
-        caps={['Print flyer', 'Five social posts', 'A 30-second video']}
+        caps={['A short video', 'A page to share', 'A poster']}
         hidden={ai}
         aud="business"
         copy={
           <>
-            <p className="kicker">Listing Launch Kit</p>
+            <p className="kicker">Project Video Kit</p>
             <Rise className="h2">
-              Your listing, ready to share in <Mark>48 hours.</Mark>
+              Want videos of <Mark>your work?</Mark>
             </Rise>
-            <Steps items={['Print flyer', 'Five social posts', 'A 30-second video']} />
+            <p className="lede" {...up()}>
+              We make one for every project, ready in 48 hours.
+            </p>
+            <Steps items={['A short video', 'A page to share', 'A poster']} />
             <div className="acts">
-              <Btn href="/listing-kit">See the kit</Btn>
-              <Meta items={[['Per month', was(PRICES.listingKit)], ['Takes', '48 hours']]} />
+              <Btn href="/listing-kit">See the video kit</Btn>
+              <Meta items={[['From', per(VID.now, 'a month')], ['Ready in', '48 hours']]} />
             </div>
           </>
         }
         scene={<ListingStory />}
       />
 
-      {/* 04 · black: the practice refresh, a questionnaire becoming a calm homepage */}
+      {/* 04 · black: the website (the scene is still a practice's old site becoming a calm homepage) */}
       <Chapter
         id="practice"
         tone="black"
         side="left"
         moves={2}
         steps
-        caps={['A short questionnaire', 'Your new homepage in 3 days', 'Live in 7 days']}
+        caps={['You pay $79', 'We build your site', 'Live in 7 days']}
         hidden={ai}
         aud="business"
         copy={
           <>
-            <p className="kicker">Practice Website Refresh</p>
+            <p className="kicker">Done-for-you Website</p>
             <Rise className="h2">
-              A website that feels as <Mark>calm</Mark> as your office.
+              Want a website without <Mark>the work?</Mark>
             </Rise>
-            <Steps items={['A short questionnaire', 'Your new homepage in 3 days', 'Live in 7 days']} />
+            <p className="lede" {...up()}>
+              Pay {WEB.start} and we build it. It’s live in {WEB.live}.
+            </p>
+            <Steps items={['You pay $79', 'We build your site', 'Live in 7 days']} />
             <div className="acts">
-              <Btn href="/practice-websites">See the refresh</Btn>
-              <Meta items={[['All in', was(PRICES.practice)], ['Takes', '7 days']]} />
+              <Btn href="/practice-websites">See the website</Btn>
+              <Meta items={[['To start', WEB.start], ['Then', per(WEB.monthly, 'a month')]]} />
             </div>
           </>
         }
@@ -513,8 +527,8 @@ function Page() {
           <Rows
             v={cv}
             rows={[
-              { href: '/listing-kit', t: 'Listing Launch Kit', d: 'A flyer, five posts and a 30-second video, 4 listings a month.', e: <>{PRICES.listingKit.now}<small className="state">/mo</small></>, img: '/samples/justin-allen/thumb.webp' },
-              { href: '/practice-websites', t: 'Practice Website Refresh', d: 'A calm website, posters and a business kit, live in 7 days.', e: <>{PRICES.practice.now}</>, img: '/motion/thumbs/practice-story.jpg' },
+              { href: '/listing-kit', t: 'Project Video Kit', d: 'Want videos of your work? We make one for every project, ready in 48 hours.', e: <><small className="state">from</small> {VID.now}<small className="state">/mo</small></>, img: '/samples/justin-allen/thumb.webp' },
+              { href: '/practice-websites', t: 'Done-for-you Website', d: 'Want a website without the work? Pay $79 and we build it. It’s live in 7 days.', e: <>{WEB.start}<small className="state">to start</small></>, img: '/motion/thumbs/practice-story.jpg' },
               { href: '/samples', t: 'Samples', d: 'Videos and posters we made for local businesses.', e: '↗︎', img: '/samples/hemphill-tree-farm/thumb.webp' },
             ]}
           />

@@ -73,7 +73,7 @@ const COPY: Record<Audience, { line1: string; line2: string; lede: [ReactNode, R
   business: {
     line1: 'Look as good',
     line2: 'as your work.',
-    lede: ['Fixed-price design for local businesses, ready in days.', 'A listing kit for real estate agents and a calm website for solo practices.'],
+    lede: ['Videos of your work and a website, made for you.', 'Videos from $89 a month. A full website from $79.'],
   },
 };
 
